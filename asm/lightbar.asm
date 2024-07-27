@@ -255,7 +255,7 @@ theme_apply:
 	lda dest+2
 	sta mod_theme_dest+2
 
-!breakpoint:
+!breakpoint_2:
 ; save zp values on stack to restore at quit
 	lda $fd
 	pha
@@ -445,7 +445,8 @@ draw_char:
 ; might put char .a at column .x, row .y
 ; and be aware of 40/80 column mode.
 ; surely one should be in the 128's ROM?
-;	bit vic_or_vdc	; using 40 or 80 columns?
+; [to be determined]:
+;	bit vic_or_vdc	; %10000000 = 80 columns, %00000000 = 40 columns
 ;	bcs using_80_columns
 ;	cmp console_screen_width
 
@@ -478,6 +479,53 @@ keyboard_handler:
 ; save arrray pointers (use level 5, or the highest value).
 ; load tt$() from s.lightbar.
 ; display help text in screen mask area somehow. two lines at least, 1 for each checkmark option.
+
+; [here, "/" on lightbar line means "checked"]
+
+;    **    *   *         Feedback     0
+;     * . * * * * |      SysOp Mail   0|
+;     * . * * * * |      Calls/Log    1|
+;    ***   *   *  |      New Users    0|
+;  ---------------+      --------------+
+; 07/18 @  3:11 PM 911 Min Pinacolada
+; 07/17 @ 11:27 PM 407 Min Pinacolada
+; 07/16 @  8:53 PM 253 Min Pinacolada
+; 07/16 @  2:01 PM 841 Min Pinacolada
+; 07/16 @ 12:57 PM 777 Min Pinacolada
+; 06/25 @  9:53 PM 313 Min Pinacolada
+; 06/19 @ 11:42 AM 702 Min Pinacolada
+; 06/17 @ 11:15 PM 395 Min Pinacolada
+; 06/17 @ 10:29 PM  43 Min Pinacolada
+; 06/17 @  3:33 PM 933 Min Pinacolada
+;  Sys/ Acs  Loc  Tsr  Cht  New  Prt  U/D
+; Last Pinacolada            Net  Res Off
+; Off  Jul 18, 2024 11:06 AM Sys  Res Off
+; Log  Jul 18, 2024  3:07 PM Resv None
+; RsPw None                  Baud Console
+; Area System Idle           User 1/1
+; C=00000 N=000 U=0 I=100 *Image BBS 128*
+; R           M=09217  L=04214           T
+;  Thu Jul 18, 2024  3:10:34 PM     00:00
+
+;[ Sys/]Acs  Loc  Tsr  Cht  New  Prt  U/D
+; /Sys  : [Enabled]
+; Sysop is available for chat
+;  Sys  : [Disabled]
+; Sysop is unavailable for chat
+; [One more line is available for text]
+; C=00000 N=000 U=0 I=100 *Lightbar Help*
+; R           M=09217  L=04214           T
+;  Thu Jul 18, 2024  3:10:34 PM     00:00
+
+; [Maybe default lightbar checkmark editor could have text
+;  for both "enabled" and "disabled", since options can
+;  differ pretty drastically on some slots, like DCD/DSR]
+
+; maybe overhaul the logged on/duration line:
+; [old] 07/18 @  3:11 PM 911 Min Pinacolada
+
+; display hours:minutes instead:
+; [new]  7/18  3:11 PM 15:11 Pinacolada
 
 ; T: change theme
 	rts
@@ -582,13 +630,21 @@ page1:
 ; NEW:
 ;	ascii "AscAnsBarBelDbgIdlMorTrc"
 ; x Bar  : Use Image '64 3.x lightbar configuration
+;          [Al doesn't like this idea]
 ; x Dbg  : Display debug info in modules enabled
 ;   Dbg x: Change border colors on error condition
-;   Idl  : was "Alt"
+
+;   Idl    was "Alt"
 ; x Idl  : use color scheme 1 for last ten callers
-;   Idl x: use "e.idlekeys" feature (extra functions) [?]
-; x Trc  : Trace BASIC line numbers
-;   Trc x: Trace ML program counter
+;[ ]Idl  : use color scheme 2 for last ten callers
+;   Idl x: use "e.idlekeys" feature (extra functions)
+;			[probably not, availability depends on "e.idlekeys" file]
+;   Idl x: Display "Calls/Log" count on idle screen
+;   Idl[ ]:Display "New Messages" count on idle screen
+;			[the 3d box could be extended to the left up to 3 characters]
+
+; x Trc  : Trace BASIC line numbers        e.g., L=65535
+;   Trc x: Trace ML program counter [WISH] e.g., P=$FFFF
 page2:
 	ascii "ChkMorFrdSubResMntMnuXpr"
 ; OLD:
@@ -1244,6 +1300,7 @@ chkflag5:
 ; display time
 clock:
 	ldy #$00 ; index
+	sty clock_display+1
 
 	lda tod_hrs	; tens digit
 	pha
@@ -1270,6 +1327,19 @@ clock:
 	pla
 	jsr bcd_to_ascii_ones_digit
 
+	lda #' '
+	jsr ascii_to_screencode
+	jsr clock_display
+
+	bit tod_hrs
+	bne >@
+	lda #'A'
+	byte $2c
+@:
+	lda #'P'
+	jsr ascii_to_screencode
+	jsr clock_display
+
 	lda tod_tenths	; read to keep clock running
 	rts
 
@@ -1285,9 +1355,10 @@ bcd_to_ascii_ones_digit:
 	and #$0f
 
 clock_display:
+	ldy #$ff
 	ora #$b0	; %1011 0000
 	sta $0400+(40*24)+18,y
-	iny
+	inc clock_display+1
 	rts
 
 settim:
