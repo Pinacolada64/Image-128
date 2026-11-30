@@ -18,12 +18,19 @@
 {include:"..\asm\equates.asm"}
 {crunch:on}
 
+' 11/30/2026: also an idle screen tool: 5 (Garbage Collect) at the idle screen
+' runs it (i/lo.idle 4670, which sets idletool through 4890); then it clears the
+' screen first, and goes back to idle on a key (3014), as i.IM does (3042)
 3000 rem memory management
+3001 if peek({sym:idletool}) then:&"{clear}{f6} Memory, after a garbage collection:{f6}"
 3002 &"{f6} Bank 0 (Program){f6}":a={sym:txtend}:b={sym:txttab}:a$="Program":gosub 3020
 3004 a={sym:maxmem0}:b={sym:txtend}:a$="Free RAM":gosub 3020
 3006 &"{f6} Bank 1 (Variables){f6}":a={sym:arytab}:b={sym:vartab}:a$="Variables":gosub 3020
 3008 a={sym:strend}:b={sym:arytab}:a$="Arrays":gosub 3020
-3010 a={sym:fretop}:b={sym:strend}:a$="Free RAM":gosub 3020
-3012 a={sym:memsiz}:b={sym:fretop}:a$="Strings":gosub 3020:goto 300
+' 11/30/2026: bank 1's strings before its free RAM (the user's order), so
+' Free RAM comes last in both banks
+3010 a={sym:memsiz}:b={sym:fretop}:a$="Strings":gosub 3020
+3012 a={sym:fretop}:b={sym:strend}:a$="Free RAM":gosub 3020:on peek({sym:idletool}) goto 3014:goto 300
+3014 &"{f6}Press a key.{pound}g1":&,18,1:&,28,1:f1=3:a$="lo":goto 70
 3020 c=peek(a)-peek(b)+(peek(a+1)-peek(b+1))*256:&"{pound}$a:{pound}{back arrow}10{pound}!c{f6}":return
 3022 rem "i.MM (c)nissa 181227 lh
