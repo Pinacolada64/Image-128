@@ -11,6 +11,34 @@ chosen and writes the configuration files.
 > Etcetera (`e.`) files yet, nor any RELative (REL) file: below, "What
 > the file copy doesn't do yet", for how to put them on by hand.
 
+## Getting Image BBS 128
+
+Image BBS 128 is on GitHub, in a public repository:
+https://github.com/Pinacolada64/Image-128. There are no releases yet, so
+the boot disk is built from the source:
+
+1. Get the files: `git clone https://github.com/Pinacolada64/Image-128.git`,
+   or on the repository's page, *Code*, then *Download ZIP*.
+2. Build the disk, on Linux: `asm/build.sh` writes `build/image128.d81`,
+   the boot disk (a 1581 disk). It needs C64List, run under Wine, and
+   VICE's `c1541`: the Programmer's Reference Guide, "C64List", says
+   where to get C64List, and README.md, "Building", how to try the disk
+   in VICE.
+3. Boot it (below). On a real 128, put the disk image on a 1581 (or a
+   drive that takes `.d81` images) first.
+
+**Keeping up to date.** `master` is the tested version. To update: `git
+pull`, `asm/build.sh` again, then copy the modules (and ML parts) that
+changed onto your system's drives; for a Lt. Kernal system,
+`tools/ltk_copy.py` does it (`tools/README.md`). What each change did is
+in its pull request on GitHub and in `PULL_REQUESTS.md`.
+
+**Problems and ideas** go in the repository's *Issues* tab,
+https://github.com/Pinacolada64/Image-128/issues. Say which build (the
+boot screen's first line has its date, `Image BBS 128 v1.0 2026-Nov-30
+12:55:22`), 40 or 80 columns, your drives, and what you saw: the screen,
+or the error and its line number.
+
 ## Booting Image 128
 
 Put the boot disk in a drive, and at the 128's `READY.` type:
