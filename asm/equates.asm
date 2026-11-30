@@ -198,6 +198,7 @@
 	numwork	= $57	; c64: $57-$60. 128: $59-$62. both 9 bytes.
 
 	var	= $0063	; c64: $61-$66. c128: $63-$67. FAC1, Floating Point Accumulator #1
+	facsgn	= $68	; c64: $66. FAC1's sign (bit 7), apart from its mantissa
 	varbuf	= var	; used by varbl.asm
 	fac2	= $6a	; c64: $69-$6e? c128: $6a-$6e. FAC2
 	arisgn	= $71	; c64: $6f. arithmetic sign
@@ -477,7 +478,7 @@
 ;
 	chktbl	= $1300 ; $10 bytes (8 lightbar positions*2 checks per page, 8 pages=128 bits)
 	bartbl	= $1310 ; $c0 / 192 bytes
-	arryptrs= $13d0 ; $10 bytes: FIXME: levels 1-8 with &,27,x?
+	arryptrs= $13d0 ; $10 bytes: &,27/&,28 levels 0-3, 4 each (4-6 land on daysofm, 7 on emptym2)
 	daysofm	= $13e0 ; $0c bytes: Days of months
 	emptym2	= $13ec ; $04 bytes
 	sndtbl	= $13f0 ; $60 bytes
@@ -686,9 +687,9 @@
 ; $1a00-$1bff: $1ff / 511 bytes. room for IRQ/& jump tables?
 
 ; Image '&' jump table:
-	jmptbl	= $1a00	; 73 * 2 = 146 bytes => 6802 / $1A92 (&,72: 11/05/2026)
+	jmptbl	= $1a00	; 78 * 2 = 156 bytes => 6812 / $1A9C (&,74-77: 11/29/2026)
 
-; 367 bytes free
+; 357 bytes free
 
 ; $1bff: end of Application Program Area
 
@@ -989,7 +990,16 @@
 	; useeditr, which calls it, runs at protostart itself, so swapping the
 	; editor there put it over the code that was calling it (c64: $1800,
 	; apart from protostart, $c000). swap1's editswap no longer swaps
-	editor_exec_address	= editor_load_address
+	; 11/29/2026: and now at protostart again, swapped in through caller
+	; like the others (&,74-77, swap1's useeditr), which swaps swap1 out
+	; first and back after: its own swap no longer puts the editor over
+	; the code calling it. Its bank 1 slot is hidden now (park_offset)
+	editor_exec_address	= protostart
+	; 11/29/2026: the modules wait park_offset above their *_load_address
+	; (= *_swap_address, which still name them for the & table and caller),
+	; in bank 1's own $c000-$efff, hidden by the shared top: hiswap.asm.
+	; split-ml.py writes ml.mod's load address that much higher
+	park_offset		= $3000
 
 ; address of modules when they are "swapped out," waiting to be used:
 ; where they load (bank 1, seen at these addresses in cfg_ml)
@@ -1075,8 +1085,9 @@
 	textop	= $c000	; top of BASIC text in bank 0 ($1212), below the ML
 	varstart= $4000	; bank 1: BASIC's variables start (vartab); BASIC sets
 			; $0400 at power-up, which rcr_shared would put in bank 0
-	vartop	= $9000	; bank 1: top of variables and strings ($39, $0a07);
-			; the swapped-out modules are above it
+	vartop	= $c000	; bank 1: top of variables and strings ($39, $0a07).
+			; 11/29/2026: was $9000, with the swapped-out modules above it;
+			; they wait in bank 1's hidden top now (park_offset, hiswap.asm)
 ;
 ; module line #s/sizes:
 ;
