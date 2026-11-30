@@ -22,6 +22,7 @@ They're petcat source (BASIC 7.0), not C64List: `chr$(92)` for `£`, no
 | `status-right.bas` | `&,69` on the 80-column status area's right half, with the mask off and on |
 | `lightbar.bas` | the lightbar's labels and default checkmarks, loaded as `im` loads them; the f-keys move the highlight |
 | `online.bas` | `i/lo-online`'s time connected (copies of its lines): `lt$` and `ls` as at connect, the TOD clock set to now, for a call at 1 PM, one over midnight, one over noon and one of 2 seconds; each line shows what it got and what it should, `*` if they differ. Writing hour 12 to the TOD clock flips its PM bit (the CIA does), so 12 AM is written as $92. Then "done" |
+| `arrays27.bas` | `&,27`/`&,28` levels: `&,27,3`, `dim tt$(10)`, `&,27,4`, `dim tt$(10)` again is `?redim'd array` (BASIC 7's `trap`), and after `&,28,4` `tt$(1)` is what level 4 wrote: one array, not two; `&,28,3` drops it; a variable made after `&,27` is dropped; nested levels; levels 4-6 change `daysofm` (`$13e0`), 0-3 and 7 don't. Prints "all as modelled". See PROGRAMMING.md |
 | `gosub.bas` | `&,66,1` (a GOSUB from the ML) 50 times: the frame on BASIC 7's stack, the CPU stack left clean; then one to a missing line, caught by BASIC 7's `trap` and `resume next` |
 | `struct.bas` | `&,60,3` then `&,60,2`: an array saved as a struct and loaded back (bank 1, the right length) |
 | `usr.bas` | `usr(0)` (the wedge's stack-pointer function, through the 128's USR vector) and a BANK statement |
