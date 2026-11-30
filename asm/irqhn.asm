@@ -987,6 +987,16 @@ settim1:
 settim2:
 	txa
 	jsr settim3
+; 11/30/2026: the CIA flips the PM bit when hour 12 is written, which the
+; 12/92 swap above counts on; but (VICE, as the 6526's comparator) only
+; when the byte written differs from the register's: writing $12 over a
+; $12 already there (the Lt. Kernal's boot sets the clock first) left
+; 12 PM as 12 AM, and $92 over $92 12 AM as 12 PM. Write another hour
+; first, so the hour always changes (a real 6526 flips on any write of 12)
+	pha
+	lda #1
+	sta hrs
+	pla
 	sta hrs
 	tya
 	jsr settim3
