@@ -188,34 +188,43 @@ top (`rcr_shared`, `$d506` = `$0f`): whichever bank is selected,
 `$0000`-`$3fff` and `$c000`-`$ffff` are bank 0's RAM. That keeps the
 screens, Image's tables, its low ML and its resident ML at `$c000` in
 sight while BASIC's variables, in bank 1, are switched in (`cfg_ml`).
-BASIC gets what's left in the middle of each bank:
+BASIC gets the middle 32K of each bank, and the ML modules wait in bank 1's
+own top, which the common RAM hides:
 
-![Banks 0 and 1: the common RAM, the program, the variables and strings, the parked ML modules, and the 32K of bank 1 the common RAM hides](docs/images/memory-map.svg)
+![Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top](docs/images/memory-map.svg)
 
 | Bank | Addresses | Size | What's there | Set by |
 |---|---|---|---|---|
-| 0 (common) | `$0000`-`$3fff` | 16K | zero page, stack, screens, Image's tables and low ML (`$1900`-`$3fff`) | |
+| 0 (common) | `$0000`-`$3fff` | 16K | zero page, stack, screens, Image's tables and low ML (`$1900`-`$3fff`, with `hiswap` in glue's area) | |
 | 0 | `$4001`-`$bfff` | 32K | the program: `im` and the module loaded (`txttab` to `txtend`), then free up to `maxmem0` | intro: `prgstart`, `textop` |
 | 0 (common) | `$c000`-`$feff` | 16K | the resident ML (`ml.res1`, `ml.res2`; `$d000`-`$dfff`, under the I/O chips, `ml.io`) | |
 | 1 | `$0000`-`$3fff` | 16K | hidden: the common bottom is seen here | |
-| 1 | `$4000`-`$8fff` | 20K | variables (`vartab`), arrays (`arytab` to `strend`), free, strings (`fretop` to `memsiz`) | intro: `varstart`, `vartop` |
-| 1 | `$9000`-`$bfff` | 12K | the ML modules waiting swapped out (`ml.mod`: editor, gc, ecs, struct, swap1-3) | |
-| 1 | `$c000`-`$ffff` | 16K | hidden: the common top is seen here | |
+| 1 | `$4000`-`$bfff` | 32K | variables (`vartab`), arrays (`arytab` to `strend`), free, strings (`fretop` to `memsiz`) | intro: `varstart`, `vartop` |
+| 1 (hidden) | `$c000`-`$efff` | 12K | the ML modules waiting swapped out (`ml.mod`: editor, gc, ecs, struct, swap1-3) | boot (`ml.mod`'s load address) |
+| 1 (hidden) | `$f000`-`$ffff` | 4K | unused (`$ff00`-`$ff04`: the MMU's registers, in every bank) | |
+
+**The modules in the hidden top** (11/30/2026; before, they took bank 1's
+`$9000`-`$bfff` and BASIC's variables had 20K). Each keeps the address
+that names it, `*_swap_address` (`$9000`-`$bfff`), for the `&` table and
+`caller`, and waits `park_offset` (`$3000`) above it. To swap one in at
+`$1c00`, `calls.asm`'s `callswap` adds `park_offset` and calls `hiswap`
+(`asm/hiswap.asm`, in the bottom common RAM), which turns the shared top
+off (`$d506` bit 3) and selects bank 1 with RAM, not I/O, at `$d000`
+(`cfg_io`) around the copy, with interrupts and RS-232 off, and bank 1's
+NMI and IRQ vectors pointed at an `rti`. The editor is swapped in like the
+others, through `&,74`-`&,77` (`swap1`'s `useeditr`). Boot loads `ml.mod`
+there with the KERNAL, the shared top turned off first (`boot.asm`).
 
 **The readouts.** The status line's `P=` is bank 0's free room,
 `maxmem0` - `txtend` (`$1212` - `$1210`), and `V=` bank 1's, `fretop` -
 `strend`: between the arrays and the strings, before a garbage collection
 (strings nothing uses any more still count as strings). `i.MM` shows
 each bank's parts, which add up to its whole room: 32,767 bytes in bank 0
-(`$c000` - `$4001`) and 20,480 in bank 1 (`$9000` - `$4000`). A reading
-at `i.main` (11/28/2026): program 8,494 and free 24,273; variables 1,729,
-arrays 1,330, free 9,734 and strings 7,687.
-
-They look small next to 128K because 32K of bank 1, its own bottom and
-top 16K, can't be reached while the common RAM covers them, and 12K of it
-holds the parked modules. Image's module loader (`wedge.asm`) keeps
-`txtend` right: after each load it sets `$1210` to the end the KERNAL
-gives and relinks the program.
+(`$c000` - `$4001`) and 32,768 in bank 1 (`$c000` - `$4000`). A reading
+at `i.main` (11/30/2026): program 8,494 and free 24,273; variables 1,715,
+arrays 1,330, free 27,452 and strings 2,271. Image's module loader
+(`wedge.asm`) keeps `txtend` right: after each load it sets `$1210` to the
+end the KERNAL gives and relinks the program.
 
 ## Reading the variables: `bank`
 

@@ -17,9 +17,10 @@ INK, GREY, LINE = '#1a1a1a', '#555555', '#444444'
 C_COMMON, C_PROG, C_VARS, C_ARR, C_STR, C_MOD, C_FREE, C_HIDDEN = (
     '#c9d6e3', '#8fb3d9', '#f2b36b', '#e8c07a', '#c9a6e3', '#a8d5a2', '#ffffff', '#e6e6e6')
 
-# a live reading (the LtK test BBS at i.main, 11/28/2026)
+# a live reading (the LtK test BBS at i.main, 11/30/2026, with bank1-hidden-top:
+# vartop $c000, the modules in bank 1's hidden top)
 txttab, txtend, maxmem0 = 0x4001, 0x612f, 0xc000
-vartab, arytab, strend, fretop, memsiz = 0x4000, 0x46c1, 0x4bf3, 0x71f9, 0x9000
+vartab, arytab, strend, fretop, memsiz = 0x4000, 0x46b3, 0x4be5, 0xb721, 0xc000
 
 s = []
 def x(a): return X0 + a * K
@@ -92,26 +93,28 @@ seg(0x0000, 0x4000, y1, BH, C_HIDDEN, 'hidden', size=10.5, fg=GREY, dash=True, l
 seg(vartab, arytab, y1, BH, C_VARS)
 seg(arytab, strend, y1, BH, C_ARR)
 seg(strend, fretop, y1, BH, C_FREE, 'free: V=', fg=GREY)
-seg(fretop, memsiz, y1, BH, C_STR, 'strings')
-seg(0x9000, 0xc000, y1, BH, C_MOD, 'parked ML modules', size=10.5, line2='editor, gc, ecs, swap1-3')
-seg(0xc000, 0x10000, y1, BH, C_HIDDEN, 'hidden', size=10.5, fg=GREY, dash=True, line2="bank 0's common RAM")
+seg(fretop, memsiz, y1, BH, C_STR)	# (too narrow to label: the legend has it)
+# 11/30/2026: the modules wait in bank 1's own top, which the common RAM
+# hides from BASIC; hiswap (asm/hiswap.asm) swaps them in at $1c00
+seg(0xc000, 0xf000, y1, BH, C_MOD, 'parked modules', size=10.5, dash=True, line2='swapped in: hiswap')
+seg(0xf000, 0x10000, y1, BH, C_HIDDEN, 'unused', size=10, fg=GREY, dash=True)
 pointer(vartab, y1, 'vartab', 1, up=True, anchor='end', dx=-14)
 pointer(arytab, y1, 'arytab', 2, up=True)
 pointer(strend, y1, 'strend', 1, up=True, anchor='start', dx=14)
-pointer(fretop, y1, 'fretop', 0, up=True)
-pointer(memsiz, y1, 'memsiz', 0, up=True)
+pointer(fretop, y1, 'fretop', 1, up=True, anchor='end', dx=-14)
+pointer(memsiz, y1, 'memsiz', 1, up=True, anchor='start', dx=14)
 
 # the common areas: bank 0's RAM, whichever bank is selected
 
 # address axes
 axis(y0 + BH + 2, (0x0000, 0x4000, 0xc000, 0x10000))
-axis(y1 + BH + 2, (0x0000, 0x4000, 0x9000, 0xc000, 0x10000))
+axis(y1 + BH + 2, (0x0000, 0x4000, 0xc000, 0xf000, 0x10000))
 
 # notes
 ny = y1 + BH + 46
-text(20, ny, 'rcr_shared ($d506 = $0f): 16K of common RAM at the bottom and the top. The BASIC program gets bank 0\'s',
+text(20, ny, 'rcr_shared ($d506 = $0f): 16K of common RAM at the bottom and the top. BASIC gets bank 0\'s $4000-$bfff',
      size=10.5, fill=GREY)
-text(20, ny + 15, "$4000-$bfff (32K); variables, arrays and strings bank 1's $4000-$8fff (20K). Sizes: a live reading at i.main.",
+text(20, ny + 15, "(32K) for the program and bank 1's $4000-$bfff (32K) for its variables; the modules wait in bank 1's hidden top.",
      size=10.5, fill=GREY)
 s.append('</svg>')
 open(out, 'w').write('\n'.join(s) + '\n')

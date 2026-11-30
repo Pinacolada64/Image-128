@@ -35,30 +35,30 @@
 <rect x="70.0" y="190" width="165.0" height="40" fill="#e6e6e6" stroke="#444444" stroke-width="1" stroke-dasharray="3,2"/>
 <text x="152.5" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#555555">hidden</text>
 <text x="152.5" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="10.0" text-anchor="middle" fill="#555555">bank 0's common RAM</text>
-<rect x="235.0" y="190" width="17.4" height="40" fill="#f2b36b" stroke="#444444" stroke-width="1"/>
-<rect x="252.4" y="190" width="13.4" height="40" fill="#e8c07a" stroke="#444444" stroke-width="1"/>
-<rect x="265.8" y="190" width="98.0" height="40" fill="#ffffff" stroke="#444444" stroke-width="1"/>
-<text x="314.8" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#555555">free: V=</text>
-<rect x="363.8" y="190" width="77.4" height="40" fill="#c9a6e3" stroke="#444444" stroke-width="1"/>
-<text x="402.5" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a">strings</text>
-<rect x="441.2" y="190" width="123.8" height="40" fill="#a8d5a2" stroke="#444444" stroke-width="1"/>
-<text x="503.1" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1a1a1a">parked ML modules</text>
-<text x="503.1" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="10.0" text-anchor="middle" fill="#555555">editor, gc, ecs, swap1-3</text>
-<rect x="565.0" y="190" width="165.0" height="40" fill="#e6e6e6" stroke="#444444" stroke-width="1" stroke-dasharray="3,2"/>
-<text x="647.5" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#555555">hidden</text>
-<text x="647.5" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="10.0" text-anchor="middle" fill="#555555">bank 0's common RAM</text>
+<rect x="235.0" y="190" width="17.3" height="40" fill="#f2b36b" stroke="#444444" stroke-width="1"/>
+<rect x="252.3" y="190" width="13.4" height="40" fill="#e8c07a" stroke="#444444" stroke-width="1"/>
+<rect x="265.7" y="190" width="276.5" height="40" fill="#ffffff" stroke="#444444" stroke-width="1"/>
+<text x="403.9" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#555555">free: V=</text>
+<rect x="542.1" y="190" width="22.9" height="40" fill="#c9a6e3" stroke="#444444" stroke-width="1"/>
+<rect x="565.0" y="190" width="123.8" height="40" fill="#a8d5a2" stroke="#444444" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="626.9" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="middle" fill="#1a1a1a">parked modules</text>
+<text x="626.9" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="10.0" text-anchor="middle" fill="#555555">swapped in: hiswap</text>
+<rect x="688.8" y="190" width="41.2" height="40" fill="#e6e6e6" stroke="#444444" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="709.4" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#555555">unused</text>
 <line x1="235.0" y1="190.0" x2="235.0" y2="173.0" stroke="#2a6f2a" stroke-width="1.5"/>
 <line x1="235.0" y1="173.0" x2="221.0" y2="173.0" stroke="#2a6f2a" stroke-width="1"/>
 <text x="218.0" y="170.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="end" fill="#2a6f2a" font-weight="bold">vartab</text>
-<line x1="252.4" y1="190.0" x2="252.4" y2="161.0" stroke="#2a6f2a" stroke-width="1.5"/>
-<text x="252.4" y="158.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#2a6f2a" font-weight="bold">arytab</text>
-<line x1="265.8" y1="190.0" x2="265.8" y2="173.0" stroke="#2a6f2a" stroke-width="1.5"/>
-<line x1="265.8" y1="173.0" x2="279.8" y2="173.0" stroke="#2a6f2a" stroke-width="1"/>
-<text x="282.8" y="170.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="start" fill="#2a6f2a" font-weight="bold">strend</text>
-<line x1="363.8" y1="190.0" x2="363.8" y2="185.0" stroke="#2a6f2a" stroke-width="1.5"/>
-<text x="363.8" y="182.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#2a6f2a" font-weight="bold">fretop</text>
-<line x1="441.2" y1="190.0" x2="441.2" y2="185.0" stroke="#2a6f2a" stroke-width="1.5"/>
-<text x="441.2" y="182.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#2a6f2a" font-weight="bold">memsiz</text>
+<line x1="252.3" y1="190.0" x2="252.3" y2="161.0" stroke="#2a6f2a" stroke-width="1.5"/>
+<text x="252.3" y="158.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#2a6f2a" font-weight="bold">arytab</text>
+<line x1="265.7" y1="190.0" x2="265.7" y2="173.0" stroke="#2a6f2a" stroke-width="1.5"/>
+<line x1="265.7" y1="173.0" x2="279.7" y2="173.0" stroke="#2a6f2a" stroke-width="1"/>
+<text x="282.7" y="170.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="start" fill="#2a6f2a" font-weight="bold">strend</text>
+<line x1="542.1" y1="190.0" x2="542.1" y2="173.0" stroke="#2a6f2a" stroke-width="1.5"/>
+<line x1="542.1" y1="173.0" x2="528.1" y2="173.0" stroke="#2a6f2a" stroke-width="1"/>
+<text x="525.1" y="170.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="end" fill="#2a6f2a" font-weight="bold">fretop</text>
+<line x1="565.0" y1="190.0" x2="565.0" y2="173.0" stroke="#2a6f2a" stroke-width="1.5"/>
+<line x1="565.0" y1="173.0" x2="579.0" y2="173.0" stroke="#2a6f2a" stroke-width="1"/>
+<text x="582.0" y="170.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="start" fill="#2a6f2a" font-weight="bold">memsiz</text>
 <line x1="70.0" y1="112.0" x2="70.0" y2="117.0" stroke="#444444" stroke-width="1"/>
 <text x="70.0" y="128.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$0000</text>
 <line x1="235.0" y1="112.0" x2="235.0" y2="117.0" stroke="#444444" stroke-width="1"/>
@@ -71,12 +71,12 @@
 <text x="70.0" y="248.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$0000</text>
 <line x1="235.0" y1="232.0" x2="235.0" y2="237.0" stroke="#444444" stroke-width="1"/>
 <text x="235.0" y="248.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$4000</text>
-<line x1="441.2" y1="232.0" x2="441.2" y2="237.0" stroke="#444444" stroke-width="1"/>
-<text x="441.2" y="248.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$9000</text>
 <line x1="565.0" y1="232.0" x2="565.0" y2="237.0" stroke="#444444" stroke-width="1"/>
 <text x="565.0" y="248.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$c000</text>
+<line x1="688.8" y1="232.0" x2="688.8" y2="237.0" stroke="#444444" stroke-width="1"/>
+<text x="688.8" y="248.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$f000</text>
 <line x1="730.0" y1="232.0" x2="730.0" y2="237.0" stroke="#444444" stroke-width="1"/>
 <text x="730.0" y="248.0" font-family="Courier New, Courier, monospace" font-size="10" text-anchor="middle" fill="#555555">$ffff</text>
-<text x="20.0" y="276.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#555555">rcr_shared ($d506 = $0f): 16K of common RAM at the bottom and the top. The BASIC program gets bank 0's</text>
-<text x="20.0" y="291.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#555555">$4000-$bfff (32K); variables, arrays and strings bank 1's $4000-$8fff (20K). Sizes: a live reading at i.main.</text>
+<text x="20.0" y="276.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#555555">rcr_shared ($d506 = $0f): 16K of common RAM at the bottom and the top. BASIC gets bank 0's $4000-$bfff</text>
+<text x="20.0" y="291.0" font-family="Helvetica, Arial, sans-serif" font-size="10.5" text-anchor="start" fill="#555555">(32K) for the program and bank 1's $4000-$bfff (32K) for its variables; the modules wait in bank 1's hidden top.</text>
 </svg>
