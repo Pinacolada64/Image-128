@@ -687,9 +687,9 @@
 ; $1a00-$1bff: $1ff / 511 bytes. room for IRQ/& jump tables?
 
 ; Image '&' jump table:
-	jmptbl	= $1a00	; 74 * 2 = 148 bytes => 6804 / $1A94 (&,73: 11/27/2026)
+	jmptbl	= $1a00	; 78 * 2 = 156 bytes => 6812 / $1A9C (&,74-77: 11/29/2026)
 
-; 365 bytes free
+; 357 bytes free
 
 ; $1bff: end of Application Program Area
 
@@ -990,7 +990,16 @@
 	; useeditr, which calls it, runs at protostart itself, so swapping the
 	; editor there put it over the code that was calling it (c64: $1800,
 	; apart from protostart, $c000). swap1's editswap no longer swaps
-	editor_exec_address	= editor_load_address
+	; 11/29/2026: and now at protostart again, swapped in through caller
+	; like the others (&,74-77, swap1's useeditr), which swaps swap1 out
+	; first and back after: its own swap no longer puts the editor over
+	; the code calling it. Its bank 1 slot is hidden now (park_offset)
+	editor_exec_address	= protostart
+	; 11/29/2026: the modules wait park_offset above their *_load_address
+	; (= *_swap_address, which still name them for the & table and caller),
+	; in bank 1's own $c000-$efff, hidden by the shared top: hiswap.asm.
+	; split-ml.py writes ml.mod's load address that much higher
+	park_offset		= $3000
 
 ; address of modules when they are "swapped out," waiting to be used:
 ; where they load (bank 1, seen at these addresses in cfg_ml)
@@ -1076,8 +1085,9 @@
 	textop	= $c000	; top of BASIC text in bank 0 ($1212), below the ML
 	varstart= $4000	; bank 1: BASIC's variables start (vartab); BASIC sets
 			; $0400 at power-up, which rcr_shared would put in bank 0
-	vartop	= $9000	; bank 1: top of variables and strings ($39, $0a07);
-			; the swapped-out modules are above it
+	vartop	= $c000	; bank 1: top of variables and strings ($39, $0a07).
+			; 11/29/2026: was $9000, with the swapped-out modules above it;
+			; they wait in bank 1's hidden top now (park_offset, hiswap.asm)
 ;
 ; module line #s/sizes:
 ;
