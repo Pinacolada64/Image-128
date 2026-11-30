@@ -33,7 +33,7 @@ DOCS := PORTING_NOTES.md PROGRAMMING.md DEBUG_TECHNIQUES.md DATA_FILES.md \
 	BASIC_VARIABLES.md SYSOP_COMMANDS.md STATUS_LINE.md editor.md \
 	VISUAL_EDITOR.md INSTALLING.md NEW_IN_128.md KNOWN_ISSUES.md PRINT_USING.md \
 	modules/TODO.md \
-	docs/loop-report.md
+	docs/loop-report.md IMAGE_3_1.md
 OUT := build/docs
 # PULL_REQUESTS.md: the catalog of PRs and feature branches
 DOCS += PULL_REQUESTS.md
