@@ -803,7 +803,12 @@ x=peek(56331):m=peek(56330):s=peek(56329):a=peek(56328)
 
 **Writing hour 12 flips the PM bit** (the CIA does; VICE too): to set 12
 AM, write `$92`, which becomes `$12`; for noon, `$12`. `tests/standin/online.bas`
-sets the clock this way.
+sets the clock this way. But only when the byte written differs from the
+register's (VICE's `ciacore.c`: "on the rising edge of the comparator"):
+`$12` written over a `$12` already there stays 12 AM. Write another hour
+first, as `settim` (`&,62`) does since 11/30/2026: a noon boot of the Lt.
+Kernal BBS, whose own boot sets the clock first, showed 12:52 AM before.
+`tests/standin/settim.bas` sets hour 12 twice in a row, both ways.
 
 ## Time zones and daylight saving time
 

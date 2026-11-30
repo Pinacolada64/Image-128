@@ -10,6 +10,14 @@ the same left half (columns 0-39, copied from the VIC by `vdcstat`) and a
 right half of its own (columns 40-79), drawn by the ML (`asm/status.asm`)
 and, for the system box, by `sub.display`.
 
+The left half stays on the VIC screen in 80 columns too: the IRQ writes
+its indicators, the clock and the lightbar there, and the VDC can't be
+written from an interrupt. `vdcstat` copies a row that changed, every 8
+jiffies. Text `&,69` puts on one of these rows (16-24, columns 0-39) is
+copied at once since 11/30/2026 (`dispstr` calls `vdcsrow` for its row:
+24, and 16-23 with the mask on), not up to 8 jiffies later; on console
+rows and the right half `&,69` draws straight on the VDC.
+
 ## 40 columns
 
 ```
@@ -115,6 +123,14 @@ that is on shows. In 80 columns each has a three-letter label at column
 
 The user port driver shows none of `Ovr`, `Flo` and `Int`, and `Dsk` is the
 SwiftLink's only.
+
+In 80 columns `draw_status_line` only marks an indicator; `stat_vdc`, from
+`vdcstat` on the main line, draws the label later. One turned on and off
+between two of its passes doesn't show: `Swp` never did, until
+11/30/2026, when the swapper (`asm/hiswap.asm`) started calling
+`stat_vdc` itself after turning it on. It shows while a module is swapped
+in from bank 1's hidden top, and costs no measurable time
+(`tests/standin/swaptime.bas`).
 
 ### Pausing output (`Pau`)
 
