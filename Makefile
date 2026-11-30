@@ -23,6 +23,8 @@
 # - tools/pdf-preamble.tex: Latin Modern with a Symbola fallback, for the
 #   characters it lacks (arrows, check marks, box drawing), and light
 #   striping on table rows.
+# - tools/sidebar.lua: a blockquote starting with **Sidebar:** as a shaded box
+#   (tcolorbox) in the PDFs; GitHub shows it as a blockquote.
 # - tools/autowidth.lua: each table's columns as wide as their contents need
 #   (pandoc would otherwise share a wide table out by the dashes in its
 #   |---|---| line, and break long names and hex mid-word).
@@ -37,6 +39,7 @@ OUT := build/docs
 DOCS += PULL_REQUESTS.md
 PREAMBLE := tools/pdf-preamble.tex
 FILTER := tools/autowidth.lua
+SIDEBAR := tools/sidebar.lua
 # docs/images/*.svg: made into vector PDFs in build/docs/images/ with
 # tools/svg2pdf.rb (the prawn-svg gem), which tools/svg-to-pdf.lua puts in
 # place of the SVGs (lualatex can't read SVG)
@@ -45,7 +48,7 @@ SVGFILTER := tools/svg-to-pdf.lua
 PANDOC := pandoc
 PANDOC_FLAGS := -f markdown-tex_math_dollars -t pdf --pdf-engine=lualatex \
 	-V geometry:margin=1in -V colorlinks=true --toc -H $(PREAMBLE) \
-	--lua-filter=$(FILTER) --lua-filter=$(SVGFILTER)
+	--lua-filter=$(FILTER) --lua-filter=tools/sidebar.lua --lua-filter=$(SVGFILTER)
 
 # docs/x.md goes to build/docs/x.pdf, not build/docs/docs/x.pdf
 PDFS := $(patsubst %.md,$(OUT)/%.pdf,$(patsubst docs/%,%,$(DOCS)))
@@ -65,7 +68,7 @@ MANUAL_FLAGS := -V documentclass=report --top-level-division=chapter \
 
 manual: $(MANUAL)
 
-$(MANUAL): $(MANUAL_DOCS) $(PREAMBLE) $(FILTER) $(SVGFILTER) $(FIGS)
+$(MANUAL): $(MANUAL_DOCS) $(PREAMBLE) $(FILTER) $(SIDEBAR) $(SVGFILTER) $(FIGS)
 	@mkdir -p $(dir $@)
 	@echo "Rendering the manual -> $@"
 	$(PANDOC) $(MANUAL_DOCS) $(PANDOC_FLAGS) $(MANUAL_FLAGS) -o $@
@@ -78,12 +81,12 @@ $(OUT)/images/%.pdf: docs/images/%.svg tools/svg2pdf.rb
 	@mkdir -p $(dir $@)
 	ruby tools/svg2pdf.rb $< $@
 
-$(OUT)/%.pdf: %.md $(PREAMBLE) $(FILTER)
+$(OUT)/%.pdf: %.md $(PREAMBLE) $(FILTER) $(SIDEBAR)
 	@mkdir -p $(dir $@)
 	@echo "Rendering $< -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
-$(OUT)/%.pdf: docs/%.md $(PREAMBLE) $(FILTER)
+$(OUT)/%.pdf: docs/%.md $(PREAMBLE) $(FILTER) $(SIDEBAR)
 	@mkdir -p $(dir $@)
 	@echo "Rendering $< -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
