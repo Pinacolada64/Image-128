@@ -181,6 +181,42 @@ true, and on to the next statement when it's false.) A `BEGIN` whose
 `BEND` is on a later line isn't affected: there, the next line after
 `BEND` is where it should go on anyway.
 
+## Memory: banks 0 and 1
+
+Image runs the 128's MMU with 16K of common RAM at the bottom *and* the
+top (`rcr_shared`, `$d506` = `$0f`): whichever bank is selected,
+`$0000`-`$3fff` and `$c000`-`$ffff` are bank 0's RAM. That keeps the
+screens, Image's tables, its low ML and its resident ML at `$c000` in
+sight while BASIC's variables, in bank 1, are switched in (`cfg_ml`).
+BASIC gets what's left in the middle of each bank:
+
+![Banks 0 and 1: the common RAM, the program, the variables and strings, the parked ML modules, and the 32K of bank 1 the common RAM hides](docs/images/memory-map.svg)
+
+| Bank | Addresses | Size | What's there | Set by |
+|---|---|---|---|---|
+| 0 (common) | `$0000`-`$3fff` | 16K | zero page, stack, screens, Image's tables and low ML (`$1900`-`$3fff`) | |
+| 0 | `$4001`-`$bfff` | 32K | the program: `im` and the module loaded (`txttab` to `txtend`), then free up to `maxmem0` | intro: `prgstart`, `textop` |
+| 0 (common) | `$c000`-`$feff` | 16K | the resident ML (`ml.res1`, `ml.res2`; `$d000`-`$dfff`, under the I/O chips, `ml.io`) | |
+| 1 | `$0000`-`$3fff` | 16K | hidden: the common bottom is seen here | |
+| 1 | `$4000`-`$8fff` | 20K | variables (`vartab`), arrays (`arytab` to `strend`), free, strings (`fretop` to `memsiz`) | intro: `varstart`, `vartop` |
+| 1 | `$9000`-`$bfff` | 12K | the ML modules waiting swapped out (`ml.mod`: editor, gc, ecs, struct, swap1-3) | |
+| 1 | `$c000`-`$ffff` | 16K | hidden: the common top is seen here | |
+
+**The readouts.** The status line's `P=` is bank 0's free room,
+`maxmem0` - `txtend` (`$1212` - `$1210`), and `V=` bank 1's, `fretop` -
+`strend`: between the arrays and the strings, before a garbage collection
+(strings nothing uses any more still count as strings). `i.MM` shows
+each bank's parts, which add up to its whole room: 32,767 bytes in bank 0
+(`$c000` - `$4001`) and 20,480 in bank 1 (`$9000` - `$4000`). A reading
+at `i.main` (11/28/2026): program 8,494 and free 24,273; variables 1,729,
+arrays 1,330, free 9,734 and strings 7,687.
+
+They look small next to 128K because 32K of bank 1, its own bottom and
+top 16K, can't be reached while the common RAM covers them, and 12K of it
+holds the parked modules. Image's module loader (`wedge.asm`) keeps
+`txtend` right: after each load it sets `$1210` to the end the KERNAL
+gives and relinks the program.
+
 ## Reading the variables: `bank`
 
 BASIC 7.0 keeps its variables, arrays and strings in bank 1; here they
@@ -290,6 +326,52 @@ value in bank 1: bit 7 set in both, an integer (through GIVAYF); in the
 second only, a string (left alone); in neither, floating point (unpacked
 in FAC1, `$63`, its sign to `facsgn`, `$68`). `tests/standin/btmvar.bas`
 tries integers, floating point and a string.
+
+## Saving and restoring the variable pointers: `&,27` and `&,28`
+
+`&,27[,level]` saves where BASIC's arrays start and end as a numbered
+level (0-7; left out, 0; only `level AND 7` counts). `&,28[,level]` puts
+them back, which drops every simple variable and array made since: a
+module DIMs its arrays after an `&,27` and gets their memory back with the
+`&,28`. Same routine as Image 3.0's (`asm/wedge.asm` `arraysv0`, and
+`asm/arrays.asm` for `&,28`), and the same addresses.
+
+A level is two numbers, not a copy of the arrays: `a`, `arytab` -
+`vartab`, and `s`, `strend` - `vartab`, 4 bytes at `$13d0` + 4 × level
+(bank 0). Offsets, not addresses, so a level still fits when a module of
+another length loads and the variables move.
+
+![BASIC's pointers, the offsets a and s, and the 8 levels from $13d0](docs/images/amp27-save-table.svg)
+
+`&,28` sets `strend` = `vartab` + `s` and `arytab` = `vartab` + `a`, then
+moves the saved arrays down to the new `arytab`, over the simple variables
+made since (each one moved the arrays up 7 bytes). On the 128 it also
+marks the dropped variables' and dropped string arrays' strings as
+garbage and re-links the moved string arrays' strings (BASIC 7's
+back-links; `arrmark`, `arrmarka`, `arrlink`): see `tests/standin/arrayrs.bas`.
+
+- **Levels 4-6 write over `daysofm`** (`$13e0`-`$13eb`, the days in each
+  month, used by the time zone date change): only `$13d0`-`$13df` is set
+  aside (`arryptrs`, 16 bytes, levels 0-3). Level 7 lands on `emptym2`,
+  4 spare bytes. Image uses 0 (`im` 304), 1 (boot; the main prompt and the
+  error trap restore it), 2 (`i/MM.load`), 3 (idle screen, `i/IM.modem`)
+  and 7 (`sub.menus`): use 2 and 3 in modules.
+- Make every simple variable you still need after the `&,28` before the
+  `&,27`: one first used in between is dropped (using it again makes a
+  new one, 0 or `""`).
+- A level hides nothing: BASIC finds an array anywhere from `arytab` to
+  `strend`. So `&,27,3:dim tt$(10):&,27,4:dim tt$(10)` does **not** give
+  two `tt$()` arrays: the second DIM is `?redim'd array`, and after
+  `&,28,4` both levels see the one `tt$()` (and in `im`, `tt$()` is
+  already DIMmed: any `dim tt$()` is that error).
+- Levels nest: `&,27,3`, DIMs, `&,27,4`, DIMs, `&,28,4` drops the second
+  set, `&,28,3` the first.
+
+![&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step](docs/images/amp27-levels-example.svg)
+
+`tests/standin/arrays27.bas` runs those steps and checks each, and which
+levels change `daysofm` (Image 3.0's `i.test arrays` does the same as a
+module). The diagrams come from Image 3.0's `tools/amp27-diagrams.py`.
 
 ## GOSUB and GOTO from the ML: `&,66`
 

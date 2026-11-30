@@ -37,14 +37,19 @@ OUT := build/docs
 DOCS += PULL_REQUESTS.md
 PREAMBLE := tools/pdf-preamble.tex
 FILTER := tools/autowidth.lua
+# docs/images/*.svg: made into vector PDFs in build/docs/images/ with
+# tools/svg2pdf.rb (the prawn-svg gem), which tools/svg-to-pdf.lua puts in
+# place of the SVGs (lualatex can't read SVG)
+SVGFILTER := tools/svg-to-pdf.lua
 
 PANDOC := pandoc
 PANDOC_FLAGS := -f markdown-tex_math_dollars -t pdf --pdf-engine=lualatex \
 	-V geometry:margin=1in -V colorlinks=true --toc -H $(PREAMBLE) \
-	--lua-filter=$(FILTER)
+	--lua-filter=$(FILTER) --lua-filter=$(SVGFILTER)
 
 # docs/x.md goes to build/docs/x.pdf, not build/docs/docs/x.pdf
 PDFS := $(patsubst %.md,$(OUT)/%.pdf,$(patsubst docs/%,%,$(DOCS)))
+FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/*.svg))
 
 # 11/23/2026: the book. Each doc has one "# " heading, its chapter: what's
 # new first, then setting up, the sysop's docs, the programmer's, and the
@@ -60,12 +65,18 @@ MANUAL_FLAGS := -V documentclass=report --top-level-division=chapter \
 
 manual: $(MANUAL)
 
-$(MANUAL): $(MANUAL_DOCS) $(PREAMBLE) $(FILTER)
+$(MANUAL): $(MANUAL_DOCS) $(PREAMBLE) $(FILTER) $(SVGFILTER) $(FIGS)
 	@mkdir -p $(dir $@)
 	@echo "Rendering the manual -> $@"
 	$(PANDOC) $(MANUAL_DOCS) $(PANDOC_FLAGS) $(MANUAL_FLAGS) -o $@
 
 docs: $(PDFS)
+
+$(PDFS): $(FIGS) $(SVGFILTER)
+
+$(OUT)/images/%.pdf: docs/images/%.svg tools/svg2pdf.rb
+	@mkdir -p $(dir $@)
+	ruby tools/svg2pdf.rb $< $@
 
 $(OUT)/%.pdf: %.md $(PREAMBLE) $(FILTER)
 	@mkdir -p $(dir $@)
@@ -78,4 +89,4 @@ $(OUT)/%.pdf: docs/%.md $(PREAMBLE) $(FILTER)
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
 clean-docs:
-	rm -f $(PDFS) $(MANUAL)
+	rm -f $(PDFS) $(MANUAL) $(FIGS)
