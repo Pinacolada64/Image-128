@@ -181,6 +181,42 @@ true, and on to the next statement when it's false.) A `BEGIN` whose
 `BEND` is on a later line isn't affected: there, the next line after
 `BEND` is where it should go on anyway.
 
+## Memory: banks 0 and 1
+
+Image runs the 128's MMU with 16K of common RAM at the bottom *and* the
+top (`rcr_shared`, `$d506` = `$0f`): whichever bank is selected,
+`$0000`-`$3fff` and `$c000`-`$ffff` are bank 0's RAM. That keeps the
+screens, Image's tables, its low ML and its resident ML at `$c000` in
+sight while BASIC's variables, in bank 1, are switched in (`cfg_ml`).
+BASIC gets what's left in the middle of each bank:
+
+![Banks 0 and 1: the common RAM, the program, the variables and strings, the parked ML modules, and the 32K of bank 1 the common RAM hides](docs/images/memory-map.svg)
+
+| Bank | Addresses | Size | What's there | Set by |
+|---|---|---|---|---|
+| 0 (common) | `$0000`-`$3fff` | 16K | zero page, stack, screens, Image's tables and low ML (`$1900`-`$3fff`) | |
+| 0 | `$4001`-`$bfff` | 32K | the program: `im` and the module loaded (`txttab` to `txtend`), then free up to `maxmem0` | intro: `prgstart`, `textop` |
+| 0 (common) | `$c000`-`$feff` | 16K | the resident ML (`ml.res1`, `ml.res2`; `$d000`-`$dfff`, under the I/O chips, `ml.io`) | |
+| 1 | `$0000`-`$3fff` | 16K | hidden: the common bottom is seen here | |
+| 1 | `$4000`-`$8fff` | 20K | variables (`vartab`), arrays (`arytab` to `strend`), free, strings (`fretop` to `memsiz`) | intro: `varstart`, `vartop` |
+| 1 | `$9000`-`$bfff` | 12K | the ML modules waiting swapped out (`ml.mod`: editor, gc, ecs, struct, swap1-3) | |
+| 1 | `$c000`-`$ffff` | 16K | hidden: the common top is seen here | |
+
+**The readouts.** The status line's `P=` is bank 0's free room,
+`maxmem0` - `txtend` (`$1212` - `$1210`), and `V=` bank 1's, `fretop` -
+`strend`: between the arrays and the strings, before a garbage collection
+(strings nothing uses any more still count as strings). `i.MM` shows
+each bank's parts, which add up to its whole room: 32,767 bytes in bank 0
+(`$c000` - `$4001`) and 20,480 in bank 1 (`$9000` - `$4000`). A reading
+at `i.main` (11/28/2026): program 8,494 and free 24,273; variables 1,729,
+arrays 1,330, free 9,734 and strings 7,687.
+
+They look small next to 128K because 32K of bank 1, its own bottom and
+top 16K, can't be reached while the common RAM covers them, and 12K of it
+holds the parked modules. Image's module loader (`wedge.asm`) keeps
+`txtend` right: after each load it sets `$1210` to the end the KERNAL
+gives and relinks the program.
+
 ## Reading the variables: `bank`
 
 BASIC 7.0 keeps its variables, arrays and strings in bank 1; here they
