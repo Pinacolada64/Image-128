@@ -1,0 +1,54 @@
+[[repository]]
+=== The Image BBS 128 repository
+
+Image BBS 128's source is on GitHub, in a public repository: https://github.com/Pinacolada64/Image-128 ("A port of Image BBS to the Commodore 128").
+Get it with `git clone https://github.com/Pinacolada64/Image-128.git`, or from the page's *Code* button, *Download ZIP*.
+There are no releases yet: the boot disk is built from the source (below).
+
+[cols="1,3"]
+|===
+|Where |What
+
+|`im 128.bas`
+|`im`, the BASIC program that's always in memory (C64List source, BASIC 7.0)
+
+|`+modules/*.lbl+`
+|the modules: `sub.*` (`im` loads them at line 60000), `i.*` (3000) and `i/*` (4000; `_` for `/` in the file names); `modules/TODO.md`, the open items
+
+|`asm/`
+|the machine language, the overlays (`++ ...`) and `boot 128`; `asm/equates.asm` names every address (<<pokes>>)
+
+|`3_0-preface.lbl`, `quoters.lbl`, `Basic70.bas`
+|what the modules include (<<c64list>>)
+
+|`disk/`
+|the data files that go on the boot disk as they are (`e.lightbar`, `e.lightdefs`, `today.<Mon>`...)
+
+|`tools/`
+|the build's helpers and the scripts that run the BBS, setup and tests in VICE's x128 (`tools/README.md`: the Lt. Kernal ones)
+
+|`tests/standin/`
+|stand-ins: small BASIC programs that run in place of `im 128` to try one part of the ML (their `README.md` lists them)
+
+|`*.md`, `docs/`
+|the reference docs (`make docs`, `make manual`) and this guide (`make prg`)
+|===
+
+==== Building
+
+On Linux, `asm/build.sh` builds everything, the ML, `boot 128`, `im 128` and every module, and writes `build/image128.d81`, the boot disk (a 1581 disk: the modules need more room than a 1571 has).
+It needs C64List under Wine (<<c64list>>) and VICE's `c1541`.
+A file that doesn't build stops it, with C64List's errors; so does a jump to a line that isn't there.
+In VICE: `x128 -drive8type 1581 -autostart "build/image128.d81:boot 128"`.
+
+==== How changes go in
+
+* `master` is the tested version.
+* Each change is made on a branch of its own, tried (the build; a stand-in, and the BBS in VICE, for what it touches), then merged into `master` by a pull request on GitHub, with a merge commit.
+* `PULL_REQUESTS.md` catalogs the pull requests and the branches.
+* The commit messages say what changed and why, and how it was tried; so do the dated comments in the source (`' 11/30/2026: ...`, `; 11/30/2026: ...`).
+
+==== Reporting a problem
+
+Use the repository's *Issues* tab, https://github.com/Pinacolada64/Image-128/issues.
+Say which build (the boot screen's first line has its date: `Image BBS 128 v1.0 2026-Nov-30 12:55:22`), 40 or 80 columns, the drives, and what you saw: the screen, or the error and its line.

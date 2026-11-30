@@ -1,0 +1,77 @@
+[[c64list]]
+=== C64List
+
+Everything in Image BBS 128 that runs on the 128, `im 128`, the modules and the machine language, is built from text with C64List, Jeff Hoag's freeware BASIC tokenizer and 6502 assembler ("Copyright (c) Jeff Hoag 2008-2020", as the program says when it starts).
+The text is what the repository keeps: `im 128.bas`, `+modules/*.lbl+`, `+asm/*.asm+`.
+`asm/build.sh` turns it into the disk.
+
+==== Where to get it
+
+* C64List is on CommodoreServer.com's downloads page, https://www.commodoreserver.com/Downloads.asp, with its User's Guide.
+* The User's Guide for version 4.0 is also at https://files.commodore.software/reference-material/manuals/commodore-64-manuals/software-manuals/c64list-v4.0-users-guide.pdf.
+* Its author: c64List@gmail.com, and https://www.facebook.com/c64List/ (from the program's banner).
+
+It's a Windows program.
+On Linux and macOS it runs under Wine, as `asm/build.sh` runs it.
+The build uses two versions:
+
+[cols="1,3,2"]
+|===
+|Version |Builds |Where `build.sh` looks
+
+|4.04
+|the machine language (`asm/`), and the modules that use the preface (`+{uses:..\3_0-preface.lbl}+`)
+|`~/bin/c64list4_04.exe` (or `C64LIST`)
+
+|4.06
+|`im 128.bas`, and the modules that include `Basic70.bas` for BASIC 7.0's keywords (4.04 leaves them as letters)
+|`~/bin/C64List4.06/c64List.exe` (or `C64LIST_406`)
+|===
+
+A module that uses BASIC 7.0's keywords but needs the preface is built from a converted copy: see <<basic7-keywords>>.
+
+==== What it gives Image BBS 128
+
+The source as text::
+Modules are kept as text, which `git` can compare and merge, not as tokenized `.prg` files.
+An old module comes in through `tools/detok.sh`, C64List's `-txt` (with `-autospace -keycase -varcase -alpha:alt`); built again, it's the same program byte for byte (but for the case of capitals in `rem` text).
+
+Control codes by name::
+`\{f6\}` (Return), `\{white\}`, `\{pound\}`, `\{rvrs on\}`, and repeats, `\{down:5\}`.
+One with no name is its code in hex, `{$04}` (see <<_how_to_use_this_guide>>).
+
+The ML's symbols in BASIC::
+A module that includes the ML's equates, `+{include:"..\asm\equates.asm"}+`, can use any of its names where BASIC wants a number, as `+{sym:name}+`: `+poke {sym:modclmn},ll%+`, `+peek({sym:idletool})+` (`i.CP`).
+The build puts the address in.
+When the ML moves something, its equate changes and the module follows when it's built again, with no addresses to look up and change by hand.
+The names are the ones the ML's source uses, so a listing says what it touches (<<pokes>> lists them).
+
+Labels instead of line numbers::
+A line can be named, `+{:sub.setup}+`, and jumped to by name, `+gosub {:sub.setup}+`, `+goto {:show_page}+`, `+on x goto {:quit}, {:show_page}+`.
+C64List numbers the lines itself: `+{number:3000}+` sets the next line's number, `+{step:2}+` the step, and `+{nice:10}+` starts the next line on a round number.
+A module written this way (`i.test calls`) can have lines added anywhere without renumbering, and its `goto`s say where they go.
+A line that other code reaches by number keeps its number (`+{number:3004}+`): `i/test calls` sub-modules `gosub 3004` in it.
+
+Named jumps into `im`::
+`3_0-preface.lbl`, used with `+{uses:..\3_0-preface.lbl}+`, names `im`'s routines (`+{assign:4=4} ' im.open_file+`...), so a module's `gosub 4` resolves through it and the build checks the target exists.
+(Labels from outside the file don't work in included files, the preface notes; so the jumps into `im` stay numbers.)
+
+Crunching::
+`+{crunch:on}+` (and `-crunch`, which `build.sh` adds when the file asks) takes out the spaces BASIC doesn't need, for a smaller module that runs a little faster.
+The source keeps its spaces and comments: `'` comment lines aren't built in.
+
+Quoting digits::
+A 4.06 module can't use the preface, so a jump into `im` is written with its first digit quoted, `+gosub {$39}4+` for `gosub 94`: C64List then doesn't look for line 94 in the module (`quoters.lbl` has more, such as runs of spaces).
+
+Mixed case::
+`+{alpha:alt}+`: capitals are PETSCII `$c1`-`$da`, as the 128's lowercase mode shows them.
+
+Values from the build::
+`+{usedef:__BuildDate}+` and `+{usedef:__BuildTime}+` put the build's date and time in (`i.test calls` shows them); `build.sh` passes `im` its own with `+-def:imdate=...+`.
+
+The assembler::
+The machine language is assembled by C64List too (`orig`, `addrcheck`, `include`, `embed`, `align`, `byte`, `word`...), into the parts `tools/split-ml.py` cuts (`ml.low`, `ml.res2`...).
+Its symbol file (`asm/ml.sym`) is what the tools read for addresses (`split-ml.py`, the VICE monitor labels).
+
+C64List also renumbers a program (fixing `goto`, `gosub` and `on ... goto`), turns line numbers into labels when it lists a program (`-txt`), disassembles, and works with BASIC extensions' tokens.
+Its User's Guide has every directive.

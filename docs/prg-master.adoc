@@ -43,6 +43,11 @@ On the 128, a memory location in a listing is written as its name from `asm/equa
 The build puts the number in.
 The numbers, and the C64 locations they replace, are in <<pokes>>.
 Image BBS 128's BASIC is BASIC 7.0: modules that use its keywords (`instr`, `do`/`loop`, `begin`/`bend`...) are built with C64List 4.06 and include `Basic70.bas`.
+Where to get C64List, and what it gives Image BBS 128's source, is in <<c64list>>.
+
+include::prg-c64list.adoc[]
+
+include::prg-repository.adoc[]
 
 === How to Get Help
 
