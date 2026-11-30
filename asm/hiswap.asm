@@ -40,6 +40,12 @@ swapagn0:
 	lda #stat_swp
 	ldx #1
 	jsr draw_status_line
+; 11/30/2026: and draw it now in 80 columns (the user's request): there
+; draw_status_line only marks it, for vdcstat to draw on the main line,
+; and that never ran between Swp on and off. stat_vdc draws each changed
+; indicator (in 40 columns, on the VDC no one sees); the next vdcstat
+; draws Swp off
+	jsr stat_vdc
 	jsr rsdisab
 	sei
 hisrc:
