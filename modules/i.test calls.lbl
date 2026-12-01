@@ -238,10 +238,11 @@
 ' separate input into tens (t) and ones (n) digits:
 ' an=option # chosen
 	an$=mid$(str$(an),2):n=val(right$(an$,1)):t=.:if val(an$)>9 then t=val(left$(an$,1))
-' display function name:
+' display the item's number and function name, as the menu's line for it
+' (12/01/2026, the user's: " 1) &,1  Input an$"): fs$ prints n%
 ' &,66,1 (calcgosub): routines start on 20-line increments for {display_page_<an>} routines
 	a%=3020+t*20:if db then:&"[header line] a%{equal}{pound}%a{comma} [item] 10s{colon} an{equal}"+str$(an)+"{comma} 1s{colon} n{equal}{pound}!n{f6}"
-	&,66,1
+	n%=an:&"{f6}"+fs$:&,66,1
 
 ' the handler: in a sub-module, i/test calls 0, 20, 40 or 60 (calls 0-19,
 ' 20-39, 40-59, 60-77; 11/20/2026: they didn't all fit in this one), at line
