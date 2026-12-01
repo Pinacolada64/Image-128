@@ -16,7 +16,8 @@ https://rvbelzen.tripod.com/128intpt/index.html
 
 ### ML
 
-* `&,9`: fix outputting numeric variables to window
+* ~~`&,9`: fix outputting numeric variables to window~~ (done 11/27/2026,
+  from Image 3.0's fix: PROGRAMMING.md, "A variable in the window")
 * `£g_x_`: put value of key pressed into `kp%` after key hit. This eliminates `an=asc(an$+nl$)`, or similar code.
 * output to the VDC for 80 column sysop screen
 
@@ -51,7 +52,8 @@ how the port deals with it; `docs/prg-master.adoc`, writing BASIC for Image
 `BASIC_VARIABLES.md`, the variables the ML uses; `STATUS_LINE.md`, what the
 status area's fields and indicators show; `DEBUG_TECHNIQUES.md`,
 how problems were tracked down; `tests/standin/README.md`, the test
-programs.
+programs; `IMAGE_3_1.md`, what Image 128 adds to 3.0 and which of
+Image 3.1's changes are still to port.
 
 `im 128.bas` needs C64List 4.06: 4.04 ignores the `{tokenizer}` directives in
 `Basic70.bas` (copied from C64List 4.06), so BASIC 7.0 keywords would come out

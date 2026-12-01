@@ -619,6 +619,20 @@ dispstr9:
 dispstr4:
 	cpy #0
 	bcc dispstr5
+; 11/30/2026: in 80 columns this path is a status row's left half (16-24,
+; columns 0-39), kept on the VIC screen, where the IRQ writes too; vdcstat
+; copies a changed row to the VDC up to 8 jiffies later. Copy it now
+; (vdcsrow, which also keeps its checksum, so vdcstat doesn't copy it
+; again), for the rows vdcstat copies: 24, and 16-23 with the mask on
+	bit mode
+	bpl dispstr7
+	ldx dispstr6+1	; the row
+	lda scnmode
+	beq dispst11	; the mask on
+	cpx #24
+	bne dispstr7
+dispst11:
+	jsr vdcsrow
 dispstr7:
 	dec scnlock
 	rts

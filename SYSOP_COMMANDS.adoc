@@ -1,0 +1,1156 @@
+== Sysop Commands
+
+Commands for the sysop and maintenance users of Image BBS 128, as they
+work on the 128: what to type, what you'll see, and how to read it. How
+they work inside is in `+docs/prg-master.adoc+`.
+
+=== `+VL+`: Variable List
+
+Shows the BBS's BASIC variables and their values as they are right now.
+Use it to see what a module left behind, check a setting the BBS is
+using, or look at the state after something went wrong.
+
+==== Running it
+
+Type `+VL+` at the main prompt. It's a main prompt maintenance command,
+set up in the Extended Command Set (`+e.ecs.main+`) to run the module
+`+i.VL+`; who may use it is set in that entry (`+IM+`, then the ECS editor).
+
+==== What you see
+
+The values here are only an example:
+
+....
+ Image 128 Variable List 1.0
+
+Press any key to abort.
+ Simple Variables:
+A$ ="VL"
+AC%= 10
+BD = 2400
+CM$="i.VL"
+...
+
+View Arrays? [No]
+....
+
+One line per variable: its name, then `+=+` and its value.
+
+[cols=",,",options="header",]
+|===
+|Name ends in |Type |Value shown as
+|(nothing) |number |the number: `+2400+`, `+-1.5+`, `+0+`
+|`+%+` |whole number (integer) |`+10+`, `+-2+`
+|`+$+` |string |the text between quotes: ``pass:c["VL"]``, ``pass:c[""]``
+|===
+
+In a string:
+
+* control characters (colors, cursor moves, Return) show in reverse:
+codes 0-31 as the letter Ctrl types them with (Return, 13, is a
+reversed `+M+`), codes 128-159 as the shifted character 64 above them;
+* a `+£+` shows as `+£+`;
+* `+(static string in program text)+` instead of the text means the
+variable was set from text written in the program itself (``pass:c[d1$="..."]``)
+and still points there; it hasn't been changed since.
+
+A name followed by `+?+` is a function made with `+def fn+`, which has no
+value to show.
+
+==== Arrays
+
+Answer `+Y+` to "View Arrays?" to list the arrays after the simple
+variables. Each array shows its name and size as it was DIMmed, then only
+the entries that hold something (not 0, not ``pass:c[""]``), with their numbers:
+
+....
+ Arrays:
+TT$(254)
+ (0)="Welcome"
+ (12)="a line of the message being written"
+DV%(36)
+ (1)= 8
+ (2)= 8
+ST(38)
+....
+
+An array with every entry 0 or empty shows just its name and size
+(`+ST(38)+` above). An array with two or more dimensions shows each entry's
+numbers separated by commas: `+(1,2)+`.
+
+==== Keys
+
+* Any key stops the list, even partway through a long string (it ends
+with `+Aborted!+`).
+* "Hit Any Key" at the end goes back to the main prompt.
+
+==== What to keep in mind
+
+* `+VL+` uses some variables of its own while it works (`+a+`, `+b+`, `+t+`,
+`+x+`, `+y+`, and for arrays `+e+`, `+i+`, `+j+`, `+k+`, `+n+`, `+p+`, `+q+`, `+s+`, `+w+`),
+so those show ``+VL+``{apos}s working values, not what they held before.
+* `+VL+` changes none of the BBS's settings: it only reads the variables.
+* Numbers are shown the way BASIC's `+str$()+` writes them: positive ones
+with a leading space, very large or small ones as ``pass:c[1.5E+12]``.
+
+=== `+VF+`: View Feedback
+
+Reads the messages the BBS keeps for the sysop: feedback, new user
+applications, the error log and Telecheck. In local maintenance mode it
+also edits canned replies, archives new user applications, scratches the
+message files and shows the WatchDog logs.
+
+==== Running it
+
+Type `+VF+` at the main prompt (module `+i.VF+`), or press `+F+` at the idle
+screen. From the idle screen, VF logs the sysop in locally, adds
+`+(M)ail Check+` to its menu, and goes back to the idle screen when you
+quit. From the main prompt, quitting goes back to the main prompt.
+
+==== Reading the files
+
+VF says what it's reading as it goes, a line for each file:
+
+....
+* Reading Feedback (e.fback): 3
+* Reading New Users (e.new): 0
+* Reading Error Log (e.errlog): 15
+* Reading Telecheck (e.telecheck): None
+* Reading Access Groups (e.access): 10
+* Reading Canned Messages (s.can msg): 4
+....
+
+A file VF reads shows a count that goes up as it reads: Error Log,
+Telecheck, Access Groups, Canned Messages. `+None+` means the file isn't
+there. Feedback and New Users are counted in the daily statistics, not
+read from their files, so their counts appear at once.
+
+==== The menu
+
+....
+ (F)eedback   (3)   (N)ew Users (0)
+ (E)rror Log (15)   (T)elecheck (4)
+ (C)an Msg's  (4)   (A)rch. New Users
+ (S)cratch Files    (W)atchDog Files
+ (M)ail Check
+....
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Key |Does |Who
+|`+F+` `+N+` `+E+` `+T+` |read that file's messages (Telecheck: the sysop only) |everyone who can run VF
+|`+C+` |canned replies: `+(A)dd (E)dit (K)ill (L)ist (S)end+`, up to 60 (`+s.can msg+`, `+s.can msg1+`...) |local maintenance
+|`+A+` |archive the new user applications: `+e.new+` is added to `+e.nark+` |local maintenance
+|`+S+` |scratch a file's messages, or `+(X)+` all of them: `+(S)elective+` (delete or keep each one) or `+(A)uto+` (all) |local maintenance
+|`+W+` |the WatchDog logs (below) |local maintenance, user #1
+|`+M+` |mail check (`+i.EM+`; `+Q+` there comes back to VF) |from the idle screen
+|Return |quit |
+|===
+
+==== Reading a message
+
+`+Start At (N=New)?+` takes a message number, or `+N+` for the ones since
+your last call. Each message shows its sender's handle, date, access,
+e-mail, name, computer and subject, then the text, and then:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Key |Does
+|a number |go to that message
+|Return, `+N+` |the next message
+|`+O+` |show this one over
+|`+F+` |forward it as e-mail to a user
+|`+R+` |reply: a subject, the editor, and it's sent as e-mail to the sender
+|`+Q+` |back to the menu
+|===
+
+In local maintenance mode, more, all about the sender's account:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Key |Does
+|`+A+` |set their access group; on a new user's application, VF then offers the welcome message (`+s.nu welcome+` and the group, or `+s.nu welcome+`)
+|`+C+` |send them a canned reply
+|`+CR+` |set their credits
+|`+D+` |delete their account (and their `+f.+` and `+m.+` files)
+|`+V+` |their account at a glance: handle, name, e-mail, access, calls, credits, posts, uploads, downloads
+|`+P+` |print the message, with or without its header
+|===
+
+==== Where feedback goes: the QuickList
+
+When a caller leaves feedback (`+sub.feedback+`), the QuickList decides
+who it's for and where it's kept. The QuickList is up to 15 accounts in
+`+e.sysoplist+`, edited in `+IM+`, then `+D+` (Module Editors), then `+D+`
+(Quicklist). Each entry has a handle, a description and eight Yes/No
+flags:
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|# |Flag |Does
+|1 |In Feedback List |the account is offered at "Feedback To Whom", by its handle and description; `+A+` sends to all of them
+|2 |Feedback To `+e.fback+` |feedback for this account is filed in `+e.fback+` (VF's Feedback); without it, it's sent to the account as e-mail
+|3 |Feedback Shadow |not used: no module reads it (10/27/2026)
+|4 |Remote Instant Logon |Instant Login offers the account to a caller
+|5 |Console Instant Logon |Instant Login offers the account at the console
+|6-8 |Flag #6-8 |not used
+|===
+
+So feedback ends up in VF's Feedback list when it's sent to an account
+with flag 2, or to `+A+` (all), or when nobody has flag 1, or when there's
+no `+e.sysoplist+`. With one account in the list, feedback goes to it
+without asking.
+
+==== WatchDog files
+
+Logs the BBS writes as it runs. Each one is shown, and then VF asks
+whether to delete it.
+
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|# |Log |File |What's in it
+|1 |Network Error Log |`+nm.errors+` (NetMail drive) |NetMail's errors
+|2 |E-Mail Sent Log |`+e.em log+` |e-mail sent
+|3 |Netsub Tracking Log |`+nm.P.count+` (NetMail drive) |NetSub message tracking
+|4 |Local Maint File |`+e.zz log+` |each time someone turned local maintenance mode on, with their handle and the date and time (`+sub.local+`)
+|===
+
+`+e.zz log+` shows who has used local maintenance and when. Delete it
+when you've read it, or it keeps growing.
+
+=== Other sysops: `+i/lo-sysop info+` and `+SF+`
+
+Image keeps a file of what callers who run an Image BBS of their own say about
+it: their name and address, the board's name, its Image serial number,
+telnet address, network and node ID. It's `+e.sysop+` on the Etcetera
+drive, a record for each user (the format is in docs/prg-master.adoc).
+
+==== The login module `+i/lo-sysop info+`
+
+Add it to the login modules (`+IM+`, `+D+` Module Editors, `+A+` Login Mods)
+as `+sysop info+`. As a caller logs in, it looks at their record:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Record |What happens
+|empty (`+^+`) |asks them to fill it in: fields 1-3 come from their user record, then address to node ID; they check it and say if it's correct
+|`+n+` |nothing: they don't run an Image BBS
+|filled in |once a month, for callers above access group 3: shows it, asks "Is This Correct?", and lets them change any field
+|===
+
+Each time, it writes the record back with today's date. When the caller
+has changed something, it also sends "Changed Sysop Data", with the new
+information, to Feedback.
+
+Until 10/29/2026 it was `+i/lo-question+`. The release also had
+`+i/lo-sysop.quest+`, an older copy with 12 fields (a "Board No." where
+the telnet address is, and no network); it's gone.
+
+==== `+SF+`: Sysop File Maintenance
+
+`+SF+` at the main prompt (an Extended Command Set command) runs `+i.SF+`:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Option |Does
+|1. Create Sysop File |makes a new `+e.sysop+`, every record empty (`+^+`): it erases what's there
+|2. Edit Sysop Record |by handle or ID: shows the fields, and changes one at a time
+|3. Delete Sysop |by ID: the record becomes `+n+`
+|4. Change File to `+n+` |the same, without asking
+|5. Add Sysop |by handle or ID: asks for every field
+|6. Quit |
+|===
+
+The new user application (`+i/lo.new+`) asks "Are You An IMAGE BBS
+Owner?", and writes the new caller's record (or `+n+`); it creates
+`+e.sysop+` if it isn't there.
+
+=== `+LTK+`: Lt. Kernal Chat
+
+A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
+16 computers (stations) share one drive. Callers at different stations
+talk to each other, and the sysop can come in at any station. It's a proof
+of concept (11/2026).
+
+==== What it needs
+
+* The Lt. Kernal at device 8, with LU 10 (where the chat file goes; every
+station sees LU 10's user 0). Image finds the Lt. Kernal by itself at
+boot.
+* ``pass:c[++ chatmode]`` and `+i.ltk chat+` on the system disk. `+asm/build.sh+` puts
+both on `+build/image128.d81+`.
+* The `+LTK+` entry in the Extended Command Set. The `+e.ecs.main+` the build
+writes has it (any access group may use it). A BBS set up before
+11/14/2026 keeps its own `+e.ecs.main+`: add it with `+IM+`, then the ECS
+editor: command `+LTK+` (a long command), module `+ltk chat+`, and the
+access groups who may use it.
+
+The first time anyone uses it, it makes `+chatfile+` on LU 10 (34 blocks).
+
+==== Running it
+
+Type `+LTK+` at the main prompt. It tells you your station (the Lt.
+Kernal's port number), lists who else is online, and offers a menu:
+
+....
+Lt. Kernal Chat: you're at station 1.
+
+Online:
+Port 00: IMAGE SYSOP (chat room)
+
+C)hat, T)ranscript, W)ho, Q)uit:
+....
+
+[cols=",",options="header",]
+|===
+|Key |Does
+|`+C+` |enters the chat room
+|`+T+` |shows the transcript, oldest first; a key stops it
+|`+W+` |lists who's online again
+|`+Q+` |back to the main prompt
+|===
+
+"Online" means logged on: a station shows as online, with its caller's
+handle, from their logon until they log off (however they leave: `+/G+`,
+the carrier dropping, their time running out), whether or not they've
+typed `+LTK+`. "(chat room)" after a name means they're in the room; "with
+SysOp" means the sysop is in the room at that station. A station that
+crashed with a caller on stays listed until it boots again.
+
+==== In the chat room
+
+....
+Here: IMAGE SYSOP
+
+* In the chat room. /x leaves.
+* TEST ACCOUNT joined
+IMAGE SYSOP: hello from zero
+TEST ACCOUNT: hi from one
+....
+
+* Type a line and press Return to send it (78 characters at most; Delete
+works). It shows at every station in the room as `+handle: text+`.
+* `+/x+` and Return leaves the room, back to the menu.
+* Others coming and going show as `+* handle joined+`, `+* handle left+`, and
+`+* handle timed out+` (a station that stops answering for about 100
+seconds).
+* A new line from another station shows within about half a second; a
+station coming into the room is seen within about 8 seconds.
+* Up to 15 stations can be in the room at once. Past that: "The chat room
+is full."
+
+==== The sysop
+
+At any station where a caller is in the room, turn `+Cht+` on (the
+lightbar) to join: the room sees `+* SysOp joined+`, and while `+Cht+` is on
+the keyboard at that station is the sysop's, and lines go out as
+`+SysOp: text+`. Turn `+Cht+` off to leave (`+* SysOp left+`). A caller on the
+modem at that station stays in the room and keeps typing on their own
+line meanwhile.
+
+==== The transcript
+
+Everything said in the room, joins and leaves too, goes into the
+transcript: the last 8K or so (16 blocks of `+chatfile+`, the oldest
+dropped as it fills). It's written by one station only (the
+lowest-numbered one in the room), under the Lt. Kernal's lock 0 (`+&,13+`,
+docs/prg-master.adoc), so two stations never write it at once. When that station
+leaves, the next one takes over; a line can be lost or written twice at
+that moment.
+
+==== Messages
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Message |Means
+|Sorry, the chat module isn't on the system disk. |``pass:c[++ chatmode]`` is missing
+|This BBS has no Lt. Kernal hard drive. |no Lt. Kernal found at boot
+|The chat file isn't ready (error _n_): tell the SysOp. |2: no room on LU 10 for `+chatfile+`; 3: no LU 10; 6: `+chatfile+` is an old, smaller one: scratch it (LU 10, user 0) and the next `+LTK+` makes a new one
+|The chat room is full. |15 stations are in it already
+|===
+
+`+LTK+` also leaves at once when the caller's time is up or their carrier
+drops.
+
+=== Booting: the boot screen
+
+To boot it, and to choose 40 or 80 columns (the BBS runs in the mode
+the 128 is in at boot, for as long as it runs): INSTALLING.md, "Booting
+Image 128".
+
+While Image 128 starts, a frame near the top of the screen shows two
+lines: the step before on the first, and what it's doing now under it
+(`+im+` 3404-3405: each new step moves the last one up). In order:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Line |What's happening
+|_computer_ `+System Detected.+` |the computer and its screen
+|`+Reading Drive Configuration...+` |the drives' setup
+|`+Reading System Info...+` |the BBS's settings; then the number of users, e.g. `+(12 Users)+`
+|`+Loading System Defaults...+` |the lightbar, the Extended Command Set, the MCI print modes
+|`+Setting Alarm Tables...+` |the alarms, and the network's
+|`+Enabling Function Keys...+` |the sysop's function keys (`+e.fkeys+`)
+|`+Reading System Configuration...+` |the rest of the configuration
+|`+Setting Clock...+` |the clock read from its source (`+IM+` K); `+Clock Set.+` follows on the same line when it was
+|`+Setting Default Checkmarks...+` |the lightbar's checkmarks the BBS starts with (`+e.lightdefs+`)
+|`+Reading Blocks Free...+` |the drives' free space, listed below the frame
+|===
+
+==== The blocks-free list
+
+Each of the six drives gets a line: its name, its device and drive, the
+kind of drive, and its blocks free (11/23/2026). The drive is the drive
+number on a dual drive, the partition on a CMD HD, FD or RAMLink, and
+the LU (logical unit) on a Lt. Kernal:
+
+....
+ System Disk    8,0   1581       : 221
+ E-Mail Disk    8,0   1581       : 221
+ Module Disk   10,1   CMD HD     : 1,234
+ User Disk      8,5   Lt. Kernal : 110922
+....
+
+The kind comes from the drive itself: `+sub.sysdos+` reads a few bytes of
+each device's ROM (`+m-r+`: no reset, no disk access, so a drive in use
+isn't disturbed), as the new-system setup's drive scan does. It knows a
+1541, 1571 or 1581, a CMD HD or FD, a RAMLink or RAMDrive, and a Lt.
+Kernal; a drive it doesn't know (an SD2IEC, say) shows `+?+`. Each line
+clears the rest of its row (Esc Q), so a shorter count doesn't leave old
+digits behind. A line fits 40 columns.
+
+=== The idle screen
+
+What the BBS shows while nobody is connected (`+i/lo.idle+`). `+?+` lists
+its keys. Most of them load another module, some as idle tools (the
+sidebar below), which come back to the idle screen when they're done.
+`+5+` (Garbage Collect) shows `+Garbage Collecting+` on the status line, then
+the memory figures (`+i.MM+`, an idle tool, 11/30/2026; a key goes back).
+These report on the status line's Area field instead, and their message
+stays there for 30 seconds before `+System Idle+` comes back:
+
+[cols=",",options="header",]
+|===
+|Key |Message
+|`+6+` |`+Resetting Modem+`, then `+Modem Reset+`
+|``pass:c[+]`` `+-+` |`+Default Color+` and its number
+|`+£+` |`+Answering Call+`
+|`+T+` |the carrier detect setting (below)
+|===
+
+.Idle tools
+****
+An _idle tool_ is a module the idle screen runs for the sysop that comes
+back to the idle screen when it's done, not to the main prompt. The
+keys: `+F+` Feedback/Mail (`+i.VF+`), `+C+` Copy Files (`+i.CP+`), `+D+` Display
+Files (`+i.RF+`), `+I+` IM Configurator (`+i.IM+`), and `+5+`, after its
+garbage collection, the memory figures (`+i.MM+`).
+
+*How one starts.* Each key's code is a block of `+i/lo.idle+` at
+4600 + 10 × its place in the key string (4222). A tool's block goes
+through 4890, which turns the SuperCPU off, takes the modem off hook
+(`+ath1+`), sets `+tr%+` to 101 so the module's carrier checks pass, turns
+the clock display off and sets `+idletool+` (2799) to 1; then it loads
+the module (``pass:c[a$="MM":goto 70]``). Those blocks are run by GOTO
+(`+&,66,0+`, 4223), not GOSUB: a module loaded from inside a GOSUB
+leaves the GOSUB's frame on BASIC 7's stack.
+
+*Writing one.* At the module's exit, `+on peek({sym:idletool}) goto+`
+a line that turns the mask back on and reloads the idle screen,
+``pass:c[&,18,1:&,28,1:f1=3:a$="lo":goto 70]`` (`+i.IM+` 3042-3043, `+i.MM+`
+3014); otherwise `+goto 300+`, the main prompt, as before. Check
+`+idletool+` at the start too, for what differs at the console: `+i.MM+`
+clears the screen first, `+i.IM+` sets a narrower line length. The idle
+screen clears `+idletool+` when it starts again (4200), so the same
+module run from the main prompt works as it always did.
+
+****
+
+==== `+3+`: blocks free
+
+`+3+` (View Blocks Free) lists the six system disks as boot does (The
+blocks-free list, above): one to a line, with the device and drive
+(partition or LU), the kind of drive, and the blocks free (11/26/2026):
+
+....
+  Blocks Free On System Disks
+
+ System Disk    8,6   Lt. Kernal : 114214
+ Mail Disk      8,5   Lt. Kernal : 110922
+ Etc. Disk      8,6   Lt. Kernal : 114214
+ Dir. Disk      8,5   Lt. Kernal : 110922
+ Module Disk    8,5   Lt. Kernal : 110922
+ User Disk      8,5   Lt. Kernal : 110922
+....
+
+The kinds come from `+sub.sysdos+`, the same scan of the drives' ROMs as at
+boot, run again each time, so a drive added or switched since boot shows
+as it is now. The counts aren't read again: they're the ones the BBS
+keeps (`+bf()+`), read at boot and updated when a module reads the free
+space on one of those drives (the Copier does, with `+dr=0+`: `+im+` 65 then
+updates every system disk on that device and drive). So a count can be
+older than the disk. The list stays on the screen until something
+redraws it.
+
+==== Every 10 minutes
+
+The idle screen does two things every 10 minutes: 36,000 jiffies of
+`+ti+`, counted from the start of its loop (`+i/lo.idle+` 4200-4202 set
+`+ti$+` to `+000000+`).
+
+* It checks Prime Time again (4204, then 4044): the hours from IM's
+Misc. Features and the lightbar's `+Tsr+` right checkmark. Then it draws
+`+PRIME+` down the screen's right edge, or clears it.
+* It resets the modem (4205: `+i.lo+` 3040, logged as "modem reset"). That
+sets `+ti$+` back to `+000000+`, which starts the next 10 minutes.
+
+So a change to Prime Time's hours, or to the `+Tsr+` checkmark, can take up
+to 10 minutes to show at the idle screen. Going back to the start of the
+idle loop (4200), for instance after the `+1+`, `+7+` or `+8+` key, starts the
+10 minutes again. In x128's warp mode the BBS clock runs about 10 times
+as fast: about a minute.
+
+==== `+T+`: carrier detect (DCD)
+
+The modem tells the BBS a caller is connected with its DCD (carrier
+detect) line. Two lightbar checks, both on the page with `+Dcd+` and `+Dsr+`,
+decide how the SwiftLink driver (`+rs232_swift.asm+`, `+setcarr+`) reads it:
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Check |Flag |Means
+|`+Dsr+`, left |60 (`+$3c+`) |which 6551 status bit is the carrier: on = DSR (bit 6), off = DCD (bit 5)
+|`+Dcd+`, left |58 (`+$3a+`) |invert the carrier ("Invert DCD Signal"): on = inverted
+|`+Dcd+`, right |59 (`+$3b+`) |"Carrier Present": shown by the BBS, not a setting
+|===
+
+(``+Dsr+``{apos}s right check, flag 61, turns the status line's RX/TX windows on;
+it has nothing to do with the carrier. The user port driver,
+`+rs232_user.asm+`, reads the carrier from the user port and ignores
+`+Dsr+`; ``+Dcd+``{apos}s inversion, done in the IRQ, applies to both drivers.)
+
+*In VICE (`+start-image-128.sh+`), Dsr on, Dcd off, and tcpser without
+`+-I+`.* A SwiftLink cartridge wires the modem's DCD to the 6551's DSR
+pin, and VICE does the same for the C64 and C128 (`+aciacore.c+`): the
+carrier tcpser sends shows in status bit 6, and bit 5 never changes.
+With `+Dsr+` off the BBS reads that unchanging bit 5, and no setting of
+`+Dcd+` gives a working carrier: not inverted, it sees a caller all the
+time; inverted, it never sees one. The second is the easy one to miss.
+The idle screen looks right, the BBS even answers a call (tcpser rings,
+the BBS sends `+ATA+`), but the caller gets only `+AT+` and no logon prompt,
+and the BBS goes back to idle (11/18/2026, the Lt. Kernal system). tcpser's
+`+-I+` (invert DCD) isn't needed: with `+Dsr+` on, the carrier comes through
+the right way round.
+
+On real hardware, set `+Dsr+` the way the cartridge is wired (a SwiftLink:
+on), then use `+Dcd+` for a modem that gives its DCD the other way round.
+
+`+T+` turns the `+Dcd+` inversion on or off (not `+Dsr+`), waits a moment for
+the BBS to read the carrier again, and says which setting it's on and
+whether it's right:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Message |Means
+|`+DCD Normal: OK+` |not inverted; no carrier, as there shouldn't be at the idle screen
+|`+DCD Inverted: OK+` |inverted; no carrier
+|`+DCD Normal: Wrong+` |not inverted, but the check mark shows with nobody connected: press `+T+` again
+|`+DCD Inverted: Wrong+` |inverted, but the check mark shows: press `+T+` again
+|===
+
+"OK" and "Wrong" are judged by the idle screen itself: nobody is
+connected there, so a carrier means the setting is the wrong way round.
+Pressing `+T+` while a call is coming in can give `+Wrong+` when the setting
+is right; press it again when the line is quiet. Set `+Dsr+` first: with
+it off in VICE, `+T+` says `+DCD Inverted: OK+`, but only because the bit it
+reads never changes, and no call gets through. With `+Dsr+` on, the right
+answer in VICE is `+DCD Normal: OK+`.
+
+The settings are the lightbar checkmarks themselves, so they can be
+changed there too. Until 10/28/2026 the ML put `+Dcd+` back off every few
+moments (the `+mxor_compat+` bug, `+PORTING_NOTES.md+`), so it couldn't be
+left on.
+
+*To keep them:* `+T+` and the lightbar change the checks only until the
+BBS restarts, which sets them from `+e.lightdefs+` (`+im 128+` line 3250).
+Once a call gets through, set the `+Dsr+` and `+Dcd+` left checkmarks the
+same way in `+IM+`: *H* Lightbar/Alarms, *A* Lightbar Defs, then save;
+`+i/IM.lightbar+` offers to make the saved table active. (Modem Config has
+no carrier setting: its flag 9 is DTR, the BBS's own line to the modem,
+and flag 11 picks the driver, User Port or SwiftLink.)
+
+=== `+IM+`: Configuration Editor
+
+The BBS's settings, in one module (`+i.IM+`) and the `+i/IM.*+` modules it
+loads for each part.
+
+==== Running it
+
+* Type `+IM+` at the main prompt (a maintenance command in the Extended
+Command Set, `+e.ecs.main+`; who may use it is set in that entry).
+* Or press `+I+` (IM Configurator) at the idle screen: the local sysop, no
+login. `+Q+` then goes back to the idle screen.
+
+Each menu is a lightbar menu: press an item's letter, or move to it and
+press Return. Every submenu's last item goes back to the main menu.
+
+==== The main menu
+
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|Key |Item |What it does |Module
+|`+A+` |Macros Editor |the macros (`+e.macros+`) |`+i/IM.macros+`
+|`+B+` |Command Set |the Extended Command Set: the main prompt's commands, the modules they run and who may use them |`+i/IM.ecs+`
+|`+C+` |Payroll Editor |the users paid credits at AutoMaint, each an ID and an amount (`+u.payroll+`) |`+i.IM+`
+|`+D+` |Module Editors |a menu: `+A+` Login Mods, `+B+` AutoMaint Mods, `+C+` Wall Ads, `+D+` Quicklist, `+E+` Logoff Mods |`+i/IM.logon+`
+|`+E+` |Access Groups |the access groups' names and what each may do |`+i/IM.access+`
+|`+F+` |File Lists |the lists of files the BBS shows |`+i/IM.filelist+`
+|`+G+` |Function Keys |what the function keys type (`+e.fkeys+`) |`+i/IM.macros+`
+|`+H+` |Lightbar/Alarms |the lightbar's checkmarks, labels and alarms: below |`+i/IM.lightbar+`
+|`+I+` |Misc. Features |the settings below |`+i/IM.misc+`
+|`+J+` |Modem Config |the modem's profile (`+nimodem.dat+`) |`+i/IM.modem+`
+|`+K+` |Set Time |sets the clock: from the clock source chosen (CMD, Lt. Kernal, DS12C887, Ultimate, TeensyROM, or the last AutoMaint date), by hand, or chooses another source |`+sub.clocks+`
+|`+L+` |System Drives |each of Image's six drives (System, E-Mail, Etcetera, Directory, Module, User): its device and drive (or Lt. Kernal LU), e.data records 52-57 |`+i.IM+`
+|`+M+` |Netmail Config |a menu: local info, modem specs, calling hours, `+nm.create+`, connections, the forward list, Netwall/Grf |`+i/IM.netmail+`
+|`+N+` |Base Editors |System Maintenance's editors |`+i.SM+` (if it's on the Module drive)
+|`+Q+` |Quit |back to the main prompt, or the idle screen |
+|===
+
+==== `+D+`, `+E+`: Logoff Mods
+
+The modules a caller gets at logoff, edited as the Login Mods are (the
+same editor: Add, Delete, Edit, Insert, Move, Options) and saved as
+`+e.logoffmods+` on the system drive. Each entry is an `+i/lo-+` module with
+the access groups it runs for, and either Forced (it runs) or Optional
+(the caller is asked "Launch ...?", or picks it from a menu: Options,
+Use Menu, with menus on).
+
+`+i/lo.logoff+` runs the list when the lightbar's `+Sc2+` right checkmark
+(page 4, check 51) is on; with it off, or with no `+e.logoffmods+`, logoff
+goes straight to "Leave Feedback?" and Bye, as it does after the list.
+Some modules to start with:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Module |What it does
+|`+stats+` (`+i/lo-stats+`) |the caller's activity this call: feedback, mail, posts, responses, uploads, downloads
+|`+Lotto+` (`+i/lo-Lotto+`) |Last Chance Lotto: guess 1-4 digits for credits
+|`+online+` (`+i/lo-online+`) |how long the caller has been connected: "1 hour, 4 minutes and 9 seconds"
+|===
+
+Before 11/27/2026, `+i/lo.logoff+` was a fixed menu (the stats, then
+Disconnect, Feedback, Lotto, Return to BBS). A module that sets `+f1+` to
+anything but 1 ends the list; 5 takes the caller back to the BBS.
+
+==== `+I+`: Misc. Features
+
+Each line shows the setting as it is; choose it to change it. Most are
+e.data records, written as soon as they're changed; Return at a prompt
+keeps what's there.
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Key |Item |Setting
+|`+A+` |Lt. Kernal Device |the Lt. Kernal's device number: 7-32, or 0 for none (e.data 38)
+|`+B+` |Autoweed Cutoff |months without a call before AutoMaint weeds an account: 0-48 (39)
+|`+C+` |Default Color |the text colour, 1-15, from a list (40)
+|`+D+` |Printer Address |the printer's secondary address (41)
+|`+E+` |Printer Linefeeds |whether the printer gets a linefeed after each Return (42)
+|`+F+` |Password Masks |the characters shown in place of a password as it's typed (43)
+|`+G+` |Time Zone |the system's time zone, from a list; with DST, its alarms are set too (Daylight saving time, below)
+|`+H+` |DST Rules |when DST starts and ends: below
+|`+I+` |Main Prompt |the main prompt's text (`+bd.data+`, on the boot disk)
+|`+J+` |BBS Name |(47)
+|`+K+` |System ID |two characters (51)
+|`+L+` |New User Credits |the credits a new account starts with: 1-65000 (58)
+|`+M+` |Prime Time |below
+|`+N+` |Chat Messages |the messages shown as the sysop enters and leaves chat (48, 49)
+|`+O+` |Main Menu |back to ``+IM+``{apos}s menu
+|===
+
+==== Misc. Features `+M+`: Prime Time
+
+Prime Time is the busy part of the day, when each call is kept short so
+more callers get on. In it, a caller's time is cut to the Prime Time
+minutes when they log on ("Please Note: It is now PRIME TIME."), the
+idle screen shows `+*PRIMETIME*+`, and the status line `+PRIME+`.
+
+The Misc. Features line shows it as the minutes and the hours: `+Not Set+`,
+or `+60, 12P-11P+`. Choosing it shows:
+
+....
+1> Minutes/Call: 60
+2> Start Time  : 12PM
+3> End Time    : 11PM
+....
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Key |Sets
+|`+1+` |Minutes/Call, 0-999: the time each call gets in Prime Time. 0 is no Prime Time
+|`+2+` |Start Time: the hour it starts
+|`+3+` |End Time: the hour it ends
+|Return |leaves ("Changes Saved.")
+|===
+
+Each change is saved as it's made (e.data record 20). Type an hour as
+12-hour, `+A+` or `+P+` after it (`+12A+` is midnight, `+12P+` noon, `+4P+` 4:00
+PM), or as a 24-hour number without either (`+16+`); only 0-23 are taken.
+
+Prime Time runs from the start of the Start hour *until* the End hour:
+`+12P+` to `+11P+` is noon to 11:00 PM. An End Time earlier in the day than
+the Start Time runs past midnight: `+12P+` to `+12A+` is noon until midnight,
+`+10P+` to `+2A+` is 10:00 PM to 2:00 AM. The same Start and End Time is no
+Prime Time. (`+im 128+` line 84.)
+
+The lightbar's `+Tsr+` right checkmark ("Prime Time Enabled", flag 7)
+turns Prime Time the other way while it's set: on outside the hours, off
+in them (30 minutes a call, if Minutes/Call is 0).
+
+*When it's checked.* Prime Time isn't watched all the time:
+
+* At logon (`+i/lo.on+` 4162). This sets the call's time, and the logon
+draws `+PRIME+`.
+* During a call, whenever `+sub.display+` draws the caller's status area.
+* At the idle screen, every 10 minutes ("Every 10 minutes", under "The
+idle screen").
+
+So after the hours or the `+Tsr+` checkmark change, the idle screen's
+`+PRIME+` can take up to 10 minutes to appear or go.
+
+Until 11/15/2026 the screen showed noon as `+12AM+` and midnight as `+0AM+`,
+and a typed `+12P+` was stored as 24, which never matched; the Misc.
+Features line showed the setting as the module last loaded it. Until
+11/17/2026 Prime Time couldn't run past midnight: an End Time earlier
+than the Start Time never turned it on.
+
+==== `+J+`: the modem's escape character (S2)
+
+`+IM+` J's flag 13 sets the Hayes escape character, the modem's register
+S2, which Image sends in the modem's init string (`+s2=+`) at boot. A Hayes
+modem goes back to command mode on a guard time with no data (S12,
+normally a second), three escape characters in a row, then another guard
+time; any other use of the character passes through as data.
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Flag 13 |S2 |Effect
+|not set (`+00+`, older configurations) |27, Esc |what Image has always sent: a caller typing ``pass:c[+++]`` can't take the modem to command mode
+|`+43+` |``pass:c[+]``, the Hayes default |``pass:c[+++]`` with the guard times takes the modem to command mode
+|another 0-255 |that character |
+|===
+
+The hang-up method (flag 2): `+E+`, ESCape Code Hang-Up, sends three escape
+characters with the guard times, then (flag 4) `+ATH+`; `+D+`, DTR Hang-Up,
+drops DTR instead.
+
+ANSI callers get Esc through since 11/15/2026 (#11: `+Esc[2J+`, `+Esc[1;1H+`,
+colour codes). That's safe with S2 at 27: each Esc is followed at once by
+`+[+` and the rest of its sequence, never three Escs on their own with
+silence around them. A module sending raw Escs (`+&,51+`) should do the same.
+
+=== `+IM+` H: Lightbar/Alarms
+
+`+IM+`, then `+H+`. `+i.IM+` draws the menu; each choice but the last loads
+`+i/IM.lightbar+` and runs its part.
+
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|Key |Item |Edits |File
+|`+A+` |Lightbar Defs |the checkmarks the BBS starts with |`+e.lightdefs+`
+|`+B+` |Alarms |the alarm table |`+e.alarms+`
+|`+C+` |NetMail Alarms |the network alarm times |`+nm.times+`
+|`+D+` |Lightbar Labels |the lightbar's 64 labels |`+e.lightbar+`
+|`+E+` |Main Menu |back to ``+IM+``{apos}s menu |
+|===
+
+Lightbar Defs reads the lightbar help text (`+s.lightdefs+`, a line for
+each checkmark) when it starts, the first time in each visit to this
+menu ("Reading Lightbar Help Text...").
+
+==== `+B+`: Alarms
+
+Image keeps 16 alarms. Each one sets a lightbar checkmark at one time of
+day and clears it at another; modules and the idle screen act on those
+checkmarks. The list:
+
+....
+ ##  OnTime OffTime Check Active?
+
+  1) 12:00A 12:00A  At1-R if At1-L
+  9)  2:00A --:--   DST-L  Yes *
+ 16)  4:00A  5:00A  Res-R  No
+....
+
+* *OnTime:* at this minute the checkmark is set (if the alarm is active)
+* *OffTime:* at this minute it's cleared
+* *Check:* the checkmark the alarm sets and clears
+* *Active?:* `+Yes+` (always on), `+No+` (off), or `+if+` and a checkmark: on
+only while that checkmark is set (alarms 1-8 come that way, each switched
+on by one of page 8's ``+At1+``-``+At8+`` left checkmarks)
+* *``+*+``* at the end: this alarm runs on specific days only (option 5)
+
+Checkmarks are shown by their label as the lightbar has it, and the side:
+`+At1-R+` is ``+At1+``{apos}s right checkmark. A label renamed in Lightbar Labels
+(`+D+`) shows here at once.
+
+The BBS checks the alarms once a minute, so an alarm acts on the minute it
+names, not over a range: 2:00 to 3:00 means "set at 2:00, clear at 3:00".
+
+*``+--:--+`` means never.* As an on time, the alarm never sets its
+checkmark. As an off time, it never clears it: the checkmark stays set
+until something else clears it. That's how the daylight saving time alarm
+works: it sets `+DST+` (checkmark 64) at 2:00, and the idle screen clears it
+when it has run the check, even if a call was on at 2:00 and the check had
+to wait for it to end. To enter `+--:--+`, type `+-+` for the time.
+
+*Days.* An alarm can run on certain days of the week only: at its on
+time, it sets its checkmark only on those days. Its off time clears the
+checkmark on any day, so an alarm on at 10 PM Saturday and off at 2 AM
+still clears on Sunday. The DST alarm runs on the days its rule changes
+the clock: Sundays, for every rule shipped in `+s.dstrules+`.
+
+Pick an alarm by number. Its screen shows the checkmarks with their labels:
+
+....
+Alarm #9:
+
+ 1) On Time:   2:00A
+ 2) Off Time: --:--
+ 3) Enabled
+ 4) Checkmark 64 (DST-L) is Triggered
+ 5) Days: S------
+....
+
+Then:
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Key |Changes
+|`+1+` |the on time (`+h:mm+` and `+A+` or `+P+`, e.g. `+2:00 A+`; `+-+` for `+--:--+`)
+|`+2+` |the off time, the same way
+|`+3+` |active: `+E+` always, `+D+` never, `+C+` while a checkmark (its number) is set
+|`+4+` |the checkmark it sets
+|`+5+` |the days it runs: digits ``+1+``-``+7+`` for Sunday to Saturday (`+17+` is weekends), `+0+` every day, or `+?+` to answer Yes or No for each day in turn
+|===
+
+Return at the list asks to save the table to `+e.alarms+`, and then whether to
+make it active now (otherwise it's loaded at the next boot).
+
+==== `+D+`: Lightbar Labels
+
+The lightbar has 8 pages of 8 labels, three characters each (`+Sys+`,
+`+Acs+`, `+Loc+`...), and each label has two checkmarks, a left and a right.
+This edits the labels themselves.
+
+It starts with "Copying Lightbar Labels...Done", then shows page 1:
+
+....
+Lightbar Labels: Page 1
+
+1) Sys  Checks 0/1
+2) Acs  Checks 2/3
+...
+8) U/D  Checks 14/15
+
+Load/Save/Next/Prev/#/Quit:
+....
+
+`+Checks+` are the label's two checkmark numbers, its left then its right
+(label 1 on page 1 is 0 and 1, label 1 on page 2 is 16 and 17): the
+numbers modules use for the flag (``+&,52,+``_number_``+,+``...).
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Key |Does
+|``+1+``-``+8+`` |edit that label on this page
+|`+N+`, `+P+` |next or previous page (page 8 wraps to 1)
+|`+L+` |load the labels from `+e.lightbar+` again, dropping unsaved changes
+|`+S+` |save them to `+e.lightbar+`
+|`+Q+`, Return |back to the menu
+|===
+
+*Editing a label:* it shows the label and asks for a new one; type up
+to three characters, in upper and lower case as they should show (`+DSR+`,
+`+Dbg+`). A shorter one is padded with spaces; Return alone leaves it as it
+was. The lightbar shows the new label at once, so you can see it before
+saving.
+
+*Saving:* `+S+` saves the labels to `+e.lightbar+` on the system drive
+(drive 3); `+im 128+` loads that file at boot, so saved labels come back
+after a restart. Leaving with changes not saved asks "Save Changes?": No
+puts the labels back as they were ("Restoring Lightbar Labels..."), as
+they were when the editor started or were last loaded or saved.
+
+On the release's `+e.lightbar+`, page 5's first label is `+DST+` (checkmark
+64, the daylight saving time alarm's; 65, its right, is free), and the
+rest of pages 5 to 7 have placeholder labels: the left checkmark's number
+in hex (`+$42+`, `+$44+`...). Naming one changes only its label, not what
+uses the checkmarks.
+
+=== The border color on events: `+Dbg+`
+
+The lightbar's right `+Dbg+` checkmark (page 4, check 57, "Border Color on
+Event") lets Image change the 40-column screen's border to show what
+happened since you last looked. With it off, nothing changes the border,
+so there's nothing to set back by hand afterwards (`+$d020+` from a
+monitor, as before 3.1).
+
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|Border |Means |Where to look |Set by
+|Black |nothing new: the BBS started, or `+VF+` was run | |`+im 128+` 3001 (boot), `+i.VF+`
+|Red |a BASIC error: Image trapped it, logged it (`+e.errlog+`) and carried on |`+VF+`, Error Log |`+im 128+` 4034
+|Green |a caller started the new-user application |`+VF+`, New Users |`+i/lo.new+`
+|Blue |a caller left feedback, or the sysop information was changed (logged as feedback) |`+VF+`, Feedback |`+sub.feedback+`, `+i/lo-sysop info+`
+|Light blue |a login failed its security check ("Login is not valid": the password, or the first name, last name or e-mail address it asked for at random, didn't match) |`+VF+`, Telecheck |`+i/lo!telecheck+`
+|===
+
+The border keeps the last event's color, so a red border may have been
+turned blue by feedback since. Reading feedback (`+VF+`) sets it back to
+black, with the checkmark on or off, so a color set before you turned the
+checkmark off is cleared too. The 80-column screen has no border; the
+colors show on the 40-column screen only.
+
+Modules set it with ``+a=+``_color_``+:gosub 24+`` (`+docs/prg-master.adoc+`), using the
+VIC-II's color numbers: 0 black, 2 red, 5 green, 6 blue, 14 light blue.
+
+=== Daylight saving time
+
+The BBS can move its clock forward and back for daylight saving time by
+itself, and show each caller their own local time, DST included.
+
+*Turning it on.* Choose the system's time zone, during setup (Part II,
+after the clock) or in `+IM+`, Misc. Features, `+G+` (Time Zone). The list
+has the places that don't use DST as zones of their own (Arizona,
+Saskatchewan, Puerto Rico, Queensland...). Choosing a zone with DST:
+
+* notes whether the clock is on daylight time now, taking it as right
+* adds an alarm (or two) that sets the `+DST+` checkmark (64, page 5) at the
+minute the clock changes, on the weekday it changes (Sundays, for every
+rule shipped)
+
+At that minute, the idle screen sees the checkmark, clears it, and checks
+the clock: on the change days it moves it an hour, on other days nothing.
+If a call is on then, the check waits until the call ends. The BBS also
+checks at boot, in case it was off at the change.
+
+*Turning it off:* choose a zone without DST; its alarm is taken out.
+
+*Callers* choose their own zone (Personal Information), and times are
+shown to them in it, with their own DST: a caller in Arizona or in Europe
+sees the right time all year, and the zone's name follows (`+PST+`, `+PDT+`).
+A caller whose zone was chosen before this is asked to choose again, once.
+
+*Clocks.* A CMD or DS12C887 clock is set too when the BBS's clock moves.
+A clock the BBS can't set (Lt. Kernal, TeensyROM) is taken to
+keep standard time: the BBS adds the hour when it reads one on daylight
+time. The Ultimate is kept on standard time too: when the BBS sets it
+(`+K+`, Set Time, after setting the clock by hand), it takes the hour off.
+
+==== `+IM+` Misc. Features `+H+`: DST Rules
+
+From ``+IM+``{apos}s main menu: `+I+` (Misc. Features), then `+H+`.
+
+The rules say when DST starts and ends; each zone names its rule by letter.
+The screen starts with the system's zone and where its clock stands, then
+lists each rule in words, with this year's dates (`+*+` marks the system's):
+
+....
+DST Rules: MST/MDT, rule U
+Clock: MDT, daylight; set back: not yet
+
+1) U US and Canada (since 2007) *
+   Starts Mar 2nd Sun, 2:00 AM
+   Ends   Nov 1st Sun, 2:00 AM
+   2026: Mar 8 to Nov 1
+....
+
+`+Clock+` says whether the BBS has its clock on daylight time (the zone's
+daylight name) or standard time, and whether the set-back at the end of DST
+has been done: after the clock goes back, `+set back: done+` until it goes
+forward again when DST next starts, so the hour that comes twice isn't set
+back twice. (In the north that's from autumn to spring; for Australia and
+New Zealand, whose DST ends in April, from April to the spring in October
+or September.) They're e.data record 46's flags (docs/prg-master.adoc).
+
+If `+Clock+` is wrong (the clock was set by hand across a change, say), set
+the flags right with `+F+`, then check with `+C+`: with the flags right, `+C+`
+moves the clock to match the rule if it needs it.
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Key |Does
+|`+1+`... |edit that rule, a field at a time (Return keeps each): its letter, its description, then for the start and the end the month, the week (1-4, or `+L+` for the last), the weekday (1 = Sunday), the time and whether it's local (`+L+`) or UTC (`+U+`)
+|`+A+` |add a rule, starting from the US one
+|`+D+` |delete a rule, after saying how many time zones use it (they'd have no DST)
+|`+S+` |save; if the BBS's zone has a rule, its DST and alarms are set again by the rule as saved
+|`+F+` |the flags by hand: is the clock on daylight time, and (on standard time) has it been set back this year. Only the flags: the clock isn't moved (use `+K+`, Set Time, for that, or `+C+`)
+|`+C+` |check the clock by the rule now, as the DST alarm does: if it's on the wrong side, it's moved an hour forward or back (and a CMD or DS12C887 clock with it), and the flags with it
+|`+Q+` |back (offering to save changes)
+|===
+
+A local end time is asked and shown as the clock reads it then, on daylight
+time (2:00 AM for the US). When a country changes its dates, this is where
+to change them.
+
+=== File transfer protocols
+
+A caller chooses a protocol in Terminal Parameters, option 7 (`+U/D Protocol+`); going to a transfer area loads the one chosen (`+sub.param1+`
+61102), or the list's first, Punter, for a caller who hasn't chosen. The
+list is `+s.m.protos+` on the System drive (its format: DATA_FILES.md, "Transfer
+protocols"); each line loads an overlay, ``pass:c[++ punter]`` or ``pass:c[++ xmodem]``
+(built for the 128 since 11/20/2026):
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Line |Protocol |Use it for
+|`+punter00+` |Punter |Commodore terminals (CCGMS, Novaterm...): the usual choice for them. Sends the file's type (PRG/SEQ) first
+|`+punter20+` |Image 1.3 Punter |Commodore terminals that expect Image 1.3's Punter, which sends no file type block for a single file
+|`+xmodem01+` |Xmodem/CRC |PC and Mac terminals (SyncTERM, Qodem, Tera Term...); 128-byte blocks with a CRC
+|`+xmodem21+` |Xmodem-1K |the same terminals, faster: 1K blocks. If the caller's end asks for checksums instead of CRC, Image sends 128-byte blocks, since 1K blocks go with CRC only
+|`+punter10+`, `+xmodem11+` |Relaxed Punter, Relaxed Xmodem/CRC |the same with longer timeouts: for a link that pauses (telnet over the internet, a busy WiFi modem)
+|===
+
+Xmodem-1K is new with Image 128: on the C64 its 1K block wouldn't fit
+the overlay's memory. Only one file goes at a time with Xmodem; Punter
+can send several (multi-Punter). At the console, the list also offers
+`+Copier+`, which copies files between two of the BBS's drives (``pass:c[++ copier]``) instead of over the modem.
+
+To leave a protocol out, take its line out of `+s.m.protos+` (a SEQ file:
+copy it off with c1541, edit it, and write it back as `+s.m.protos,s+`).
+
+=== Image Terminal: phone book settings
+
+The idle screen's `+←+` loads Image Terminal (`+i.t+`), for calling out with
+the BBS's modem. Its phone book (`+e.phone+` on the Etcetera drive) keeps,
+with each entry's name and number, a graphics mode and a speed
+(11/18/2026, #12):
+
+* *Edit* (`+E+` at the phone book's prompt) asks, after the number, for
+the graphics mode (`+0+` not set, `+1+` PETASCII, `+2+` ASCII, `+3+` ANSI) and
+the BPS rate (`+0+` not set, `+1+` 300, `+2+` 1200, `+3+` 2400, `+4+` 4800, `+5+`
+9600, `+6+` 19200, `+7+` 38400). Return keeps the one shown.
+* *Dialing* the entry sets that graphics mode before the modem is used
+and dials at that rate, instead of the modem's own (`+IM+` J). Not set
+dials as before, so an older `+e.phone+` works unchanged.
+
+The two settings are kept in the last two bytes of the entry's 50-byte
+record (the mode + 16 times the rate), as in Image BBS 3's `+i.t+`, so an
+`+e.phone+` file works on both. Built, but not yet tried on a call.
+
+=== Running the BBS in VICE
+
+On a PC, Image BBS 128 runs in VICE's C128 emulator, x128 (VICE 3.8),
+with tcpser as its modem: callers telnet in, and tcpser answers them
+like a Hayes modem on the BBS's SwiftLink. `+start-image-128.sh+` starts
+both. What each x128 switch it uses does for the BBS is below; the
+debugging ones are in `+DEBUG_TECHNIQUES.md+`, "Using features in VICE".
+
+==== Starting it
+
+[source,sh]
+----
+sh start-image-128.sh
+----
+
+It starts tcpser, then x128, which boots the BBS from `+boot 128+`.
+Callers telnet to port 6128 (`+telnet your.host 6128+`). Quitting x128
+stops tcpser too. tcpser's log is `+build/tcpser.log+`.
+
+To change what it uses, set these before the command, e.g.
+`+TELNET_PORT=6400 sh start-image-128.sh+`:
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Setting |Default |Is
+|`+TELNET_PORT+` |`+6128+` |the port callers telnet to
+|`+MODEM_PORT+` |`+25232+` |the port between x128 and tcpser (this computer only)
+|`+BAUD+` |`+19200+` |the SwiftLink's speed, as IM's "tcpser (VICE)" modem profile
+|`+TCPSER+` |`+~/bin/tcpser/tcpser+` |where tcpser is
+|`+JIFFYDOS+` |`+~/Documents/c64/JiffyDOS+` |where the JiffyDOS ROMs are
+|`+TCPSER_TRACE+` |(off) |`+sS+` also logs the AT commands the BBS sends and tcpser's replies
+|===
+
+==== The x128 switches, and what to set in Image to match
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Switch |For the BBS
+|`+-ntsc+` |an NTSC C128
+|`+-80col+` |starts on the 80-column screen
+|`+-kernal+` |`+JDOS128.rom+`: JiffyDOS in the 128
+|`+-dos1581+` |`+Jiffy1581.rom+`: JiffyDOS in the 1581s
+|`+-drive8type+` |`+1581+`: drive 8 is a 1581, with the system disk (`+build/setup-test.d81+`)
+|`+-drive9type+` |`+1581+`: drive 9 is a 1581
+|`+-9+` |`+build/s_files.d81+`: the disk in drive 9
+|`+-ds12c887rtc+` |a DS12C887 clock cartridge, so the BBS knows the time at boot
+|`+-ds12c887rtcbase+` |`+0xd700+`: the clock's address
+|`+-ds12c887rtcrunning+` |the clock is running
+|`+-ds12c887rtcsave+` |the clock keeps its time between runs
+|`+-acia1+` |a SwiftLink cartridge, the BBS's modem port
+|`+-acia1base+` |`+0xde00+`: at `+$de00+`, where Image looks for a SwiftLink
+|`+-acia1mode+` |`+1+`: a SwiftLink (not a Turbo232)
+|`+-acia1irq+` |`+1+`: on NMI, as a real SwiftLink
+|`+-myaciadev+` |`+2+`: its line goes to RS-232 device 3, below
+|`+-rsdev3+` |`+127.0.0.1:25232+`: device 3 is tcpser (`+MODEM_PORT+`)
+|`+-rsdev3ip232+` |so tcpser can tell the BBS about a caller (DCD) and hang up (DTR)
+|`+-rsdev3baud+` |`+19200+` (`+BAUD+`)
+|`+-userportdevice+` |`+0+`: no user-port modem, so only the SwiftLink has the line
+|`+-autostart-warp+` |loads at full speed, then runs at 1x (a modem needs 1x)
+|`+-autostart+` |``pass:c["build/setup-test.d81:boot 128"]``: runs `+boot 128+`
+|===
+
+In Image, to match:
+
+* *Clock:* `+IM+`, *K* Set Time, _Choose Different Clock Source_,
+*D* _DS12C887 Clock Chip_, base address `+d700+` (it offers `+$D500+`,
+where the chip is on a C64; on the 128 that's the MMU).
+* *Modem:* ``+IM+``{apos}s modem configuration: the RS-232 interface (flag 11)
+is the SwiftLink, and the modem profile is "tcpser (VICE)".
+* *Carrier:* tcpser runs without `+-I+`, and VICE's SwiftLink puts its
+DCD on the 6551's DSR bit: set the lightbar's `+Dsr+` left check on and
+`+Dcd+` left off; `+T+` at the idle screen then says `+DCD Normal: OK+`.
+Save it in Lightbar Defs ({quot}``+T+``: carrier detect (DCD)", above).
+* *Drives:* the new-system setup's Drives part, for drives 8 and 9.
+
+==== Trying the setup
+
+`+start-setup.sh+` boots a fresh, unconfigured copy of the system disk
+(`+build/setup-try.d81+`, copied from `+build/image128.d81+` each time), to
+go through the new-system setup (press 1 at the start-up menu). Same
+JiffyDOS and DS12C887 clock, without saving the clock's time, and no
+modem.
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Option |Does
+|(none) |80 columns, a fresh copy
+|`+-40+` |40 columns
+|`+-9 1571+` |a drive 9 of that model (1541, 1571, 1581...) with no disk, for the setup's drive scan
+|`+-hd+` |a CMD HD as drive 9 (`+-drive9type 4844+`), its partitions 1-6 named for Image's drives
+|`+-k+` |keep the copy as the last setup left it, to boot that again
+|`+-- ARGS+` |more switches for x128
+|===
+
+==== Calling it
+
+From another window: `+telnet localhost 6128+`. For a Commodore terminal,
+`+start-desterm.sh+` runs DesTerm 128 in a second x128 with its own tcpser:
+dial `+atdt127.0.0.1:6128+` in its terminal. Both can run beside the BBS:
+each x128 and tcpser has its own ports.
+
+==== If it doesn't start
+
+[width="100%",cols="50%,50%",options="header",]
+|===
+|Message |Means
+|`+port 25232 is already in use (is another tcpser running?)+` |a tcpser (or another BBS) is still running: quit it, or use other ports
+|`+tcpser not found+` |set `+TCPSER+` to where it is
+|``pass:c[moved a stray "127.0.0.1:25232" file to build/]`` |x128 had left a file named like the modem's address; it would have taken the modem's data. Moved aside, and the BBS starts normally
+|`+an x128 has build/setup-try.d81 open+` (`+start-setup.sh+`) |quit the x128 using it first, or `+-k+`
+|===
+
+Change a disk image (copying files onto it with another program) only
+with x128 quit, or the disk detached in x128: x128 writes its own copy
+of the disk back.

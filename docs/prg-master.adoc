@@ -64,6 +64,21 @@ include::prg-ampersand-calls.adoc[]
 // move into the chapters above as they're ported
 include::prg-image128.adoc[]
 
+// The programmer's docs at the top level (12/01/2026: the Programmer's
+// Manual they made is this guide now): chapters of their own until their
+// sections move into the chapters above (the Makefile's PRG_DOCS)
+include::../PRINT_USING.adoc[]
+
+include::../DATA_FILES.adoc[]
+
+include::../BASIC_VARIABLES.adoc[]
+
+include::../DEBUG_TECHNIQUES.adoc[]
+
+include::../PORTING_NOTES.adoc[]
+
+include::../editor.adoc[]
+
 include::prg-pokes.adoc[]
 
 // Appendices still to be ported: prg-lightbar.adoc, prg-memory-map.adoc,

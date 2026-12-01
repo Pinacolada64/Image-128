@@ -956,6 +956,7 @@ Setup reads the directory of a Lt. Kernal LU with `&,8` too (`sub.su.copy`).
 Output variables to 16-character status window.
 In 80 columns the window is columns 64-79 of row 22 (`btmwin`, which the status line code copies there); in 40 columns, columns 24-39 of row 22.
 A string shorter than 16 characters is centered in it.
+With the screen mask off (`scnmode`, 2787, 1) `&,9` draws nothing.
 
 _Parameters:_
 
@@ -2092,7 +2093,13 @@ Image 1.3 and above adds multiple levels of save and restore with an additional 
 
 <3> <<restore-variable-pointers,`&,28,2` Restore Variable Pointers>>: restore level 2 array pointers (this frees up memory used by the array but preserves level 1 system variables still needed by the BBS). `goto 300`: go to main prompt.
 
-#TODO#: I would like a diagram of array pointers, creating new arrays, restoring old pointers here.
+.BASIC's pointers, the offsets a and s, and the 8 levels from $13d0
+image::images/amp27-save-table.svg[BASIC's pointers, the offsets a and s, and the 8 levels from $13d0]
+
+.&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step
+image::images/amp27-levels-example.svg[&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step]
+
+`tests/standin/arrays27.bas` runs those steps and checks each, and which levels change `daysofm` (Image 3.0's `i.test arrays` does the same as a module); the diagrams come from Image 3.0's `tools/amp27-diagrams.py`.
 
 ====
 TIP: The main prompt restores level 1 array pointers and already does a <<restore-variable-pointers,`&,28,1` Restore Variable Pointers>> there.
@@ -3463,6 +3470,9 @@ and when the call ends).
 New in Image 128 (11/27/2026, `asm/usevarn.asm`, resident in `ml.res2`).
 For ML: <<_29_usevar,`&,29` usevar>>, then, for a number variable, its value as text (BASIC's FOUT, to `$0100`) with a string descriptor for it in `var` (`$63`).
 <<amp-9-bottom-variable,`&,9`>> (`btmvar`) shows number variables through it.
+
+The variable's type is in its two name bytes, just before its value in bank 1: bit 7 set in both, an integer (converted through GIVAYF); in the second only, a string (left alone); in neither, floating point (unpacked in FAC1, `$63`, its sign to `facsgn`, `$68`).
+`tests/standin/btmvar.bas` tries integers, floating point and a string.
 
 '''
 

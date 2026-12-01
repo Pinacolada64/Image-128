@@ -378,12 +378,15 @@ lines: the step before on the first, and what it's doing now under it
 ### The blocks-free list
 
 Each of the six drives gets a line: its name, its device and drive, the
-kind of drive, and its blocks free (11/23/2026):
+kind of drive, and its blocks free (11/23/2026). The drive is the drive
+number on a dual drive, the partition on a CMD HD, FD or RAMLink, and
+the LU (logical unit) on a Lt. Kernal:
 
 ```
  System Disk    8,0   1581       : 221
  E-Mail Disk    8,0   1581       : 221
  Module Disk   10,1   CMD HD     : 1,234
+ User Disk      8,5   Lt. Kernal : 110922
 ```
 
 The kind comes from the drive itself: `sub.sysdos` reads a few bytes of
@@ -397,17 +400,89 @@ digits behind. A line fits 40 columns.
 ## The idle screen
 
 What the BBS shows while nobody is connected (`i/lo.idle`). `?` lists
-its keys. Most of them load another module; these report on the status
-line's Area field instead, and their message stays there for 30 seconds
-before `System Idle` comes back:
+its keys. Most of them load another module, some as idle tools (the
+sidebar below), which come back to the idle screen when they're done.
+`5` (Garbage Collect) shows `Garbage Collecting` on the status line, then
+the memory figures (`i.MM`, an idle tool, 11/30/2026; a key goes back).
+These report on the status line's Area field instead, and their message
+stays there for 30 seconds before `System Idle` comes back:
 
 | Key | Message |
 |---|---|
-| `5` | `Garbage Collecting`, then `Garbage Collected` |
 | `6` | `Resetting Modem`, then `Modem Reset` |
 | `+` `-` | `Default Color` and its number |
 | `£` | `Answering Call` |
 | `T` | the carrier detect setting (below) |
+
+> **Sidebar: Idle tools**
+>
+> An *idle tool* is a module the idle screen runs for the sysop that comes
+> back to the idle screen when it's done, not to the main prompt. The
+> keys: `F` Feedback/Mail (`i.VF`), `C` Copy Files (`i.CP`), `D` Display
+> Files (`i.RF`), `I` IM Configurator (`i.IM`), and `5`, after its
+> garbage collection, the memory figures (`i.MM`).
+>
+> **How one starts.** Each key's code is a block of `i/lo.idle` at
+> 4600 + 10 × its place in the key string (4222). A tool's block goes
+> through 4890, which turns the SuperCPU off, takes the modem off hook
+> (`ath1`), sets `tr%` to 101 so the module's carrier checks pass, turns
+> the clock display off and sets `idletool` (2799) to 1; then it loads
+> the module (`a$="MM":goto 70`). Those blocks are run by GOTO
+> (`&,66,0`, 4223), not GOSUB: a module loaded from inside a GOSUB
+> leaves the GOSUB's frame on BASIC 7's stack.
+>
+> **Writing one.** At the module's exit, `on peek({sym:idletool}) goto`
+> a line that turns the mask back on and reloads the idle screen,
+> `&,18,1:&,28,1:f1=3:a$="lo":goto 70` (`i.IM` 3042-3043, `i.MM`
+> 3014); otherwise `goto 300`, the main prompt, as before. Check
+> `idletool` at the start too, for what differs at the console: `i.MM`
+> clears the screen first, `i.IM` sets a narrower line length. The idle
+> screen clears `idletool` when it starts again (4200), so the same
+> module run from the main prompt works as it always did.
+
+### `3`: blocks free
+
+`3` (View Blocks Free) lists the six system disks as boot does (The
+blocks-free list, above): one to a line, with the device and drive
+(partition or LU), the kind of drive, and the blocks free (11/26/2026):
+
+```
+  Blocks Free On System Disks
+
+ System Disk    8,6   Lt. Kernal : 114214
+ Mail Disk      8,5   Lt. Kernal : 110922
+ Etc. Disk      8,6   Lt. Kernal : 114214
+ Dir. Disk      8,5   Lt. Kernal : 110922
+ Module Disk    8,5   Lt. Kernal : 110922
+ User Disk      8,5   Lt. Kernal : 110922
+```
+
+The kinds come from `sub.sysdos`, the same scan of the drives' ROMs as at
+boot, run again each time, so a drive added or switched since boot shows
+as it is now. The counts aren't read again: they're the ones the BBS
+keeps (`bf()`), read at boot and updated when a module reads the free
+space on one of those drives (the Copier does, with `dr=0`: `im` 65 then
+updates every system disk on that device and drive). So a count can be
+older than the disk. The list stays on the screen until something
+redraws it.
+
+### Every 10 minutes
+
+The idle screen does two things every 10 minutes: 36,000 jiffies of
+`ti`, counted from the start of its loop (`i/lo.idle` 4200-4202 set
+`ti$` to `000000`).
+
+- It checks Prime Time again (4204, then 4044): the hours from IM's
+  Misc. Features and the lightbar's `Tsr` right checkmark. Then it draws
+  `PRIME` down the screen's right edge, or clears it.
+- It resets the modem (4205: `i.lo` 3040, logged as "modem reset"). That
+  sets `ti$` back to `000000`, which starts the next 10 minutes.
+
+So a change to Prime Time's hours, or to the `Tsr` checkmark, can take up
+to 10 minutes to show at the idle screen. Going back to the start of the
+idle loop (4200), for instance after the `1`, `7` or `8` key, starts the
+10 minutes again. In x128's warp mode the BBS clock runs about 10 times
+as fast: about a minute.
 
 ### `T`: carrier detect (DCD)
 
@@ -496,7 +571,7 @@ press Return. Every submenu's last item goes back to the main menu.
 | `A` | Macros Editor | the macros (`e.macros`) | `i/IM.macros` |
 | `B` | Command Set | the Extended Command Set: the main prompt's commands, the modules they run and who may use them | `i/IM.ecs` |
 | `C` | Payroll Editor | the users paid credits at AutoMaint, each an ID and an amount (`u.payroll`) | `i.IM` |
-| `D` | Module Editors | a menu: `A` Login Mods, `B` AutoMaint Mods, `C` Wall Ads, `D` Quicklist | `i/IM.logon` |
+| `D` | Module Editors | a menu: `A` Login Mods, `B` AutoMaint Mods, `C` Wall Ads, `D` Quicklist, `E` Logoff Mods | `i/IM.logon` |
 | `E` | Access Groups | the access groups' names and what each may do | `i/IM.access` |
 | `F` | File Lists | the lists of files the BBS shows | `i/IM.filelist` |
 | `G` | Function Keys | what the function keys type (`e.fkeys`) | `i/IM.macros` |
@@ -508,6 +583,30 @@ press Return. Every submenu's last item goes back to the main menu.
 | `M` | Netmail Config | a menu: local info, modem specs, calling hours, `nm.create`, connections, the forward list, Netwall/Grf | `i/IM.netmail` |
 | `N` | Base Editors | System Maintenance's editors | `i.SM` (if it's on the Module drive) |
 | `Q` | Quit | back to the main prompt, or the idle screen | |
+
+### `D`, `E`: Logoff Mods
+
+The modules a caller gets at logoff, edited as the Login Mods are (the
+same editor: Add, Delete, Edit, Insert, Move, Options) and saved as
+`e.logoffmods` on the system drive. Each entry is an `i/lo-` module with
+the access groups it runs for, and either Forced (it runs) or Optional
+(the caller is asked "Launch ...?", or picks it from a menu: Options,
+Use Menu, with menus on).
+
+`i/lo.logoff` runs the list when the lightbar's `Sc2` right checkmark
+(page 4, check 51) is on; with it off, or with no `e.logoffmods`, logoff
+goes straight to "Leave Feedback?" and Bye, as it does after the list.
+Some modules to start with:
+
+| Module | What it does |
+|---|---|
+| `stats` (`i/lo-stats`) | the caller's activity this call: feedback, mail, posts, responses, uploads, downloads |
+| `Lotto` (`i/lo-Lotto`) | Last Chance Lotto: guess 1-4 digits for credits |
+| `online` (`i/lo-online`) | how long the caller has been connected: "1 hour, 4 minutes and 9 seconds" |
+
+Before 11/27/2026, `i/lo.logoff` was a fixed menu (the stats, then
+Disconnect, Feedback, Lotto, Return to BBS). A module that sets `f1` to
+anything but 1 ends the list; 5 takes the caller back to the BBS.
 
 ### `I`: Misc. Features
 
@@ -569,6 +668,17 @@ Prime Time. (`im 128` line 84.)
 The lightbar's `Tsr` right checkmark ("Prime Time Enabled", flag 7)
 turns Prime Time the other way while it's set: on outside the hours, off
 in them (30 minutes a call, if Minutes/Call is 0).
+
+**When it's checked.** Prime Time isn't watched all the time:
+
+- At logon (`i/lo.on` 4162). This sets the call's time, and the logon
+  draws `PRIME`.
+- During a call, whenever `sub.display` draws the caller's status area.
+- At the idle screen, every 10 minutes ("Every 10 minutes", under "The
+  idle screen").
+
+So after the hours or the `Tsr` checkmark change, the idle screen's
+`PRIME` can take up to 10 minutes to appear or go.
 
 Until 11/15/2026 the screen showed noon as `12AM` and midnight as `0AM`,
 and a typed `12P` was stored as 24, which never matched; the Misc.
@@ -726,10 +836,11 @@ after a restart. Leaving with changes not saved asks "Save Changes?": No
 puts the labels back as they were ("Restoring Lightbar Labels..."), as
 they were when the editor started or were last loaded or saved.
 
-On the release's `e.lightbar`, pages 5 to 7 and the last label on page 4
-have placeholder labels: the left checkmark's number in hex (`$3E`,
-`$40`...). Naming one changes only its label, not what uses the
-checkmarks.
+On the release's `e.lightbar`, page 5's first label is `DST` (checkmark
+64, the daylight saving time alarm's; 65, its right, is free), and the
+rest of pages 5 to 7 have placeholder labels: the left checkmark's number
+in hex (`$42`, `$44`...). Naming one changes only its label, not what
+uses the checkmarks.
 
 ## The border color on events: `Dbg`
 
@@ -877,3 +988,110 @@ with each entry's name and number, a graphics mode and a speed
 The two settings are kept in the last two bytes of the entry's 50-byte
 record (the mode + 16 times the rate), as in Image BBS 3's `i.t`, so an
 `e.phone` file works on both. Built, but not yet tried on a call.
+
+## Running the BBS in VICE
+
+On a PC, Image BBS 128 runs in VICE's C128 emulator, x128 (VICE 3.8),
+with tcpser as its modem: callers telnet in, and tcpser answers them
+like a Hayes modem on the BBS's SwiftLink. `start-image-128.sh` starts
+both. What each x128 switch it uses does for the BBS is below; the
+debugging ones are in `DEBUG_TECHNIQUES.md`, "Using features in VICE".
+
+### Starting it
+
+```sh
+sh start-image-128.sh
+```
+
+It starts tcpser, then x128, which boots the BBS from `boot 128`.
+Callers telnet to port 6128 (`telnet your.host 6128`). Quitting x128
+stops tcpser too. tcpser's log is `build/tcpser.log`.
+
+To change what it uses, set these before the command, e.g.
+`TELNET_PORT=6400 sh start-image-128.sh`:
+
+| Setting | Default | Is |
+|---|---|---|
+| `TELNET_PORT` | `6128` | the port callers telnet to |
+| `MODEM_PORT` | `25232` | the port between x128 and tcpser (this computer only) |
+| `BAUD` | `19200` | the SwiftLink's speed, as IM's "tcpser (VICE)" modem profile |
+| `TCPSER` | `~/bin/tcpser/tcpser` | where tcpser is |
+| `JIFFYDOS` | `~/Documents/c64/JiffyDOS` | where the JiffyDOS ROMs are |
+| `TCPSER_TRACE` | (off) | `sS` also logs the AT commands the BBS sends and tcpser's replies |
+
+### The x128 switches, and what to set in Image to match
+
+| Switch | For the BBS |
+|---|---|
+| `-ntsc` | an NTSC C128 |
+| `-80col` | starts on the 80-column screen |
+| `-kernal` | `JDOS128.rom`: JiffyDOS in the 128 |
+| `-dos1581` | `Jiffy1581.rom`: JiffyDOS in the 1581s |
+| `-drive8type` | `1581`: drive 8 is a 1581, with the system disk (`build/setup-test.d81`) |
+| `-drive9type` | `1581`: drive 9 is a 1581 |
+| `-9` | `build/s_files.d81`: the disk in drive 9 |
+| `-ds12c887rtc` | a DS12C887 clock cartridge, so the BBS knows the time at boot |
+| `-ds12c887rtcbase` | `0xd700`: the clock's address |
+| `-ds12c887rtcrunning` | the clock is running |
+| `-ds12c887rtcsave` | the clock keeps its time between runs |
+| `-acia1` | a SwiftLink cartridge, the BBS's modem port |
+| `-acia1base` | `0xde00`: at `$de00`, where Image looks for a SwiftLink |
+| `-acia1mode` | `1`: a SwiftLink (not a Turbo232) |
+| `-acia1irq` | `1`: on NMI, as a real SwiftLink |
+| `-myaciadev` | `2`: its line goes to RS-232 device 3, below |
+| `-rsdev3` | `127.0.0.1:25232`: device 3 is tcpser (`MODEM_PORT`) |
+| `-rsdev3ip232` | so tcpser can tell the BBS about a caller (DCD) and hang up (DTR) |
+| `-rsdev3baud` | `19200` (`BAUD`) |
+| `-userportdevice` | `0`: no user-port modem, so only the SwiftLink has the line |
+| `-autostart-warp` | loads at full speed, then runs at 1x (a modem needs 1x) |
+| `-autostart` | `"build/setup-test.d81:boot 128"`: runs `boot 128` |
+
+In Image, to match:
+
+- **Clock:** `IM`, **K** Set Time, *Choose Different Clock Source*,
+  **D** *DS12C887 Clock Chip*, base address `d700` (it offers `$D500`,
+  where the chip is on a C64; on the 128 that's the MMU).
+- **Modem:** `IM`'s modem configuration: the RS-232 interface (flag 11)
+  is the SwiftLink, and the modem profile is "tcpser (VICE)".
+- **Carrier:** tcpser runs without `-I`, and VICE's SwiftLink puts its
+  DCD on the 6551's DSR bit: set the lightbar's `Dsr` left check on and
+  `Dcd` left off; `T` at the idle screen then says `DCD Normal: OK`.
+  Save it in Lightbar Defs ("`T`: carrier detect (DCD)", above).
+- **Drives:** the new-system setup's Drives part, for drives 8 and 9.
+
+### Trying the setup
+
+`start-setup.sh` boots a fresh, unconfigured copy of the system disk
+(`build/setup-try.d81`, copied from `build/image128.d81` each time), to
+go through the new-system setup (press 1 at the start-up menu). Same
+JiffyDOS and DS12C887 clock, without saving the clock's time, and no
+modem.
+
+| Option | Does |
+|---|---|
+| (none) | 80 columns, a fresh copy |
+| `-40` | 40 columns |
+| `-9 1571` | a drive 9 of that model (1541, 1571, 1581...) with no disk, for the setup's drive scan |
+| `-hd` | a CMD HD as drive 9 (`-drive9type 4844`), its partitions 1-6 named for Image's drives |
+| `-k` | keep the copy as the last setup left it, to boot that again |
+| `-- ARGS` | more switches for x128 |
+
+### Calling it
+
+From another window: `telnet localhost 6128`. For a Commodore terminal,
+`start-desterm.sh` runs DesTerm 128 in a second x128 with its own tcpser:
+dial `atdt127.0.0.1:6128` in its terminal. Both can run beside the BBS:
+each x128 and tcpser has its own ports.
+
+### If it doesn't start
+
+| Message | Means |
+|---|---|
+| `port 25232 is already in use (is another tcpser running?)` | a tcpser (or another BBS) is still running: quit it, or use other ports |
+| `tcpser not found` | set `TCPSER` to where it is |
+| `moved a stray "127.0.0.1:25232" file to build/` | x128 had left a file named like the modem's address; it would have taken the modem's data. Moved aside, and the BBS starts normally |
+| `an x128 has build/setup-try.d81 open` (`start-setup.sh`) | quit the x128 using it first, or `-k` |
+
+Change a disk image (copying files onto it with another program) only
+with x128 quit, or the disk detached in x128: x128 writes its own copy
+of the disk back.

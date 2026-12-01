@@ -32,8 +32,10 @@ manual's chapters, and PULL_REQUESTS.md lists the change each came from.
   system; a scan of the bus that names each drive; the files copied to the
   drives chosen; conversion from Image 1.2 and 2.0 (Setting up a new
   system). The file copy doesn't copy System, Etcetera or REL files yet.
-- **The boot screen's blocks-free list** shows each drive's device, drive
-  and kind (1581, CMD HD, Lt. Kernal...) (Sysop Commands, "Booting").
+- **The blocks-free list,** at boot and on the idle screen (`3`), shows
+  each drive's device, drive (the partition or Lt. Kernal LU) and kind
+  (1581, CMD HD, Lt. Kernal...), one drive to a line (Sysop Commands,
+  "Booting" and "The idle screen").
 
 ## The clock and time
 
@@ -89,6 +91,8 @@ manual's chapters, and PULL_REQUESTS.md lists the change each came from.
 - **New `&` calls:** `&,15,7` centers a string for the caller's width;
   `&,15,8` gives the widest of `tt$()`; `&,13` locks between Lt. Kernal
   stations (Programming).
+- **`&,9` shows a number variable** in its 16-character window, as text,
+  as Image 3.0's fix does (Programming, "A variable in the window").
 - **The MCI tab** (`£←nn`) counts columns on the caller's line, not the
   console's.
 - **The 128's screen editor's Esc codes** in `&` output on the console
