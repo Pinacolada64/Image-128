@@ -8,7 +8,7 @@
 === `&` Routines
 
 `&` is the command character which is BASIC`'s interface to the machine language routines of Image BBS.
-Image BBS 3.0 has 70 of them, `&,1` to `&,70`; Image BBS 128 has the same 70 with the same numbers, and two of its own, <<amp-71,`&,71`>> and <<amp-72,`&,72`>> (the jump table is `asm/jmptb.asm`).
+Image BBS 3.0 has 70 of them, `&,1` to `&,70`; Image BBS 128 has the same 70 with the same numbers, and seven of its own, <<amp-71,`&,71`>> to <<amp-74-77,`&,77`>> (the jump table is `asm/jmptb.asm`).
 
 [[amp-128-differences]]
 .What's different on the 128
@@ -624,6 +624,13 @@ poke 53252,30:p$="New Prompt":&,1,9:if an$<>"" then po$=an$
 
 `&,1,9`: Setting bits 3 and 0 (a value of 8 + 1) allow MCI and graphics characters to be entered.
 
+.On the 128
+****
+`an$` is copied into a string of its own before the next statement runs (`anfix`, `+{sym:anfix}+`, 10/27/2026).
+`&,1` leaves it pointing at Image's input buffer, and BASIC 7.0's `c$=an$` copies only the pointer, so `c$` changed with the next input; `trace0`, which the wedge calls before every statement, makes the copy.
+`an$+""` copies are no longer needed.
+****
+
 '''
 
 === `&,2` Disk File Input
@@ -937,6 +944,11 @@ The secondary address must be **`0`** to instruct the drive to return the disk d
 
 <2> `&,8,**2**,0`: Use lfn#**2** to get the entire disk directory (`0`). `close 2`: close lfn#2. `goto 300`: go to main prompt.
 
+.On the 128
+****
+Setup reads the directory of a Lt. Kernal LU with `&,8` too (`sub.su.copy`).
+****
+
 '''
 
 === `&,9` Bottom Variable [[amp-9-bottom-variable]]
@@ -967,9 +979,10 @@ _Parameters:_
 
 The numbers are the ML's variable numbers (`var_an_string` 0, `var_a_string` 1... in `asm/equates.asm`).
 
-NOTE: On the 128, `&,9` only handles strings: a number variable (``lp``, ``a%`` and so on) shows its bytes as if they were a string's, which is garbage.
-Image 3.0 fixed this in October 2026 (its `btmvar` checks the variable's type first); the 128's `btmvar` (`asm/swap2.asm`) doesn't yet.
-Show a number with `+a$=str$(lp):&,9,1+`.
+Number variables (``lp``, ``a%`` and so on) are shown as digits, as `print` would show them but without the leading space; negative integers have a minus sign.
+
+NOTE: Before October 2026, Image 3.0's `&,9` only handled strings: it showed garbage for a number variable.
+The 128's did the same until 11/27/2026: `btmvar` (`asm/swap2.asm`) now gets the variable through <<amp-73,`&,73`>> (`usevarn`), which turns a number into text.
 
 _Examples:_
 
@@ -1430,6 +1443,12 @@ NOTE: `133`=kbd:[f1], Image `,`
 '''
 
 [[center]]
+
+.On the 128
+****
+`&,15,5` and `&,15,6` leave each result a string of its own (`strrest`, `asm/miscl.asm`).
+Image 3.0 shortened `an$` by moving its pointer past the first characters, which BASIC 7.0's garbage collection can't walk: it reads the skipped characters as a back-link and writes through it.
+****
 ==== Centering: `&,15,7`
 
 `&,15,7` puts the MCI tab (`+{pound}{back arrow}nn+`) to column
@@ -1547,6 +1566,12 @@ Following `&,16` with a _sub-function_ number (_e.g._, `&,16,2`) calls a sub-fun
 ====
 TIP: Image 3.0's guide lists the overlays' jump tables in an appendix, not ported yet.
 ====
+
+.On the 128
+****
+``pass:c[++ copier]``'s copy, `&,16,0`, wrote one byte too many to a file 254, 508, 762... bytes long until 11/25/2026 (#45): it checked for a full block before the end of the file.
+`&,16,3` compares two files byte by byte; setup uses it to check each file it copies.
+****
 
 '''
 
@@ -2185,6 +2210,13 @@ On the 128, `&,38` with BASIC 7.0's own `trap` is how a routine gets `resume` ba
 :function_count: 1
 include::includes/prg-ml-function-warning.adoc[]
 
+.On the 128
+****
+BASIC 7.0 has a `trap` of its own.
+Turn Image's off before using it, and back on after: `+&,38:trap 5000+` ... `+trap:&,37+`.
+Under `&,37`, a `resume` gives `?can't resume error`.
+****
+
 === `&,39` prtln
 
 Prints the array element `tt$()` contained in the `.x` register.
@@ -2493,6 +2525,12 @@ _Example_: Turn off `Trc` left: `&,52,$18,0` (`&,52,24,0` decimal).
 
 Option 5 does the same thing in ML as option 4 does in BASIC.
 
+.On the 128
+****
+The 128's lightbar has 8 pages of 8 labels, each with a left and a right checkmark.
+`im` line 24 reads check 57 (Border Color on Event) this way: `+&,52,57,3:if a% then color 4,a+1+`.
+****
+
 '''
 
 === `&,53` Logoff [[logoff]]
@@ -2678,6 +2716,12 @@ How to use the editor in your BASIC programs is described later in "`The Editor.
 :function_count: 2
 include::includes/prg-ml-function-warning.adoc[]
 
+.On the 128
+****
+The editor is a swapped module on the 128 (11/29/2026): it waits in bank 1's hidden top with the other swapped modules, and `&,54` (`swap1`'s `useeditr`) reaches it through <<amp-74-77,`&,74`-`&,77`>>, which swap it in.
+`&,54,3` runs ``pass:c[++ visual]``'s dot command.
+****
+
 === `&,55` output
 
 '''
@@ -2777,6 +2821,11 @@ Cause error `14`, `?illegal quantity&#160;&#160;error`.
 |14 | ILLEGAL QUANTITY      |29 | LOAD
 |15 | OVERFLOW              |30 | BREAK
 |===
+
+.On the 128
+****
+BASIC 7.0 has more errors, 31 to 41 (`?can't resume`, `?loop not found`, `?bend not found`...); `im` names them from BASIC 7.0's own `err$()`.
+****
 
 '''
 
@@ -2879,6 +2928,13 @@ Bit 7 of the hours register is the PM flag, so `80`-`92` (`$80`-`$92` in BCD) ar
 
 `0` and `80` are not valid hours for the CIA clock, and are not checked for.
 It is not yet known what the CIA does with them.
+
+.On the 128
+****
+The CIA flips the PM bit on a write of hour 12 only when the byte written differs from what's in the register: `$12` written over a `$12` stays 12 AM.
+So `settim` writes hour 1 first, then the hour it was asked for (11/30/2026); a noon boot showed 12:52 AM before.
+`tests/standin/settim.bas` tries it.
+****
 
 ==== Why Hours 12 and 92 Are Swapped
 
@@ -3182,6 +3238,13 @@ Within Image BBS`'s line numbering scheme, you are limited to calling lines `1-3
 Therefore, calculated ``gosub``s cannot be used in a `sub.*` module to call lines from `60000-`.
 // TODO: change &,66,1 to accept a floating point parameter
 
+.On the 128
+****
+GOSUB frames are on BASIC 7.0's own run-time stack (`$0800`-`$09ff`), not the CPU's.
+`&,66,1` puts its frame there, as BASIC 7.0's `gosub` would; it used to push it onto the CPU's stack, where `return` never found it.
+`&,66,0` is the plain `goto`: the idle screen runs its keys' code with it, so a module loaded from there leaves no GOSUB frame behind.
+****
+
 '''
 
 === `&,67` copyrite
@@ -3293,6 +3356,11 @@ TIP: The module `sub.display` is a good example of using `&,69`.
 |                       |          |
 |===
 
+.On the 128
+****
+Since 11/30/2026, text on a status row's left half (rows 16-24, columns 0-39) reaches the VDC at once: `dispstr` calls `vdcsrow` for its row, where the status code used to copy it up to 8 jiffies later.
+****
+
 === `&,70` Position Terminal Cursor [[position-cursor]]
 
 Move the cursor to a column and row, on both the local screen and the caller's terminal.
@@ -3386,3 +3454,31 @@ That goes through `farcall`, so an overlay started with `sys` (`pass:c[++ 2]`)
 can call it too. Each call is a farcall, so a counter that changes every
 byte goes across now and then (``pass:c[++ copier]``'s `Bytes:`: every 64 bytes,
 and when the call ends).
+
+'''
+
+[[amp-73]]
+=== `&,73` usevarn
+
+New in Image 128 (11/27/2026, `asm/usevarn.asm`, resident in `ml.res2`).
+For ML: <<_29_usevar,`&,29` usevar>>, then, for a number variable, its value as text (BASIC's FOUT, to `$0100`) with a string descriptor for it in `var` (`$63`).
+<<amp-9-bottom-variable,`&,9`>> (`btmvar`) shows number variables through it.
+
+'''
+
+[[amp-74-77]]
+=== `&,74`-`&,77` The Editor's Entries
+
+New in Image 128 (11/29/2026).
+The message editor is a swapped module: these four go to its entries through `caller` (`asm/calls.asm`), which swaps it in (and `swap1` out).
+<<_54_text_editor_interface,`&,54`>> uses them; BASIC has no reason to.
+
+[%autowidth]
+[%header]
+|===
+| Call | Editor entry
+| `&,74` | entry 1: start with no text
+| `&,75` | entry 2: re-enter the main loop
+| `&,76` | entry 3: re-enter, not a command
+| `&,77` | entry 4: ``pass:c[++ visual]``'s dot command
+|===
