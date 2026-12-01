@@ -278,9 +278,42 @@ kbd:[Shift+Return] gets out of quote and insert mode, but does _not_ add the cur
 
 ==== String Literals
 
+Text in quotes is printed as it stands, with its colors and cursor codes acted on and its MCI commands interpreted:
+
+[source,imagebasic]
+&"{white}Welcome to {cyan}the BBS{white}!{f6}"
+
+A literal can't hold a quotation mark: BASIC ends the string there.
+Use the encoded quotation mark instead, kbd:[f5] in quote mode (`\{f5}` in a listing), which `&` prints as `"`:
+
+[source,imagebasic]
+&"Type {f5}HELP{f5} for help.{f6}"
+
+The other encoded characters (`\{f1}` for a comma, `\{f3}` for a colon and so on: see <<encoded-function-keys>>) can stand for themselves in a literal too, though BASIC takes commas and colons inside quotes as they are.
+
+On the 128 a program line, as typed in BASIC 7.0's editor, is at most 160 characters, which limits a literal; a longer text goes out with several ``&``s.
+
 ==== String Variables
 
+`&` followed by a string variable prints its value: `&na$`, `&tt$(3)`.
+`&` alone prints `a$` (<<_by_itself>>).
+Colors, cursor codes and MCI commands in the variable's text are acted on, just as in a literal.
+
+Inside a literal, `£$__x__` prints a one-letter string variable, `£v__n__` one of Image's own (see the table below):
+
+[source,imagebasic]
+a$="SYSOP":&"Hello, {pound}$a, from {pound}v5.{f6}"
+
 ==== Concatenation
+
+Strings joined with a plus sign are printed as one: `pass:c[&"Hello, "+na$+"!{f6}"]`.
+BASIC builds the joined string first, in its string area, so a long one costs string space and garbage collection; several `&` statements in a row print the same thing without it:
+
+[source,imagebasic]
+&"Hello, ":&na$:&"!{f6}"
+
+A string is at most 255 characters, so a joined string can't be longer than that either.
+Numbers are joined in with `str$()` (<<_floating_point>>), or printed with the MCI number commands (<<_integers>>).
 
 ==== Word-Wrap
 
@@ -324,7 +357,82 @@ The use of `&#163;m<__x__` and `&#163;m>__x__` together allows you to make "`blo
 
 ==== MCI Commands
 
-// TODO
+_MCI_ (Message Command Interpreter) commands are two- or three-character codes inside text that `&` prints: a kbd:[£] (written `\{pound}` in a listing), a letter, and a parameter.
+They work in literals, in string variables, and in files read with <<_3_read_file_from_disk,`&,3`>>, so a text file can change colors, ask for input or skip lines.
+The parameter is a digit `0`-`9`, or `j`-`o` for 10-15.
+A doubled `££` prints one `£`.
+The lightbar's `Mac` right checkmark (MCI Disable in Editor) stops callers typing kbd:[£] into messages, and `mci` (`+{sym:mci}+`) turns interpretation off (see <<xchrout1>>).
+
+[%autowidth]
+[%header]
+|===
+| Command | Does
+
+| `£A__n__text£` | compares MCI variable _n_ (`£V`) with _text_, for `£D` and `£E`: `£A2SYSOP£` is true for the handle SYSOP
+| `£B__n__` | sends _n_ bells (`chr$(7)`)
+| `£C__n__` | sets the color, 1-15 (the table below); `£C0` is the default color
+| `£D__n__` | skips _n_ lines if the last compare (`£A`, `£T`, `£Y`) was _not_ equal
+| `£E__n__` | skips _n_ lines if it _was_ equal
+| `£F1` | clears the screen (a form feed for an ASCII caller)
+| `£G__n__` | waits for a key, into `an$`; `£G1` makes it uppercase
+| `£H__n__` | sends _n_ backspaces (deletes)
+| `£I__n__` | lets the caller type a line, into `an$`; `£I1` uppercase
+| `£J__n__` | skips _n_ lines
+| `£K__n__` | "`Kolorific`" mode: each character in the next color, starting at color _n_; `£K0` off
+| `£L__n__` | printer: `£L1` copies the rest of the line to the printer, `£L0` stops
+| `£M<__n__`, `£M>__n__` | the left and right margins (<<_set_margins>>)
+| `£N__n__` | sends _n_ carriage returns
+| `£O__c__` | prints the character _c_ 19 times, for menu lines: `\*£O-£O-*` is a line of 38 dashes between stars
+| `£P__n__` | print mode 0-9: each character sent with extra characters around it (`e.printmodes`), until the end of the line
+| `£Q__n__` | resets: printer, reverse and uppercase off, print mode and speed 0, and the color the default; `£Q__n__` with _n_ not 0 makes color _n_ the default
+| `£R__n__` | reverse on (`£R1`) or off (`£R0`), until the end of the line
+| `£S__n__` | print speed: a delay after each character, 0 none
+| `£T__n__text£` | compares, as `£A`: `£T1` with `an$`, `£T2` with the access group
+| `£U__n__` | the character set: `£U1` upper case and graphics, `£U0` lower and upper case
+| `£V__n__` | prints MCI variable _n_ (the table below)
+| `£W__n__` | waits about _n_ seconds
+| `£X1` | ends the file being read (as an abort does)
+| `£Y__n__` | asks yes or no, for `£D` and `£E`
+| `£#__n__` | how many digits `£%` prints, with leading zeroes (`£#0`: as many as the number has); `£#` and a space: leading spaces
+| `£%__x__` | prints the integer variable `__x__%` (one letter)
+| `£!__x__` | prints the floating point variable _x_ (one letter: <<_floating_point>>)
+| `£$__x__` | prints the string variable `__x__$` (one letter)
+| `£←__nn__` | tabs to column _nn_ (two digits): `£←05`; on the caller's line when the modem gets output (see <<center>>)
+|===
+
+.MCI variables (`£V`)
+[%autowidth]
+[%header]
+|===
+| _n_ | Variable | _n_ | Variable
+| `0` | `d1$`, the date and time | `8` | `d2$`
+| `1` | `ld$`, the caller's last call | `9` | `d3$`
+| `2` | `na$`, the caller's handle | `j` | `ak$`, the separator line
+| `3` | `rn$`, the caller's real name | `k` | `lt$`
+| `4` | `ph$`, the caller's phone number | `l` | `d4$`
+| `5` | `bn$`, the BBS's name | `m` | `ag$`, the access group's name
+| `6` | `b$` | `n` | `cc$`
+| `7` | `an$`, the last input | `o` | `dd$`
+|===
+
+`mcivars` in `asm/mcicm.asm`; Image 1.2's guide had `D5$` at `k` and nothing at `n` and `o`.
+
+.MCI colors (`£C`)
+[%autowidth]
+[%header]
+|===
+| _n_ | Color | _n_ | Color
+| `1` | white | `9` | brown
+| `2` | red | `j` | light red
+| `3` | cyan | `k` | dark gray
+| `4` | purple | `l` | gray
+| `5` | green | `m` | light green
+| `6` | blue | `n` | light blue
+| `7` | yellow | `o` | light gray
+| `8` | orange | |
+|===
+
+From Image 1.2's guide ("`MCI Command Reference`"), checked against `asm/mcicm.asm` (`comtbl` and the routines it lists).
 
 ****
 
@@ -354,6 +462,17 @@ This outputs as expected:
 === Outputting Numbers
 
 ==== Integers
+
+`£%__x__` prints a one-letter integer variable, `__x__%`, inside any text `&` prints:
+
+[source,imagebasic]
+a%=5:&"You have {pound}%a new messages.{f6}"
+
+`£#__n__` before it sets how many digits: `£#3£%a` prints `005` for 5, and `£#` followed by a space pads with spaces instead (`£# £%a`).
+`£#0` goes back to as many digits as the number has.
+A negative number gets its minus sign.
+
+Only one-letter names work: copy a two-letter variable first (`a%=ac%`), or use `str$()`, which puts a space in front of a positive number.
 
 ==== Floating Point
 
