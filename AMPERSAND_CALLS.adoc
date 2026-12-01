@@ -560,7 +560,7 @@ NOTE: Before October 2026, `&,1` left the password flags set when it returned, s
 ****
 `an$` is copied into a string of its own before the next statement runs (`anfix`, 10/27/2026).
 On the C64 it pointed at Image's input buffer, and BASIC 7.0's `c$=an$` copies only the pointer, so `c$` changed with the next input.
-`an$+""` copies are no longer needed (PORTING_NOTES.md, "`an$` after an input").
+`an$+""` copies are no longer needed (PORTING_NOTES.md, {quot}``an$`` after an input").
 ****
 
 _Exit:_
@@ -667,7 +667,7 @@ _Exit:_
 
 .On the 128
 ****
-`a$` is copied into the string area (`dskina`, 10/26/2026): it pointed at `buf2`, and BASIC 7.0's `x$=a$` copied only the pointer, so every `x$` changed with the next `&,2` (PORTING_NOTES.md, "`&,2,2`'s `a$`").
+`a$` is copied into the string area (`dskina`, 10/26/2026): it pointed at `buf2`, and BASIC 7.0's `x$=a$` copied only the pointer, so every `x$` changed with the next `&,2` (PORTING_NOTES.md, {quot}``&,2,2``{apos}s ``a$``{quot}).
 ****
 
 _Example:_
@@ -784,7 +784,7 @@ Test program: `modules/i.test calls.lbl`, line `{:3450}`.
 
 .On the 128
 ****
-`lp` is `1.0` (`versnum`, `asm/buffer-page.asm`) and `a$` is the date and time the ML was built (`version`: `__BuildDate`, `__BuildTime`).
+`lp` is `1.0` (`versnum`, `asm/buffer-page.asm`) and `a$` is the date and time the ML was built (`version`: `+__BuildDate+`, `+__BuildTime+`).
 `a%` isn't set.
 ****
 
@@ -981,7 +981,7 @@ Number variables (``lp``, ``a%`` and so on) are shown as digits, as `print` woul
 
 NOTE: Before October 2026, `&,9` only handled strings: it showed garbage for a number variable.
 `btmvar` (`asm/swap2.asm`) now checks the variable's type first; on the 128 through <<amp-73-usevarn,`&,73`>> (11/27/2026).
-PROGRAMMING.md, "A variable in the window: `&,9`", has the 128's details.
+PROGRAMMING.md, "A variable in the window: ``&,9``{quot}, has the 128's details.
 
 _Examples:_
 
@@ -1006,9 +1006,7 @@ kbd:[C=,Ctrl] leaves terminal mode
 
 === `&,11` Clear Array
 
-Clear array #_x_.
-
-[[table-array-numbers]]
+[[table-array-numbers]]Clear array #_x_.
 
 .Array Numbers
 [%header]
@@ -1045,7 +1043,7 @@ Clear `tt$()` array.
 
 .On the 128
 ****
-`&,11` is resident on the 128 (`arrclr`, `asm/miscl.asm`; it was in the struct module), and marks the cleared strings as garbage, so BASIC 7.0's collection doesn't follow their back-links (PORTING_NOTES.md, "`&,11` leaving strings linked").
+`&,11` is resident on the 128 (`arrclr`, `asm/miscl.asm`; it was in the struct module), and marks the cleared strings as garbage, so BASIC 7.0's collection doesn't follow their back-links (PORTING_NOTES.md, {quot}``&,11`` leaving strings linked").
 ****
 
 '''
@@ -1073,7 +1071,7 @@ It works on the 128 (11/12/2026): a lock between Lt. Kernal stations.
 |===
 
 Without a Lt. Kernal both do nothing, so a module can call them on any system.
-PROGRAMMING.md, "`&,13`: locks between Lt. Kernal stations", says how to pick a lock.
+PROGRAMMING.md, {quot}``&,13``: locks between Lt. Kernal stations", says how to pick a lock.
 ****
 
 '''
@@ -1089,7 +1087,7 @@ Output from 1 to however many elements were ``dim``ensioned for _array_.
 Output elements of _array_ from 1-_end_.
 
 ====
-NOTE: See <<table-array-numbers>> for the arrays which correspond to _array_.
+NOTE: See <<table-array-numbers,Array Numbers>> for the arrays which correspond to _array_.
 ====
 
 '''
@@ -1416,7 +1414,7 @@ A tab already at the start is replaced.
 [source,imagebasic]
 b$="Good "+x$+", "+an$:&,15,7,0,b$:&"{f6}"+b$
 
-PROGRAMMING.md, "Centering: `&,15,7`", has what each MCI command counts.
+PROGRAMMING.md, "Centering: ``&,15,7``{quot}, has what each MCI command counts.
 
 '''
 
@@ -1445,7 +1443,7 @@ What BASIC prints on the screen goes into a buffer instead, and then into `a$`, 
 | `&,15,9,1,_s$_` | stops, and puts it in _s$_
 |===
 
-PRINT_USING.md is a tutorial; PROGRAMMING.md, "Formatting numbers: `&,15,9` and `PRINT USING`", the details.
+PRINT_USING.md is a tutorial; PROGRAMMING.md, "Formatting numbers: `&,15,9` and ``PRINT USING``{quot}, the details.
 
 '''
 
@@ -1466,8 +1464,8 @@ TIP: Refer to Image 3.0's manual, "Jump Tables", for more information.
 
 .On the 128
 ****
-The overlays' sub-functions are in PROGRAMMING.md (`++ net`, `++ path`) and DATA_FILES.md (the protocols).
-`++ copier`'s `&,16,0` wrote one byte too many to a file 254, 508, 762... bytes long (#45, 11/25/2026); `&,16,3` compares two files, which setup uses to check its copies.
+The overlays' sub-functions are in PROGRAMMING.md (`pass:c[++ net]`, `pass:c[++ path]`) and DATA_FILES.md (the protocols).
+``pass:c[++ copier]``{apos}s `&,16,0` wrote one byte too many to a file 254, 508, 762... bytes long (#45, 11/25/2026); `&,16,3` compares two files, which setup uses to check its copies.
 ****
 
 '''
@@ -1526,8 +1524,9 @@ _Parameters:_
 
 `command`: [`0`=put in `a%` | `1`=return in accumulator, `peek(780)` (128: `peek(6)`)]
 
+[[interface-table-addresses]]The interface table:
+
 .Interface Table Addresses
-[[interface-table-addresses]]
 [%autowidth]
 [%header]
 |====================
@@ -1554,7 +1553,7 @@ While the functionality is there, it is limited, but should be expanded in the f
 
 _Parameters:_
 
-`index`: see <<interface-table-addresses>> for more information
+`index`: see <<interface-table-addresses,Interface Table Addresses>> for more information
 
 `value`: the value you would normally `poke` into a memory location
 
@@ -2012,7 +2011,7 @@ Image uses 0, 1 (the main prompt and the error trap restore it), 2, 3 and 7: use
 .On the 128
 ****
 `&,28` also marks the dropped variables' and string arrays' strings as garbage, and points the moved string arrays' strings back at their elements (BASIC 7.0's back-links: `arrmark`, `arrmarka`, `arrlink`, resident in `asm/arrays.asm`).
-PROGRAMMING.md, "Saving and restoring the variable pointers: `&,27` and `&,28`", has the rest.
+PROGRAMMING.md, "Saving and restoring the variable pointers: `&,27` and ``&,28``{quot}, has the rest.
 ****
 
 '''
@@ -2433,7 +2432,7 @@ Option 5 does the same thing in ML as option 4 does in BASIC.
 
 .On the 128
 ****
-The 128's lightbar has 8 pages of 8 labels, each with a left and right checkmark (SYSOP_COMMANDS.md, "`IM` H: Lightbar/Alarms").
+The 128's lightbar has 8 pages of 8 labels, each with a left and right checkmark (SYSOP_COMMANDS.md, {quot}``IM`` H: Lightbar/Alarms").
 `im` line 24 reads check 57 this way: `&,52,57,3:if a% then color 4,a+1`.
 ****
 
@@ -2613,8 +2612,8 @@ How to use the editor in your BASIC programs is described later in "`The Editor.
 
 .On the 128
 ****
-The editor is a swapped module on the 128 (11/29/2026): `&,54` (`swap1`'s `useeditr`) goes to it through <<amp-74-77-editor,`&,74`-`&,77`>>, which swap it in.
-`&,54,3` runs `++ visual`'s dot command (VISUAL_EDITOR.md).
+The editor is a swapped module on the 128 (11/29/2026): `&,54` (`swap1`{apos}s `useeditr`) goes to it through <<amp-74-77-editor,`&,74`-`&,77`>>, which swap it in.
+`&,54,3` runs ``pass:c[++ visual]``{apos}s dot command (VISUAL_EDITOR.md).
 ****
 
 ////
@@ -2686,7 +2685,7 @@ The only other code that reads `$dc0d` is `tdelay` (`asm/miscl.asm`), which wait
 
 So `&,58` is probably left over from an earlier version, which would also explain why setting the alarm to an hour that has already passed went unnoticed.
 
-NOTE: The lightbar's alarms (SYSOP_COMMANDS.md, "`IM` H: Lightbar/Alarms") don't use the CIA alarm.
+NOTE: The lightbar's alarms (SYSOP_COMMANDS.md, {quot}``IM`` H: Lightbar/Alarms") don't use the CIA alarm.
 They are a table of 16 entries at `alarmtb` (`$1660`, 8 bytes each: see `asm/equates.asm`), loaded at boot.
 Once a minute, after updating the date, the IRQ handler calls `alarm` (`asm/irqhn.asm`), which works out the minute of the day (`cminute`, also copied to `mn%`) and, for each enabled entry, sets its lightbar check mark at its "`set`" minute and clears it at its "`clear`" minute.
 The NetMail alarm times (`netalrm`) are checked the same way, and set the `Net` right check mark.
@@ -3342,8 +3341,8 @@ In 40 columns it does nothing.
 |===
 
 From ML: `ldx #row`, `ldy #column`, `lda #72`, `jsr usetbl1` (`$192a`).
-`++ net`, `++ copier` and `++ 2` show their counters this way.
-PROGRAMMING.md, "VIC screen cells to the VDC: `&,72`".
+`pass:c[++ net]`, `pass:c[++ copier]` and `pass:c[++ 2]` show their counters this way.
+PROGRAMMING.md, "VIC screen cells to the VDC: ``&,72``{quot}.
 
 '''
 
@@ -3368,5 +3367,5 @@ The message editor is a swapped module: these four go to its entries through `ca
 | `&,74` | entry 1: start with no text
 | `&,75` | entry 2: re-enter the main loop
 | `&,76` | entry 3: re-enter, not a command
-| `&,77` | entry 4: `++ visual`'s dot command
+| `&,77` | entry 4: ``pass:c[++ visual]``{apos}s dot command
 |===
