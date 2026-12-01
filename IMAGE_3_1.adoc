@@ -32,23 +32,23 @@ collection by BASIC 7's own; `+sub.stack+` and `+&,66,1+` on BASIC 7's
 run-time stack; error names from `+err$()+`.
 * *80 columns*: the VDC console, a two-page lightbar, the status line,
 `+&,72+` (VIC screen cells to the VDC), 40/80 column layouts in `+im+`,
-setup and the IM editors; 2 MHz for `+++ net+` in 80 columns.
+setup and the IM editors; 2 MHz for ``pass:c[++ net]`` in 80 columns.
 * *New-system setup*: `+i/su.config+` rewritten as a menu of parts
 (`+sub.su.*+`): drives found by a bus scan, CMD partitions, clock method,
 copying the system files to the drives chosen.
 * *Clocks*: `+sub.clocks+` at boot, on `+Trc+` and in Set Time (as 3.1),
 plus time zones and daylight saving rules (`+s.timezones+`,
 `+s.dstrules+`, IM Misc. Features H), alarms by weekday with their
-checkmark labels, `+++ clock+`.
+checkmark labels, ``pass:c[++ clock]``.
 * *IM*: Lightbar Labels editor (IM H), the lightbar help text read by
 `+i/IM.lightbar+`, Module Editors (as 3.1), `+nimodem.dat+` profiles
 (as 3.1), modem S2 as flag 13.
 * *Idle screen*: keys from a table (`+i.edit idlecmds+`, 36-byte
 records), `+T+` to toggle carrier detect, `+C+`/`+D+`/`+F+` run `+i.CP+`, `+i.RF+`,
 `+i.VF+`; the stats box drawn by `+i/lo.idle+` (as 3.1).
-* *Overlays ported*: `+++ read+`, `+++ post+`, `+++ copier+` (two drives),
-`+++ visual+` (with paging and dot commands), `+++ net+`, `+++ path+`,
-`+++ netsub+`, `+++ netlist+`, `+++ chatmode+` (Lt. Kernal stations).
+* *Overlays ported*: ``pass:c[++ read]``, ``pass:c[++ post]``, ``pass:c[++ copier]`` (two drives),
+``pass:c[++ visual]`` (with paging and dot commands), ``pass:c[++ net]``, ``pass:c[++ path]``,
+``pass:c[++ netsub]``, ``pass:c[++ netlist]``, ``pass:c[++ chatmode]`` (Lt. Kernal stations).
 * *Sysop tools*: `+i.VL+` (variables and arrays from bank 1), `+i.MM+`
 (memory per bank), `+i/lo-sysop info+`, `+i/lo.logoff+`, Today in History
 word-wrapped.
@@ -58,7 +58,7 @@ word-wrapped.
 tests under VICE.
 
 On branches not merged yet: ANSI callers (`+ansi-esc+`, `+ansi-cup+`), C128
-Esc codes for 128 callers (`+visual-esc+`), `+++ remote+` as a door
+Esc codes for 128 callers (`+visual-esc+`), ``pass:c[++ remote]`` as a door
 (`+remote-overlay+`), Lt. Kernal clock and copy (`+ltk-clock+`, `+ltk-copy+`),
 the status line rework (`+status-line+`), the new-user redesign
 (`+new-user+`), serial numbers at logon (`+serial-registry+`), and notes on
@@ -81,7 +81,7 @@ Xmodem-1K and ZMODEM.
 |Boot: Reset asks Are You Sure; blocks free lined up |Done
 |`+im+` revision at boot |Done another way (the build stamp)
 |Ctrl/C= + function key lockup; keys up to 75 characters |Done
-|`+++ copier+` `+&,16,3+` (compare) |Done
+|``pass:c[++ copier]`` `+&,16,3+` (compare) |Done
 |`+im+` lines 32, 43, 370, 98; no "L:" in `+cm$+`; jump table 504-564 |Done
 |`+i/IM.misc+` range checks; `+i/SM.make anagra+`; `+i/lo.misc+` Set Time; IM K ?illegal quantity; module load ?file not open |Done
 |Sysop window's Area field clears longer names |`+visual-editor+` only
@@ -102,12 +102,12 @@ Easiest first. Line numbers are the 128's.
 |`+i.lo+`: AutoMaint with an empty `+e.maintmods+` |3404 `+goto 3216+` |22d1809 (the `+i.lo+` part) |3216 becomes 3416
 |Time-per-day limit of two digits |`+im+` 11 reads one digit |`+im+` line 11 |`+mid$(fl$,a,1-(a=18))+`
 |`+im+` 15: reset the output defaults after showing a file |`+close 2:return+` |3.1's `+im+` line 15 |`+goto 12+` after the close
-|`+im+` 28: `+cm$=a$+""+` |`+cm$=a$+` |e036cd5 |A copy, not a pointer into the program text; matters more on the 128
-|`+im+` 300: back to GF after a module |always `+a$="main"+` |775c862 |`+if pf then a$="GF"+`
+|`+im+` 28: ``pass:c[cm$=a$+""]`` |`+cm$=a$+` |e036cd5 |A copy, not a pointer into the program text; matters more on the 128
+|`+im+` 300: back to GF after a module |always ``pass:c[a$="main"]`` |775c862 |``pass:c[if pf then a$="GF"]``
 |`+sub.modem+` loaded once |`+i/lo.idle+` 4106 loads it before `+sub.info+` (4112) |b75d1e8 |Run `+sub.info+` first; a line swap
 |`+sub.local+`: `+ZZ+` log date; Local Mode On/Off at the console |60032 `+hr$=d1$:&,15+`; 60038 silent |c6f6f0c (`+sub.local+` part) |The `+zq$+` save isn't needed: the 128's `+im+` 370 keeps `+an$+`
 |`+&,1+` clears the password flags when input ends |`+swap1.asm+` `+inline+` falls into `+inline0+` with `+passmode+` set |576534b |`+jsr inline0 / lda #passmode_off / sta passmode / rts+`; check swap1's room
-|Modules set `+pr$+`, `+cm$+`, `+p$+` as copies |done in `+i.main+`, `+i.UU+`, `+i.edit idlecmds+` only |b7a1ddf, 013ca9b |`+i.CP+`, `+i.GF+`, `+i.IM+`, `+i.SF+` and about 60 `+p$="..."+` literals left; a literal points into bank 0's program text
+|Modules set `+pr$+`, `+cm$+`, `+p$+` as copies |done in `+i.main+`, `+i.UU+`, `+i.edit idlecmds+` only |b7a1ddf, 013ca9b |`+i.CP+`, `+i.GF+`, `+i.IM+`, `+i.SF+` and about 60 ``pass:c[p$="..."]`` literals left; a literal points into bank 0's program text
 |`+i/lo.login+`: L) Toggle Linefeeds, two options to a line; "Login ID" sentence |old menu (4104-4118); 4170/4172 still break the sentence |b8dc510, 2b7e33c |The `+i/lo.on+` sentence is done; the menu lines differ from 3.1's
 |General Files Maintenance Options |`+i.GF+` 3314 `+goto 3306+`; 3570/3572 save every prompt; `+i/GF-maint+` 4100 asks Which Option? |c6f6f0c |Moderate
 |`+&,9+` shows number variables as digits |`+swap2.asm+` `+btmvar+` handles strings only |8b009a9 |Moderate (`+intfout+`, `+numdesc+`)

@@ -26,8 +26,8 @@ and a string nothing holds any more as:
 [the text] [its length] [$ff]
 ....
 
-Read from a running 128 with `+a$="hello"+"x"+` and then
-`+a$="new"+"z"+`: `+4e 45 57 5a 02 04+` ("NEWZ", held by the descriptor at
+Read from a running 128 with ``pass:c[a$="hello"+"x"]`` and then
+``pass:c[a$="new"+"z"]``: `+4e 45 57 5a 02 04+` ("NEWZ", held by the descriptor at
 `+$0402+`), then `+48 45 4c 4c 4f 58 06 ff+` (the old "HELLOX", 6 bytes,
 garbage).
 
@@ -71,7 +71,7 @@ now (`+arrays.asm+`, at `+arrayres_hi+`, $fc00), which the wedge's `+&,28+`
 entry jumps to: the wedge ends where `+tempscn+` starts ($3300), and grew
 past it with `+arrmarka+` (`+ml.asm+` checks that now).
 
-*When porting more ML* (the `++++` overlays, the editor): look for
+*When porting more ML* (the ``pass:c[++]`` overlays, the editor): look for
 `+sta (varpnt),y+`, for `+makeroom+`/`+makerm+` users, and for anything that
 moves memory in bank 1. Copying one variable's descriptor into another
 (two descriptors, one string) can't be linked right either way: copy the
@@ -87,7 +87,7 @@ makes the rest a string of its own (`+tests/standin/orphan.bas+`).
 Walk it from `+memsiz+` down: the two bytes before each string's end are
 its link, or its length and `+$ff+`; a link's descriptor has to point back
 at the same string. Read zero page and bank 1 in *one* monitor
-session, with the CPU stopped (`+vmon.py+`'s `+cmd()+` with several
+session, with the CPU stopped (``+vmon.py+``{apos}s `+cmd()+` with several
 commands): two separate reads catch BASIC halfway through something and
 report damage that isn't there.
 
@@ -115,7 +115,7 @@ so adding names doesn't upset it.
 ==== BASIC 7's own stack
 
 FOR, GOSUB and DO frames are on BASIC 7's run-time stack at
-`+$0800+`-`+$09ff+`, not on the CPU's: `+($7d)+` (`+bstkptr+`) points at the
+``+$0800+``-``+$09ff+``, not on the CPU's: `+($7d)+` (`+bstkptr+`) points at the
 newest frame's token, and it's empty at `+$09ff+`. FOR (`+$81+`) is 18 bytes,
 GOSUB (`+$8d+`) and DO (`+$eb+`) 5: token, line, text pointer. BEGIN/BEND
 puts nothing there. `+sub.stack+` walks it; the C64 version read the CPU's
@@ -149,7 +149,7 @@ lines in the C64's link table) sets bit 7 in the 128 screen editor's
 own variables (`+pnt+`, the cursor): the editor breaks. The 128 keeps
 the links in a 4-byte bitmap at `+ldtb2+` (`+$035e+`; a set bit links a
 row): clear it.
-* `+poke 17136,a+` (1.2's mask address) is in `+im+`'s program text, on the
+* `+poke 17136,a+` (1.2's mask address) is in ``+im+``{apos}s program text, on the
 C64 3.0 too.
 
 `+im+`, the `+sub.*+` and the `+i.*+` modules use `+{sym:…}+` names from
@@ -158,12 +158,12 @@ for these has to find them after a keyword with no space
 (`+ifpeek(1010)+`), not just after a word boundary.
 
 Unchanged on the 128: the VIC, SID and CIA registers, Image's flags at
-`+$d000+`-`+$d010+`, the KERNAL jump table (`+sys 65418+`), `+$90+` status,
+``+$d000+``-``+$d010+``, the KERNAL jump table (`+sys 65418+`), `+$90+` status,
 `+$0200+`.
 
 ==== `+an$+` after an input (copied since 10/27/2026)
 
-`+&,1+` and `+£i+` (`+swap1+`'s `+ctrlm+`) and `+£g+` (`+inchr+`) leave `+an$+`
+`+&,1+` and `+£i+` (``+swap1+``{apos}s `+ctrlm+`) and `+£g+` (`+inchr+`) leave `+an$+`
 pointing at Image's input buffer (`+buffer+`, $0e77), outside the string
 area, and BASIC 7's `+c$=an$+` copies only the descriptor for such a string:
 `+c$+` pointed at the buffer too, and changed with the next input. The next
@@ -177,14 +177,14 @@ before every statement, copies `+an$+` into a string of its own (`+strfix+`,
 as `+&,2+` does for `+a$+`) before the next statement runs. Not at the end of
 the input itself: `+£i+` and `+£g+` run in the middle of an `+&+` string's MCI,
 where a collection (`+makeroom+` can start one) could move the very string
-being printed. So a plain `+c$=an$+` keeps its value; the `+an$+""+` copies in
+being printed. So a plain `+c$=an$+` keeps its value; the ``pass:c[an$+""]`` copies in
 `+im+` (line 220) and the modules are harmless and no longer needed.
 `+tests/standin/anfix.bas+` (with the old ML: `+c$=453 d$=45+`, then
 `+853/85/8/8+` after a collection; now `+123/45/7/8+`).
 
 ==== C64List and long branches
 
-C64List 4.04 assembled a branch out of range without an error: `+arrlink+`'s
+C64List 4.04 assembled a branch out of range without an error: ``+arrlink+``{apos}s
 `+bcs arrm9+` became `+bcs+` to the next byte once `+arrmarka+` sat between them,
 and the loop never ended. After moving code apart, check that each branch
 still reaches its label (a `+$ff+` offset is the giveaway).
@@ -215,7 +215,7 @@ module's own first line (`+new 3000:load …+`); the secondary address
 only goes into `+loadflag+`.
 * A module that needs BASIC 7 keywords includes `+Basic70.bas+` and is
 built with C64List 4.06 (`+build.sh+` picks it); 4.06 won't take the
-preface's numeric `+{assign}+`s, so such a module can't use the preface.
+preface's numeric ``+{assign}+``s, so such a module can't use the preface.
 sub.stack and i.VL were written that way; sub.modem, i/IM.modem,
 sub.misc2 and i/lo.idle were converted. Converting one:
 swap the preface for `+Basic70.bas+`, write each jump into `+im+` with its
@@ -225,22 +225,22 @@ jump right after THEN or a variable (`+thengosub30+`, `+onntgoto999+`) is
 easy to miss: 4.06 says "Can't locate target line". Unquoted text that
 never runs can tokenize differently (`+copyright+` became COPY).
 * A GOTO or THEN to an earlier line searches the program from the start,
-a line at a time, and a module's lines come after `+im+`'s (236 below
-3000). On x128 at 1 MHz, 500 passes of `+k=k+1+` behind an `+im+`-sized
+a line at a time, and a module's lines come after ``+im+``{apos}s (236 below
+3000). On x128 at 1 MHz, 500 passes of ``pass:c[k=k+1]`` behind an ``+im+``-sized
 program took 2908 jiffies looping with `+if k<500 then 60010+`, 307 with
-the same loop at line 2, 290 as `+do:k=k+1:loop while k<500+` and 47 as
+the same loop at line 2, 290 as ``pass:c[do:k=k+1:loop while k<500]`` and 47 as
 `+for k=1 to 500:next+`: about 90 ms a pass just to find the line. A loop
 in a module that goes round many times (reading a file) is worth a DO
-loop, or a routine in `+im+`'s low lines (`+im+` 47, the editor's file
+loop, or a routine in ``+im+``{apos}s low lines (`+im+` 47, the editor's file
 loader). RETURN from inside a DO or FOR leaves BASIC 7's stack clean;
 a GOTO out of one doesn't.
-* `+dec()+` takes only `+0+`-`+9+` and unshifted `+a+`-`+f+` ($41-$46), and stops
+* `+dec()+` takes only ``+0+``-``+9+`` and unshifted ``+a+``-``+f+`` ($41-$46), and stops
 the program with `+?illegal quantity+` on anything else; `+hex$()+` gives
 unshifted letters. Under `+{alpha:alt}+` a capital in the source is
-shifted ($c1-$da), so `+hx$+`'s A-F can't be read by `+dec()+`. The S2
+shifted ($c1-$da), so ``+hx$+``{apos}s A-F can't be read by `+dec()+`. The S2
 setting reads and writes its digits with `+hx$+` and `+instr()+` instead.
 * Flags that have to outlive a module load, an error or a restart of
-`+im+` are bytes in the 128 OS's unused block at `+$0ac6+`-`+$0aff+`, past
+`+im+` are bytes in the 128 OS's unused block at ``+$0ac6+``-``+$0aff+``, past
 Image's last (`+freq+`, `+$0aee+`), not new variables (which also cost
 string and variable space in a module that loads others):
 +
@@ -250,13 +250,13 @@ string and variable space in a module that loads others):
 |`+$0aef+` |`+idletool+` |1: i.CP or i.RF was started from the idle screen, so it goes back there on quitting
 |`+$0af0+` |`+idlecolr+` |i/lo.idle: the colour byte (`+$f1+`) as its last `+£q+` left it
 |`+$0af1+` |`+idlekey+` |the first key the editor decoded (see below)
-|`+$0af2+`-`+$0af3+` |`+idlemsgt+` |when i/lo.idle's last status message went up, in seconds
+|``+$0af2+``-``+$0af3+`` |`+idlemsgt+` |when i/lo.idle's last status message went up, in seconds
 |`+$0af4+` |`+anfix+` |not 0: an input left `+an$+` in the input buffer; `+trace0+` copies it out
 |===
 
 === The ML
 
-* *`+farcall+`* (`+glue.asm+`) reads its inline bytes through `+$fb+`/`+$fc+`.
+* *``+farcall+``* (`+glue.asm+`) reads its inline bytes through `+$fb+`/`+$fc+`.
 C64 code takes those for free zero page, and an IRQ's `+farcall+` can
 land in the middle of using them, so `+farcall+` puts the caller's two
 bytes back before going on. It has to stay first in `+glue.asm+`: the
@@ -265,13 +265,13 @@ wedge, assembled on its own, calls it as `+jsr glue+`.
 `+.a .x .y+` and `+$ff00+` and switched to the ROMs; a handler ends with
 `+jmp $ff33+`. Image's IRQ runs in `+cfg_ml+` from `+irq_far+`, chained
 ahead of the KERNAL's.
-* *Code under I/O* (11/20/2026): bank 0's RAM at `+$d000+`-`+$dfff+`, under
+* *Code under I/O* (11/20/2026): bank 0's RAM at ``+$d000+``-``+$dfff+``, under
 the I/O chips, holds `+ml.io+`: `+&,15,7+`, `+&,15,8+` and their counting
 (`+center.asm+`, `+widest.asm+`, `+widest2.asm+`; 725 bytes, the rest free).
 ** *Running it:* it runs in `+cfg_io+` (`+$7f+`), `+cfg_ml+` with RAM in
 place of I/O. The shared top 16K makes that RAM bank 0's, and bank 1's
 variables show as in `+cfg_ml+`. Each entry is reached by a `+farcall+`
-stub that stays in ordinary RAM (`+center_lo.asm+`'s `+center+` and
+stub that stays in ordinary RAM (``+center_lo.asm+``{apos}s `+center+` and
 `+widest+`). ROM calls go through romtab's stubs as anywhere, and
 interrupts are safe (the KERNAL's entries save `+$ff00+` and switch to
 `+cfg_rom+`).
@@ -283,7 +283,7 @@ writes the RAM under I/O). `+split-ml.py+` cuts it from `+ml.prg+`, and
 `+build.sh+` writes it.
 ** *Checking it's free:* a console session with the area filled with
 `+$5a+` left all 4096 bytes alone. After the stand-in test and two console
-logons only `+center.asm+`'s own variables and self-modified operands had
+logons only ``+center.asm+``{apos}s own variables and self-modified operands had
 changed.
 * *The VDC:* an interrupt can't touch it (the editor selects a
 register, then writes it), so the 80-column status lines are copied
@@ -313,14 +313,14 @@ Image's `+fkeybuf+` is at `+$100a+`, where the text began.
 (`+?break error+`); the drivers' `+ngetin+` returns "" for "nothing
 waiting". The 128 KERNAL's `+findfn+`, `+devnum+` and "file not open" are
 at `+$f202+`, `+$f212+` and `+$f682+` (C64 `+$f30f+`, `+$f31f+`, `+$f701+`).
-* *`+&+` calls' results:* the C64's `+usetbl0+` follows the call with
+* *``+&+`` calls' results:* the C64's `+usetbl0+` follows the call with
 `+sta 780+` / `+lda 780+`, so BASIC reads a call's `+.a+` with `+peek(780)+`
 (`+sub.modem+`: `+&,4+` then `+peek(780)+`, 0 for nothing received). Dropping
 it with the `+r6510+` save left `+sareg+` holding the call number: the
 modem check never saw 0, and the idle loop never came back to `+&,16+`.
 * *SYS to the overlays:* the C64's `+$c000+` is `+protostart+` (`+$1c00+`).
-* *`+linnum+` moved, and so did the zero page around it.* The C64 code
-hands addresses around in `+$14+`/`+$15+` (its `+linnum+`): `+fnvar1+` (`+&,60+`'s
+* *``+linnum+`` moved, and so did the zero page around it.* The C64 code
+hands addresses around in `+$14+`/`+$15+` (its `+linnum+`): `+fnvar1+` (``+&,60+``{apos}s
 array element) left one there for the struct code. The port wrote it
 to `+curlin+` (`+$3b+`, BASIC's line number) and the struct code went on
 reading `+$14+`, which BASIC 7 uses for its operators and its garbage
@@ -332,30 +332,30 @@ pointer after FRESTR; the 128's is `+$24+`) and `+$62+` in C64 code.
 vector is `+$0311+`; on the 128 that's BASIC 7's escape-token vector
 (IESCEX), and USR's is `+$1219+` (`+usrpok+`). The wedge set `+$0311+`: `+usr()+`
 gave `+?illegal quantity+` and IESCEX pointed at junk.
-* *The `++++` overlays* are assembled on their own: they reach the ML
-only through names in `+equates.asm+` and `+usetbl1+` (`+++ clock+` carries
+* *The ``pass:c[++]`` overlays* are assembled on their own: they reach the ML
+only through names in `+equates.asm+` and `+usetbl1+` (``pass:c[++ clock]`` carries
 its own VDC register writes and colour table, from before `+&,72+`).
-* *`+usetbl1+` from ML is a plain jump* (11/05/2026): a caller already in
+* *``+usetbl1+`` from ML is a plain jump* (11/05/2026): a caller already in
 `+cfg_ml+` (the overlays' `+usevar+`, `+putvar+`, `+getmdm+`...) goes straight to
 `+usetbl0+`, as on the C64; only BASIC's side (`+cfg_rom+`, or `+sys+` code)
-goes through `+farcall+`. Through `+farcall+`, `+++ net+` took about 450
+goes through `+farcall+`. Through `+farcall+`, ``pass:c[++ net]`` took about 450
 cycles to read a byte from the modem, nearly a byte's time at 19200
 baud: the driver's receive buffer overflowed in 255-byte blocks, and
 `+tools/netpair.py+` counted 16-24 blocks sent again (none at 9600, none
 since).
-* *ML that draws on the VIC screen* (`+++ net+`'s and `+++ copier+`'s
-counters, `+++ 2+`'s `+BLKS:+`) isn't seen in 80 columns: each cell it
+* *ML that draws on the VIC screen* (``pass:c[++ net]``{apos}s and ``pass:c[++ copier]``{apos}s
+counters, ``pass:c[++ 2]``{apos}s `+BLKS:+`) isn't seen in 80 columns: each cell it
 changes goes to the VDC through `+&,72+` (`+vdccell+`, `+vdc.asm+`), which
 `+usetbl1+` reaches by farcall from `+&+` code and `+sys+` code alike
 (PROGRAMMING.md, "VIC screen cells to the VDC").
 
 === Keys and the status line at the idle screen
 
-* *`+&+` output eats keys.* Every character printed with `+&+` goes
+* *``+&+`` output eats keys.* Every character printed with `+&+` goes
 through `+output+` (`+chrio.asm+`), which calls `+getchr+` after it to look
 for space, `+/+`, Ctrl-C and Ctrl-S, and `+getchr+` takes a key out of the
 keyboard buffer (`+getkbd+`, the editor's `+kbdget+`). Any other key is
-dropped. The idle loop printed its colour (`+&"£q"+…+`) on every pass,
+dropped. The idle loop printed its colour (``pass:c[&"£q"+…]``) on every pass,
 right before its `+get a$+`, so most presses never reached the GET; the
 C64 3.0 poked 646 instead and printed nothing there.
 * *KEYCHK.* The 128's editor passes each key it decodes through the
@@ -368,10 +368,10 @@ before. i/lo.idle reads `+idlekey+` and clears it rather than using GET.
 A key poked into the buffer from the monitor bypasses KEYCHK: to try the
 idle keys in a test, poke `+idlekey+` instead.
 * *Clear `+a$+` each pass.* With the key read on its own line, a pass with
-no key has to start `+a$=""+`, or the last key is done again on every
+no key has to start ``pass:c[a$=""]``, or the last key is done again on every
 pass (T toggled the carrier over and over).
 * *The colour* is printed only when `+$f1+` differs from `+idlecolr+`: the
-views, the menu, and `+++` and `+-+` print in other colours, but most passes
+views, the menu, and ``pass:c[+]`` and `+-+` print in other colours, but most passes
 print nothing at all.
 * *The status line:* the loop writes "System Idle" (4040) on nearly
 every pass. A message from a key goes through 4043, which notes when in
@@ -389,8 +389,8 @@ has run (`+irq5+`, every eighth frame: `+&,22,3+`).
 === C64List
 
 * Text in the ML is `+{alpha:alt}+`, as the C64's KickAss `+petscii_mixed+`:
-capitals `+$c1+`-`+$da+`, lowercase `+$41+`-`+$5a+`. `+{alpha:normal}+` folds
-both to `+$41+`-`+$5a+`, which Image shows as lowercase: every capital in
+capitals ``+$c1+``-``+$da+``, lowercase ``+$41+``-``+$5a+``. `+{alpha:normal}+` folds
+both to ``+$41+``-``+$5a+``, which Image shows as lowercase: every capital in
 the ML's strings (the day and month names, the editor's commands) was
 lost that way. Each file assembled on its own sets it before including
 `+equates.asm+`.
@@ -403,8 +403,8 @@ makes it number the whole file from 0, one by one: it ignores `+{number:}+`,
 can't use BASIC 7 keywords (i.edit idlecmds keeps to BASIC 2), and
 `+im 128.bas+` (4.06) uses neither;
 a jump to a line that's only there at run time is `+{$36}0000+`.
-* C64List 4.06's `+-def:name="text"+` with `+{usedef:name}+` puts a string
-into the program (`+build.sh+`'s `+imdate+`).
+* C64List 4.06's ``pass:c[-def:name="text"]`` with `+{usedef:name}+` puts a string
+into the program (``+build.sh+``{apos}s `+imdate+`).
 
 === Testing
 
@@ -417,9 +417,9 @@ part of the ML; `+tools/standin.sh+` puts one on a test disk.
 descriptor and back; shows the first bad record the garbage collection
 would write through.
 * `+tools/vmon.py+`: driving x128 through its remote monitor (port 6537);
-`+tools/ovl_dis.py+`: a C64 `++++` overlay into C64List source to port.
+`+tools/ovl_dis.py+`: a C64 ``pass:c[++]`` overlay into C64List source to port.
 * Booting the run disk in a test x128 needs the SwiftLink and a tcpser
-(`+start-image-128.sh+`'s options, on other ports): without them the boot
+(``+start-image-128.sh+``{apos}s options, on other ports): without them the boot
 waits at "Reading Blocks Free" for the modem.
 * Warp mode runs `+ti+` and the clocks fast too: a 30-second wait passes in
 [arabic, start=3]
@@ -451,7 +451,7 @@ second:
 * *The KERNAL's screen editor is most of it.* BASIC's own `+print+`, which
 is only the editor, is 64% of the time of plain `+&+` in 80 columns, 72%
 in 40. Image's own work for each character (`+outstr+`, `+domci+`,
-`+outchr+`, `+outscn+`'s bookkeeping) is the rest; colors and MCI add
+`+outchr+`, ``+outscn+``{apos}s bookkeeping) is the rest; colors and MCI add
 little.
 * *Word wrap costs about a third more* than plain `+&+` (holding each word
 back, then printing it).
@@ -468,7 +468,7 @@ which the test doesn't measure (no caller).
 
 === Xmodem-1K: a possibility for the 128 (11/10/2026)
 
-*Done 11/20/2026* (branch xmodem-1k): `+++ xmodem+` is built
+*Done 11/20/2026* (branch xmodem-1k): ``pass:c[++ xmodem]`` is built
 (`+asm/xmodem.asm+`; its header lists what changed from the C64's), and
 `+disk/s.m.protos.seq+` offers `+xmodem21 Xmodem-1K+`. Code, the 1K buffer
 and the CRC tables end at `+$2984+`, below `+protobuf+`; `+asm/build.sh+`
@@ -481,7 +481,7 @@ byte for byte, no block sent twice. What it took, beyond the plan below:
 * Three bugs the C64's has too: receiving with checksums compared the
 check byte with the CRC (every block refused); a 1K block's second to
 eighth pieces went astray (the byte index wasn't reset); a block sent
-again was taken for one too many (the repeat test was +1, not -1).
+again was taken for one too many (the repeat test was {plus}1, not -1).
 * 40 columns (1 MHz) at 19200: a 1K block overran the driver's 128-byte
 buffer, which stops taking bytes at 120 (RTS; over ip232 the bytes are
 lost). So the CRC goes by table (512 bytes after `+xbuf+`, made at setup),
@@ -493,7 +493,7 @@ side sent at once after an ACK was lost.
 Not tried yet: a whole BBS session (U/D section, `+i/MM.ud-download+`), a
 real SwiftLink with RTS/CTS, SyncTERM, the user port driver.
 
-`+++ xmodem+` (`+asm/xmodem.asm+`, from the C64 release) already has 1K blocks,
+``pass:c[++ xmodem]`` (`+asm/xmodem.asm+`, from the C64 release) already has 1K blocks,
 but no `+s.m.protos+` line asks for them (DATA_FILES.md, "Transfer
 protocols"), and on the C64 they don't fit. On the 128 they would.
 
@@ -506,14 +506,14 @@ each block's first byte, and `+recvbuf+`/`+savebuf+` handle eight pieces, so a
 1K sender already works with the ordinary Xmodem lines.
 
 *Why not on the C64.* `+xbuf+` is the overlay's last label: the 1024 bytes
-after its code. The release `+++ xmodem+` loads at `+$c000+` and ends at
+after its code. The release ``pass:c[++ xmodem]`` loads at `+$c000+` and ends at
 `+$c686+`, so `+xbuf+` would run to `+$ca85+`, past the protocol area's end
 (`+$ca80+`, `+protoend+`). Nothing offers 1K there, so it has likely never run.
 
 *Room on the 128.* The protocol area is `+protostart+` `+$1c00+` to
-`+protoend+` `+$2bff+`, with `+protobuf+` (`+$2b00+`-`+$2bff+`) the ML's block area:
+`+protoend+` `+$2bff+`, with `+protobuf+` (``+$2b00+``-``+$2bff+``) the ML's block area:
 `+$f00+`, 3840 bytes, below it. The code is about 1670 bytes on the C64;
-with `+xbuf+`'s 1024 that's about 2700, leaving some 1100 to spare.
+with ``+xbuf+``{apos}s 1024 that's about 2700, leaving some 1100 to spare.
 
 *To do it:*
 
@@ -524,11 +524,11 @@ assemble yet: `+* = protostart+` should be `+orig protostart+`, as
 `+copier.asm+` and `+visual.asm+` have it, and `+ascii {usedef:version}+` has
 no `+{def}+` (`+punter.asm+` writes `+ascii version+`). Then the C64 parts:
 its transfer display writes the VIC screen and colours directly
-(`+pbuf0+`-`+pbuf3+` at `+$400+`-`+$658+`, `+pbuf1+$d400+`), so in 80 columns it
-needs the VDC (`+&,72+`, as `+++ copier+` shows its counter line); `+$dd08+`
+(``+pbuf0+``-``+pbuf3+`` at ``+$400+``-``+$658+``, ``pass:c[pbuf1+$d400]``), so in 80 columns it
+needs the VDC (`+&,72+`, as ``pass:c[++ copier]`` shows its counter line); `+$dd08+`
 (CIA 2's clock) is the same on the 128; the modem goes through file 131
 (`+mfile+`), as everywhere.
-. Add `+xmodem+` (and `+punter+`) to `+asm/build.sh+`'s `+overlays+`, and check
+. Add `+xmodem+` (and `+punter+`) to ``+asm/build.sh+``{apos}s `+overlays+`, and check
 the built size: code and 1024 must end below `+$2b00+`.
 . 1K wants CRC: the sender uses CRC or a checksum by what the receiver
 first sends (`+C+` or NAK, `+xsendcrc+`), but 1K by the flag alone, so a
@@ -571,12 +571,12 @@ does this or it's VICE's emulation. Meanwhile `+asm/build.sh+` puts the
 blocks free. A BBS's drives near full could hit it when a new user signs
 on (`+u.config+` grows), so check on real hardware before relying on it.
 
-==== `+&,2,2+`'s `+a$+`, and `+&,11+` leaving strings linked (fixed 10/26/2026)
+==== ``+&,2,2+``{apos}s `+a$+`, and `+&,11+` leaving strings linked (fixed 10/26/2026)
 
 `+&,2+` (`+dskin+`) left `+a$+` pointing at `+buf2+`, outside the string area, and
 BASIC 7's `+x$=a$+` copies only the descriptor: every `+x$=a$+` after `+&,2,2+`
 (76 places in im and the modules) changed with the next line read. im's
-`+d3$+` (the status line's "Last"), and `+sub.modem+`'s `+mt$+`, whose `+val()+`
+`+d3$+` (the status line's "Last"), and ``+sub.modem+``{apos}s `+mt$+`, whose `+val()+`
 overflowed `+300*2^a+` at logon (i/lo.on 4112). Now `+&,2+` goes to `+dskina+`
 (`+miscl.asm+`): `+dskin+`, then `+strfix+` copies `+a$+` into a new string as the
 `+&+` call ends, as `+putln+` does for `+tt$()+`. `+tests/standin/dskin.bas+`.
@@ -584,28 +584,28 @@ overflowed `+300*2^a+` at logon (i/lo.on 4112). Now `+&,2+` goes to `+dskina+`
 Copying inside `+putvar+` instead (commit 2f022ff, reverted) let a garbage
 collection start in the middle of any ML that stores a string, and the
 collection uses zero page as scratch (`+$11+`, `+$14+`, `+$24+`/`+$25+`,
-`+$50+`-`+$5f+`, `+$61+`/`+$62+`, `+$68+`, `+$70+`) that such code may be holding:
+``+$50+``-``+$5f+``, `+$61+`/`+$62+`, `+$68+`, `+$70+`) that such code may be holding:
 `+?syntax error+` in i/lo-last's `+&,60,1+`, `+?type mismatch+` in im's error
 report. Make a string with `+makeroom+` only where nothing is half done.
 
-The first try with `+dskina+` hung a logon: `+getmdm+`'s SEC was overwritten
+The first try with `+dskina+` hung a logon: ``+getmdm+``{apos}s SEC was overwritten
 with `+$40+` through a bad back-link. The copies make collections frequent,
 and the string area already held bad links: `+tools/strcheck.py+` found one
 of i/lo-last's `+tt$()+` lines linked into the variable `+s+`. `+&,11+` (clear an
-array, `+clrarr+`) zeroed `+tt$()+`'s descriptors the C64 way, leaving their
+array, `+clrarr+`) zeroed ``+tt$()+``{apos}s descriptors the C64 way, leaving their
 strings "in use" and linked to elements that no longer held them; BASIC 7
 corrects a string's link when it moves the arrays (a new variable: im's
 `+s=.+` at the main prompt) only through the element holding it, so those
 links stayed behind, and the collection wrote through them. Now `+&,11+`
 marks a string array's strings garbage first (`+clrstr+`), as BASIC 7's
 assignment does. That no longer fit in the struct module's 6 pages, so
-`+clrarr+` is resident: `+miscl.asm+`'s `+arrclr+`, which `+&,11+` goes to.
+`+clrarr+` is resident: ``+miscl.asm+``{apos}s `+arrclr+`, which `+&,11+` goes to.
 `+tests/standin/clrarr.bas+` (with the old ML, strcheck finds its "LINE 1"
 string linked into the new variable `+zq+`).
 
-`+&,1+`/`+£i+` left `+an$+` at `+buffer+` the same way: see "`+an$+` after an input".
+`+&,1+`/`+£i+` left `+an$+` at `+buffer+` the same way: see {quot}``+an$+`` after an input".
 And BASIC code that copies `+d1$+` keeps a pointer to the clock's own string
-at `+$0e00+`, which the ML rewrites: copy it with `++""+` (i/lo.idle's `+lt$+`).
+at `+$0e00+`, which the ML rewrites: copy it with ``pass:c[+""]`` (i/lo.idle's `+lt$+`).
 
 ==== Logoff corrupts memory (found 10/22/2026, fixed 10/26/2026)
 
@@ -624,7 +624,7 @@ sub.misc loaded, on im line 200.
 JAM there means the CPU ran it with RAM banked in where the ROM was.
 One test run ended the same way: PC $0000 with bank 1 and the internal
 function ROM in, a configuration Image never uses, on im line 2002 (the
-error handler's `+&"[Error#{pound}!x…"+`).
+error handler's ``pass:c[&"[Error#{pound}!x…"]``).
 
 *How it jams* (caught 10/22 with `+-jamaction 1+`, which leaves the CPU
 jammed and the remote monitor usable, and `+chis+`): ML code calls the
@@ -646,7 +646,7 @@ its old string (see above). Logoff still jams with that fixed.
 hangup (im line 74, then 100). When sub.modem returns, im line 102 does
 `+new 60000+` and line 110 reloads sub.misc over itself, while BASIC is
 still inside a gosub from sub.misc's own lines (the 3.0 release does the
-same; line 110 had a debugging `+gosub 20+` and `+"L:"+` in the status line
+same; line 110 had a debugging `+gosub 20+` and ``pass:c["L:"]`` in the status line
 text then, gone since). The loads around it are what make the collection
 run; every failure seen came after that reload:
 
@@ -656,7 +656,7 @@ struct.asm's `+clrarr+` looping for good: it walks the arrays from
 * the first array's header (`+tt$()+`) overwritten: `+87 d4 88 85 01 00 ff+`
 where `+54 d4 04 03 01 00 ff+` belongs; `+d4 88 85+` is a descriptor
 (212 bytes at $8588) written by the collection
-* `+?undef'd statement error in 79+` or `+in 2002+`, out to `+ready.+`; a BRK
+* ``pass:c[?undef'd statement error in 79]`` or `+in 2002+`, out to `+ready.+`; a BRK
 into BASIC 7's monitor at about $3020; once, a BRK at $202e during
 login (with the `+&,15+` fix, so maybe the same damage, maybe not)
 * stray bytes on the screen: the `+y+` of the mask's `+Sys.+` ($0682) and a
@@ -677,14 +677,14 @@ other variables or arrays later. Login runs modules that do that (e.g.
 
 *Ruled out:*
 
-* sub.modem's `+++++`/`+ath+` waits (`+&,22+`, `+tenwait+`): they run in
+* sub.modem's ``pass:c[+++]``/`+ath+` waits (`+&,22+`, `+tenwait+`): they run in
 `+cfg_ml+` with I/O in, and the TOD clock ticks
 * glue.asm's `+irq_far+` and `+farcall+`, and rs232_user.asm's NMI handler:
 each puts `+$ff00+` back (the NMI exits through `+$ff33+`)
-* the ML writing the MMU's preset registers (`+$d501+`-`+$d504+`, `+$ff01+`-
-`+$ff04+`) or BASIC 7's RAM routines at `+$0380+`-`+$03ff+`: nothing does
+* the ML writing the MMU's preset registers (``+$d501+``-``+$d504+``, ``+$ff01+``-
+`+$ff04+`) or BASIC 7's RAM routines at ``+$0380+``-``+$03ff+``: nothing does
 * the ML's string writes: every `+putvar+`/`+putarr+` (and the overlays'
-`+&,30+`) goes through `+strold+`/`+strnew+`; `+getstruc+` too; `+irqhn.asm+`'s
+`+&,30+`) goes through `+strold+`/`+strnew+`; `+getstruc+` too; ``+irqhn.asm+``{apos}s
 direct writes are integers (`+tr%+`, `+ac%+`, `+mn%+`); `+makeroom+` and the
 collection leave `+varpnt+` alone (they write $24/$25 and $61-$65)
 * BASIC 7 moving the arrays when a new variable is made: it moves the

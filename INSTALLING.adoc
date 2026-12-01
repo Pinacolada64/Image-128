@@ -1,7 +1,7 @@
 == Setting up a new system
 
 Image BBS 128 sets itself up the first time it boots from a disk that
-hasn't been configured: `+build/image128.d81+` (`+asm/build.sh+`'s disk) or a
+hasn't been configured: `+build/image128.d81+` (``+asm/build.sh+``{apos}s disk) or a
 copy of it. Setup (`+i/su.config+` and its parts, `+modules/sub.su.*+`) asks
 where Image's drives are, how to set the clock, and the sysop's and the
 board's details; then it copies the files from the boot disk to the drives
@@ -48,7 +48,7 @@ Put the boot disk in a drive, and at the 128's `+READY.+` type:
 RUN "BOOT 128"
 ....
 
-(`+RUN "BOOT 128",U9+` for a boot disk in device 9, and so on.) `+boot 128+`
+(``pass:c[RUN "BOOT 128",U9]`` for a boot disk in device 9, and so on.) `+boot 128+`
 loads the machine language and `+im 128+`, and `+im+` goes on from there: to
 the start-up menu below on a disk that isn't set up yet, or to the boot
 screen and the idle screen on one that is (SYSOP_COMMANDS.md, "Booting:
@@ -59,7 +59,7 @@ screen mode the 128 is in when it boots: started on the 40-column screen
 (the VIC, a TV or a 1702-style monitor), it runs in 40 columns; started on
 the 80-column screen (the VDC, an RGBI monitor), in 80. `+im+` reads the
 screen's width once, at boot (`+im 128+` line 3062: `+sw=rwindow(2)+`). So
-before typing `+RUN "BOOT 128"+`:
+before typing ``pass:c[RUN "BOOT 128"]``:
 
 * hold down the 128's `+40/80 DISPLAY+` key (down for 80 columns, up for 40)
 when you turn it on or press Reset; or
@@ -72,8 +72,8 @@ BBS down, switch, and boot again. A caller's own width doesn't depend on
 this: each caller's screen width is their own (Terminal Parameters).
 
 In VICE: `+x128 -80col+` or `+-40col+` picks the screen it starts on
-(`+start-setup.sh -40+` and `+start-image-128.sh+`'s switches pass it), and
-`+-autostart "image128.d81:boot 128"+` types the `+RUN+` for you.
+(`+start-setup.sh -40+` and ``+start-image-128.sh+``{apos}s switches pass it), and
+``pass:c[-autostart "image128.d81:boot 128"]`` types the `+RUN+` for you.
 
 === Starting it
 
@@ -120,10 +120,10 @@ A number goes back to that part; `+C+` (or Return) goes on:
 [arabic]
 . *The file copy* (`+sub.su.copy+`): each file on the boot disk goes to
 the drive it belongs on, by its name's prefix (DATA_FILES.md, "Where
-they are"): `+i.+`, `+i/+`, `+sub.+`, `++++`, `+ml.+` and `+im 128+` to the Module
+they are"): `+i.+`, `+i/+`, `+sub.+`, ``pass:c[++]``, `+ml.+` and `+im 128+` to the Module
 drive, `+nm.+` to E-Mail, `+d.+` to Directory, `+u.+` to User. A drive that
 is the boot disk itself keeps its files where they are. Each file is
-copied with `+++ copier+`, then compared with the boot disk's; an old copy
+copied with ``pass:c[++ copier]``, then compared with the boot disk's; an old copy
 on the drive is scratched first. `+bd.data+` and `+boot 128+` stay on the
 boot disk. A file that fails is written to `+setup.log+` on the boot disk
 with the reason; you can go on or go back to the review.

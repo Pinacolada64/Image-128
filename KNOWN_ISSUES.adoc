@@ -6,9 +6,9 @@ merged.
 
 === Open
 
-==== `+++ menu2+` leaves cursor droppings in 80 columns
+==== ``pass:c[++ menu2]`` leaves cursor droppings in 80 columns
 
-Menus drawn by the `+++ menu2+` overlay (`+IM+`'s Configuration Editor, and
+Menus drawn by the ``pass:c[++ menu2]`` overlay (``+IM+``{apos}s Configuration Editor, and
 others that load it) leave stray cursor cells behind on the VDC screen in
 80 columns.
 
@@ -45,7 +45,7 @@ in BASIC 7.0: `+im+` 24 fell into line 28, the overlay loader, when
 
 ==== The login banners lost their reversed bar on wide screens
 
-`+i/lo.on+`'s banners ("Good evening, !", "Xpress Login Active!", and
+``+i/lo.on+``{apos}s banners ("Good evening, !", "Xpress Login Active!", and
 now "Welcome, New User!") stopped the reversed bar after the text, or put
 the rest of it on the next line. Each is now a bar from the left edge to
 the caller's last column but one, with the text centered, in 40 and 80
@@ -66,14 +66,14 @@ of the window at 64-79. Fixed on `+page-flash-80+` (PR #51).
 
 ==== The new user messages were broken for 40 columns, in Title Case
 
-`+i/lo.new+`'s messages had hard returns in the middle of sentences, laid
+``+i/lo.new+``{apos}s messages had hard returns in the middle of sentences, laid
 out for 40 columns. They're word-wrapped now, and in sentence case.
 Fixed on `+lo-new-wrap+` (PR #52).
 
 ==== `+{sym:}+` values left extra spaces in the programs
 
-C64List writes a `+{sym:name}+`'s value right-justified in a field
-(`+peek( 2670+2)+`). The build now closes those spaces up
+C64List writes a ``+{sym:name}+``{apos}s value right-justified in a field
+(``pass:c[peek( 2670+2)]``). The build now closes those spaces up
 (`+tools/tighten.py+`). Fixed on `+sym-spaces+` (PR #53).
 
 ==== The status line's module name (`+M=+`) was cut short in 80 columns
@@ -89,11 +89,11 @@ read another bank there (port 0 took port 11's setup), and the RS-232
 driver came from `+e.data+` record 32, shared by every station, where `+IM+`
 writes whichever port was set up last. Now the port comes from the Lt.
 Kernal itself at boot (`+ltkprt+`), and the driver from the port's own
-record. `+IM+`'s port prompt also takes 1 and 15 now. Fixed on
+record. ``+IM+``{apos}s port prompt also takes 1 and 15 now. Fixed on
 `+ltk-modem-config+` (PR #47).
 
 ==== Copied files whose length is a multiple of 254 got one byte too many
 
-`+++ copier+`'s copy (`+&,16,0+`) read one byte past the end of a file whose
+``pass:c[++ copier]``{apos}s copy (`+&,16,0+`) read one byte past the end of a file whose
 last block was full (254, 508, 762... bytes), and wrote it. Fixed on
 `+copier-254+` (PR #45).

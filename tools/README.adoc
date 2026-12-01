@@ -51,7 +51,7 @@ tools/ltk_start.py --images build/ltk-configured
 Boots Image from LU 5 in 80 columns, with tcpser as the modem (a
 configured system's boot waits until its modem answers) and the DS12C887
 clock: at the Lt. Kernal's `+c128 d#08+` prompt it types `+LU 5+`,
-`+LOAD"BOOT 128",8+` and `+RUN+`, then x128 is yours. Callers telnet to port
+``pass:c[LOAD"BOOT 128",8]`` and `+RUN+`, then x128 is yours. Callers telnet to port
 6140 (`+--telnet+`); tcpser's log is `+tcpser.log+` beside the images. Closing
 x128 stops tcpser.
 
@@ -72,15 +72,15 @@ tools/ltk_copy.py --images build/ltk-configured --lu 5 --save i.IM i/lo.logoff
 
 Copies each file named (as `+c1541+` lists it: `+i.IM+` with a shifted I and
 M) from `+build/image128.d81+` (or `+--source+`) onto the LU: the old copy
-scratched, `+++ copier+`, then a compare. It works on a copy of the images
+scratched, ``pass:c[++ copier]``, then a compare. It works on a copy of the images
 (`+build/ltk-copy/+`); with `+--save+`, and only if every file copied, each
 image it changed goes back in place, and the old one is kept as
 `+<image>.before-<date>-<time>+`. Without `+--images+` it uses LTK DIR and LU
 10.
 
 The stand-in (`+tests/standin/ltkcopy.bas+`) prints in rows 16-23, below
-`+++ copier+`'s block display (rows 2-8) and counters (row 15), and leaves
-its result at `+$0b00+`-`+$0b02+` (files copied, failed, 1 when done), which
+``pass:c[++ copier]``{apos}s block display (rows 2-8) and counters (row 15), and leaves
+its result at ``+$0b00+``-``+$0b02+`` (files copied, failed, 1 when done), which
 `+ltk_copy.py+` reads: the screen's text can be drawn over.
 
 === Making a configured system
@@ -101,11 +101,11 @@ To replace one file on an installed system: put its images in
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 |Script |Before it |Tries
-|`+ltk_bbs2.py [--from DIR] [--modem] [--user2 ...]+` |a configured system |two stations (ports 0 and 1) booted from LU 5, logged on, chatting through `+LTK+` (`+++ chatmode+`), the transcript, logoff marking a station offline
+|`+ltk_bbs2.py [--from DIR] [--modem] [--user2 ...]+` |a configured system |two stations (ports 0 and 1) booted from LU 5, logged on, chatting through `+LTK+` (``pass:c[++ chatmode]``), the transcript, logoff marking a station offline
 |`+ltk_primetime.py [--from DIR]+` |a configured system |IM's Prime Time screen
-|`+ltk_chatmode.py+` |`+tools/standin.sh tests/standin/chatmode.bas+`, and `+++ chatmode+` written onto its disk |`+++ chatmode+` on one station
-|`+ltk_chat2.py+` |`+tests/standin/chat2.bas+`, as above |`+++ chatmode+` between two stations
-|`+ltk_lock.py+` |`+asm/build.sh ml+`, `+tests/standin/lock.bas+` |`+&,13+`'s locks between two stations
+|`+ltk_chatmode.py+` |`+tools/standin.sh tests/standin/chatmode.bas+`, and ``pass:c[++ chatmode]`` written onto its disk |``pass:c[++ chatmode]`` on one station
+|`+ltk_chat2.py+` |`+tests/standin/chat2.bas+`, as above |``pass:c[++ chatmode]`` between two stations
+|`+ltk_lock.py+` |`+asm/build.sh ml+`, `+tests/standin/lock.bas+` |``+&,13+``{apos}s locks between two stations
 |`+ltk_dos.py+` |`+tests/standin/ltkdos.bas+` |the Lt. Kernal's DOS, a part at a time
 |===
 
@@ -118,6 +118,6 @@ LTK DIR's images to `+build/ltk/+` again).
 (`+build/setup-test.d81+`, or `+DISK=...+`), with tcpser on port 6128
 * `+start-setup.sh+`: the new-system setup
 * `+start-desterm.sh+`: DesTerm 128, to call the BBS
-(`+atdt127.0.0.1:6128+`, or 6140 for `+ltk_start.py+`'s)
+(`+atdt127.0.0.1:6128+`, or 6140 for ``+ltk_start.py+``{apos}s)
 * `+tools/standin.sh tests/standin/<name>.bas+`: a stand-in test disk
 (`+tests/standin/README.md+`)

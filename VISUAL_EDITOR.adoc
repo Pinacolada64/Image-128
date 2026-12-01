@@ -1,13 +1,13 @@
-== `+++ visual+`: the full-screen editor
+== ``pass:c[++ visual]``: the full-screen editor
 
 ____
-*Alpha.* `+++ visual+` works, but it is unfinished: some editing a word
+*Alpha.* ``pass:c[++ visual]`` works, but it is unfinished: some editing a word
 processor would have isn't there yet (below, "What it can't do yet"),
 and it has crashed now and then when started from `+WF+`. The line editor
 is still the default; a caller who chooses this one can go back to it.
 ____
 
-`+++ visual+` lets a caller write a message, a feedback or a file on the
+``pass:c[++ visual]`` lets a caller write a message, a feedback or a file on the
 whole screen, moving the cursor freely, instead of a line at a time. It
 began as Image BBS 2.0's unfinished `+visual.s+`, came to Image BBS 3 as
 `+source/visual.s+`, and was ported to the 128 as an overlay (`+asm/visual.asm+`,
@@ -19,7 +19,7 @@ A caller chooses it in Terminal Parameters, option 10 (`+Text Editor+`),
 which switches between `+Line+` and `+Visual+` (`+uf$+` position 4). It is for
 Commodore and ANSI callers: an ASCII caller (flag 16 without 18) is told
 "You may only use the line-based editor", and gets the line editor
-whatever the setting says. If `+++ visual+` won't load, the line editor is
+whatever the setting says. If ``pass:c[++ visual]`` won't load, the line editor is
 used instead.
 
 === The screen
@@ -63,7 +63,7 @@ drive; `+s.visual 80+` in 80 columns):
 
 A line that starts with `+.+` and a letter, followed by Return, is a line
 editor command: the line editor runs it (`+.H+` for its help, and the
-others it knows), then `+++ visual+` comes back where it was, on the same
+others it knows), then ``pass:c[++ visual]`` comes back where it was, on the same
 page with the cursor where it was. The command's line is emptied.
 
 === Leaving
@@ -90,8 +90,8 @@ two tries on 11/11/2026, with the End of Text marker)
 
 === For programmers
 
-`+sub.editor+` runs it (60144 on): it loads `+++ visual+` at `+protostart+`
-(`+a$="0:++ visual":&,7,dv%,2+`; the first bytes, a `+jmp+` and `+vis+` at
+`+sub.editor+` runs it (60144 on): it loads ``pass:c[++ visual]`` at `+protostart+`
+(``pass:c[a$="0:++ visual":&,7,dv%,2]``; the first bytes, a `+jmp+` and `+vis+` at
 7171-7173, tell it the overlay is already there) and starts it with
 `+&,16+`, as the line editor's `+&,54,0-2+`:
 

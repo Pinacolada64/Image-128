@@ -1,8 +1,9 @@
 -- sidebar.lua: pandoc filter for the docs' PDFs. A blockquote whose first
 -- paragraph is bold "Sidebar: <title>" (> **Sidebar: Idle tools**) becomes a
 -- shaded, framed box (tcolorbox, loaded by tools/pdf-preamble.tex) with the
--- title in its title bar; on GitHub the .md shows it as a blockquote. No
--- tables inside one: longtable can't go in a box.
+-- title in its title bar; on GitHub the .md shows it as a blockquote.
+-- longtable can't go in a box, so one with a table in it gets its title in
+-- bold between two rules instead.
 local function latex_escape(s)
   return (s:gsub('[\\{}%%&$#_^~]', function(c) return '\\' .. c end))
 end
@@ -31,6 +32,19 @@ function BlockQuote(el)
   end
   while rest[1] and (rest[1].t == 'Space' or rest[1].t == 'SoftBreak' or rest[1].t == 'LineBreak') do
     table.remove(rest, 1)
+  end
+  local has_table = false
+  el:walk({ Table = function() has_table = true end })
+  if has_table then
+    local out = { pandoc.HorizontalRule(), pandoc.Para({ pandoc.Strong(pandoc.Str(title)) }) }
+    if #rest > 0 then
+      table.insert(out, pandoc.Para(rest))
+    end
+    for i = 2, #el.content do
+      table.insert(out, el.content[i])
+    end
+    table.insert(out, pandoc.HorizontalRule())
+    return out
   end
   local out = { pandoc.RawBlock('latex',
     '\\begin{tcolorbox}[colback=black!4,colframe=black!35,coltitle=black,colbacktitle=black!12,' ..

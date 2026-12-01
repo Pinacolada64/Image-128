@@ -1,6 +1,6 @@
 == BASIC variables the ML uses
 
-Image's ML reads and writes some of `+im+`'s BASIC variables by name: the
+Image's ML reads and writes some of ``+im+``{apos}s BASIC variables by name: the
 list is `+varlist+` in `+asm/intro.asm+`, and the `+var_*+` equates in
 `+asm/equates.asm+` give each one's index. `+im+` creates them all in its
 DIM lines (3004-3056); `+sys 7171+` (intro's setup) creates any that are
@@ -20,7 +20,7 @@ are gone). Only `+im+` 3062 still sets it at boot, from `+sw+`, before `+ll%+`
 is set.
 
 `+ll%+` (the caller's line length) has no index in `+vars+` (`+varbl.asm+` is
-full). `+setptrs+` (`+asm/intro.asm+`) looks it up once, after `+im+`'s DIMs,
+full). `+setptrs+` (`+asm/intro.asm+`) looks it up once, after ``+im+``{apos}s DIMs,
 and keeps its place in `+lloff+`. Before then `+akfix+` does nothing.
 
 Where `+ll%+` comes from:
@@ -68,7 +68,7 @@ i=i+rc*n:next
 ----
 
 which jumps `+i+` past the end of the loop once the caller stops the
-output (`+i.IM+` line 3220, `+sub.menus+`, `+i/SM.netfile+`), or test `+rc+sh+`
+output (`+i.IM+` line 3220, `+sub.menus+`, `+i/SM.netfile+`), or test ``pass:c[rc+sh]``
 for "was it stopped at all" (`+sub.sysdos+`, `+i/SM.reledit+`). A routine that
 prints with `+&+` itself and then needs the caller's `+rc+` saves and puts it
 back (`+a=rc:gosub 12:rc=a+`, `+i/SM.lk util+`).

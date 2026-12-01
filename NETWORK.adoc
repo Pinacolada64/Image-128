@@ -12,8 +12,8 @@ the end.
 taking every quoted file name from the 3.0 release's network modules
 (`+ImageBBS3/build/image30.d81+`, and `+ImageBBS3/Ryan Sherwood/+` for the
 `+i/SM.+` ones) and from Image-128's `+.lbl+` files: the two lists are
-identical. Image-128's changes are in the ML overlays (`+++ net+`,
-`+++ netsub+`, `+++ netlist+`, `+++ path+`: their headers in `+asm/+` list them),
+identical. Image-128's changes are in the ML overlays (``pass:c[++ net]``,
+``pass:c[++ netsub]``, ``pass:c[++ netlist]``, ``pass:c[++ path]``: their headers in `+asm/+` list them),
 not in the files. So this file describes both.
 
 *Where:* every `+nm.+` file is on drive 2, E-Mail (`+dr=2+`), except
@@ -43,14 +43,14 @@ Larry Hedman's note `+CIB/DEB/A/nm.M.CIB/DEB+` is one: NetMail for CIB from
 DEB, appended to any `+nm.M.CIB/DEB+` already waiting there.
 
 *Sorting* (`+i/NM.sort+`, after each call's processing) routes
-`+nm.list+`'s lines:
+``+nm.list+``{apos}s lines:
 
 * `+ALL+`: copied to the list for each standard connection, except the one
 it came from; and the file's name goes in `+nm.s.ALL+`: `+i.NM_auto+` scratches those
 files once no `+nm.l.+` list is left waiting;
 * this node's own ID: to `+nm.keep+`, on node 1 only (elsewhere it's
 dropped: by then the processing modules have taken what they want);
-* any other node: `+++ path+` finds the next node on the way there, from
+* any other node: ``pass:c[++ path]`` finds the next node on the way there, from
 `+nm.nodelist+`, and the line goes in `+nm.l.<that node>+`, with its origin
 (columns 5-7) changed to this node: so on the way, ORG is the node it
 came from last, not where it started. No way there: `+nm.zone+`.
@@ -65,7 +65,7 @@ came from last, not where it started. No way there: `+nm.zone+`.
 from `+nm.connect+`, then its own) and sends it as
 `+<them>/<us>/R/nm.password+`; the answering node checks the first line
 against its own password (`+nm.config+`).
-. Files: each line of `+nm.l.<node>+` is sent, with its file (`+++ net+`
+. Files: each line of `+nm.l.<node>+` is sent, with its file (``pass:c[++ net]``
 0 and 2); then the other way. A file whose name isn't `+nm.+` and a
 shifted capital (the packet letters below) is renamed `+nm.X...+` on
 arrival, so a node can't write over anything else. Each file received
@@ -86,7 +86,7 @@ come from (`+nm.M.CIB/DEB+`); `+<dest>+` can be several IDs.
 |===
 |File |What |Written by |Taken by
 |`+nm.M.+` _dest/orig_ |NetMail: one or more messages, each the handle it's for, then the message as Image mail keeps it, to `+{^}+` |`+i/NM.mail+` (forwarding, returns), `+i/MM.sb-mail+`, `+i/SM.netfile+`, `+i/lo/ns+` |`+i/NM.mail+`: each message to `+m.<handle>+`; a handle that isn't here goes back to the sender ("Handle Not Found")
-|`+nm.P.+` _dest/orig_ |NetSub posts: each a header (`+to:+` the NetSub's name, `+fr:+` who wrote it, `+id:+` the node, `+tr:+` its tracking number, `+mt:+`, `+sd:+` the date sent, `+st:+` or `+ms:+`), then the text to `+{^}+` |`+i/NM.netsub4+` |`+i/NM.netsub2+`: checked against the NetSub's nodes and `+nm.P.track+`, into `+nm.P.temp+`_n_
+|`+nm.P.+` _dest/orig_ |NetSub posts: each a header (`+to:+` the NetSub's name, `+fr:+` who wrote it, `+id:+` the node, `+tr:+` its tracking number, `+mt:+`, `+sd:+` the date sent, `+st:+` or `+ms:+`), then the text to `+{^}+` |`+i/NM.netsub4+` |`+i/NM.netsub2+`: checked against the NetSub's nodes and `+nm.P.track+`, into ``+nm.P.temp+``_n_
 |`+nm.F.+` _dest/orig_ |a file package |`+i/SM.netfile+` |`+i/SM.netfile+` (the sysop unpacks it); `+i/NM.sort+` mails the sysop "Net File Package from ..."
 |`+nm.G.+` _dest/orig_ |NetWall entries |`+i/NM.mail+`, from `+nm.G.temp+` |`+i/NM.mail+`: added to `+nm.wall+`, from the nodes `+nm.config+` record 7 accepts
 |`+nm.B.+` _dest/orig_ |Net Graffiti entries |`+i/NM.mail+`, from `+nm.B.temp+` |`+i/NM.mail+`: into `+nm.grf2+`, from the nodes in record 8
@@ -120,15 +120,15 @@ come from (`+nm.M.CIB/DEB+`); `+<dest>+` can be several IDs.
 |===
 |File |Type |What |Written by
 |`+nm.create+` |SEQ |the network administrator's file for a new node: `+i/IM.netmail+` makes `+nm.nodes+` from it; its D, Make nm.create, writes one |`+i/IM.netmail+`, `+i.NM/config+`, `+i.NM/utils+`
-|`+nm.config+` |REL |this node: record 1 its number, which access groups may use NetMail, its password, the version date; 2 the fastest rate and the modem's off-hook, on-hook and dial commands; 3 the ten calling-hour slots (`+HHHH+`, from and to); 4 city and state; 5 the date of the last weekly report; 6 the Tymnet settings (`+s1$+`-`+s3$+`); 7 and 8 the NetWall and Net Graffiti nodes (8 each) |`+i/IM.netmail+` (`+IM+`'s Netmail Config), `+i.NM/config+`
+|`+nm.config+` |REL |this node: record 1 its number, which access groups may use NetMail, its password, the version date; 2 the fastest rate and the modem's off-hook, on-hook and dial commands; 3 the ten calling-hour slots (`+HHHH+`, from and to); 4 city and state; 5 the date of the last weekly report; 6 the Tymnet settings (``+s1$+``-``+s3$+``); 7 and 8 the NetWall and Net Graffiti nodes (8 each) |`+i/IM.netmail+` (``+IM+``{apos}s Netmail Config), `+i.NM/config+`
 |`+nm.nodes+` |REL |the network: record 1 how many; then one per node (record = node + 1): its ID, phone, BBS name, sysop, a flag (bit 0: inactive), and its four connections' node numbers |`+i/IM.netmail+` (from `+nm.create+`), `+i/NM.update+`
-|`+nm.nodelist+` |PRG |`+nm.nodes+`' links for `+++ path+`: a count, then 8 bytes a node (ID, 0, its four connections). Load address `+$c200+` (the C64's), which `+++ path+` ignores |`+i/NM.update+`, `+i/IM.netmail+`, `+i.NM/config+`, `+i.NM/utils+`, `+i/SM.netfile+`
-|`+nm.connect+` |REL |the connections: records 1-4 the standard ones, 5 how many extra, 6 on the extras; each nine fields: the node's ID, its password, the hours (a character a weekday: a slot from `+nm.config+` record 3, `+++` all day, `+-+` none), the dial prefix, the calls a day (a character a weekday: `+++` no limit, `+0+` none), the calls and the minutes so far, a field not yet traced, and the date of the last call |`+i/IM.netmail+` (E, Connections), `+i/NM.update+` (when the network changes), `+i.NM_auto+` (the counts)
+|`+nm.nodelist+` |PRG |``+nm.nodes+``{apos} links for ``pass:c[++ path]``: a count, then 8 bytes a node (ID, 0, its four connections). Load address `+$c200+` (the C64's), which ``pass:c[++ path]`` ignores |`+i/NM.update+`, `+i/IM.netmail+`, `+i.NM/config+`, `+i.NM/utils+`, `+i/SM.netfile+`
+|`+nm.connect+` |REL |the connections: records 1-4 the standard ones, 5 how many extra, 6 on the extras; each nine fields: the node's ID, its password, the hours (a character a weekday: a slot from `+nm.config+` record 3, ``pass:c[+]`` all day, `+-+` none), the dial prefix, the calls a day (a character a weekday: ``pass:c[+]`` no limit, `+0+` none), the calls and the minutes so far, a field not yet traced, and the date of the last call |`+i/IM.netmail+` (E, Connections), `+i/NM.update+` (when the network changes), `+i.NM_auto+` (the counts)
 |`+nm.forward+` |REL |forwarding: record 1 how many and the date last done; then a handle here, the handle and the node to send its mail to |`+i/IM.netmail+` (F, Fwd. List)
-|`+nm.netsub1+`-`+nm.netsub60+` |`+++ netlist+` |one NetSub each: its name, its nodes' IDs (16 at most), its local sub-boards |`+i/SM.reledit+`
-|`+nm.P.track+` _n m_ |`+++ netsub+` |NetSub _n_'s tracking numbers: each node's ID and the highest number taken from it; a post with a lower one is a repeat and is dropped. _m_ counts on when a table fills |`+i/NM.netsub1+` (start), `+i/NM.netsub2+`
+|``+nm.netsub1+``-``+nm.netsub60+`` |``pass:c[++ netlist]`` |one NetSub each: its name, its nodes' IDs (16 at most), its local sub-boards |`+i/SM.reledit+`
+|`+nm.P.track+` _n m_ |``pass:c[++ netsub]`` |NetSub _n_'s tracking numbers: each node's ID and the highest number taken from it; a post with a lower one is a repeat and is dropped. _m_ counts on when a table fills |`+i/NM.netsub1+` (start), `+i/NM.netsub2+`
 |`+nm.times+` |PRG |the network alarm table (drive 3), loaded at boot |`+i/IM.lightbar+`
-|`+nm.origin+` |SEQ |one line: the _origin line_ added at the end of every NetSub post sent from here, telling other BBSes where it came from (FidoNet's "* Origin:" line; Larry Hedman's read `+Origin: Wrong Number ][ V1.2b, Node 11+`). `+i/MM.sb-post+` 4182 reads it into `+z1$+` whenever NetMail Enable is on, and 4150 writes it after the post into `+nm.P.sub+`_n_. Optional: without it no origin line is added (since 11/10/2026: see below) |the sysop: nothing in Image writes it (the text editor's `+.P+` Put can, to drive 2)
+|`+nm.origin+` |SEQ |one line: the _origin line_ added at the end of every NetSub post sent from here, telling other BBSes where it came from (FidoNet's "* Origin:" line; Larry Hedman's read `+Origin: Wrong Number ][ V1.2b, Node 11+`). `+i/MM.sb-post+` 4182 reads it into `+z1$+` whenever NetMail Enable is on, and 4150 writes it after the post into ``+nm.P.sub+``_n_. Optional: without it no origin line is added (since 11/10/2026: see below) |the sysop: nothing in Image writes it (the text editor's `+.P+` Put can, to drive 2)
 |`+nm.wall header+` |SEQ |the NetWall's header |not yet traced
 |`+nm.grf2+` |REL |the Net Graffiti wall: record 1 three pointers (oldest, next, size), then one entry a record |`+i/NM.mail+`, `+i/lo-net.grf.rel+`
 |===
@@ -156,7 +156,7 @@ come from (`+nm.M.CIB/DEB+`); `+<dest>+` can be several IDs.
 |File |What |Written by |Read by
 |`+nm.wall+` |the NetWall: entries from here and from other nodes |`+i.NW+`, `+i/lo-netwall+`, `+i/NM.mail+` |`+i.NW+`, `+i/lo-netwall+`
 |`+nm.map+`, `+nm.map 80+` |the network map, 40 and 80 columns |`+i/NM.update+` |`+i.LN+` (4)
-|`+s.netmenu+`, `+s.netmenuzz+` |`+i.LN+`'s menu, and its sysop part (drive 1) | |`+i.LN+`
+|`+s.netmenu+`, `+s.netmenuzz+` |``+i.LN+``{apos}s menu, and its sysop part (drive 1) | |`+i.LN+`
 |`+s.netapp+` |the network application (drive 1, on the 3.0 run disk) | |not yet traced
 |===
 
@@ -180,10 +180,10 @@ come from (`+nm.M.CIB/DEB+`); `+<dest>+` can be several IDs.
 |===
 |Module |Does
 |`+i.NM_auto+` (`+i.NM/auto+`) |the calls: dialing, passwords, transfers, logs; then the processing
-|`+i.NM_config+`, `+i/IM.netmail+` |the settings (`+IM+`'s Netmail Config is `+i/IM.netmail+`)
+|`+i.NM_config+`, `+i/IM.netmail+` |the settings (``+IM+``{apos}s Netmail Config is `+i/IM.netmail+`)
 |`+i.NM_utils+` |node 1's tools: updates to `+ALL+`, reports, `+nm.create+`
 |`+i/NM.mail+` |NetMail in and out, forwarding, NetWall and Net Graffiti
-|`+i/NM.netsub1+`-`+4+` |NetSubs: sort the posts in, check them, post them, send the local ones
+|``+i/NM.netsub1+``-``+4+`` |NetSubs: sort the posts in, check them, post them, send the local ones
 |`+i/NM.update+` |the administrator's updates
 |`+i/NM.sort+` |routing (above); node 1's reports
 |`+i.LN+` |the callers' node list and map; logs for the sysop
@@ -193,10 +193,10 @@ come from (`+nm.M.CIB/DEB+`); `+<dest>+` can be several IDs.
 |`+i/SM.reledit+` |the NetSub definitions
 |`+i/lo/ns+` |mails each connection the list of NetSubs
 |`+i/MM.sb-post+`, `+i/MM.sb-mail+` |posting to a NetSub, NetMail from a sub-board
-|`+++ net+` |the transfer protocol (`+asm/net.asm+`)
-|`+++ path+` |routing over `+nm.nodelist+` (`+asm/path.asm+`)
-|`+++ netlist+` |a NetSub definition (`+asm/netlist.asm+`)
-|`+++ netsub+` |the tracking tables (`+asm/netsub.asm+`)
+|``pass:c[++ net]`` |the transfer protocol (`+asm/net.asm+`)
+|``pass:c[++ path]`` |routing over `+nm.nodelist+` (`+asm/path.asm+`)
+|``pass:c[++ netlist]`` |a NetSub definition (`+asm/netlist.asm+`)
+|``pass:c[++ netsub]`` |the tracking tables (`+asm/netsub.asm+`)
 |===
 
 === Testing with two nodes
@@ -234,18 +234,18 @@ drive, and a sysop whose handle is the one the mail is for.
 
 === Open questions and problems found
 
-* *`+i/NM.bbs list+`* is run after each call when `+e.bbs+` exists, but
+* *``+i/NM.bbs list+``* is run after each call when `+e.bbs+` exists, but
 isn't in either repo or on the 3.0 disks.
-* *`+nm.E.+`*: `+sub.local+` 60070 writes it (mail to "!node" addresses?),
+* *``+nm.E.+``*: `+sub.local+` 60070 writes it (mail to "!node" addresses?),
 but no line is added to `+nm.list+`, and nothing reads it.
-* *`+nm.S.temp+`*: `+i/MM.sb-post+` writes it; no reader found.
-* *`+nm.dead+`*: read and scratched by `+i.NM_utils+`; no writer found.
-* *`+i/NM.sort+`'s NetNews code* (4600-4634, the same as `+i/NM.update+`'s)
+* *``+nm.S.temp+``*: `+i/MM.sb-post+` writes it; no reader found.
+* *``+nm.dead+``*: read and scratched by `+i.NM_utils+`; no writer found.
+* *``+i/NM.sort+``{apos}s NetNews code* (4600-4634, the same as ``+i/NM.update+``{apos}s)
 is never reached.
-* *`+i/lo/ns+` on the 128:* it reads the NetSub's node IDs with
-`+peek(49707)+`-`+peek(49755)+`, where `+++ netlist+` keeps them on the C64
+* *``+i/lo/ns+`` on the 128:* it reads the NetSub's node IDs with
+``+peek(49707)+``-``+peek(49755)+``, where ``pass:c[++ netlist]`` keeps them on the C64
 (`+$c22b+`); on the 128 the overlay is at `+$1c00+`, so it reads the wrong
-memory. It should use `+&,16+`'s `+an$+` instead.
+memory. It should use ``+&,16+``{apos}s `+an$+` instead.
 * *No `+nm.origin+` (fixed 11/10/2026, in Image-128 and ImageBBS3):* every
 entry into `+i/MM.sb-post+`, reading too, reads `+nm.origin+` when NetMail
 Enable is on (4178-4182), without reading the drive's status. With no
@@ -257,4 +257,4 @@ line. Now 4182 reads the status at once and uses the file only if it
 opened. The 3.0 release has the bug.
 * To check in a real exchange: `+nm.keep+` and `+nm.zone+` (what reads them),
 `+nm.wall header+` (who writes it), the `+mt:+`, `+st:+` and `+ms:+` header lines,
-and `+nm.connect+`'s fields 8-9.
+and ``+nm.connect+``{apos}s fields 8-9.
