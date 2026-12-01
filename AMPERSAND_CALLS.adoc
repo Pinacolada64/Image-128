@@ -2534,7 +2534,7 @@ Line 375 of `im` uses `&,53` and then displays a sysop screen mask:
 <1> `&,53,a`: reset the indicators and flags, and store `a` in `curdsp`.
 `im=2+a:goto 443`: load `sub.display` and show screen mask `im`.
 
-The screen mask numbers are ``sub.display``'s `im` values, listed under `gosub 443` in Image 3.0's manual ("`im` routines").
+The screen mask numbers are ``sub.display``'s `im` values, listed under `gosub 443` in Image 3.0's manual ({quot}``im`` routines").
 They are not the value stored in `curdsp`: that is `a`, which is `im-2`.
 For example, `a=0` stores `0` in `curdsp` and shows mask `2`, "`waiting for call`".
 
