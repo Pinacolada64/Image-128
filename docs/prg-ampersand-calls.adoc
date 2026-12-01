@@ -1134,7 +1134,8 @@ With the lightbar's `Ans` left checkmark on, ANSI cursor and color codes from th
 `term` checks for kbd:[C=+Ctrl] by reading location 653, the C64's shift-key flags.
 On the 128 those are at 211 (`shflag`, `$d3`), so as the source stands, kbd:[C=+Ctrl] doesn't leave terminal mode.
 `net.asm` reads 653 the same way (line 1197).
-From the source; to be fixed (`lda shflag`, as `irqhn.asm` and `punter.asm` do).
+Tried (`tests/standin/ampcalls.bas`): with `&,10` running, it stays in terminal mode until location 653 is poked with 6 (kbd:[C=] and kbd:[Ctrl]), then leaves.
+To be fixed (`lda shflag`, as `irqhn.asm` and `punter.asm` do).
 ****
 
 '''
@@ -1984,7 +1985,7 @@ Search a table of fixed-size records held in an integer array (such as a struct:
 The routine is called `ecschk` in the source, but it is not the same as the `ecschk` used by <<_42_check_for_ecs_command,`&,42`>>.
 
 ====
-NOTE: This description comes from reading the source code (see <<ecschk-source>>), and has not been tested on a running BBS yet.
+NOTE: This description comes from reading the source code (see <<ecschk-source>>). On the 128, `i.test calls` (line `{:4500}`) tries it: a struct of two records, searched with three masks.
 Nothing in Image BBS 3.0's BASIC code calls `&,26`, and nothing in the 128's does.
 ====
 
@@ -2625,8 +2626,8 @@ include::includes/prg-ml-function-warning.adoc[]
 
 === `&,43` chatchk
 
-Is the lightbar's `Cht` left checkmark (enter chat) on?
-The result is in `peek(6)` (`+{sym:sareg}+`): not 0 when it's on.
+Is the lightbar's `Cht` left checkmark (check 8, enter chat) on?
+The result is in `peek(6)` (`+{sym:sareg}+`): 1 when it's on, 0 when it's off (tried with `&,52,8,1` and `&,52,8,0`).
 Image's own ML uses it in the input loop and the chat; a comment in `asm/chrio.asm` wonders whether it still needs to be in the `&` table.
 From BASIC, <<_52_lightbar_interface,`&,52`>> reads any checkmark the same way.
 
@@ -2654,7 +2655,7 @@ _Parameters:_
 `&,45,_variable_`: `&,45,1` prints `a$`.
 
 `prtvar`, `asm/varbl.asm`.
-_From the source (`asm/varbl.asm`); not tried on a running BBS yet._
+_Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. With `mci` off (`+poke {sym:mci},1+`), `&,45,1` printed the `£$b` in `a$` as it is, and `&,46,1` printed `b$`._
 
 '''
 
@@ -2706,7 +2707,7 @@ If no character is typed on the keyboard, it is `0`.
 === `&,49` getmod
 
 Gets a character from the modem, as <<_4_get_byte_from_modem,`&,4`>> does, but translated for an ASCII caller: with the lightbar's `Asc` left checkmark on, through Image's ASCII-to-Commodore table (`tblatc`).
-The character is in `$fe` (254) and `peek(6)`; `0` when nothing came in, or while the `Cht` right checkmark is on.
+The character is in `$fe` (254) and `peek(6)`; `0` when nothing came in, or while the `Cht` right checkmark (check 9, Disable modem input) is on.
 
 `getmod`, `asm/modem.asm`.
 
@@ -2722,7 +2723,7 @@ poke 254,65:&,50
 It also takes the screen blanker off, waits while kbd:[No Scroll] holds output, and scrolls the console's window.
 
 `outscn`, `asm/shdlr.asm`.
-_From the source (`asm/shdlr.asm`); not tried on a running BBS yet._
+_Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026._
 
 '''
 
@@ -2775,7 +2776,7 @@ include::includes/prg-ml-function-warning.adoc[]
 Reset the sysop screen's indicators and BBS flags after a user logs off, and set or clear the idle timer flag `curdsp`.
 
 ====
-NOTE: This description comes from reading the source code (see <<logoff-source>>), and has not been tested on a running BBS yet.
+NOTE: This description comes from reading the source code (see <<logoff-source>>). Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. `curdsp`, the chat page and sound repeat flags, and `d1$` put back on the clock, are as described.
 ====
 
 .Syntax
@@ -3139,7 +3140,7 @@ The date is not changed.
 The 128 has the same CIA #1 and the same code (`settim`, `asm/irqhn.asm`).
 
 ====
-NOTE: This description comes from reading the source code (see <<set-time-source>>), and has not been tested on a running BBS yet.
+NOTE: This description comes from reading the source code (see <<set-time-source>>). On the 128, `tests/standin/settim.bas` tries it: each hour set, then the hours register read back.
 ====
 
 .Syntax
@@ -3270,7 +3271,7 @@ include::includes/prg-ml-function-warning.adoc[]
 
 Line input again, without setting it up again: <<amp-1-input-line,`&,1`>>'s editor and password flags and its case setting stay as the last `&,1` left them, and the prompt is shown again.
 ``swap1``'s `inline0`, the part of `&,1` after it has read its parameters.
-_From the source (`asm/swap1.asm`); not tried on a running BBS yet._
+_Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. After an `&,1` at the prompt `one`, `&,63` showed `two` and took the next line into `an$`._
 
 '''
 
@@ -3279,7 +3280,7 @@ _From the source (`asm/swap1.asm`); not tried on a running BBS yet._
 Convert the characters of `an$` in place, using one of four conversions.
 
 ====
-NOTE: This description comes from reading the source code (see <<convstr-source>>), and has not been fully tested yet.
+NOTE: This description comes from reading the source code (see <<convstr-source>>). Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. All four conversions are as described; `&,64,1` gives `O'malley's Bar` from capitals typed shifted or not.
 ====
 
 .Syntax
@@ -3333,6 +3334,13 @@ If `an$` was assigned a string literal (`an$="THE CHIEF"`), its text is the lite
 If it was assigned from another variable (`an$=a$`), that variable may share the same text.
 Adding `{plus}""` (`an$="THE CHIEF"{plus}""`) makes a separate copy first.
 ====
+
+.On the 128
+****
+None of that happens on the 128: BASIC 7.0 copies a string into its string area on every assignment, a literal's too (a string there has one back-link, to the one variable holding it).
+So `an$` is always a string of its own, and `&,64` changes only `an$`: `tests/standin/ampcalls.bas` converted `an$="WORD"` in a loop, and the second pass still started from `WORD`; after `an$=b$`, `b$` stayed as it was.
+The `{plus}""` copies aren't needed.
+****
 
 ==== Source References [[convstr-source]]
 
