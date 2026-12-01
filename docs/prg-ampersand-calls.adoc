@@ -21,7 +21,7 @@ This chapter gives the 128's, as names from `asm/equates.asm` with the number af
 * New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
 * `&,13` is the Lt. Kernal lock, working since 11/12/2026: <<arbit>>.
 * The 128 screen editor's Esc sequences work in `&` output on the console: <<writing-amp-output>>.
-* Source files are `+asm/*.asm+` in the Image BBS 128 repository where 3.0's guide names `+source/*.s+`; `modules/i.test calls.lbl` is the test program, with each call at the same line as 3.0's (<<trying-the-amp-calls>>).
+* Source files are `+asm/*.asm+` in the Image BBS 128 repository where 3.0's guide names `+source/*.s+`; `modules/i.test calls.lbl` is the test program: R at the main prompt, `test calls`, then an item's number, which for `&,1`-`&,70` is the call's (items 71-77 are the 128's own); each call's "`Test program`" line here gives it (<<trying-the-amp-calls>>).
 ****
 
 ====
@@ -656,7 +656,7 @@ If the user did not type anything and just hit kbd:[Return] or kbd:[Enter], `an$
 
 _Explanations:_
 
-Test program: `modules/i.test calls.lbl`, line `{:3250}`: password input, masked and not shown, and input with any editor flags, which you turn on and off one at a time from a list.
+Test program: `i.test calls`, item 1: password input, masked and not shown, and input with any editor flags, which you turn on and off one at a time from a list.
 
 Edit mode::
 The prompt (`p$`) is displayed, and the default response (`w$`) is displayed.
@@ -900,7 +900,7 @@ The 128's `&,5` doesn't set `a%` (Image 3.0's revision number): it keeps whateve
 Modules check `lp` to see what they are running under: `i.MU` takes `lp<1.3` for Image 1.2 (`3010 &,5:if lp<1.3 then gosub 3020`), which the 128's `1` also is.
 `im` 3075 shows the same build date and time on the boot screen, from `+{usedef:__BuildDate}+` in `im` itself.
 
-Test program: `modules/i.test calls.lbl`, line `{:3450}`.
+Test program: `i.test calls`, item 5.
 
 '''
 
@@ -1641,7 +1641,7 @@ It used the screen's always, so on a 40-column console a tab past column
 39 did nothing for an 80-column caller. `tests/standin/center.bas` tries
 both.
 
-Test program: `modules/i.test calls.lbl`, lines `{:6750}` (`&,15,7`) and `{:6850}` (the MCI tab).
+Test program: `i.test calls`, items 71 (`&,15,7`) and 73 (the MCI tab).
 
 '''
 
@@ -1659,7 +1659,7 @@ column width:
 &,15,8,s,n:w=peek({sym:sareg})
 ----
 
-Test program: `modules/i.test calls.lbl`, line `{:6800}`.
+Test program: `i.test calls`, item 72.
 
 '''
 
@@ -1697,7 +1697,7 @@ does.
 
 Write `print using` and `pudef` as they are, in any module: the build
 tokenizes BASIC 7.0's keywords in a preface module too (<<basic7-keywords>>).
-`i.test calls` 76 (line `{:7000}`) tries them. `PRINT_USING.md`
+`i.test calls`, item 76, tries them. `PRINT_USING.md`
 is a tutorial: each kind of field, `PUDEF`, and an example.
 
 '''
@@ -1976,7 +1976,7 @@ Only sounds `0`-`3` are defined: each is 16 bytes of the 64-byte sound table at 
 The 128 plays them on its SID as the C64 does, and the table is at the same address.
 Source: `asm/swap2.asm` (`sound`); the repeats are in `asm/irqhn.asm`.
 
-Test program: `modules/i.test calls.lbl`, line `{:4450}`: play each sound once, repeat one, play one forever, and see that another `&,25` is ignored while it does.
+Test program: `i.test calls`, item 25: play each sound once, repeat one, play one forever, and see that another `&,25` is ignored while it does.
 
 === `&,26` Find Record by Flags and Name [[ecschk]]
 
@@ -1985,7 +1985,7 @@ Search a table of fixed-size records held in an integer array (such as a struct:
 The routine is called `ecschk` in the source, but it is not the same as the `ecschk` used by <<_42_check_for_ecs_command,`&,42`>>.
 
 ====
-NOTE: This description comes from reading the source code (see <<ecschk-source>>). On the 128, `i.test calls` (line `{:4500}`) tries it: a struct of two records, searched with three masks.
+NOTE: This description comes from reading the source code (see <<ecschk-source>>). On the 128, `i.test calls`, item 26, tries it: a struct of two records, searched with three masks.
 Nothing in Image BBS 3.0's BASIC code calls `&,26`, and nothing in the 128's does.
 ====
 
@@ -2191,7 +2191,7 @@ To check this description against the code:
 | `asm/ecs.asm`: `ecschk:` and `ecsc3`
 |===
 
-Test program: `modules/i.test calls.lbl`, line `{:4500}` (#27 fixed `&,26` from what it found).
+Test program: `i.test calls`, item 26 (#27 fixed `&,26` from what it found).
 
 '''
 
@@ -2848,7 +2848,7 @@ So, as far as this source shows, the idle timer is never turned on.
 
 #TODO#: Check on a running BBS whether `I=` counts while a user is online.
 If it doesn't, `+poke {sym:curdsp},1+` should make it start counting.
-`modules/i.test calls.lbl` line `{:5850}` turns it on with `&,53,1` to watch for that.
+`i.test calls`, item 53, turns it on with `&,53,1` to watch for that.
 
 ==== Screen Masks
 
@@ -2906,7 +2906,7 @@ This suggests `curdsp` and the screen mask number were never meant to be the sam
 | `modules/sub.display.lbl`: `on im gosub ...` at line 60000
 |===
 
-Test program: `modules/i.test calls.lbl`, line `{:5850}`.
+Test program: `i.test calls`, item 53.
 
 '''
 
@@ -3259,7 +3259,7 @@ If a user is online with 1-100 minutes left, this also takes 1 minute off their 
 | `im 128.bas`: 3182; `modules/sub.clocks.lbl`
 |===
 
-Test program: `modules/i.test calls.lbl`, line `{:6300}`.
+Test program: `i.test calls`, item 62.
 
 '''
 
@@ -3362,7 +3362,7 @@ The `{plus}""` copies aren't needed.
 | `asm/strio.asm`: `convtbl`/`convtbh`, which send sub-functions 1-4 to `convstr`; `asm/calls.asm`: `convstr:` (jump table entry 64)
 |===
 
-Image 3.0's test program for it, `i.test convert`, isn't on the 128 yet; `modules/i.test calls.lbl` line `{:6400}` is the place for one.
+Image 3.0's test program for it is `i.test convert`; on the 128, `i.test calls`, item 64, tries the four conversions.
 
 '''
 

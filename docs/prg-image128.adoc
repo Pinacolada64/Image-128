@@ -1084,10 +1084,11 @@ Image's trap off; call `&,37` to try it. See `tests/standin/README.md`.
 
 `i.test calls` (`modules/i.test calls.lbl`, ported from Image BBS 3's
 core/tests, #26) shows Image's `&` calls ten to a page, each with a test
-or a demo where one is written. Run it as a module: `R` at the main
-prompt, class 3, `test calls`. A number runs that call's test; `P1` to
-`P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image 128's
-own functions:
+or a demo. Run it as a module: `R` at the main prompt, class 3, `test calls`.
+Each line of a page is an item's number and what it tries
+(`+1) &,1  Input an$+`): type the number to run it (for `&,1` to `&,70`, the call's own); `P1`
+to `P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image
+128's own functions:
 
 [cols=",",options="header",]
 |===
@@ -1097,10 +1098,14 @@ own functions:
 |73 |the MCI tab, counted on the caller's line
 |74 |`sub.columns`: a list in columns
 |75 |`ak$` following `ll%` (the ML's `akfix`)
+|76 |`&,15,9`: `PRINT USING` into a string
+|77 |`&` output speed, at 1 and 2 MHz
 |===
 
-Calls whose test isn't written yet say `TODO: Finish this!`, as in 3.0's
-version. #27 fixed `&,20`, `&,21` and `&,26` from what this found.
+The tests themselves are in four sub-modules, `i/test calls 0`, `20`, `40`
+and `60` (calls 0-19, 20-39, 40-59, 60-77), which `i.test calls` loads as
+an item needs one: they no longer fit in one module. #27 fixed `&,20`,
+`&,21` and `&,26` from what this found.
 
 `i.test clocks` (`modules/i.test clocks.lbl`, from the same place, with
 `W`, `U` and `I` added) tries each of ``sub.clocks``' clock sources on a
