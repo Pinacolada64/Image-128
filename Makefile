@@ -31,6 +31,9 @@
 #   (tcolorbox) in the PDFs.
 # - tools/admonition.lua: NOTE, TIP, WARNING... as a box titled with its
 #   label (pandoc's DocBook reader keeps no label).
+# - tools/quotes.lua: straight quotes in the text as typographer's quotes
+#   (LaTeX would print " as a closing quote on both sides); code keeps its
+#   straight ones.
 # - tools/autowidth.lua: each table's columns as wide as their contents need
 #   (not the widths in its cols="..."), so long names and hex don't break
 #   mid-word.
@@ -49,6 +52,7 @@ PREAMBLE := tools/pdf-preamble.tex
 FILTER := tools/autowidth.lua
 SIDEBAR := tools/sidebar.lua
 ADMONITION := tools/admonition.lua
+QUOTES := tools/quotes.lua
 # docs/images/*.svg: made into vector PDFs in build/docs/images/ with
 # tools/svg2pdf.rb (the prawn-svg gem), which tools/svg-to-pdf.lua puts in
 # place of the SVGs (lualatex can't read SVG)
@@ -58,7 +62,7 @@ PANDOC := pandoc
 PANDOC_FLAGS := -f docbook -t pdf --pdf-engine=lualatex \
 	-V geometry:margin=1in -V colorlinks=true --toc -H $(PREAMBLE) \
 	--lua-filter=$(FILTER) --lua-filter=$(SIDEBAR) --lua-filter=$(ADMONITION) \
-	--lua-filter=$(SVGFILTER)
+	--lua-filter=$(QUOTES) --lua-filter=$(SVGFILTER)
 
 # docs/x.adoc goes to build/docs/x.pdf, not build/docs/docs/x.pdf
 PDFS := $(patsubst %.adoc,$(OUT)/%.pdf,$(patsubst docs/%,%,$(DOCS)))
@@ -101,11 +105,11 @@ $(XML)/sysop-manual.xml $(XML)/programmer-manual.xml: $(XML)/%.xml: $(OUT)/%.ado
 	@mkdir -p $(dir $@)
 	$(TODOCBOOK) $< $@
 
-$(SYSOP_MANUAL): $(XML)/sysop-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(SVGFILTER) $(FIGS)
+$(SYSOP_MANUAL): $(XML)/sysop-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
 	@echo "Rendering the sysop's manual -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Sysop's Manual" -o $@
 
-$(PROGRAMMER_MANUAL): $(XML)/programmer-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(SVGFILTER) $(FIGS)
+$(PROGRAMMER_MANUAL): $(XML)/programmer-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
 	@echo "Rendering the programmer's manual -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Programmer's Manual" -o $@
 
@@ -121,12 +125,12 @@ $(XML)/%.xml: %.adoc $(TODOCBOOK)
 	@mkdir -p $(dir $@)
 	$(TODOCBOOK) $< $@
 
-$(OUT)/%.pdf: $(XML)/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION)
+$(OUT)/%.pdf: $(XML)/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES)
 	@mkdir -p $(dir $@)
 	@echo "Rendering $< -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
-$(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION)
+$(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES)
 	@mkdir -p $(dir $@)
 	@echo "Rendering $< -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
