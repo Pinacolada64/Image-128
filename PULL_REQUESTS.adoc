@@ -23,14 +23,18 @@ by one.
 Sections: Open PRs → Feature branches (no PR) → Direct commits to master →
 Merged PRs → Merged branches (newest first).
 
-Seeded 2026-11-17; updated 2026-11-24 against origin/master at `+12f9f9a+`
-(all 42 PRs merged).
+Seeded 2026-11-17; updated 2026-11-30 against origin/master at `+91320eb+`
+(#76: all merged but #61).
 
 '''''
 
 === Open PRs
 
-None.
+[width="100%",cols="10%,22%,14%,54%",options="header",]
+|===
+|PR |Branch |Tip |Summary
+|https://github.com/Pinacolada64/Image-128/pull/61[#61] |`+prg-manual+` |`+c3d6977+` |Programmer's Reference Guide in AsciiDoc, Image 3.0's guide ported in stages (`+docs/prg-master.adoc+`, `+make prg+`): stage 1 the preface, introduction, POKEs and `+PROGRAMMING.md+` as `+docs/prg-image128.adoc+` (the `+.md+` removed); stage 2 the `+&+` calls chapter, `+docs/prg-ampersand-calls.adoc+`. Opened 2026-11-27. Now conflicts with master (#73-#76 changed the Makefile and the docs, as `+.adoc+`), and #74 ported the same `+&+` chapter as `+AMPERSAND_CALLS.adoc+`: the two ports are to be reconciled. `+prg-c64list-repo+` is on it.
+|===
 
 '''''
 
@@ -39,14 +43,14 @@ None.
 [width="100%",cols="32%,19%,15%,34%",options="header",]
 |===
 |Branch |Tip |On |Summary
-|`+empire+` |`+a25794c+` | |Empire 6 for Image 128 (from Image 1.2's, `+games/empire6/+`): the game playable through a turn, many 1.2 bugs fixed, word wrap and comma'd numbers, Empire II's quests and five new stats (horses, timber, spices, cannons, forts), `+i.empire+` on C64List 4.06 for BASIC 7.0 (`+tools/to406.py+`), `+sub.plural+`/`+sub.count_noun+`, the Centipede-to-Image table (`+games/empire6/centipede-to-image.md+`); its own `+TODO+`. Work in progress.
-|`+lo-on-banners+` |`+fdc64ed+` | |`+i/lo.on+`: the three reversed banners fill the line in 40 and 80 columns.
-|`+amp27-levels+` |`+de145f9+` | |`+&,27+`/`+&,28+` levels: a PROGRAMMING.md section with diagrams, the `+arrays27+` stand-in test; docs PDFs' SVG figures through prawn-svg.
+|`+empire+` |`+cef9f51+` | |Empire 6 for Image 128 (from Image 1.2's, `+games/empire6/+`): the game playable through a turn, many 1.2 bugs fixed, word wrap and comma'd numbers, Empire II's quests and five new stats (horses, timber, spices, cannons, forts), `+i.empire+` on C64List 4.06 for BASIC 7.0 (`+tools/to406.py+`), `+sub.plural+`/`+sub.count_noun+`, the Centipede-to-Image table (`+games/empire6/centipede-to-image.md+`); its own `+TODO+`; combat against a ruler fixed (11/25). Work in progress.
+|`+prg-c64list-repo+` |`+007fa72+` |`+prg-manual+` |Programmer's Reference Guide: C64List and the repository, sections of their own.
+|`+lb-ram-labels+` |`+0c048db+` | |`+i.LB+`: the lightbar labels read from RAM; menu options by line number (`+&,66+`).
+|`+todo-center-lengths+` |`+4d4719e+` | |modules/TODO.md: `+i.test calls+`{apos} `+&,15,7+` demo to show the string's lengths.
+|`+todo-gc-bench+` |`+d1ba8d0+` | |modules/TODO.md: benchmark BASIC 7's garbage collection against Image's.
+|`+todo-wf-save+` |`+d2c5141+` | |modules/TODO.md: WF's `+.s+` to offer to save the text (through Put).
 |`+visual-esc+` |`+2f38c04+` | |C128 Esc codes: the console checked (esctest), `+i.test esc+` for callers; ``pass:c[++ visual]``: Esc I / Esc D insert and delete a line; EP option 11 (C128 Esc Codes, `+uf$+` flag 5); `+tools/ep11_test.py+`; PROGRAMMING.md: `+uf$+`, the caller's terminal settings. Now on master alone (`+visual-editor+` is merged).
 |`+test-calls-more+` |`+ec2a00c+` | |`+i.test calls+`: a test or demo of every `+&+` call; the handlers in four `+i/+` sub-modules (more than #26 has).
-|`+docs-idle-10min+` |`+d5dab67+` | |SYSOP_COMMANDS.md: the idle screen's 10-minute checks; when Prime Time is checked.
-|`+docs-vice-features+` |`+3115b6e+` | |DEBUG_TECHNIQUES.md, "Using features in VICE": the x128 switches the start scripts and tools pass, a table and a command line for each feature (machine and autostart, JiffyDOS ROMs, drives, DS12C887 RTC, SwiftLink and tcpser, Lt. Kernal, debugging). SYSOP_COMMANDS.md, "Running the BBS in VICE": the sysop's view (start-image-128.sh's switches, what to set in IM to match, settings, start-setup.sh, errors). Based on master at 2a57549 (Lt. Kernal and DST tools).
-|`+docs-port-from-31+` |`+b6ab7e5+` | |IMAGE_3_1.md: what Image 128 adds to 3.0, and 3.1's changes still to port; built as a PDF. Conflicts with master in the Makefile's `+DOCS :=+` line (keep both `+STATUS_LINE.md+` and `+IMAGE_3_1.md+`).
 |`+lightbar-checks+` |`+ea0eac9+` | |Which lightbar checkmarks are free (PROGRAMMING.md); check 49 goes to the status line's 40-column P=/V= swap; Em3 is "emulate 1.3"; page 4's first label becomes Prg.
 |`+todo-clock-set-color+` |`+c6e14bb+` | |TODO: the boot frame's colour after "...Clock Set." (sub.clocks clobbers c). Fixed by #31: delete.
 |`+ansi-cup+` |`+d1718c5+` |`+ansi-esc+` |&,70: one CUP (Esc[row;colH) for an ANSI caller. Superseded by #11 (merged): delete.
@@ -81,6 +85,38 @@ None.
 [width="99%",cols="11%,35%,20%,12%,22%",options="header",]
 |===
 |PR |Merge commit |Branch |Tip |Summary
+|https://github.com/Pinacolada64/Image-128/pull/76[#76] |`+91320eb+` |`+docs-combined+` |`+077d0cc+` |`+make manual+` builds two books, `+Image128-Sysop-Manual.pdf+` (New in 128, Known Issues, Installing, Sysop Commands, the visual editor, the status area) and `+Image128-Programmer-Manual.pdf+` (Data Files, Programming, the `+&+` calls, PRINT USING, the variables, Debugging, Porting Notes, the editor notes); `+AMPERSAND_CALLS.adoc+` in `+make docs+`. Carries #73-#75 (merged first). Merged 2026-12-01.
+|https://github.com/Pinacolada64/Image-128/pull/75[#75] |`+6a037b1+` |`+docs-adoc-build+` |`+287cd48+` |`+make docs+` and `+make manual+` from the `+.adoc+` docs: asciidoctor to DocBook (`+tools/adoc2docbook.sh+`, sidebars kept as boxes), then pandoc and lualatex as before; `+tools/admonition.lua+` (NOTE, TIP... as titled boxes), `+tools/quotes.lua+` (typographer's quotes; code keeps its straight ones). pandoc's `` `+X+` `` code spans fixed where Asciidoctor didn't read them as code (21 docs). Merged 2026-12-01.
+|https://github.com/Pinacolada64/Image-128/pull/74[#74] |`+7f7d435+` |`+docs-amp-calls+` |`+4b950ee+` |`+AMPERSAND_CALLS.adoc+`: Image 3.0's `+&+` call reference (ImageBBS3 `+docs/prg-ampersand-calls.adoc+` at `+ec1b57f+`) ported: the moved addresses, an "On the 128" box for each call that differs, `+&,15,7+`-`+&,15,9+` and `+&,71+`-`+&,77+`. Overlaps #61's stage 2. Merged 2026-12-01.
+|https://github.com/Pinacolada64/Image-128/pull/73[#73] |`+c9ded3f+` |`+docs-new-in-128+` |`+3ff8aad+` |`+NEW_IN_128.adoc+`: #44-#72's fixes and improvements, and a Fixes section; carries `+a525cf9+`, the `+.md+` docs converted to `+.adoc+` beside them. Merged 2026-12-01.
+|https://github.com/Pinacolada64/Image-128/pull/72[#72] |`+7effec1+` |`+docs-older+` |`+f1b58ca+` |Merges `+docs-port-from-31+` (IMAGE_3_1.md), `+docs-idle-10min+` (the idle screen's 10-minute checks) and `+docs-vice-features+` ("Running the BBS in VICE", "Using features in VICE") with their conflicts resolved. Merged 2026-11-30.
+|https://github.com/Pinacolada64/Image-128/pull/71[#71] |`+a1ce70d+` |`+docs-repo-install+` |`+0c2e403+` |INSTALLING.md: getting Image BBS 128 from its GitHub repository (cloning or the ZIP, building the boot disk, keeping up to date, Issues). Merged 2026-11-30.
+|https://github.com/Pinacolada64/Image-128/pull/70[#70] |`+8db42ce+` |`+docs-idle-tools+` |`+637f25c+` |SYSOP_COMMANDS.md: an Idle tools sidebar; `+tools/sidebar.lua+`: sidebars as boxes in the PDFs. Merged 2026-11-30.
+|https://github.com/Pinacolada64/Image-128/pull/69[#69] |`+395946b+` |`+todo-mm-idle+` |`+df9290d+` |`+i.MM+` as an idle screen tool: `+5+` (Garbage Collect) shows the memory figures; `+i/lo.idle+` runs its keys by GOTO (`+&,66,0+`). Merged 2026-11-30.
+|https://github.com/Pinacolada64/Image-128/pull/68[#68] |`+6b42f88+` |`+nov30-combined+` |`+700c750+` |11/27-11/30 as one stack: 12K more for variables (the swapped ML modules in bank 1's hidden top, `+asm/hiswap.asm+`; the editor a swapped module, `+&,74+`-`+&,77+`), `+&,9+` numbers (`+&,73+`), `+Swp+` in 80 columns, `+&,69+` to the VDC at once, the noon clock (`+settim+`), the memory map, and ``+amp27-levels+``{apos} `+&,27+`/`+&,28+` section. Merged 2026-11-30.
+|https://github.com/Pinacolada64/Image-128/pull/67[#67] |`+6af4cbf+` |`+ltk-start-readme+` |`+6c658e8+` |`+tools/ltk_start.py+`: start the BBS on VICE's Lt. Kernal with tcpser; `+tools/README.md+`. Merged 2026-11-28.
+|https://github.com/Pinacolada64/Image-128/pull/66[#66] |`+e03f566+` |`+ltkcopy-result+` |`+9ecf9d3+` |`+ltk_copy.py+`: the stand-in's result read from memory (`+$0b00+`-`+$0b02+`), not the screen. Merged 2026-11-28.
+|https://github.com/Pinacolada64/Image-128/pull/65[#65] |`+40d8c50+` |`+docs-clock-vars+` |`+9415ad0+` |PROGRAMMING.md: the clock in BASIC (`+d1$+`, `+mn%+`, `+lt$+`, `+lt%+`, `+ls+`; the TOD clock's PM bit). Merged 2026-11-27.
+|https://github.com/Pinacolada64/Image-128/pull/64[#64] |`+a6f4df8+` |`+lo-online-time+` |`+6669e28+` |`+i/lo-online+`: a logoff module showing how long the caller was connected; `+ls+`, the TOD seconds at connect. Merged 2026-11-27.
+|https://github.com/Pinacolada64/Image-128/pull/63[#63] |`+89a2c02+` |`+logoff-mods+` |`+b9d5eec+` |Logoff Mods: IM's Module Editors edit `+e.logoffmods+`; `+i/lo.logoff+` runs them as `+i/lo.on+` runs the Login Mods; `+i/lo-stats+`. Merged 2026-11-27.
+|https://github.com/Pinacolada64/Image-128/pull/62[#62] |`+e936dd5+` |`+dst-label+` |`+7545685+` |`+e.lightbar+`: page 5's first label is `+DST+` (checkmark 64), not `+$40+`. Merged 2026-11-27.
+|https://github.com/Pinacolada64/Image-128/pull/60[#60] |`+429428b+` |`+docs-blocks-free+` |`+5ea6788+` |Docs: the blocks-free lists at boot and on the idle screen, with device, partition or LU, and drive type. Merged 2026-11-28.
+|https://github.com/Pinacolada64/Image-128/pull/59[#59] |`+9a6e182+` |`+known-issues-alpha+` |`+a46f900+` |KNOWN_ISSUES.md: setup's single-disk copy (open); Lt. Kernal error recording fixed; #48-#53 to Fixed. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/58[#58] |`+8d99314+` |`+idle-blocks-free+` |`+a264444+` |`+i/lo.idle+`: View Blocks Free shows each disk's device,drive and drive type (`+sub.sysdos+` im=2). Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/57[#57] |`+74a7482+` |`+todo-idle-blocks-free+` |`+2511492+` |modules/TODO.md: the idle screen's Blocks Free view to show each drive's device and type (done by #58). Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/56[#56] |`+eb071dd+` |`+im-28-area+` |`+a5d8a3f+` |`+im+` 28: the Area window shows an overlay's name once (`pass:c[++ punter]`). Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/55[#55] |`+14dc04c+` |`+im-border-24+` |`+6c0b146+` |`+im+` 24-25: a plain `+if+` for the event border color (`+&,52,57,3:if a% then color 4,a+1+`). Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/54[#54] |`+011d69e+` |`+known-issues+` |`+5f50eba+` |KNOWN_ISSUES.md: the alpha's known issues and their fixes. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/53[#53] |`+487be8d+` |`+sym-spaces+` |`+8aa1fea+` |Build: `+tools/tighten.py+` closes up the spaces C64List leaves around `+{sym:}+` values. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/52[#52] |`+bb1ec71+` |`+lo-new-wrap+` |`+7ed6eac+` |`+i/lo.new+`: messages word-wrapped and in sentence case. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/51[#51] |`+e6bfde6+` |`+page-flash-80+` |`+d9401cc+` |80 columns: the chat page's flash in ``+&,9+``{apos}s window (row 22, 64-79), not under `+P=+` and `+V=+`. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/50[#50] |`+884a87f+` |`+pause-indicator+` |`+3985599+` |Pause indicator: `+Pau+` (80 columns) or `+P+` for NO SCROLL and Ctrl-S; the clock keeps running while paused. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/49[#49] |`+3c78ebe+` |`+lo-on-banners+` |`+a97059c+` |`+i/lo.on+`: the three reversed login banners fill the line in 40 and 80 columns. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/48[#48] |`+0813a41+` |`+begin-bend+` |`+0b83a7b+` |`+im+`: a false one-line `+if ... then begin ... bend+` went on at the next line (NEW at login: `+?load error in 29+`); `+im+` 8 and 25 lines of their own. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/47[#47] |`+ce6fe42+` |`+ltk-modem-config+` |`+66ace2d+` |Lt. Kernal modem setup by port: `+ltkprt+`, the port's own driver, IM's ports 0-15. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/46[#46] |`+142dbb1+` |`+status-modname+` |`+795fb71+` |80 columns' `+M=+`: the module's whole name, 16 characters past the drive prefix. Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/45[#45] |`+3f167de+` |`+copier-254+` |`+d1d4b63+` |`pass:c[++ copier]`: files 254 x n bytes long got one byte too many (`+&,16,0+`). Merged 2026-11-26.
+|https://github.com/Pinacolada64/Image-128/pull/44[#44] |`+369dcad+` |`+pr-catalog-43+` |`+725840f+` |This catalog: #43. Merged 2026-11-24.
 |https://github.com/Pinacolada64/Image-128/pull/43[#43] |`+12f9f9a+` |`+pr-catalog-41-42+` |`+05b0add+` |This catalog: #41 and #42. Merged 2026-11-24
 |https://github.com/Pinacolada64/Image-128/pull/42[#42] |`+25b459f+` |`+todo-widest-array+` |`+e4358c7+` |modules/TODO.md: `+&,15,8+` on any string array (`+&,15,8,s,n,tt$(0)+` or `+,bb$(0)+`, the user's idea), so `+sub.columns+` can list more than `+tt$()+`; how, and what ``+columns.lbl+``{apos}s own printing would need. Merged 2026-11-24
 |https://github.com/Pinacolada64/Image-128/pull/41[#41] |`+0ff448f+` |`+pr-catalog-38-40+` |`+9ca040e+` |This catalog: #38-#40. Merged 2026-11-24
@@ -132,6 +168,10 @@ None.
 [width="99%",cols="25%,33%,15%,27%",options="header",]
 |===
 |Branch |Merged as |Tip |Summary
+|`+docs-port-from-31+` |in #72 |`+b6ab7e5+` |IMAGE_3_1.md: what Image 128 adds to 3.0, and 3.1's changes still to port. Merged 2026-11-30.
+|`+docs-idle-10min+` |in #72 |`+d5dab67+` |SYSOP_COMMANDS.md: the idle screen's 10-minute checks; when Prime Time is checked. Merged 2026-11-30.
+|`+docs-vice-features+` |in #72 |`+3115b6e+` |DEBUG_TECHNIQUES.md, "Using features in VICE", and SYSOP_COMMANDS.md, "Running the BBS in VICE". Merged 2026-11-30.
+|`+amp27-levels+` |in #68 |`+de145f9+` |`+&,27+`/`+&,28+` levels: a PROGRAMMING.md section with diagrams, the `+arrays27+` stand-in test; SVG figures in the PDFs. Merged 2026-11-30.
 |`+pdf-table-autowidth+` |in #10 |`+754e283+` |`+tools/autowidth.lua+`: ``+make docs+``{apos} tables get columns as wide as their contents need (from TADA's filter), instead of pandoc's widths from the dashes in the table's separator line; 0.2 em to spare in each column, so a word never breaks at its hyphen. Merged 2026-11-24.
 |`+chatmode-bbs-test+` |in #16 |`+71f8e1f+` |{plus}{plus} chatmode in the whole BBS on two Lt. Kernal stations: ltk_bbs2.py (--user2, online at logon, offline after logoff); e.ecs.main: LTK's letters shifted. Merged 2026-11-18.
 |`+ltk-copy+` |in #16 |`+4f40444+` |Setup on the Lt. Kernal: boot from an LU, drives on LUs, the copy's dir read with &,8; i_su.config.lbl moved to modules/; tests/standin/ltkdos.bas. Merged 2026-11-18.
