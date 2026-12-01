@@ -14,8 +14,8 @@ the 80-column screen (VDC), whichever the 128 is in at boot (Setting up,
 whole width: a system box, and on row 22 the program and variable space
 (`+P=+`, `+V=+`), the BASIC line (`+L=+`) and the last module loaded (`+M=+`)
 (The status area).
-* *2 MHz:* `+++ net+` runs at 2 MHz in 80 columns; `+++ net+`, `+++ copier+`
-and `+++ 2+` show their counters on the VDC; the lightbar's `+mHz+`
+* *2 MHz:* ``pass:c[++ net]`` runs at 2 MHz in 80 columns; ``pass:c[++ net]``, ``pass:c[++ copier]``
+and ``pass:c[++ 2]`` show their counters on the VDC; the lightbar's `+mHz+`
 checkmark shows the CPU's speed.
 * *BASIC 7.0.* `+im+` and the modules run in BASIC 7.0, with the program in
 bank 0 and its variables and strings in bank 1; modules can use BASIC
@@ -30,8 +30,8 @@ which leaves `+im+` more room.
 "Can't load _name_: is it on the disk?", instead of going round the
 error handler for ever.
 * *The Lt. Kernal's multiplexer.* Several 128s on one Lt. Kernal hard
-drive: `+&,13+`'s locks between stations, setup on Lt. Kernal LUs, and
-`+++ chatmode+`, a chat room between stations (Sysop Commands, "`+LTK+`:
+drive: ``+&,13+``{apos}s locks between stations, setup on Lt. Kernal LUs, and
+``pass:c[++ chatmode]``, a chat room between stations (Sysop Commands, {quot}``+LTK+``:
 Lt. Kernal Chat").
 
 === Setting up
@@ -54,11 +54,11 @@ each drive's device, drive (the partition or Lt. Kernal LU) and kind
 === The clock and time
 
 * *Daylight saving time.* Rules per time zone, the clock changed when
-they say, even if the BBS was off then; `+IM+`'s DST Rules editor (Sysop
+they say, even if the BBS was off then; ``+IM+``{apos}s DST Rules editor (Sysop
 Commands, "Daylight saving time").
 * *Time zones* from a list of 37, each with its daylight time name.
 * *More clock sources,* in `+sub.clocks+`, read at boot, on `+Trc+` and by
-`+IM+`'s Set Time: CMD, Lt. Kernal, DS12C887, an Ultimate (read, and
+``+IM+``{apos}s Set Time: CMD, Lt. Kernal, DS12C887, an Ultimate (read, and
 written back) and TeensyROM, or the last AutoMaint date (`+IM+` K).
 * *Prime Time* shown and set in `+IM+` (12A and 12P typed and shown
 right), able to run past midnight, and `+PRIME+` down the screen's right
@@ -70,29 +70,29 @@ edge while it's on.
 * *The status line reworked* for 40 and 80 columns: each indicator
 drawn by one routine, three-letter labels in 80 columns (The status
 area).
-* *`+IM+` H's Lightbar Labels editor* for the lightbar's 64 labels.
+* *``+IM+`` H's Lightbar Labels editor* for the lightbar's 64 labels.
 * *The border color on events* (an error, a new user, feedback, a failed
 login), while the lightbar's right `+Dbg+` is on.
-* *The separator line `+ak$+`* always as wide as the caller's screen.
+* *The separator line ``+ak$+``* always as wide as the caller's screen.
 * *A pause indicator:* Ctrl-S, or the 128's NO SCROLL key at the
 console, lights `+P+` (40 columns) or `+Pau+` (80); the clock and time left
 keep counting while NO SCROLL holds output (The status area, "Pausing
 output").
-* *`+Swp+` in 80 columns,* while an ML module is swapped in, as in 40.
-* *A chat page flashes `+&,9+`'s window* (row 22, columns 64-79) in 80
+* *``+Swp+`` in 80 columns,* while an ML module is swapped in, as in 40.
+* *A chat page flashes ``+&,9+``{apos}s window* (row 22, columns 64-79) in 80
 columns too.
-* *The Area field names an overlay once* (`+++ punter+`), not its name and
-then `+++ +` and its name.
-* *`+DST+`, the lightbar's checkmark 64,* labeled: the daylight saving time
+* *The Area field names an overlay once* (``pass:c[++ punter]``), not its name and
+then ``pass:c[++ ]`` and its name.
+* *``+DST+``, the lightbar's checkmark 64,* labeled: the daylight saving time
 alarm's trigger, which showed as `+$40+`.
 
 === Callers
 
-* *File transfers:* `+++ punter+` (Punter, Relaxed Punter, Image 1.3
-Punter) and `+++ xmodem+` with *Xmodem-1K*, new: on the C64 its 1K block
+* *File transfers:* ``pass:c[++ punter]`` (Punter, Relaxed Punter, Image 1.3
+Punter) and ``pass:c[++ xmodem]`` with *Xmodem-1K*, new: on the C64 its 1K block
 didn't fit (Sysop Commands, "File transfer protocols").
-* *`+++ visual+`, a full-screen editor*, alpha: pages, word wrap, a help
-screen (`+++ visual+`: the full-screen editor).
+* *``pass:c[++ visual]``, a full-screen editor*, alpha: pages, word wrap, a help
+screen (``pass:c[++ visual]``: the full-screen editor).
 * *ANSI callers* get Esc through for cursor and screen codes, and one
 cursor-position code where `+&,70+` sent many cursor moves.
 * *Lists in columns:* the time zone and protocol lists, and others that
@@ -110,14 +110,14 @@ sentence case, not laid out for 40 columns in Title Case.
 entry, set when it's dialed (Sysop Commands, "Image Terminal").
 * *The modem's escape character* (S2) is a setting, `+IM+` J's flag 13
 (Sysop Commands).
-* *The idle screen's keys* come from a table you can edit (`+e.idle
-cmds+`, with `+i.edit idlecmds+`); `+T+` flips the carrier detect between
-normal and inverted (Sysop Commands, "`+T+`: carrier detect"); `+F+`, `+C+`
+* *The idle screen's keys* come from a table you can edit
+(`+e.idle cmds+`, with `+i.edit idlecmds+`); `+T+` flips the carrier detect between
+normal and inverted (Sysop Commands, {quot}``+T+``: carrier detect"); `+F+`, `+C+`
 and `+D+` run Feedback/Mail, Copy Files and Display Files and come back.
-* *`+IM+` H's Lightbar Defs* reads the lightbar help text (`+s.lightdefs+`,
+* *``+IM+`` H's Lightbar Defs* reads the lightbar help text (`+s.lightdefs+`,
 a line for each checkmark) from `+i/IM.lightbar+`, not `+i.IM+`.
-* *`+VL+`,* a list of BASIC's variables and arrays in bank 1, and *`+MM+`,*
-the memory figures for each bank (Sysop Commands, "`+VL+`: Variable
+* *``+VL+``,* a list of BASIC's variables and arrays in bank 1, and *``+MM+``,*
+the memory figures for each bank (Sysop Commands, {quot}``+VL+``: Variable
 List").
 * *"Image BBS 128 v1.0"* in the menu headers, the macro editor,
 Auto-Maintenance and `+VE+`.
@@ -134,7 +134,7 @@ its own port's setup and RS-232 driver, and `+IM+` takes ports 0-15.
 
 === Programming
 
-* *`+PRINT USING+` for callers:* `+&,15,9+` catches what BASIC 7.0's
+* *``+PRINT USING+`` for callers:* `+&,15,9+` catches what BASIC 7.0's
 `+PRINT USING+` formats, for `+&+` to print (Formatting numbers); modules
 can write BASIC 7.0's keywords as they are.
 * *New `+&+` calls* (Programming):
@@ -148,10 +148,10 @@ an ANSI caller (one `+Esc[row;colH+`);
 the struct module;
 ** `+&,72+`: copies VIC screen cells to the 80-column screen;
 ** `+&,73+`: `+&,9+` for a number variable (below).
-* *`+&,9+` shows a number variable* in its 16-character window, as text,
+* *``+&,9+`` shows a number variable* in its 16-character window, as text,
 as Image 3.0's fix does (Programming, "A variable in the window").
-* *`+&,69+`'s text on a status row* reaches the 80-column screen at once.
-* *`+ls+`,* the TOD clock's seconds at connect, beside `+lt$+`, to time a call
+* *``+&,69+``{apos}s text on a status row* reaches the 80-column screen at once.
+* *``+ls+``,* the TOD clock's seconds at connect, beside `+lt$+`, to time a call
 to the second; what `+d1$+`, `+mn%+`, `+lt$+`, `+lt%+` and `+ls+` hold (Programming,
 "The clock in BASIC").
 * *Idle tools of your own:* how a module knows the idle screen ran it,
@@ -160,16 +160,16 @@ and goes back there (Sysop Commands, the "Idle tools" sidebar).
 console's.
 * *The 128's screen editor's Esc codes* in `+&+` output on the console
 (clear to the end of the line or the window, and the rest).
-* *`+columns.lbl+`*, the list-in-columns routine, as an include for `+sub.+`
+* *``+columns.lbl+``*, the list-in-columns routine, as an include for `+sub.+`
 modules (Programming, "Lists in columns").
 * *Testing:* `+i.test calls+` and `+i.test clocks+` try the `+&+` calls and the
 clock sources on a running BBS; `+tools/+` runs the BBS, setup and the
 overlays in VICE's x128 from scripts (Debugging techniques).
-* *`+tools/ltk_start.py+`* starts the BBS on VICE's Lt. Kernal, with tcpser
+* *``+tools/ltk_start.py+``* starts the BBS on VICE's Lt. Kernal, with tcpser
 as the modem; `+ltk_copy.py+` copies modules onto its LUs (tools/README).
 * *The build* compiles in parallel (574 s to 50 s) and closes up the
-spaces C64List leaves around `+{sym:}+` values (`+peek( 2670+2)+`).
-* *`+make docs+` and `+make manual+`* build these docs as PDFs, one each or
+spaces C64List leaves around `+{sym:}+` values (``pass:c[peek( 2670+2)]``).
+* *``+make docs+`` and ``+make manual+``* build these docs as PDFs, one each or
 this one book.
 
 === Fixes
@@ -179,10 +179,10 @@ Those marked 3.0 are in Image 3.0 on the C64 too.
 
 * *The Copier* (`+&,16,0+`) wrote one byte too many to a file 254, 508,
 762... bytes long; it checks for the end of the file first now.
-* *`+++ path+` failing to load was missed* by NetMail's `+i.EM+` and
+* *``pass:c[++ path]`` failing to load was missed* by NetMail's `+i.EM+` and
 `+i.NM_utils+`, which then called whatever was at the overlay's address
 (3.0: a second read of the drive's status hid the error).
-* *`+&,20+` and `+&,21+`* read and write the interface table as documented
+* *``+&,20+`` and ``+&,21+``* read and write the interface table as documented
 (3.0's jump table sent `+&,20+` to the copyright notice).
 * *A boot at noon* showed 12:52 AM: writing hour 12 to the clock chip
 flips its PM bit only when the byte changes.
