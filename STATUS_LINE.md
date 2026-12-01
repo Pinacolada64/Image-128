@@ -10,6 +10,14 @@ the same left half (columns 0-39, copied from the VIC by `vdcstat`) and a
 right half of its own (columns 40-79), drawn by the ML (`asm/status.asm`)
 and, for the system box, by `sub.display`.
 
+The left half stays on the VIC screen in 80 columns too: the IRQ writes
+its indicators, the clock and the lightbar there, and the VDC can't be
+written from an interrupt. `vdcstat` copies a row that changed, every 8
+jiffies. Text `&,69` puts on one of these rows (16-24, columns 0-39) is
+copied at once since 11/30/2026 (`dispstr` calls `vdcsrow` for its row:
+24, and 16-23 with the mask on), not up to 8 jiffies later; on console
+rows and the right half `&,69` draws straight on the VDC.
+
 ## 40 columns
 
 ```
@@ -72,8 +80,9 @@ screen, `I=`/`A=` (the caller's idle time and access) while a caller is on.
 
 ## The 16-character window
 
-`&,9` prints a string variable, centered, in a 16-character window at the
-right of row 22: the caller's computer type when they log on (`co$`,
+`&,9` prints a variable, centered, in a 16-character window at the
+right of row 22 (a number as text, as `str$` gives it without its leading
+space: 11/27/2026; it was garbage before), while the screen mask is on: the caller's computer type when they log on (`co$`,
 `sub.display`); chat mode uses it too. Its own text is `Image BBS 128`. In 40 columns it is
 columns 24-39; in 80 columns, columns 64-79 (`btmvar` writes `btmwin`, and
 the ML copies it there), as 24-39 hold `P=` and `V=`.
@@ -102,7 +111,7 @@ that is on shows. In 80 columns each has a three-letter label at column
 | # | 80 columns | 40 columns | On while |
 |--:|---|---|---|
 | 0 | `Abt` | `A`, column 30 | output was aborted (`/`, space or Ctrl-C) |
-| 1 | `Pau` | `P`, column 30 | output is paused (Ctrl-S), waiting for a key |
+| 1 | `Pau` | `P`, column 30 | output is paused: Ctrl-S, or NO SCROLL at the console (see below) |
 | 2 | `Dsk` | `L`, column 30 | a load or save runs with the SwiftLink's interrupts off |
 | 3 | `GC` | `G`, column 31 | garbage collection |
 | 4 | `Swp` | `S`, column 31 | the ML swaps pages of memory (modules in and out) |
@@ -114,3 +123,47 @@ that is on shows. In 80 columns each has a three-letter label at column
 
 The user port driver shows none of `Ovr`, `Flo` and `Int`, and `Dsk` is the
 SwiftLink's only.
+
+In 80 columns `draw_status_line` only marks an indicator; `stat_vdc`, from
+`vdcstat` on the main line, draws the label later. One turned on and off
+between two of its passes doesn't show: `Swp` never did, until
+11/30/2026, when the swapper (`asm/hiswap.asm`) started calling
+`stat_vdc` itself after turning it on. It shows while a module is swapped
+in from bank 1's hidden top, and costs no measurable time
+(`tests/standin/swaptime.bas`).
+
+### Pausing output (`Pau`)
+
+There are two ways to pause output, and `Pau` shows for both:
+
+- **Ctrl-S**, typed by the caller or at the console, while output is
+  running. Output holds until the next key. That key is then checked like
+  any key typed during output: `/`, space or Ctrl-C abort the output (`Abt`),
+  any other key just lets it go on. Ctrl-S is checked in `output`
+  (`asm/chrio.asm`), and `pausecs` (`asm/status.asm`) waits for the key.
+- **NO SCROLL** on the 128's keyboard (F8 in VICE's positional keymap; keypad
+  `*` in the symbolic one). The KERNAL's keyscan sets `pause` ($0a21) when
+  it's pressed and clears it when it's pressed again, or when any other key
+  is pressed. That other key stays in the keyboard buffer for the BBS, so
+  it may answer the prompt that comes next. Output to the screen checks the
+  flag in `pausewt` (`asm/status.asm`), called from `out` and `outscn0`
+  (`asm/shdlr.asm`) before each character. The caller's output holds too:
+  each character goes to the screen before the modem (`outchr3`: `outscn0`,
+  then `outmdm0`).
+
+`Pau` is drawn as soon as the pause starts and cleared as soon as it ends.
+In 80 columns, `pausedrw` doesn't wait for `vdcstat`'s next turn
+(once every 8 jiffies on the main line) to draw it.
+
+While NO SCROLL holds output, the wait keeps doing what `getchr` does
+between keys:
+
+- `vdcstat` keeps the 80-column status lines up to date, so the clock and
+  the caller's time left keep counting. In 40 columns the IRQ draws them
+  anyway.
+- `carchk`: if the caller drops carrier or runs out of time, the pause ends
+  by itself (`pause` cleared), so a station isn't left stuck behind a
+  forgotten NO SCROLL.
+
+Without this, the 128 editor's own print would wait for `pause` itself
+(`$c734`), with nothing on the status line and the clock stopped.

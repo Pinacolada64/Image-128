@@ -4,7 +4,8 @@
 ' most were TODO; the rest written for the 128, in the i/test calls 0, 20,
 ' 40 and 60 sub-modules, which have their notes). Page 8 adds the Image 128
 ' functions: 71 &,15,7 (centering), 72 &,15,8 (the widest of tt$()), 73 the
-' MCI tab, 74 sub.columns, 75 ak$ following ll%.
+' MCI tab, 74 sub.columns, 75 ak$ following ll%, 76 &,15,9 (PRINT USING
+' into a string, 11/24/2026), 77 & output speed.
 ' Run it as a module: R at the main prompt, class 3 (an i.* module, as in
 ' Image BBS 3), "test calls". build.sh crunches it ({crunch:on}).
 ' 128: C64 addresses as {sym:...} names (sareg, mask, curdsp, curlin), and
@@ -210,14 +211,16 @@
 ' 3160+1=3161: 70, then the Image 128 demos (11/20/2026)
 	a%=3161+n:&,66
 	&"&{comma}70 Position Terminal Cursor{f6}":return
-	&"[128] &{comma}15{comma}7 Center a String{f6}":return
-	&"[128] &{comma}15{comma}8 Widest of tt${f6}":return
-	&"[128] MCI Tab{colon} the Caller's Column{f6}":return
-	&"[128] sub.columns{colon} a List in Columns{f6}":return
-	&"[128] ak$ Follows ll%{f6}":return
+	&"&{comma}15{comma}7 Center a String{f6}":return
+	&"&{comma}15{comma}8 Widest of tt${f6}":return
+	&"MCI Tab{colon} the Caller's Column{f6}":return
+	&"sub.columns{colon} a List in Columns{f6}":return
+	&"ak$ Follows ll%{f6}":return
+	&"&{comma}15{comma}9 PRINT USING into a String{f6}":return
+	&"& Output Speed{f6}":return
 {number:3172}
 {:display_page_8}
-	&"{f6}Image 128{colon}{f6:2}":for n=0 to 5:n%=n+70:&fs$:gosub {:header_page_8}:next:return
+	&"{f6}Image 128{colon}{f6:2}":for n=0 to 7:n%=n+70:&fs$:gosub {:header_page_8}:next:return
 
 {number:3176}
 {:show_page}
@@ -226,7 +229,7 @@
 	a%=3012+p*20:&,66,1:&"{f6}[Px) Page 1-8{comma} Q)uit]{f6}"
 {:prompt}
 ' m=0: "main menu" not displayed
-	l=0:h=75:m=.:q=1:gosub {:sub.input_range}:on -(an$="" or an$="Q" or tr%<1) -2*(q=1) goto {:quit}, {:show_page}
+	l=0:h=77:m=.:q=1:gosub {:sub.input_range}:on -(an$="" or an$="Q" or tr%<1) -2*(q=1) goto {:quit}, {:show_page}
 ' Px (switch to Page x) hook:
 	if left$(an$,1)<>"P" then {:dispatch}
 	an=val(mid$(an$,2,1)):if an>. and an<9 then p=an:goto {:show_page}
@@ -241,7 +244,7 @@
 	&,66,1
 
 ' the handler: in a sub-module, i/test calls 0, 20, 40 or 60 (calls 0-19,
-' 20-39, 40-59, 60-75; 11/20/2026: they didn't all fit in this one), at line
+' 20-39, 40-59, 60-77; 11/20/2026: they didn't all fit in this one), at line
 ' 4100 + 100 * (an - the first). im 72 loads it (only when it isn't the one
 ' loaded already: p1$) and runs its line 4000, which jumps to a% (&,66). A
 ' handler returning with g9 set (&,15's 7 and 8) has that option run next

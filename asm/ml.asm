@@ -68,10 +68,6 @@ hcd24:
 	jmp draw_status_line0
 	jmp rs_txwin0	; rs_txwin, $19a2
 	jmp rs_rxwin0	; rs_rxwin, $19a5
-; 11/20/2026: $19cc-$19ff, free after visfrom: &,15,8's entry
-	orig $19cc
-{include:"widest.asm"}
-	addrcheck jmptbl
 
 
 ;;;
@@ -103,7 +99,7 @@ hcd24:
 wedge_pages = (* - wedge_exec_address) / 256
 
 ;;;
-;;; $3581-$35ff: the rest of center.asm (&,15,7, the MCI tab)
+;;; $3581-$35ff: center_lo.asm (the MCI tab; &,15,7 and &,15,8's stubs)
 ;;;
 
 	orig $3581
@@ -120,9 +116,13 @@ wedge_pages = (* - wedge_exec_address) / 256
 {include:"trace.asm"}
 ; the status line's indicators: shared, for the IRQ and the NMI
 {include:"status.asm"}
+; 11/24/2026: &,15,9, BASIC's PRINT (USING) into a string; its buffer is
+; $3f00-$3ffe
+{include:"using.asm"}
+; 11/29/2026: swaps with bank 1's hidden top, where the modules wait
+{include:"hiswap.asm"}
 
-{include:"center.asm"}
-	addrcheck $4000
+	addrcheck usebuf
 
 ;;;
 ;;; modules: each starts at its *_load_address from equates.asm, the one
@@ -220,9 +220,20 @@ swap3_pages = (* - swap3_load_address) / 256
 
 {include:"varbl.asm"}
 
-{include:"widest2.asm"}
 
 	addrcheck resident_lo_end
+
+;;;
+;;; $d000-$dfff: bank 0's RAM under I/O (11/20/2026), run through farcall
+;;; in cfg_io: &,15,7, &,15,8 and their counting. Nothing there may touch
+;;; I/O (output, local). ml.io loads it (boot.asm; split-ml.py)
+;;;
+
+	orig $d000
+{include:"center.asm"}
+{include:"widest.asm"}
+{include:"widest2.asm"}
+	addrcheck $e000
 
 	orig resident_hi
 
@@ -238,49 +249,8 @@ swap3_pages = (* - swap3_load_address) / 256
 
 {include:"calls.asm"}
 
-swapper0:
-	sta swappg1	; source page
-	sty swappg2	; destination page
-	stx swapsiz	; how many pages to swap
-swapagn0:
-	lda #stat_swp
-	ldx #1
-	jsr draw_status_line
-	jsr rsdisab
-	sei
-swappg1 = *+1
-	lda #$00
-	sta fac2+1	; c64: $6a
-swappg2 = *+1
-	lda #$00
-	sta fac2+3	; c64: $6c
-swapsiz = *+1
-	lda #$00
-	sta fac2+4	; c64: $6d
-	ldy #0
-	sty fac2	; c64: $69
-	sty fac2+2	; c64: $6b
-; two pointers: fac2/fac2+1 (c64: $69/$6a) and fac2+2/fac2+3 (c64: $6b/$6c).
-; This used (fac2+1) for the second, which overlaps the first and swapped
-; each page with page zero.
-swapr1:
-	lda (fac2),y	; c64: ($69)
-	tax
-	lda (fac2+2),y	; c64: ($6b)
-	sta (fac2),y	; c64: ($69)
-	txa
-	sta (fac2+2),y	; c64: ($6b)
-	iny
-	bne swapr1
-	inc fac2+1	; c64: $6a
-	inc fac2+3	; c64: $6c
-	dec fac2+4	; c64: $6d
-	bne swapr1
-	cli
-	jsr rsinabl
-	lda #stat_swp
-	ldx #0
-	jmp draw_status_line
+; 11/29/2026: swapper0 and swapagn0 are in hiswap.asm (glue's area),
+; sharing its loop
 
 getversn:
 	lda #version_length
@@ -558,7 +528,7 @@ usetbl0:
 	sta jump+1
 	lda #>caller
 	sta jump+2
-	cpx #>gc_swap_address
+	cpx #>editor_swap_address	; 11/29/2026: the editor too (&,74-77)
 	bcc usetbl2
 	cpx #>romtab
 	bcc jump
@@ -631,5 +601,7 @@ farerr:
 	addrcheck arrayres_hi
 	orig arrayres_hi
 {include:"arrays.asm"}
+{include:"ansicup.asm"}	; 11/15/2026: &,70's ANSI cursor position
+{include:"usevarn.asm"}	; 11/27/2026: &,73, for &,9's numbers
 
 	addrcheck resident_hi_end

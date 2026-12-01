@@ -147,6 +147,85 @@ trap logs and recovers from. Frames from further out (a check run from
 inside a module's own FOR loop) look the same as garbage: they're listed,
 and cleared too.
 
+## `IF ... THEN BEGIN ... BEND` on one line
+
+**Don't put a `BEGIN` block and its `BEND` on the same line as the `IF`.**
+When the condition is true, the block runs and the line goes on after
+`BEND`, as you'd expect. When it's false, BASIC 7.0 doesn't go on after
+the `BEND`: it goes on at the **next line**, skipping everything after
+the `BEND` too. Tried in x128 (11/25/2026):
+
+```
+10 a=0:gosub 24
+15 print "back":end
+24 if a then begin:print "block":bend:return
+28 print "reached 28":end
+```
+
+prints `reached 28`, not `back`: the `return` after `bend` never ran, and
+the program fell into the next line. In `im 128` that next line was the
+overlay loader: line 24 (the border color, `gosub 24`) ran on into line
+28 whenever the lightbar's check 57 was off, and loaded an overlay named
+whatever `a$` held, so every new user's login stopped with "?load error
+in 29" (`++ 0`).
+
+Put the block on a line of its own instead, and go to it:
+
+```
+24 &,52,57,3:on -(a%<>.) goto 25:return
+25 color 4,a+1:return
+```
+
+(`on -(`*condition*`) goto` *line* goes there when the condition is
+true, and on to the next statement when it's false.) A `BEGIN` whose
+`BEND` is on a later line isn't affected: there, the next line after
+`BEND` is where it should go on anyway.
+
+## Memory: banks 0 and 1
+
+Image runs the 128's MMU with 16K of common RAM at the bottom *and* the
+top (`rcr_shared`, `$d506` = `$0f`): whichever bank is selected,
+`$0000`-`$3fff` and `$c000`-`$ffff` are bank 0's RAM. That keeps the
+screens, Image's tables, its low ML and its resident ML at `$c000` in
+sight while BASIC's variables, in bank 1, are switched in (`cfg_ml`).
+BASIC gets the middle 32K of each bank, and the ML modules wait in bank 1's
+own top, which the common RAM hides:
+
+![Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top](docs/images/memory-map.svg)
+
+| Bank | Addresses | Size | What's there | Set by |
+|---|---|---|---|---|
+| 0 (common) | `$0000`-`$3fff` | 16K | zero page, stack, screens, Image's tables and low ML (`$1900`-`$3fff`, with `hiswap` in glue's area) | |
+| 0 | `$4001`-`$bfff` | 32K | the program: `im` and the module loaded (`txttab` to `txtend`), then free up to `maxmem0` | intro: `prgstart`, `textop` |
+| 0 (common) | `$c000`-`$feff` | 16K | the resident ML (`ml.res1`, `ml.res2`; `$d000`-`$dfff`, under the I/O chips, `ml.io`) | |
+| 1 | `$0000`-`$3fff` | 16K | hidden: the common bottom is seen here | |
+| 1 | `$4000`-`$bfff` | 32K | variables (`vartab`), arrays (`arytab` to `strend`), free, strings (`fretop` to `memsiz`) | intro: `varstart`, `vartop` |
+| 1 (hidden) | `$c000`-`$efff` | 12K | the ML modules waiting swapped out (`ml.mod`: editor, gc, ecs, struct, swap1-3) | boot (`ml.mod`'s load address) |
+| 1 (hidden) | `$f000`-`$ffff` | 4K | unused (`$ff00`-`$ff04`: the MMU's registers, in every bank) | |
+
+**The modules in the hidden top** (11/30/2026; before, they took bank 1's
+`$9000`-`$bfff` and BASIC's variables had 20K). Each keeps the address
+that names it, `*_swap_address` (`$9000`-`$bfff`), for the `&` table and
+`caller`, and waits `park_offset` (`$3000`) above it. To swap one in at
+`$1c00`, `calls.asm`'s `callswap` adds `park_offset` and calls `hiswap`
+(`asm/hiswap.asm`, in the bottom common RAM), which turns the shared top
+off (`$d506` bit 3) and selects bank 1 with RAM, not I/O, at `$d000`
+(`cfg_io`) around the copy, with interrupts and RS-232 off, and bank 1's
+NMI and IRQ vectors pointed at an `rti`. The editor is swapped in like the
+others, through `&,74`-`&,77` (`swap1`'s `useeditr`). Boot loads `ml.mod`
+there with the KERNAL, the shared top turned off first (`boot.asm`).
+
+**The readouts.** The status line's `P=` is bank 0's free room,
+`maxmem0` - `txtend` (`$1212` - `$1210`), and `V=` bank 1's, `fretop` -
+`strend`: between the arrays and the strings, before a garbage collection
+(strings nothing uses any more still count as strings). `i.MM` shows
+each bank's parts, which add up to its whole room: 32,767 bytes in bank 0
+(`$c000` - `$4001`) and 32,768 in bank 1 (`$c000` - `$4000`). A reading
+at `i.main` (11/30/2026): program 8,494 and free 24,273; variables 1,715,
+arrays 1,330, free 27,452 and strings 2,271. Image's module loader
+(`wedge.asm`) keeps `txtend` right: after each load it sets `$1210` to the
+end the KERNAL gives and relinks the program.
+
 ## Reading the variables: `bank`
 
 BASIC 7.0 keeps its variables, arrays and strings in bank 1; here they
@@ -238,11 +317,86 @@ A pointer into the arrays is only good until the next new variable.
 
 The abort key (`rc`) stops it between characters, elements and arrays.
 
+## A variable in the window: `&,9`
+
+`&,9,`*n* shows ML variable *n* (`asm/equates.asm`'s `var_*`: 0 `an$`,
+17 `rc`, 18 `sh`, 36 `co$`, 38 `kp%`...) centered in the 16-character
+window at the right of row 22 (STATUS_LINE.md), while the screen mask is
+on: with it off (`scnmode`, 2787, 1) it draws nothing. A string shows as
+it is; a number as text, without `str$`'s leading space (11/27/2026,
+Image 3.0's fix: it came out as garbage, its five bytes taken for a
+string's length and pointer).
+
+`btmvar` (`asm/swap2.asm`) gets the variable through `&,73`, `usevarn`
+(`asm/usevarn.asm`, resident in `ml.res2`): `usevar` (`&,29`), then, for a
+number, BASIC's FOUT to text at `$0100` and `varbuf` made a descriptor
+for it. The variable's type is in its two name bytes, just before its
+value in bank 1: bit 7 set in both, an integer (through GIVAYF); in the
+second only, a string (left alone); in neither, floating point (unpacked
+in FAC1, `$63`, its sign to `facsgn`, `$68`). `tests/standin/btmvar.bas`
+tries integers, floating point and a string.
+
+## Saving and restoring the variable pointers: `&,27` and `&,28`
+
+`&,27[,level]` saves where BASIC's arrays start and end as a numbered
+level (0-7; left out, 0; only `level AND 7` counts). `&,28[,level]` puts
+them back, which drops every simple variable and array made since: a
+module DIMs its arrays after an `&,27` and gets their memory back with the
+`&,28`. Same routine as Image 3.0's (`asm/wedge.asm` `arraysv0`, and
+`asm/arrays.asm` for `&,28`), and the same addresses.
+
+A level is two numbers, not a copy of the arrays: `a`, `arytab` -
+`vartab`, and `s`, `strend` - `vartab`, 4 bytes at `$13d0` + 4 × level
+(bank 0). Offsets, not addresses, so a level still fits when a module of
+another length loads and the variables move.
+
+![BASIC's pointers, the offsets a and s, and the 8 levels from $13d0](docs/images/amp27-save-table.svg)
+
+`&,28` sets `strend` = `vartab` + `s` and `arytab` = `vartab` + `a`, then
+moves the saved arrays down to the new `arytab`, over the simple variables
+made since (each one moved the arrays up 7 bytes). On the 128 it also
+marks the dropped variables' and dropped string arrays' strings as
+garbage and re-links the moved string arrays' strings (BASIC 7's
+back-links; `arrmark`, `arrmarka`, `arrlink`): see `tests/standin/arrayrs.bas`.
+
+- **Levels 4-6 write over `daysofm`** (`$13e0`-`$13eb`, the days in each
+  month, used by the time zone date change): only `$13d0`-`$13df` is set
+  aside (`arryptrs`, 16 bytes, levels 0-3). Level 7 lands on `emptym2`,
+  4 spare bytes. Image uses 0 (`im` 304), 1 (boot; the main prompt and the
+  error trap restore it), 2 (`i/MM.load`), 3 (idle screen, `i/IM.modem`)
+  and 7 (`sub.menus`): use 2 and 3 in modules.
+- Make every simple variable you still need after the `&,28` before the
+  `&,27`: one first used in between is dropped (using it again makes a
+  new one, 0 or `""`).
+- A level hides nothing: BASIC finds an array anywhere from `arytab` to
+  `strend`. So `&,27,3:dim tt$(10):&,27,4:dim tt$(10)` does **not** give
+  two `tt$()` arrays: the second DIM is `?redim'd array`, and after
+  `&,28,4` both levels see the one `tt$()` (and in `im`, `tt$()` is
+  already DIMmed: any `dim tt$()` is that error).
+- Levels nest: `&,27,3`, DIMs, `&,27,4`, DIMs, `&,28,4` drops the second
+  set, `&,28,3` the first.
+
+![&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step](docs/images/amp27-levels-example.svg)
+
+`tests/standin/arrays27.bas` runs those steps and checks each, and which
+levels change `daysofm` (Image 3.0's `i.test arrays` does the same as a
+module). The diagrams come from Image 3.0's `tools/amp27-diagrams.py`.
+
 ## GOSUB and GOTO from the ML: `&,66`
 
 `a%=<line>:&,66,1` is a GOSUB to line `a%` (its RETURN comes back to
 the statement after the `&`); `&,66,0` is a GOTO. The line must be under
 32768 (`a%` is an integer).
+
+## The border color on an event: `gosub 24`
+
+`a=`*color*`:gosub 24` sets the VIC-II border to *color* (0-15, the
+numbers `poke 53280` takes) if the lightbar's right `Dbg` (check 57,
+Border Color on Event) is on, and does nothing if it's off. It uses
+`a%`. Use it rather than `poke 53280` for anything that marks an event, so
+the sysop's checkmark decides: im's error handler (4034, red), `i/lo.new`
+(green), `sub.feedback` and `i/lo-sysop info` (blue), `i/lo!telecheck`
+(light blue). `3_0-preface.lbl` names it `im.border_color`.
 
 ## Writing `&` output
 
@@ -316,12 +470,83 @@ It used the screen's always, so on a 40-column console a tab past column
 39 did nothing for an 80-column caller. `tests/standin/center.bas` tries
 both.
 
+### Formatting numbers: `&,15,9` and `PRINT USING`
+
+BASIC 7.0's `PRINT USING` formats a number (`#`, `,`, `.`, `$`, `+`/`-`,
+`^^^^`) and `PUDEF` changes its fill, comma, point and dollar characters,
+but a `print` only reaches the console's screen. `&,15,9` catches it in a
+string instead, for `&` to print to the caller with MCI, word wrap and
+translation as usual (11/24/2026, `asm/using.asm`):
+
+| Call | Does |
+|---|---|
+| `&,15,9` | starts: what BASIC prints on the screen goes into a buffer, not the screen |
+| `&,15,9,1` | stops, and puts what was printed in `a$` |
+| `&,15,9,1,s$` | stops, and puts it in `s$` (any string variable) |
+
+```
+&,15,9:print using "##,###.##";x;:&,15,9,1:&"You owe $"+a$+".{f6}"
+```
+
+Image's `CHROUT` hook (`out`, `asm/shdlr.asm`) keeps the screen's
+characters (device 3) while it's on, so `print#`, `cmd` and `&` output
+aren't affected; anything printed on the screen is, so stop it in the
+same statement line or soon after (a module that ends between the two
+leaves BASIC's `print`s off the screen until the next `&,15,9`). Returns
+are dropped, so the `;` at the end doesn't matter. Up to 255 characters
+are kept. Plain `print`s work too (`print "credits";x;` gives
+`credits 7 `), and a number too wide for its field prints `*`s, as BASIC
+does.
+
+Write `print using` and `pudef` as they are, in any module: the build
+tokenizes BASIC 7.0's keywords in a preface module too (below, "BASIC 7.0
+keywords in a 4.04 module"). `i.test calls` 76 tries them. PRINT_USING.md
+is a tutorial: each kind of field, `PUDEF`, and an example.
+
+### BASIC 7.0 keywords in a 4.04 module: `tools/basic7.py`
+
+C64List 4.04, which builds the modules that use the preface
+(`{uses:..\3_0-preface.lbl}`, for `gosub 72` and the other jumps into
+`im` by number), leaves BASIC 7.0's keywords as letters: `instr(` reads as
+variables (?type mismatch), `print using` as `print us in g`. 4.06
+tokenizes them, but only with `{include:..\Basic70.bas}`, and it won't
+take the preface. So `asm/build.sh` checks each preface module with
+`tools/basic7.py` (11/24/2026); one that uses BASIC 7.0 is built from a
+copy converted for 4.06, `modules/.406.<name>.lbl` (to406.py's
+conversion: `Basic70.bas` for the preface, `{renumber}`, and the
+preface's line numbers in jumps as raw digits; not in git). The source
+stays as it is, and the build says which modules it converted. An
+`{include:}`d `.lbl` file is read as part of the module (C64List builds it
+into it), so a `print using` in `columns.lbl` counts for each module that
+includes it (11/24/2026).
+
+`basic7.py` reads the code as BASIC 7.0's tokenizer does: at each place,
+the first keyword that matches, so crunched code hides keywords
+(`ifb>cdorb` reads `c DO rb`; `2^xorf`, `XOR`). A keyword counts as a use
+where a statement starts (and isn't run into a letter), a function's
+with its `(`, or `using` after `print`; any other is an accident, letters
+to 4.04 but a keyword to 4.06. A module that uses BASIC 7.0 and has
+accidents stops the build, naming their lines: put a space in each
+(`cd or b`). `tools/basic7.py check modules/*.lbl` lists both kinds;
+today five modules have accidents and no uses (`i.CM`, `i.GF`,
+`i_IM.logon`, `i_MM.subop`, `sub.protos`; `sub.param1`'s was given its
+space), so they build
+with 4.04 as before.
+
 ## Lists in columns: `sub.columns`
 
 `sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
 fit the caller's width, 1 to 4, down the first column and then the next.
-A module calls it through `im` 432: `im=1:gosub 432` (from another sub
-module too: `im` 75 loads that one again afterwards).
+An `i.` or `i/` module calls it through `im` 432: `im=1:gosub 432`.
+
+The routine itself is `modules/columns.lbl` (11/23/2026), lines
+61800-61830, an `{include:}`: `sub.columns` includes it, and so do
+`sub.info` (time zones) and `sub.param1` (protocols), which call it as
+`gosub 61800` themselves. A `sub.` module that called `im` 432 had
+`sub.columns` load in its place, and `im` 75 load it again afterwards: two
+disk loads a list. Another `sub.` module that lists in columns can include
+it the same way, if 61800-61830 are free in it (its host must include
+`equates.asm` too: `sareg`, `sctop`, `scbot`).
 
 | Variable | Meaning |
 |---|---|
@@ -345,12 +570,98 @@ whenever the editor window (`sctop` to `scbot`) is nearly full. "The
 console" is `local` (`peek(53248)`, at the idle screen and in setup) or
 the Loc checkmark (flag 4, a sysop logged on at the console, where `local`
 is 0). Output stopped (`rc`) stops the list. It uses `a`, `a%`, `c7`-`c9`,
-`d9`, `h9`, `i`, `j`, `k9`, `r9` and `w9`, and leaves `n`, `x`, `s` and
-`tt$()` as they were.
+`d9`, `h9`, `i`, `j`, `k9`, `r9`, `w9`, `p9$` and `t9$`, and leaves `n`,
+`x`, `s` and `tt$()` as they were. `j` is `{:sub.comma_value}`'s
+right-justify flag in Empire 6: a caller there sets `j=.` after the list.
+
+Its speed (11/23/2026, the time zone list in x128): the column tabs
+(`t9$`) and the number's MCI (`p9$`, `{pound}#w{pound}# {pound}%a) `:
+`{pound}#` and a figure sets the width and fills with 0, so the space fill
+comes after it; both last one string) are built once a list, and each item
+is printed with its own `&`s. Joining a row into one string to print with
+one `&` was slower: BASIC's string joins (and the garbage they leave)
+cost more than the `&` calls. And `s.timezones` has its colors in the file
+(`tools/dstfiles.py`), so `sub.info` doesn't join them on for every zone.
 
 ```
-61002 &"{f6}Available Protocols{colon}{f6:2}":n=x:x=1:s=10:im=1:gosub432:x=n
+61002 &"{f6}Available Protocols{colon}{f6:2}":n=x:x=1:s=10:gosub61800:x=n
 ```
+
+## What an ASCII or ANSI caller gets: `outmod`
+
+Everything sent to the modem goes through `outmod` (`asm/modem.asm`; `&,51`
+calls it alone, with the character in `$fe`). What it sends depends on the
+caller's translation (Terminal Parameters option 2, `sub.param1`):
+
+| Flag | Name | Effect here |
+|---|---|---|
+| 16 | ASCII | translate: off, every byte goes out as it is (Commodore) |
+| 17 | Line feeds | a line feed after each carriage return |
+| 18 | ANSI colour | cursor, colour and reverse codes as ANSI sequences |
+| 19 | ANSI graphics | PETSCII graphics as IBM (code page 437) characters |
+
+Printable characters go through `tblcta` (PETSCII to ASCII, `intro.asm`'s
+`tr2`): unshifted letters (`$41-$5a`) come out lower case, shifted ones
+(`$c1-$da`) upper case, so in `{alpha:alt}` source `"L"` sends ASCII
+`L`. With flag 19, `$a0-$bf` go through `tblcta1` and `$60-$7f`,
+`$c0-$df` through `tblcta2`, or `tblcta3` (graphics) in upper case mode
+(`mupcase`), where shifted letters are graphics, not capitals.
+
+Control codes (checked 11/15/2026 by `tests/standin/ansiout.bas` with
+`tools/ansiout.py`, which records what a SwiftLink sends, `&,70` too):
+
+| PETSCII | ASCII (16) | ANSI (16 and 18) |
+|---|---|---|
+| Return (13) | CR (and LF, flag 17) | reverse off (`Esc[0;i;3c;40m`, below), then CR (and LF); not in terminal mode (`interm`) |
+| Delete (`$14`) | BS, space, BS (terminal mode: BS) | the same |
+| Clear (`$93`) | FF (`$0c`) | `Esc[2J` |
+| Up (`$91`) | dropped | `Esc[A` |
+| Down (`$11`) | dropped | `Esc[B` |
+| Right (`$1d`) | dropped | `Esc[C` |
+| Left (`$9d`) | dropped | `Esc[D` |
+| Home (`$13`) | dropped | `Esc[1;1H` |
+| Rvs On (`$12`) | dropped | `Esc[0;i;4c;30m`: the colour as the background |
+| Rvs Off (`$92`) | dropped | `Esc[0;i;3c;40m` |
+| a colour | dropped | `Esc[0;i;3c;40m` (table below), reverse off |
+| Esc (`$1b`) | dropped | Esc (11/15/2026; before, dropped) |
+| anything else under 32 | dropped | dropped |
+
+So the ANSI functions it makes itself are only CUU, CUD, CUF, CUB (one
+place each), CUP to 1;1, ED 2 and SGR. And `&,70,column,row` (`cursposn`,
+from 0) sends an ANSI caller one CUP, `Esc[row;columnH` from 1 (11/15/2026,
+`asm/ansicup.asm`), where it used to send Home and a 3-byte `Esc[B` or
+`Esc[C` for each row and column (154 bytes for row 20, column 30): the
+console still gets Home, Downs and Rights, so Image's cursor follows, and
+the modem's counts (`modclm`, `usrlin`) are left as those would leave
+them. Use `&,70` to place the cursor, not cursor keys, for ANSI callers'
+sake. A Commodore caller gets Home, Downs and Rights as before; a plain
+ASCII one nothing. Others (EL `Esc[K`, IL `Esc[L`,
+DL `Esc[M`, scrolling regions) a module or overlay sends
+itself, as Esc and the rest: the capitals as shifted PETSCII, e.g.
+`chr$(27)+"[2"+chr$(203)` for `Esc[2K`. Send them with `&,51` (`poke
+254,c:&,51` for each character, as `ansiout.bas` does): `&` output goes
+to the console too, whose 128 editor would take the Esc as its own and
+print the rest. And only to a caller with flag 18 on: a plain ASCII
+terminal never gets the Esc.
+
+The SGR is built in `ansibuf`, from the last colour sent: `i` the
+intensity, `c` the colour, background always black (40), and reverse
+swaps the two:
+
+| Commodore colour | `i;3c` | Commodore colour | `i;3c` |
+|---|---|---|---|
+| Black (`$90`) | dropped | Orange (`$81`) | `0;33` |
+| White (`$05`) | `1;37` | Brown (`$95`) | `0;33` |
+| Red (`$1c`) | `0;31` | Light Red (`$96`) | `1;31` |
+| Cyan (`$9f`) | `0;36` | Dark Grey (`$97`) | `1;30` |
+| Purple (`$9c`) | `0;35` | Grey (`$98`) | `0;37` |
+| Green (`$1e`) | `0;32` | Light Green (`$99`) | `1;32` |
+| Blue (`$1f`) | `0;34` | Light Blue (`$9a`) | `1;34` |
+| Yellow (`$9e`) | `1;33` | Light Grey (`$9b`) | `0;37` |
+
+& output reaches `outmod` only for a caller: not in local mode (flag 4,
+`local`), with the carrier up (`carrst`'s latch clear) and time left
+(`tr%`; 101 or more is unlimited), and `flag` (53253) clear (`im` 12).
 
 ## Today in History files: `today.<Mon>` and `s.today/hist`
 
@@ -436,6 +747,69 @@ onto the fact before them, and prints each fact word-wrapped with
 A fact stays in pieces in the file, since `&,2,2` reads at most 80
 characters and a joined fact can run to about 215.
 
+## The clock in BASIC: `d1$`, `mn%`, `lt$`, `lt%`, `ls`
+
+Image's clock is CIA 1's time of day (`$dc08`-`$dc0b`, 56328-56331:
+tenths, seconds, minutes, hours), kept in BCD, 12-hour, with the PM bit
+in bit 7 of the hours. The IRQ turns it into `d1$` and `mn%` each minute
+(`asm/irqhn.asm`: `makdate`, `alarm`).
+
+| Variable | What it holds | Set by |
+|---|---|---|
+| `d1$` | now, 11 digits: weekday (1 Sunday ... 7 Saturday), `yymmdd`, `hhmm` | the IRQ, when the minute changes (`d1str`, in the buffer page at `$0e00`) |
+| `mn%` | now, the minute of the day: 0-1439, 24-hour | the IRQ (`alarm`, `var_mn_integer`) |
+| `lt$` | logon time: `d1$` at connect | `i/lo.idle` 4008 (a modem call), 4760 (a local login); `im` 3162 at boot (`am$`); `i/lo.automaint` 4066 when the weekly log restarts |
+| `lt%` | `mn%` at connect | `i/lo.idle` 4008 only |
+| `ls` | the TOD clock's seconds at connect, BCD (`d1$` has none) | `i/lo.idle` 4008 and 4760 (11/27/2026) |
+
+**`d1$`'s hour isn't 24-hour.** Its two digits are the TOD hours
+register's two nibbles, the PM bit included, so a PM hour's first digit is
+8 or 9: `"81"` is 1 PM, `"91"` 11 PM, `"92"` noon, `"12"` midnight.
+Decode it as `i/lo.off` 4177 and `i/lo-online` 4502 do:
+
+```
+x=val(mid$(lt$,8,2)):p=-(x>79):h=x-80*p:h=h+12*(h=12)+12*p
+```
+
+`h` is then 0-23, and `h*60+val(mid$(lt$,10,2))` the minute of the day,
+as `mn%` has it.
+
+**Copy `d1$` with `+""`** (`lt$=d1$+""`): a plain `lt$=d1$` keeps a
+pointer to the IRQ's own string, which changes under it (PORTING_NOTES.md).
+
+**`lt%` is only right for a modem call.** A local login (4760) doesn't set
+it, so it still holds the last call's minute. Its one reader, `i/lo.on`
+4132, puts it in `e.last` (`l%(7,.)`), and `i/lo.off` 4104 overwrites that
+at logoff with the call's length in minutes, worked out from `lt$` and
+`d1$`. For a call's length, use `lt$` (and `ls`), not `lt%`.
+
+`lt$`'s readers: `left$(lt$,1)`, the weekday, picks the day's call log
+`e.log`*n* (`im` 34, 3300) and `sub.comm1` 60102's day; the
+scan date `ld$` is set from it (`im` 236, `i.UD` 3448, `i.UX` 3370,
+`sub.comm2`); a new user's or local login's last call `d5$` (`i/lo.new`
+4034, `i/lo.idle` 4767); `e.last` (`i/lo.on` 4132); the call's minutes
+(`i/lo.off` 4104); "Logon:" in `sub.misc` 60062; `ct$` in `i.NM_auto`
+3276; and `i/lo-online`.
+
+**The time connected, to the second** (`i/lo-online`): `lt$`'s hour and
+minute and `ls`'s seconds at connect, the TOD clock now, the difference
+plus 86400 if it's negative (a call over midnight). Read the TOD clock
+hours first, which latches all four registers, and tenths last, which
+frees them:
+
+```
+x=peek(56331):m=peek(56330):s=peek(56329):a=peek(56328)
+```
+
+**Writing hour 12 flips the PM bit** (the CIA does; VICE too): to set 12
+AM, write `$92`, which becomes `$12`; for noon, `$12`. `tests/standin/online.bas`
+sets the clock this way. But only when the byte written differs from the
+register's (VICE's `ciacore.c`: "on the rising edge of the comparator"):
+`$12` written over a `$12` already there stays 12 AM. Write another hour
+first, as `settim` (`&,62`) does since 11/30/2026: a noon boot of the Lt.
+Kernal BBS, whose own boot sets the clock first, showed 12:52 AM before.
+`tests/standin/settim.bas` sets hour 12 twice in a row, both ways.
+
 ## Time zones and daylight saving time
 
 The BBS's clock shows local time, and moves an hour for daylight saving
@@ -460,7 +834,7 @@ PST0400UPDT(US/CA) Pacific Time
 | 4-7 | the offset, `hhmm`, from UTC-12: GMT is `1200`, UTC-8 `0400`, UTC+9:30 `2130` |
 | 8 | the rule's letter in `s.dstrules`; `-` for no DST |
 | 9-11 | daylight time's name (spaces for none) |
-| 12- | the description (28 characters show) |
+| 12- | the description as `sub.info` shows it: `(` + the name in light red + `) ` + the text in green (11/23/2026: the colors are in the file, so `sub.info` doesn't join them on for every zone; the text starts at 21; 28 characters of it show) |
 
 The ML converts times between zones with the hour and minute of the offset
 (`tzoneh`/`tzonem` for the BBS, `uzoneh`/`uzonem` for the caller, swap3's
@@ -904,3 +1278,34 @@ it; tried in x128 with a 1541, 1571 and 1581, and a CMD FD-4000
 `tests/standin/` programs are petcat source, not C64List: `\` is the `£`
 (`\!i` prints `i` by MCI), and there's no `{sym:...}`. `sys 7171` turns
 Image's trap off; call `&,37` to try it. See `tests/standin/README.md`.
+
+## Trying the `&` calls: `i.test calls`
+
+`i.test calls` (`modules/i.test calls.lbl`, ported from Image BBS 3's
+core/tests, #26) shows Image's `&` calls ten to a page, each with a test
+or a demo where one is written. Run it as a module: `R` at the main
+prompt, class 3, `test calls`. A number runs that call's test; `P1` to
+`P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image 128's
+own functions:
+
+| # | Tries |
+|---|---|
+| 71 | `&,15,7`: centering |
+| 72 | `&,15,8`: the widest of `tt$()` |
+| 73 | the MCI tab, counted on the caller's line |
+| 74 | `sub.columns`: a list in columns |
+| 75 | `ak$` following `ll%` (the ML's `akfix`) |
+
+Calls whose test isn't written yet say `TODO: Finish this!`, as in 3.0's
+version. #27 fixed `&,20`, `&,21` and `&,26` from what this found.
+
+`i.test clocks` (`modules/i.test clocks.lbl`, from the same place, with
+`W`, `U` and `I` added) tries each of `sub.clocks`' clock sources on a
+running BBS: `R`, class 3, `test clocks`. Each choice calls `sub.clocks`
+and shows what came back: `e%` (0: the clock was read, or written), `z$`
+(the date string it used), `ck` and `cp`. `W` writes the BBS's time to
+the clock saved in e.data record 37, `U` to an Ultimate; `I` talks to
+the Ultimate's Command Interface itself (its ID, the DOS target's
+identify string, `GET_TIME`'s raw reply). In VICE, which has no
+Ultimate, try it with the DS12C887 (`-ds12c887rtc -ds12c887rtcbase
+0xd700`).

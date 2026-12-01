@@ -25,7 +25,9 @@ $1c00-$2bff	protostart: intro at boot, then swapped-in modules
 $2c00-$2eff	RS-232 driver
 $2f00-$32ff	wedge
 $3300-$35ff	screen mask save area
-$3600-$3fff	glue.asm: farcall, the entries into the ML and the wedge
+$3600-$3fff	glue.asm: farcall, the entries into the ML and the wedge;
+		then trace.asm, status.asm and using.asm (&,15,9), with
+		using.asm's buffer at $3f00-$3ffe
 
 bank 0
 $4000-$bfff	BASIC program text (im at $4001; top $c000 in $1212)
@@ -37,7 +39,9 @@ $9000-$bfff	swapped-out modules: editor $9000, gc $a000, ecs $a400,
 
 bank 0 (and every bank: shared)
 $c000-$cfff	romtab.asm, then resident ML (strio ... varbl)
-$d000-$dfff	I/O
+$d000-$dfff	I/O; under it, bank 0 RAM: ml.io at $d000 (11/20/2026), run in
+		cfg_io ($7f) through farcall: &,15,7, &,15,8 (center.asm,
+		widest*.asm); $d2d5-$dfff free
 $e000-$feff	resident ML (irqhn ... calls, ex-c64 $cb00-$cdff code)
 $ff00-$ffff	MMU registers, KERNAL interrupt code in RAM
 

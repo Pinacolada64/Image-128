@@ -32,6 +32,7 @@ parts = {
     'ml.low': (sym['wedgemem'], 0x4000),
     'ml.mod': (sym['editor_load_address'], sym['romtab']),
     'ml.res1': (sym['romtab'], sym['resident_lo_end']),
+    'ml.io': (0xd000, 0xe000),	# 11/20/2026: bank 0's RAM under I/O (cfg_io)
     'ml.res2': (sym['resident_hi'], min(end, sym['resident_hi_end'])),
 }
 
@@ -41,8 +42,11 @@ for name, (a, b) in parts.items():
     chunk = body[a - load:b - load]
     # drop trailing zero padding: nothing needs loading past the code
     chunk = chunk.rstrip(b'\x00') or chunk[:1]
+    # 11/29/2026: ml.mod loads park_offset higher, into bank 1's hidden top
+    # (asm/hiswap.asm); it's assembled at the addresses that name the modules
+    to = a + (sym['park_offset'] if name == 'ml.mod' else 0)
     with open(f'{out_dir}/{name}', 'wb') as f:
-        f.write(bytes([a & 0xff, a >> 8]) + chunk)
+        f.write(bytes([to & 0xff, to >> 8]) + chunk)
     covered[a - load:b - load] = b'\x01' * (b - a)
     print(f'{name:8} ${a:04x}-${a + len(chunk) - 1:04x}  {len(chunk):5} bytes')
 
