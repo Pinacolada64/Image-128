@@ -402,15 +402,29 @@ module). The diagrams come from Image 3.0's `+tools/amp27-diagrams.py+`.
 the statement after the `+&+`); `+&,66,0+` is a GOTO. The line must be under
 32768 (`+a%+` is an integer).
 
-=== The border color on an event: `+gosub 24+`
+=== Border color change on an event: `+gosub 24+`
 
-``+a=+``_color_``+:gosub 24+`` sets the VIC-II border to _color_ (0-15, the
-numbers `+poke 53280+` takes) if the lightbar's right `+Dbg+` (check 57,
-Border Color on Event) is on, and does nothing if it's off. It uses
-`+a%+`. Use it rather than `+poke 53280+` for anything that marks an event, so
+Setting the VIC-II's border color on an event (a BASIC error, a new user,
+feedback left, a failed login) is now optional, through the lightbar's
+right `+Dbg+` checkmark (check 57, Border Color on Event).
+``+a=+``__color__``+:gosub 24+`` sets the border to _color_ (0-15, the
+numbers `+poke 53280+` takes) if the checkmark is on, and does nothing if
+it's off. It uses `+a%+`. Use it rather than `+poke 53280+` for anything that marks an event, so
 the sysop's checkmark decides: im's error handler (4034, red), `+i/lo.new+`
 (green), `+sub.feedback+` and `+i/lo-sysop info+` (blue), `+i/lo!telecheck+`
 (light blue). `+3_0-preface.lbl+` names it `+im.border_color+`.
+
+.Why not the VDC display too?
+****
+The VDC has no border. Its whole screen, the margins included, shows one
+background color (VDC register 26; BASIC 7.0's `+color 6+`, which `+im+`
+3001 sets at boot), so an event's color there would change the background
+behind all the text in 80 columns, not a frame around it.
+
+The 128 drives both screens at once, though: with a 40-column monitor
+connected as well, the border colors show there while the BBS runs in 80
+columns (SYSOP_COMMANDS.adoc, "The border color on events: ``+Dbg+``{quot}).
+****
 
 === Writing `+&+` output
 
