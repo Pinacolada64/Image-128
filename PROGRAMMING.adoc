@@ -172,15 +172,18 @@ overlay loader: line 24 (the border color, `+gosub 24+`) ran on into line
 whatever `+a$+` held, so every new user's login stopped with "?load error
 in 29" (``pass:c[++ 0]``).
 
-Put the block on a line of its own instead, and go to it:
+Use a plain `+IF+` instead: when it's false, BASIC skips the rest of
+its line, so put what comes after the block on the next line. ``+im 128+``{apos}s
+border color (11/25/2026, #55):
 
 ....
-24 &,52,57,3:on -(a%<>.) goto 25:return
-25 color 4,a+1:return
+24 &,52,57,3:if a% then color 4,a+1
+25 return
 ....
 
-(``+on -(+``_condition_``+) goto+`` _line_ goes there when the condition is
-true, and on to the next statement when it's false.) A `+BEGIN+` whose
+With check 57 off, the `+if+` skips the `+color+` and line 25 returns.
+(#48's first fix put the block on a line of its own, reached with
+``+on -(+``_condition_``+) goto+`` _line_.) A `+BEGIN+` whose
 `+BEND+` is on a later line isn't affected: there, the next line after
 `+BEND+` is where it should go on anyway.
 
@@ -399,15 +402,29 @@ module). The diagrams come from Image 3.0's `+tools/amp27-diagrams.py+`.
 the statement after the `+&+`); `+&,66,0+` is a GOTO. The line must be under
 32768 (`+a%+` is an integer).
 
-=== The border color on an event: `+gosub 24+`
+=== Border color change on an event: `+gosub 24+`
 
-``+a=+``_color_``+:gosub 24+`` sets the VIC-II border to _color_ (0-15, the
-numbers `+poke 53280+` takes) if the lightbar's right `+Dbg+` (check 57,
-Border Color on Event) is on, and does nothing if it's off. It uses
-`+a%+`. Use it rather than `+poke 53280+` for anything that marks an event, so
+Setting the VIC-II's border color on an event (a BASIC error, a new user,
+feedback left, a failed login) is now optional, through the lightbar's
+right `+Dbg+` checkmark (check 57, Border Color on Event).
+``+a=+``__color__``+:gosub 24+`` sets the border to _color_ (0-15, the
+numbers `+poke 53280+` takes) if the checkmark is on, and does nothing if
+it's off. It uses `+a%+`. Use it rather than `+poke 53280+` for anything that marks an event, so
 the sysop's checkmark decides: im's error handler (4034, red), `+i/lo.new+`
 (green), `+sub.feedback+` and `+i/lo-sysop info+` (blue), `+i/lo!telecheck+`
 (light blue). `+3_0-preface.lbl+` names it `+im.border_color+`.
+
+.Why not the VDC display too?
+****
+The VDC has no border. Its whole screen, the margins included, shows one
+background color (VDC register 26; BASIC 7.0's `+color 6+`, which `+im+`
+3001 sets at boot), so an event's color there would change the background
+behind all the text in 80 columns, not a frame around it.
+
+The 128 drives both screens at once, though: with a 40-column monitor
+connected as well, the border colors show there while the BBS runs in 80
+columns (SYSOP_COMMANDS.adoc, "The border color on events: ``+Dbg+``{quot}).
+****
 
 === Writing `+&+` output
 
