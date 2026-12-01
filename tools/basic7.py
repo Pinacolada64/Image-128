@@ -196,7 +196,10 @@ def main():
                 # on the same line, so the copy's line numbers are the
                 # source's (C64List's messages)
                 l = to406.USES.sub(r'{include:..\\Basic70.bas}', l)
-                if '{number:' in src:
+                # 12/01/2026: or numbered by numeric labels alone ({:4000},
+                # which become {number:}s below: the i/test calls
+                # sub-modules), else 4.06 numbers it from 0
+                if '{number:' in src or re.search(r'(?m)^\s*\{:\d+\}', src):
                     l += '{renumber}'
             else:
                 l = to406.convert_line(l, lines)
