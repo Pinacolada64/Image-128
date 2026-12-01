@@ -46,17 +46,17 @@ unused places on the left are spaces:
 [cols=",,",options="header",]
 |===
 |Format |Number |Prints
-|`+"#####"+` |42 |`+[   42]+`
-|`+"#####"+` |-42 |`+[  -42]+`
-|`+"###"+` |0 |`+[  0]+`
-|`+"##.##"+` |3.14159 |`+[ 3.14]+`
-|`+"##.##"+` |0.001 |`+[ 0.00]+`
-|`+"##.##"+` |-0.5 |`+[-0.50]+`
+|``pass:c["#####"]`` |42 |`+[   42]+`
+|``pass:c["#####"]`` |-42 |`+[  -42]+`
+|``pass:c["###"]`` |0 |`+[  0]+`
+|``pass:c["##.##"]`` |3.14159 |`+[ 3.14]+`
+|``pass:c["##.##"]`` |0.001 |`+[ 0.00]+`
+|``pass:c["##.##"]`` |-0.5 |`+[-0.50]+`
 |===
 
 The `+.+` puts the decimal point there, and the number is rounded to the
-places after it: 2.005 in `+"##.##"+` is `+[ 2.01]+`, 1234.5 in `+"#####"+` is
-`+[ 1235]+`, and 7.25 in `+"####.#"+` is `+[   7.3]+`.
+places after it: 2.005 in ``pass:c["##.##"]`` is `+[ 2.01]+`, 1234.5 in ``pass:c["#####"]`` is
+`+[ 1235]+`, and 7.25 in ``pass:c["####.#"]`` is `+[   7.3]+`.
 
 A `+,+` anywhere before the point puts in commas every three digits. It
 counts as a place, and it's left out (as a space) when the number is too
@@ -65,21 +65,21 @@ small to need it:
 [cols=",,",options="header",]
 |===
 |Format |Number |Prints
-|`+"#,###.##"+` |1234.5 |`+[1,234.50]+`
-|`+"#,###.##"+` |5 |`+[    5.00]+`
+|``pass:c["#,###.##"]`` |1234.5 |`+[1,234.50]+`
+|``pass:c["#,###.##"]`` |5 |`+[    5.00]+`
 |===
 
 ==== Too big for the field
 
-When a number doesn't fit, the whole field is `+*+`s, never a wrong number:
+When a number doesn't fit, the whole field is ``+*+``s, never a wrong number:
 
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 |Format |Number |Prints
-|`+"##"+` |123 |`+[**]+`
-|`+"#,###.##"+` |1234567 |`+[********]+`
-|`+"##.##"+` |99.995 |`+[*****]+` (it rounds to 100.00)
-|`+"###.##"+` |-123.456 |`+[******]+` (the minus sign needs a place too)
+|``pass:c["##"]`` |123 |`+[**]+`
+|``pass:c["#,###.##"]`` |1234567 |`+[********]+`
+|``pass:c["##.##"]`` |99.995 |`+[*****]+` (it rounds to 100.00)
+|``pass:c["###.##"]`` |-123.456 |`+[******]+` (the minus sign needs a place too)
 |===
 
 So make fields one wider than the largest number, for a minus sign.
@@ -87,21 +87,21 @@ So make fields one wider than the largest number, for a minus sign.
 ==== Signs
 
 Without a sign in the format, a negative number gets a `+-+` in front of
-its digits (`+"#####"+`, -42: `+[  -42]+`). A `+++` or `+-+` at either end of the
+its digits (``pass:c["#####"]``, -42: `+[  -42]+`). A ``pass:c[+]`` or `+-+` at either end of the
 field puts the sign there instead:
 
 [cols=",,",options="header",]
 |===
 |Format |Number |Prints
-|`+"+####"+` |42 |`+[+  42]+`
-|`+"+####"+` |-42 |`+[-  42]+`
-|`+"####+"+` |42 |`+[  42+]+`
-|`+"####-"+` |-42 |`+[  42-]+`
-|`+"####-"+` |42 |`+[  42 ]+`
-|`+"-###.##"+` |3.5 |`+[   3.50]+`
+|``pass:c["+####"]`` |42 |``pass:c[[+  42\]]``
+|``pass:c["+####"]`` |-42 |`+[-  42]+`
+|``pass:c["####+"]`` |42 |``pass:c[[  42+\]]``
+|``pass:c["####-"]`` |-42 |`+[  42-]+`
+|``pass:c["####-"]`` |42 |`+[  42 ]+`
+|``pass:c["-###.##"]`` |3.5 |`+[   3.50]+`
 |===
 
-`+++` always shows a sign; `+-+` shows one only for a negative number (a
+``pass:c[+]`` always shows a sign; `+-+` shows one only for a negative number (a
 space otherwise). At the start of the field the sign stays at the left
 edge, away from the digits.
 
@@ -113,23 +113,23 @@ edge (it doesn't move next to the digits):
 [cols=",,",options="header",]
 |===
 |Format |Number |Prints
-|`+"$###.##"+` |3.5 |`+[$  3.50]+`
-|`+"$#####"+` |42 |`+[$   42]+`
-|`+"$#,###.##"+` |1234.5 |`+[$1,234.50]+`
+|``pass:c["$###.##"]`` |3.5 |`+[$  3.50]+`
+|``pass:c["$#####"]`` |42 |`+[$   42]+`
+|``pass:c["$#,###.##"]`` |1234.5 |`+[$1,234.50]+`
 |===
 
 To put it next to the number, leave it out of the format and add it
-yourself: `+&"$"+a$+`, after trimming the spaces (below).
+yourself: ``pass:c[&"$"+a$]``, after trimming the spaces (below).
 
 ==== Scientific notation
 
-Four `+^+`s after the field print the exponent:
+Four ``+^+``s after the field print the exponent:
 
 [cols=",,",options="header",]
 |===
 |Format |Number |Prints
-|`+"#.##^^^^"+` |12345 |`+[1.23e+04]+`
-|`+"#.##^^^^"+` |-0.000123 |`+[-.12e-03]+`
+|``pass:c["#.##^^^^"]`` |12345 |``pass:c[[1.23e+04\]]``
+|``pass:c["#.##^^^^"]`` |-0.000123 |`+[-.12e-03]+`
 |===
 
 (BASIC prints a capital `+E+`, which shows as `+e+` in the lower/upper case
@@ -153,9 +153,9 @@ character is printed as it is, so one format can make a whole line:
 [cols=",,",options="header",]
 |===
 |Format |Values |Prints
-|`+"total ###"+` |5 |`+[total   5]+`
-|`+"##) ########## #,###"+` |3,"bob",1234 |`+[ 3) bob        1,234]+`
-|`+"time ##:##"+` |12,5 |`+[time 12: 5]+`
+|``pass:c["total ###"]`` |5 |`+[total   5]+`
+|``pass:c["##) ########## #,###"]`` |3,"bob",1234 |`+[ 3) bob        1,234]+`
+|``pass:c["time ##:##"]`` |12,5 |`+[time 12: 5]+`
 |===
 
 Note the last one: `+PRINT USING+` doesn't fill with zeros, so 5 is `+5+`,
@@ -165,18 +165,18 @@ manual's MCI chapter has it.
 
 === String fields
 
-`+#+`s hold the characters of a string too. The string is cut to fit,
+``+#+``s hold the characters of a string too. The string is cut to fit,
 left-aligned unless the field starts with `+=+` (centered) or `+>+`
 (right-aligned); the `+=+` or `+>+` counts as a place:
 
 [cols=",,",options="header",]
 |===
 |Format |String |Prints
-|`+"########"+` |`+"hi"+` |`+[hi      ]+`
-|`+"=#######"+` |`+"hi"+` |`+[   hi   ]+`
-|`+">#######"+` |`+"hi"+` |`+[      hi]+`
-|`+"###"+` |`+"hello"+` |`+[hel]+`
-|`+">#####: ###"+` |`+"gold"+`,7 |`+[  gold:   7]+`
+|``pass:c["########"]`` |``pass:c["hi"]`` |`+[hi      ]+`
+|``pass:c["=#######"]`` |``pass:c["hi"]`` |`+[   hi   ]+`
+|``pass:c[">#######"]`` |``pass:c["hi"]`` |`+[      hi]+`
+|``pass:c["###"]`` |``pass:c["hello"]`` |`+[hel]+`
+|``pass:c[">#####: ###"]`` |``pass:c["gold"]``,7 |`+[  gold:   7]+`
 |===
 
 === `+PUDEF+`: the fill, comma and point
@@ -188,24 +188,24 @@ the third the decimal point:
 [cols=",,,",options="header",]
 |===
 |`+PUDEF+` |Format |Number |Prints
-|`+pudef "*"+` |`+"#####"+` |42 |`+[***42]+`
-|`+pudef "*"+` |`+"$#####"+` |42 |`+[$***42]+`
-|`+pudef "*"+` |`+"#,###.##"+` |5 |`+[****5.00]+`
-|`+pudef " .,"+` |`+"#,###.##"+` |1234.5 |`+[1.234,50]+`
-|`+pudef "  "+` |`+"#,###"+` |1234 |`+[1 234]+`
+|``pass:c[pudef "*"]`` |``pass:c["#####"]`` |42 |`+[***42]+`
+|``pass:c[pudef "*"]`` |``pass:c["$#####"]`` |42 |`+[$***42]+`
+|``pass:c[pudef "*"]`` |``pass:c["#,###.##"]`` |5 |`+[****5.00]+`
+|``pass:c[pudef " .,"]`` |``pass:c["#,###.##"]`` |1234.5 |`+[1.234,50]+`
+|``pass:c[pudef "  "]`` |``pass:c["#,###"]`` |1234 |`+[1 234]+`
 |===
 
-* `+pudef "*"+` is a check writer's fill: no room to add digits in front.
-* `+pudef " .,"+` swaps the comma and the point, the way most of Europe
+* ``pass:c[pudef "*"]`` is a check writer's fill: no room to add digits in front.
+* ``pass:c[pudef " .,"]`` swaps the comma and the point, the way most of Europe
 writes numbers.
-* `+pudef "  "+` makes the comma a space (`+1 234+`).
+* ``pass:c[pudef "  "]`` makes the comma a space (`+1 234+`).
 
 The BASIC 7.0 manual gives `+PUDEF+` a fourth character, the dollar sign,
-but in x128 it made no difference: `+pudef " ,.x"+` still printed `+$+`. Put
+but in x128 it made no difference: ``pass:c[pudef " ,.x"]`` still printed `+$+`. Put
 your own currency sign in the text instead.
 
 *Put `+PUDEF+` back when you're done*: it lasts until it's changed, for
-every module after yours too. `+pudef " ,.$"+` is how BASIC starts.
+every module after yours too. ``pass:c[pudef " ,.$"]`` is how BASIC starts.
 
 ....
 pudef "*":&,15,9:print using "#####";c;:&,15,9,1:pudef " ,.$"
@@ -214,7 +214,7 @@ pudef "*":&,15,9:print using "#####";c;:&,15,9,1:pudef " ,.$"
 === Into the caller's text
 
 `+&,15,9+` catches everything BASIC prints on the screen until
-`+&,15,9,1+`, so one string can be built from several `+print+`s:
+`+&,15,9,1+`, so one string can be built from several ``+print+``s:
 
 ....
 &,15,9:print using "##) ";i;:print using "=#########";n$;:print using " #,###";c;:&,15,9,1
@@ -223,17 +223,17 @@ pudef "*":&,15,9:print using "#####";c;:&,15,9,1:pudef " ,.$"
 The returns a `+print+` ends with are left out, so a `+;+` at the end, or not,
 makes no difference. Up to 255 characters (a string's most) are kept; the
 rest are lost.
-Plain `+print+`s are caught too: `+print "credits";x;+` gives
+Plain ``+print+``s are caught too: ``pass:c[print "credits";x;]`` gives
 `+credits 7+`, with the spaces BASIC puts around a number.
 
 Once it's in `+a$+`:
 
 * *Trim it*: a field's spaces are part of the string. To put a number
 in a sentence, take them off the front:
-`+do while left$(a$,1)=" ":a$=mid$(a$,2):loop+` (`+"   42"+` becomes
-`+"42"+`).
+``pass:c[do while left$(a$,1)=" ":a$=mid$(a$,2):loop]`` (``pass:c["   42"]`` becomes
+``pass:c["42"]``).
 * *Center it* for the caller's screen with `+&,15,7+` (the programming
-chapter, "Centering: `+&,15,7+`"): `+&,15,7:&a$+"{f6}"+`.
+chapter, "Centering: ``+&,15,7+``{quot}): ``pass:c[&,15,7:&a$+"{f6}"]``.
 * *Fit the caller's width*: `+ll%+` is their line length. A table of
 columns 40 wide fits everyone; check `+ll%+` before printing a wider
 one.
@@ -273,10 +273,10 @@ same. The minus sign of -50.00 takes one of the field's spaces.
 
 * *Stop catching right away.* Between `+&,15,9+` and `+&,15,9,1+`, nothing
 BASIC prints reaches the screen. Keep them on one line. If a module ends
-(or an error stops it) in between, BASIC's `+print+`s on the console stay
+(or an error stops it) in between, BASIC's ``+print+``s on the console stay
 hidden until the next `+&,15,9,1+`. `+&+` output isn't affected: it never
 goes through BASIC's `+print+`.
-* *Put `+PUDEF+` back* (`+pudef " ,.$"+`): it's for the whole BBS, not just
+* *Put `+PUDEF+` back* (``pass:c[pudef " ,.$"]``): it's for the whole BBS, not just
 your module.
 * *No £ in `+PUDEF+` or in a format's text.* `+a$+` is printed with `+&+`,
 where £ starts an MCI command.
@@ -296,19 +296,19 @@ chapter, "BASIC 7.0 keywords in a 4.04 module").
 |`+#+` |a digit (or a string's character)
 |`+.+` |the decimal point; rounds to the places after it
 |`+,+` |commas every three digits (a place; a space when not needed)
-|`+++` (either end) |a sign, always
+|``pass:c[+]`` (either end) |a sign, always
 |`+-+` (either end) |a sign for a negative number, a space otherwise
 |`+$+` (at the start) |a dollar sign at the field's left edge
-|`+^^^^+` (after) |scientific notation, `+e+04+`
+|`+^^^^+` (after) |scientific notation, ``pass:c[e+04]``
 |`+=+` (at the start) |center a string
 |`+>+` (at the start) |right-align a string
 |anything else |printed as it is
-|a field too small |all `+*+`s
+|a field too small |all ``+*+``s
 |===
 
-[cols=",",options="header",]
+[cols=",",]
 |===
-|`+PUDEF "abc"+` |a: the fill (space), b: the comma, c: the point
+|``pass:c[PUDEF "abc"]`` |a: the fill (space), b: the comma, c: the point
 |===
 
 [cols=",",options="header",]

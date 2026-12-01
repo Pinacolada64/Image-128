@@ -24,7 +24,7 @@ GOTO to an earlier line searches from the start of the program, a line at
 a time. A module's lines come after im's (236 lines below 3000), so every
 pass of a hand-made loop in a module walks through all of those, plus the
 module's own lines before the loop (and, for a sub.* module at 60000, those
-of the i.* module loaded with it): typically 300-450 lines. Measured on x128 (1 MHz, 500 passes of `+k=k+1+`, behind an
+of the i.* module loaded with it): typically 300-450 lines. Measured on x128 (1 MHz, 500 passes of ``pass:c[k=k+1]``, behind an
 im-sized program of 430 lines / 19 KB):
 
 [cols=",",options="header",]
@@ -32,7 +32,7 @@ im-sized program of 430 lines / 19 KB):
 |Loop |Jiffies (1/60 s)
 |`+if k<500 then 60010+`, at line 60010 |2908 (48 s; ~87 ms a pass)
 |the same at line 2 |307
-|`+do:k=k+1:loop while k<500+` |290, wherever it is
+|``pass:c[do:k=k+1:loop while k<500]`` |290, wherever it is
 |`+for k=1 to 500:next+` |47
 |===
 
@@ -91,7 +91,7 @@ the loop with LOOP WHILE:
 
 Two that don't work (tried on x128, 10/28/2026):
 
-* `+if a$<>"{^}" and kk<101 then tt$(kk)=a$:kk=kk+1:loop+` alone: when
+* ``pass:c[if a$<>"{^}" and kk<101 then tt$(kk)=a$:kk=kk+1:loop]`` alone: when
 the IF is false the program falls through to the next line with the
 DO frame still on BASIC 7's stack. Inside a FOR loop, the next NEXT
 finds it first: `+?next without for+`; anywhere else it's 5 bytes lost
@@ -169,7 +169,7 @@ top line. These are the ones to do.
 
 === 2. Also convertible, rarely repeated (138)
 
-Same shape, no file reading: input prompts that ask again (`+if an$="" then 4220+`), padding (`+if len(ed$(3))<8 then ...:goto 4686+`), random picks. They
+Same shape, no file reading: input prompts that ask again (``pass:c[if an$="" then 4220]``), padding (`+if len(ed$(3))<8 then ...:goto 4686+`), random picks. They
 seldom go round more than once or twice, so the gain is tidiness, not
 speed: not worth a pass of their own. Do them when a module is open for
 something else.
@@ -244,7 +244,7 @@ they run once per keypress, so the search costs nothing a caller notices.
 * *Several jumps back to the same top (11):* i_SM.alpha_ind 4026-4032 and
 4036-4042, sub.misc 60094-60100, i.CP.v3.1 3078-3082, i.MU (4), i.NM_auto
 3422-3428, i.t 3324-3332. Need restructuring, not a mechanical swap.
-* *FOR loops ended early (84):* the `+i=i+rc*n+` / `+x=ur+` idiom to stop a
+* *FOR loops ended early (84):* the ``pass:c[i=i+rc*n]`` / `+x=ur+` idiom to stop a
 listing on the abort key. BASIC 7.0 has no EXIT for FOR, and FOR/NEXT is
 the fastest loop there is; a DO version would be longer and slower.
 

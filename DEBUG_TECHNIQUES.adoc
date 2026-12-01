@@ -33,7 +33,7 @@ tracepoint.
 
 === Only stop in Image's own code
 
-Image's resident ML is at `+$c000+`-`+$cfff+` and `+$e000+`-`+$feff+`, the same
+Image's resident ML is at ``+$c000+``-``+$cfff+`` and ``+$e000+``-``+$feff+``, the same
 addresses as the screen editor and KERNAL ROMs, so a checkpoint there
 also fires whenever the ROM runs. Add a condition on the MMU
 configuration (Image's code runs with `+$ff00+` = `+$7e+`, cfg_ml):
@@ -45,7 +45,7 @@ trace exec c0f5 if @io:$d500 == $7e
 The configuration register reads back as `+@io:$d500+` or `+@cpu:$ff00+`;
 `+@io:$ff00+` reads `+$ff+`, so a condition on that never matches.
 
-The code under I/O (`+ml.io+`, `+$d000+`-`+$dfff+`) runs with `+$ff00+` = `+$7f+`
+The code under I/O (`+ml.io+`, ``+$d000+``-``+$dfff+``) runs with `+$ff00+` = `+$7f+`
 (`+cfg_io+`): use `+== $7f+` for a checkpoint there, and `+bank ram+` to read
 it (`+bank io+` shows the I/O chips).
 
@@ -158,7 +158,7 @@ in a `+-lst:+` disassembly, and compare the target with `+ml.sym+`. Use
 (`+asm/ml.prg+`, `+*.bin+`, `+*.prg+`): a branch opcode followed by `+$ff+`, a
 branch to its own operand. Data can look the same, so it lists each hit
 with the nearest label; three are known data (its docstring). It found
-two in `+center.asm+` on 11/20/2026 (`+&,15,7+`'s early return, and `+cva+`),
+two in `+center.asm+` on 11/20/2026 (``+&,15,7+``{apos}s early return, and `+cva+`),
 both from code that grew past 128 bytes.
 
 Found 2026-10-20: swapscn's `+bmi vdcmask+` stopped reaching vdcmask once
@@ -185,7 +185,7 @@ setup in warp mode.
 
 The x128 (VICE 3.8) command-line switches that give Image the hardware
 it uses, as `+start-image-128.sh+`, `+start-setup.sh+`, `+start-desterm.sh+`
-and the tools pass them. `+x128 -help+` lists them all; `++name+` turns off
+and the tools pass them. `+x128 -help+` lists them all; ``pass:c[+name]`` turns off
 what `+-name+` turns on. A switch on the command line is for that run;
 it only ends up in `+vicerc+` when Save settings on exit (`+-saveres+`) is on.
 
@@ -196,10 +196,10 @@ it only ends up in `+vicerc+` when Save settings on exit (`+-saveres+`) is on.
 |Switch |Does
 |`+-ntsc+` |an NTSC machine (`+-pal+` for PAL)
 |`+-80col+` / `+-40col+` |start in 80 columns (the VDC) or 40 (the VIC-II)
-|`++sound+` |sound off (the tools run this way)
+|``pass:c[+sound]`` |sound off (the tools run this way)
 |`+-warp+` |warp mode from the start
 |`+-autostart-warp+` |warp only while autostart loads, then 1x
-|`+-autostart+` |`+"d.d81:boot 128"+`: attach `+d.d81+` to drive 8 and `+RUN+` the file `+boot 128+`
+|`+-autostart+` |``pass:c["d.d81:boot 128"]``: attach `+d.d81+` to drive 8 and `+RUN+` the file `+boot 128+`
 |===
 
 [source,sh]
@@ -253,7 +253,7 @@ before changing its image outside it: x128 writes its own copy back.
 |`+-ds12c887rtcsave+` |keep its time between runs (`+start-image-128.sh+` only)
 |===
 
-In IM's clock settings this is `+sub.clocks+`' DS12C887 method (`+ck=4+`,
+In IM's clock settings this is ``+sub.clocks+``{apos} DS12C887 method (`+ck=4+`,
 `+cp=55040+`). `+tools/dst_test.py+` adds `+-warp+` to these to run the
 autumn DST change.
 
@@ -319,7 +319,7 @@ tools copy the images to `+build/ltk/+` first (`+LTK_DIR+` for others).
 |Switch |Does
 |`+-remotemonitor+` |the monitor over TCP, for `+tools/vmon.py+`
 |`+-remotemonitoraddress+` |`+127.0.0.1:6537+`: on 6537, not the 6510 your own VICE has (below)
-|`++remotemonitor+` |none (`+start-desterm.sh+`, beside the BBS's x128)
+|``pass:c[+remotemonitor]`` |none (`+start-desterm.sh+`, beside the BBS's x128)
 |`+-jamaction+` |`+1+`, "continue": on a JAM the CPU stays jammed and the remote monitor answers; `+2+`, "Monitor": x128's own monitor window, and the remote monitor stops answering
 |`+-exitscreenshotvicii+` |`+<file>+`: save the VIC-II screen when x128 exits
 |===

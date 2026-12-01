@@ -13,9 +13,9 @@ in `+BASIC_VARIABLES.md+`.
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 | |128 |(C64)
-|current line, `+curlin+` |`+peek(59)+peek(60)*256+` (`+$3b+`/`+$3c+`) |57/58
+|current line, `+curlin+` |``pass:c[peek(59)+peek(60)*256]`` (`+$3b+`/`+$3c+`) |57/58
 |text pointer, `+txtptr+` |`+$3d+`/`+$3e+` (61/62) |122/123
-|BASIC's stack pointer |`+peek(125)+peek(126)*256+` (`+$7d+`/`+$7e+`) |(the CPU's)
+|BASIC's stack pointer |``pass:c[peek(125)+peek(126)*256]`` (`+$7d+`/`+$7e+`) |(the CPU's)
 |===
 
 In direct mode the line's high byte is `+$ff+` (65280 and up). In `+.lbl+`
@@ -30,14 +30,14 @@ files, write the names: `+{sym:curlin}+`, `+{sym:txtptr}+`, `+{sym:bstkptr}+`
 `+asm/wedge.asm+`):
 
 * saves the error number in `+peek(6)+` and its line in
-`+peek(7)+peek(8)*256+` (`+sareg+`, `+sxreg+`/`+syreg+`; C64 780-782),
+``pass:c[peek(7)+peek(8)*256]`` (`+sareg+`, `+sxreg+`/`+syreg+`; C64 780-782),
 * empties both stacks, the CPU's and BASIC 7.0's, as CLR does, and the
 temporary string stack,
-* puts BASIC's `+bank+` back to 15 (see link:#reading-the-variables-bank[Reading the variables: `+bank+`]),
+* puts BASIC's `+bank+` back to 15 (see <<_reading_the_variables_bank,Reading the variables: `+bank+`>>),
 * turns itself off (it puts BASIC's own error vector back), and
 * goes to line 2000 (`+trapline+`).
 
-`+im+`'s line 2000 prints the error ("[Error#.., Line#..]"), closes the
+``+im+``{apos}s line 2000 prints the error ("[Error#.., Line#..]"), closes the
 files, loads `+im+` again and carries on at 4000, Image's error handler,
 which logs it. Since the trap is off once it has fired, an error in the
 handler before `+im+` turns it on again stops the program with BASIC's own
@@ -47,7 +47,7 @@ message.
 
 BASIC 7.0's `+resume+`, `+resume next+` and `+resume <line>+` need what its own
 `+trap+` saved at the error; Image's trap doesn't save it, and has already
-emptied the stacks. Under `+&,37+`, a `+resume+` gives `+?can't resume error+`
+emptied the stacks. Under `+&,37+`, a `+resume+` gives ``pass:c[?can't resume error]``
 (and, the trap being off by then, stops the program).
 
 So, in a handler that Image's trap reached, go on with `+goto+` to a line
@@ -67,7 +67,7 @@ on, Image's wins.
 
 Each trap sets only its own: after an error Image's trap took, `+er+` and
 `+el+` are still -1 and 65535 (BASIC's "no error"), so read `+peek(6)+` and
-`+peek(7)+peek(8)*256+`; after one BASIC's `+trap+` took, those bytes are
+``pass:c[peek(7)+peek(8)*256]``; after one BASIC's `+trap+` took, those bytes are
 whatever they were. `+tests/standin/trap.bas+` shows both.
 
 === Daily statistics: `+st()+` and `+e.stats+`
@@ -78,7 +78,7 @@ record `+x+` and writes it back, `+gosub 17+` writes `+st(x)+` as it is. Image
 3.0's manual lists records 1-36 (`+docs/prg-im-routines.adoc+`, "e.stats
 records" in the ImageBBS3 repo): feedback, mail, posts and so on, each as
 last, log, current and total. Records 37 and 38 are the time used and the
-time idle, in total (i.lo line 3080, `+st(x+27)+` for `+x+` 10 and 11).
+time idle, in total (i.lo line 3080, ``pass:c[st(x+27)]`` for `+x+` 10 and 11).
 
 Image BBS 128 adds two (10/27/2026), so `+st()+` is DIMmed `+st(40)+`:
 
@@ -99,7 +99,7 @@ Code that reads all of `+st()+` reads 40 records: im line 3160,
 === BASIC 7.0's stack
 
 FOR, GOSUB and DO keep their frames on BASIC 7.0's own stack at
-`+$0800+`-`+$09ff+`, not on the CPU's (the C64 keeps them on the CPU's).
+``+$0800+``-``+$09ff+``, not on the CPU's (the C64 keeps them on the CPU's).
 `+$7d+`/`+$7e+` points at the newest frame's first byte; `+$09ff+` (2559) is
 empty.
 
@@ -142,7 +142,7 @@ RUN.
 
 ==== `+sub.stack+`: looking at it
 
-`+a$="stack":gosub 74+` (or `+gosub 450+`) runs `+sub.stack+`, which lists the
+``pass:c[a$="stack":gosub 74]`` (or `+gosub 450+`) runs `+sub.stack+`, which lists the
 frames on BASIC 7.0's stack with their lines (a FOR's with its variable),
 past the two GOSUBs that called it. If there are more, it offers to clear
 them by forcing a `+?syntax error+` on its own line (63022), which Image's
@@ -170,7 +170,7 @@ the program fell into the next line. In `+im 128+` that next line was the
 overlay loader: line 24 (the border color, `+gosub 24+`) ran on into line
 28 whenever the lightbar's check 57 was off, and loaded an overlay named
 whatever `+a$+` held, so every new user's login stopped with "?load error
-in 29" (`+++ 0+`).
+in 29" (``pass:c[++ 0]``).
 
 Put the block on a line of its own instead, and go to it:
 
@@ -179,7 +179,7 @@ Put the block on a line of its own instead, and go to it:
 25 color 4,a+1:return
 ....
 
-(`+on -(+`_condition_`+) goto+` _line_ goes there when the condition is
+(``+on -(+``_condition_``+) goto+`` _line_ goes there when the condition is
 true, and on to the next statement when it's false.) A `+BEGIN+` whose
 `+BEND+` is on a later line isn't affected: there, the next line after
 `+BEND+` is where it should go on anyway.
@@ -188,7 +188,7 @@ true, and on to the next statement when it's false.) A `+BEGIN+` whose
 
 Image runs the 128's MMU with 16K of common RAM at the bottom _and_ the
 top (`+rcr_shared+`, `+$d506+` = `+$0f+`): whichever bank is selected,
-`+$0000+`-`+$3fff+` and `+$c000+`-`+$ffff+` are bank 0's RAM. That keeps the
+``+$0000+``-``+$3fff+`` and ``+$c000+``-``+$ffff+`` are bank 0's RAM. That keeps the
 screens, Image's tables, its low ML and its resident ML at `+$c000+` in
 sight while BASIC's variables, in bank 1, are switched in (`+cfg_ml+`).
 BASIC gets the middle 32K of each bank, and the ML modules wait in bank 1's
@@ -200,25 +200,25 @@ image::docs/images/memory-map.svg[Banks 0 and 1: the common RAM, the program, th
 [width="100%",cols="20%,20%,20%,20%,20%",options="header",]
 |===
 |Bank |Addresses |Size |What's there |Set by
-|0 (common) |`+$0000+`-`+$3fff+` |16K |zero page, stack, screens, Image's tables and low ML (`+$1900+`-`+$3fff+`, with `+hiswap+` in glue's area) |
-|0 |`+$4001+`-`+$bfff+` |32K |the program: `+im+` and the module loaded (`+txttab+` to `+txtend+`), then free up to `+maxmem0+` |intro: `+prgstart+`, `+textop+`
-|0 (common) |`+$c000+`-`+$feff+` |16K |the resident ML (`+ml.res1+`, `+ml.res2+`; `+$d000+`-`+$dfff+`, under the I/O chips, `+ml.io+`) |
-|1 |`+$0000+`-`+$3fff+` |16K |hidden: the common bottom is seen here |
-|1 |`+$4000+`-`+$bfff+` |32K |variables (`+vartab+`), arrays (`+arytab+` to `+strend+`), free, strings (`+fretop+` to `+memsiz+`) |intro: `+varstart+`, `+vartop+`
-|1 (hidden) |`+$c000+`-`+$efff+` |12K |the ML modules waiting swapped out (`+ml.mod+`: editor, gc, ecs, struct, swap1-3) |boot (`+ml.mod+`'s load address)
-|1 (hidden) |`+$f000+`-`+$ffff+` |4K |unused (`+$ff00+`-`+$ff04+`: the MMU's registers, in every bank) |
+|0 (common) |``+$0000+``-``+$3fff+`` |16K |zero page, stack, screens, Image's tables and low ML (``+$1900+``-``+$3fff+``, with `+hiswap+` in glue's area) |
+|0 |``+$4001+``-``+$bfff+`` |32K |the program: `+im+` and the module loaded (`+txttab+` to `+txtend+`), then free up to `+maxmem0+` |intro: `+prgstart+`, `+textop+`
+|0 (common) |``+$c000+``-``+$feff+`` |16K |the resident ML (`+ml.res1+`, `+ml.res2+`; ``+$d000+``-``+$dfff+``, under the I/O chips, `+ml.io+`) |
+|1 |``+$0000+``-``+$3fff+`` |16K |hidden: the common bottom is seen here |
+|1 |``+$4000+``-``+$bfff+`` |32K |variables (`+vartab+`), arrays (`+arytab+` to `+strend+`), free, strings (`+fretop+` to `+memsiz+`) |intro: `+varstart+`, `+vartop+`
+|1 (hidden) |``+$c000+``-``+$efff+`` |12K |the ML modules waiting swapped out (`+ml.mod+`: editor, gc, ecs, struct, swap1-3) |boot (``+ml.mod+``{apos}s load address)
+|1 (hidden) |``+$f000+``-``+$ffff+`` |4K |unused (``+$ff00+``-``+$ff04+``: the MMU's registers, in every bank) |
 |===
 
 *The modules in the hidden top* (11/30/2026; before, they took bank 1's
-`+$9000+`-`+$bfff+` and BASIC's variables had 20K). Each keeps the address
-that names it, `+*_swap_address+` (`+$9000+`-`+$bfff+`), for the `+&+` table and
+``+$9000+``-``+$bfff+`` and BASIC's variables had 20K). Each keeps the address
+that names it, `+*_swap_address+` (``+$9000+``-``+$bfff+``), for the `+&+` table and
 `+caller+`, and waits `+park_offset+` (`+$3000+`) above it. To swap one in at
-`+$1c00+`, `+calls.asm+`'s `+callswap+` adds `+park_offset+` and calls `+hiswap+`
+`+$1c00+`, ``+calls.asm+``{apos}s `+callswap+` adds `+park_offset+` and calls `+hiswap+`
 (`+asm/hiswap.asm+`, in the bottom common RAM), which turns the shared top
 off (`+$d506+` bit 3) and selects bank 1 with RAM, not I/O, at `+$d000+`
 (`+cfg_io+`) around the copy, with interrupts and RS-232 off, and bank 1's
 NMI and IRQ vectors pointed at an `+rti+`. The editor is swapped in like the
-others, through `+&,74+`-`+&,77+` (`+swap1+`'s `+useeditr+`). Boot loads `+ml.mod+`
+others, through ``+&,74+``-``+&,77+`` (``+swap1+``{apos}s `+useeditr+`). Boot loads `+ml.mod+`
 there with the KERNAL, the shared top turned off first (`+boot.asm+`).
 
 *The readouts.* The status line's `+P=+` is bank 0's free room,
@@ -237,7 +237,7 @@ end the KERNAL gives and relinks the program.
 BASIC 7.0 keeps its variables, arrays and strings in bank 1; here they
 start at `+$4000+` (`+vartab+`). `+peek+` and `+poke+` see bank 15 unless told
 otherwise, and from `+$4000+` up bank 15 is BASIC's ROM; a `+poke+` there goes
-to bank 0's RAM, under the ROM, which is where `+im+`'s program text is.
+to bank 0's RAM, under the ROM, which is where ``+im+``{apos}s program text is.
 
 `+bank 1+` makes `+peek+` and `+poke+` read and write bank 1; `+bank 15+` sets them
 back. The statement only stores the number at `+$03d5+` (`+bnkvar+`): `+peek+`
@@ -254,16 +254,16 @@ Go back to `+bank 15+` before:
 * returning to `+im+`, whose `+peek+`, `+poke+` and `+sys+` expect bank 15.
 
 If an error stops a module while it's in bank 1, Image's trap sets it
-back to 15 (`+wtrap+`), so `+im+`'s error handler starts there.
+back to 15 (`+wtrap+`), so ``+im+``{apos}s error handler starts there.
 
 `+bank+` is a BASIC 7.0 keyword: a module that uses it includes
 `+Basic70.bas+` and is built with C64List 4.06, which can't take
-`+3_0-preface.lbl+`'s numeric assigns, so a jump into `+im+` is written as
+``+3_0-preface.lbl+``{apos}s numeric assigns, so a jump into `+im+` is written as
 `+gosub {$39}4+` and `+goto {$33}00+` (`+sub.stack+` and `+i.VL+` do).
 
 ==== `+i.VL+`: the variable list
 
-`+VL+` loads `+i.VL+` (`+im+` line 70 with `+a$="VL"+`), which lists every simple
+`+VL+` loads `+i.VL+` (`+im+` line 70 with ``pass:c[a$="VL"]``), which lists every simple
 variable and its value, then asks "View Arrays?" (line 94). It runs the
 whole listing in bank 1: `+bank 1:gosub 3004:bank 15+` on line 3002.
 
@@ -314,9 +314,9 @@ as they are, control codes in reverse as `+{pound}r1+`, the character plus 64,
 |the rest |the elements: float 5 bytes, integer 2, string 3 (its descriptor)
 |===
 
-The first subscript changes fastest. Read from x128 after `+dim q(2,3),r%(4),s$(1)+`: `+q+`'s header is `+51 00 45 00 02 00 04 00 03+`, and
+The first subscript changes fastest. Read from x128 after `+dim q(2,3),r%(4),s$(1)+`: ``+q+``{apos}s header is `+51 00 45 00 02 00 04 00 03+`, and
 `+q(1,2)+` is element 7 (1 + 2×3). `+i.VL+` shows each array as DIMmed
-(`+TT$(254)+`), then only the elements that aren't 0 or `+""+`, with their
+(`+TT$(254)+`), then only the elements that aren't 0 or ``pass:c[""]``, with their
 subscripts. It points `+x+` 2 bytes before an element so the simple
 variables' float and string code reads it.
 
@@ -328,11 +328,11 @@ The abort key (`+rc+`) stops it between characters, elements and arrays.
 
 === A variable in the window: `+&,9+`
 
-`+&,9,+`_n_ shows ML variable _n_ (`+asm/equates.asm+`'s `+var_*+`: 0 `+an$+`,
+``+&,9,+``__n__ shows ML variable _n_ (``+asm/equates.asm+``{apos}s ``pass:c[var_*]``: 0 `+an$+`,
 17 `+rc+`, 18 `+sh+`, 36 `+co$+`, 38 `+kp%+`...) centered in the 16-character
 window at the right of row 22 (STATUS_LINE.md), while the screen mask is
 on: with it off (`+scnmode+`, 2787, 1) it draws nothing. A string shows as
-it is; a number as text, without `+str$+`'s leading space (11/27/2026,
+it is; a number as text, without ``+str$+``{apos}s leading space (11/27/2026,
 Image 3.0's fix: it came out as garbage, its five bytes taken for a
 string's length and pointer).
 
@@ -369,18 +369,18 @@ marks the dropped variables' and dropped string arrays' strings as
 garbage and re-links the moved string arrays' strings (BASIC 7's
 back-links; `+arrmark+`, `+arrmarka+`, `+arrlink+`): see `+tests/standin/arrayrs.bas+`.
 
-* *Levels 4-6 write over `+daysofm+`* (`+$13e0+`-`+$13eb+`, the days in each
-month, used by the time zone date change): only `+$13d0+`-`+$13df+` is set
+* *Levels 4-6 write over ``+daysofm+``* (``+$13e0+``-``+$13eb+``, the days in each
+month, used by the time zone date change): only ``+$13d0+``-``+$13df+`` is set
 aside (`+arryptrs+`, 16 bytes, levels 0-3). Level 7 lands on `+emptym2+`,
 4 spare bytes. Image uses 0 (`+im+` 304), 1 (boot; the main prompt and the
 error trap restore it), 2 (`+i/MM.load+`), 3 (idle screen, `+i/IM.modem+`)
 and 7 (`+sub.menus+`): use 2 and 3 in modules.
 * Make every simple variable you still need after the `+&,28+` before the
 `+&,27+`: one first used in between is dropped (using it again makes a
-new one, 0 or `+""+`).
+new one, 0 or ``pass:c[""]``).
 * A level hides nothing: BASIC finds an array anywhere from `+arytab+` to
 `+strend+`. So `+&,27,3:dim tt$(10):&,27,4:dim tt$(10)+` does *not* give
-two `+tt$()+` arrays: the second DIM is `+?redim'd array+`, and after
+two `+tt$()+` arrays: the second DIM is ``pass:c[?redim'd array]``, and after
 `+&,28,4+` both levels see the one `+tt$()+` (and in `+im+`, `+tt$()+` is
 already DIMmed: any `+dim tt$()+` is that error).
 * Levels nest: `+&,27,3+`, DIMs, `+&,27,4+`, DIMs, `+&,28,4+` drops the second
@@ -401,7 +401,7 @@ the statement after the `+&+`); `+&,66,0+` is a GOTO. The line must be under
 
 === The border color on an event: `+gosub 24+`
 
-`+a=+`_color_`+:gosub 24+` sets the VIC-II border to _color_ (0-15, the
+``+a=+``_color_``+:gosub 24+`` sets the VIC-II border to _color_ (0-15, the
 numbers `+poke 53280+` takes) if the lightbar's right `+Dbg+` (check 57,
 Border Color on Event) is on, and does nothing if it's off. It uses
 `+a%+`. Use it rather than `+poke 53280+` for anything that marks an event, so
@@ -411,8 +411,8 @@ the sysop's checkmark decides: im's error handler (4034, red), `+i/lo.new+`
 
 === Writing `+&+` output
 
-* After THEN, write `+then:&"..."+`: the wedge only sees `+&+` at the start
-of a statement, so `+then &"..."+` is a `+?syntax error+`.
+* After THEN, write ``pass:c[then:&"..."]``: the wedge only sees `+&+` at the start
+of a statement, so ``pass:c[then &"..."]`` is a `+?syntax error+`.
 * With `+lp=1+` before it, a string is printed with word wrap, and the ML
 ends the line itself unless the string ends with a space; `+lp+` is back
 to 0 after each string, so set it before each one.
@@ -421,13 +421,13 @@ in 40 and 80 columns: Esc goes to the editor's own print (`+$c72d+`), and
 so does the character after it, so the editor runs the sequence on the
 cursor Image uses. Write the Esc as `+{$1b}+` in the string (or
 `+chr$(27)+` in `+a$+`). Clearing:
-** `+&"{$1b}q"+` clears from the cursor to the end of its line;
-** `+&"{$1b}@"+` clears from the cursor to the end of the window: the
+** ``pass:c[&"{$1b}q"]`` clears from the cursor to the end of its line;
+** ``pass:c[&"{$1b}@"]`` clears from the cursor to the end of the window: the
 editor's window, whose bottom Image keeps at `+botline+` (row 23, or 15
 with the screen mask on: `+setwin+`), so the mask's rows stay.
 +
 Put the cursor first with `+&,70,column,row+`. `+im+` 3414 clears under the
-boot frame this way (`+&,70,0,6:&"{$1b}@"+`). Only on the console: a
+boot frame this way (``pass:c[&,70,0,6:&"{$1b}@"]``). Only on the console: a
 caller's terminal doesn't know the 128's Esc codes, so leave them out
 of text that callers see. `+tests/standin/escq.bas+` and `+escq80.bas+`
 try both.
@@ -459,7 +459,7 @@ and `+{pound}vX+` the variable's length, `+{pound}%x+` the integer's digits
 and sign (at least the width of an earlier `+{pound}#n+` in the same
 string), `+{pound}o+` 19, `+{pound}h+` back its number, `+{pound}a+` (a compare)
 nothing up to the next `+{pound}+`, the rest nothing. `+{pound}!x+`, a
-floating point number, counts nothing. Two `+{pound}+`s print one.
+floating point number, counts nothing. Two ``+{pound}+``s print one.
 
 ....
 b$="Good "+x$+", "+an$:&,15,7,0,b$:&"{f6}"+b$
@@ -485,7 +485,7 @@ both.
 
 ==== Formatting numbers: `+&,15,9+` and `+PRINT USING+`
 
-BASIC 7.0's `+PRINT USING+` formats a number (`+#+`, `+,+`, `+.+`, `+$+`, `+++`/`+-+`,
+BASIC 7.0's `+PRINT USING+` formats a number (`+#+`, `+,+`, `+.+`, `+$+`, ``pass:c[+]``/`+-+`,
 `+^^^^+`) and `+PUDEF+` changes its fill, comma, point and dollar characters,
 but a `+print+` only reaches the console's screen. `+&,15,9+` catches it in a
 string instead, for `+&+` to print to the caller with MCI, word wrap and
@@ -507,10 +507,10 @@ Image's `+CHROUT+` hook (`+out+`, `+asm/shdlr.asm+`) keeps the screen's
 characters (device 3) while it's on, so `+print#+`, `+cmd+` and `+&+` output
 aren't affected; anything printed on the screen is, so stop it in the
 same statement line or soon after (a module that ends between the two
-leaves BASIC's `+print+`s off the screen until the next `+&,15,9+`). Returns
+leaves BASIC's ``+print+``s off the screen until the next `+&,15,9+`). Returns
 are dropped, so the `+;+` at the end doesn't matter. Up to 255 characters
-are kept. Plain `+print+`s work too (`+print "credits";x;+` gives
-`+credits 7+`), and a number too wide for its field prints `+*+`s, as BASIC
+are kept. Plain ``+print+``s work too (``pass:c[print "credits";x;]`` gives
+`+credits 7+`), and a number too wide for its field prints ``+*+``s, as BASIC
 does.
 
 Write `+print using+` and `+pudef+` as they are, in any module: the build
@@ -531,7 +531,7 @@ copy converted for 4.06, `+modules/.406.<name>.lbl+` (to406.py's
 conversion: `+Basic70.bas+` for the preface, `+{renumber}+`, and the
 preface's line numbers in jumps as raw digits; not in git). The source
 stays as it is, and the build says which modules it converted. An
-`+{include:}+`d `+.lbl+` file is read as part of the module (C64List builds it
+``+{include:}+``d `+.lbl+` file is read as part of the module (C64List builds it
 into it), so a `+print using+` in `+columns.lbl+` counts for each module that
 includes it (11/24/2026).
 
@@ -544,7 +544,7 @@ to 4.04 but a keyword to 4.06. A module that uses BASIC 7.0 and has
 accidents stops the build, naming their lines: put a space in each
 (`+cd or b+`). `+tools/basic7.py check modules/*.lbl+` lists both kinds;
 today five modules have accidents and no uses (`+i.CM+`, `+i.GF+`,
-`+i_IM.logon+`, `+i_MM.subop+`, `+sub.protos+`; `+sub.param1+`'s was given its
+`+i_IM.logon+`, `+i_MM.subop+`, `+sub.protos+`; ``+sub.param1+``{apos}s was given its
 space), so they build
 with 4.04 as before.
 
@@ -571,11 +571,11 @@ it the same way, if 61800-61830 are free in it (its host must include
 |`+s+` |where each item's shown text starts (0 or 1: all of it)
 |===
 
-`+s+` lets a caller keep a key in front of the shown text. `+sub.info+`'s time
-zones keep the 11-character zone, and `+sub.param1+`'s protocols show from
+`+s+` lets a caller keep a key in front of the shown text. ``+sub.info+``{apos}s time
+zones keep the 11-character zone, and ``+sub.param1+``{apos}s protocols show from
 10.
 
-The columns: `+(ll% + 1) / (number + widest item + 2)+`, kept within 1-4 and
+The columns: ``pass:c[(ll% + 1) / (number + widest item + 2)]``, kept within 1-4 and
 no more than `+n+`, each `+ll% / columns+` wide. The MCI tab starts each one
 but the first. The widest item comes from `+&,15,8+`, which counts as
 `+&,15,7+` does: control characters (colors, reverse) nothing, and MCI
@@ -586,16 +586,16 @@ prompt doesn't run, so `+sub.columns+` pauses itself with `+<Hit any key>+`
 whenever the editor window (`+sctop+` to `+scbot+`) is nearly full. "The
 console" is `+local+` (`+peek(53248)+`, at the idle screen and in setup) or
 the Loc checkmark (flag 4, a sysop logged on at the console, where `+local+`
-is 0). Output stopped (`+rc+`) stops the list. It uses `+a+`, `+a%+`, `+c7+`-`+c9+`,
+is 0). Output stopped (`+rc+`) stops the list. It uses `+a+`, `+a%+`, ``+c7+``-``+c9+``,
 `+d9+`, `+h9+`, `+i+`, `+j+`, `+k9+`, `+r9+`, `+w9+`, `+p9$+` and `+t9$+`, and leaves `+n+`,
-`+x+`, `+s+` and `+tt$()+` as they were. `+j+` is `+{:sub.comma_value}+`'s
+`+x+`, `+s+` and `+tt$()+` as they were. `+j+` is ``+{:sub.comma_value}+``{apos}s
 right-justify flag in Empire 6: a caller there sets `+j=.+` after the list.
 
 Its speed (11/23/2026, the time zone list in x128): the column tabs
 (`+t9$+`) and the number's MCI (`+p9$+`, `+{pound}#w{pound}# {pound}%a)+`:
 `+{pound}#+` and a figure sets the width and fills with 0, so the space fill
 comes after it; both last one string) are built once a list, and each item
-is printed with its own `+&+`s. Joining a row into one string to print with
+is printed with its own ``+&+``s. Joining a row into one string to print with
 one `+&+` was slower: BASIC's string joins (and the garbage they leave)
 cost more than the `+&+` calls. And `+s.timezones+` has its colors in the file
 (`+tools/dstfiles.py+`), so `+sub.info+` doesn't join them on for every zone.
@@ -619,9 +619,9 @@ caller's translation (Terminal Parameters option 2, `+sub.param1+`):
 |19 |ANSI graphics |PETSCII graphics as IBM (code page 437) characters
 |===
 
-Printable characters go through `+tblcta+` (PETSCII to ASCII, `+intro.asm+`'s
+Printable characters go through `+tblcta+` (PETSCII to ASCII, ``+intro.asm+``{apos}s
 `+tr2+`): unshifted letters (`+$41-$5a+`) come out lower case, shifted ones
-(`+$c1-$da+`) upper case, so in `+{alpha:alt}+` source `+"L"+` sends ASCII
+(`+$c1-$da+`) upper case, so in `+{alpha:alt}+` source ``pass:c["L"]`` sends ASCII
 `+L+`. With flag 19, `+$a0-$bf+` go through `+tblcta1+` and `+$60-$7f+`,
 `+$c0-$df+` through `+tblcta2+`, or `+tblcta3+` (graphics) in upper case mode
 (`+mupcase+`), where shifted letters are graphics, not capitals.
@@ -659,7 +659,7 @@ sake. A Commodore caller gets Home, Downs and Rights as before; a plain
 ASCII one nothing. Others (EL `+Esc[K+`, IL `+Esc[L+`,
 DL `+Esc[M+`, scrolling regions) a module or overlay sends
 itself, as Esc and the rest: the capitals as shifted PETSCII, e.g.
-`+chr$(27)+"[2"+chr$(203)+` for `+Esc[2K+`. Send them with `+&,51+` (`+poke 254,c:&,51+` for each character, as `+ansiout.bas+` does): `+&+` output goes
+``pass:c[chr$(27)+"[2"+chr$(203)]`` for `+Esc[2K+`. Send them with `+&,51+` (`+poke 254,c:&,51+` for each character, as `+ansiout.bas+` does): `+&+` output goes
 to the console too, whose 128 editor would take the Esc as its own and
 print the rest. And only to a caller with flag 18 on: a plain ASCII
 terminal never gets the Esc.
@@ -682,7 +682,7 @@ swaps the two:
 |===
 
 & output reaches `+outmod+` only for a caller: not in local mode (flag 4,
-`+local+`), with the carrier up (`+carrst+`'s latch clear) and time left
+`+local+`), with the carrier up (``+carrst+``{apos}s latch clear) and time left
 (`+tr%+`; 101 or more is unlimited), and `+flag+` (53253) clear (`+im+` 12).
 
 === Today in History files: `+today.<Mon>+` and `+s.today/hist+`
@@ -714,7 +714,7 @@ A SEQ file of lines, each ended by a carriage return:
 |1 |`+B+` born today, `+S+` happened today, `+R+` don't forget (a holiday or a reminder)
 |2-5 |`+MMDD+`; the maker only compares the day (4-5)
 |6-9 |the year, right-aligned (`+742+`); spaces for `+R+`
-|10 |a space: a new fact; `+C+`: more of the fact above; `+1+`-`+7+`: a new fact shown only on that weekday
+|10 |a space: a new fact; `+C+`: more of the fact above; ``+1+``-``+7+``: a new fact shown only on that weekday
 |11- |the text
 |===
 
@@ -729,7 +729,7 @@ release's lines go to 79 (one is 81, and loses its last character).
 (1 Sunday ... 7 Saturday). A holiday on "the nth weekday of the month"
 is one line for each of the 7 days it can fall on, each with that
 weekday: Thanksgiving, the fourth Thursday in November, is `+R1122+` to
-`+R1128+`, each with `+5+`. `+today.py ... sliding 4 Thu "..."+` writes such a
+`+R1128+`, each with `+5+`. ``pass:c[today.py ... sliding 4 Thu "..."]`` writes such a
 set; `+sliding last Mon+` the last week (Memorial Day).
 * *A weekday fact must fit on one line.* Its `+C+` lines have no weekday,
 so on the other weekdays the maker keeps them and joins them onto
@@ -740,13 +740,13 @@ skips them (line 4029). The release's maker had no such test and
 skipped them only because their columns 4-5 never match a day: there,
 a comment with a day in columns 4-5 and a space, `+C+` or weekday in
 column 10 would show as a fact, which `+today.py check+` warns about.
-*`+^+`* ends the file: the maker stops there.
+*``+^+``* ends the file: the maker stops there.
 * *The order*: in the release, the `+B+` facts by date, then `+S+` and `+R+`
 day by day. The maker doesn't need it (it reads the whole file and
 keeps today's), except that `+C+` lines follow their fact.
 * *At most 20 lines of one type on one day*, `+C+` lines included: the
 maker keeps them in `+dim zt$(3,20)+`, and a 21st stops it with `+?bad   subscript+`. The release has at most 12.
-* Text is mixed case: capitals are PETSCII `+$c1+`-`+$da+`, as C64List's
+* Text is mixed case: capitals are PETSCII ``+$c1+``-``+$da+``, as C64List's
 `+{alpha:alt}+` writes them, and so are the `+B+`/`+S+`/`+R+` and `+C+` in
 columns 1 and 10.
 
@@ -770,7 +770,7 @@ characters and a joined fact can run to about 215.
 
 === The clock in BASIC: `+d1$+`, `+mn%+`, `+lt$+`, `+lt%+`, `+ls+`
 
-Image's clock is CIA 1's time of day (`+$dc08+`-`+$dc0b+`, 56328-56331:
+Image's clock is CIA 1's time of day (``+$dc08+``-``+$dc0b+``, 56328-56331:
 tenths, seconds, minutes, hours), kept in BCD, 12-hour, with the PM bit
 in bit 7 of the hours. The IRQ turns it into `+d1$+` and `+mn%+` each minute
 (`+asm/irqhn.asm+`: `+makdate+`, `+alarm+`).
@@ -785,37 +785,37 @@ in bit 7 of the hours. The IRQ turns it into `+d1$+` and `+mn%+` each minute
 |`+ls+` |the TOD clock's seconds at connect, BCD (`+d1$+` has none) |`+i/lo.idle+` 4008 and 4760 (11/27/2026)
 |===
 
-*`+d1$+`'s hour isn't 24-hour.* Its two digits are the TOD hours
+*``+d1$+``{apos}s hour isn't 24-hour.* Its two digits are the TOD hours
 register's two nibbles, the PM bit included, so a PM hour's first digit is
-8 or 9: `+"81"+` is 1 PM, `+"91"+` 11 PM, `+"92"+` noon, `+"12"+` midnight.
+8 or 9: ``pass:c["81"]`` is 1 PM, ``pass:c["91"]`` 11 PM, ``pass:c["92"]`` noon, ``pass:c["12"]`` midnight.
 Decode it as `+i/lo.off+` 4177 and `+i/lo-online+` 4502 do:
 
 ....
 x=val(mid$(lt$,8,2)):p=-(x>79):h=x-80*p:h=h+12*(h=12)+12*p
 ....
 
-`+h+` is then 0-23, and `+h*60+val(mid$(lt$,10,2))+` the minute of the day,
+`+h+` is then 0-23, and ``pass:c[h*60+val(mid$(lt$,10,2))]`` the minute of the day,
 as `+mn%+` has it.
 
-*Copy `+d1$+` with `++""+`* (`+lt$=d1$+""+`): a plain `+lt$=d1$+` keeps a
+*Copy `+d1$+` with ``pass:c[+""]``* (``pass:c[lt$=d1$+""]``): a plain `+lt$=d1$+` keeps a
 pointer to the IRQ's own string, which changes under it (PORTING_NOTES.md).
 
-*`+lt%+` is only right for a modem call.* A local login (4760) doesn't set
+*``+lt%+`` is only right for a modem call.* A local login (4760) doesn't set
 it, so it still holds the last call's minute. Its one reader, `+i/lo.on+`
 4132, puts it in `+e.last+` (`+l%(7,.)+`), and `+i/lo.off+` 4104 overwrites that
 at logoff with the call's length in minutes, worked out from `+lt$+` and
 `+d1$+`. For a call's length, use `+lt$+` (and `+ls+`), not `+lt%+`.
 
-`+lt$+`'s readers: `+left$(lt$,1)+`, the weekday, picks the day's call log
-`+e.log+`_n_ (`+im+` 34, 3300) and `+sub.comm1+` 60102's day; the
+``+lt$+``{apos}s readers: `+left$(lt$,1)+`, the weekday, picks the day's call log
+``+e.log+``_n_ (`+im+` 34, 3300) and `+sub.comm1+` 60102's day; the
 scan date `+ld$+` is set from it (`+im+` 236, `+i.UD+` 3448, `+i.UX+` 3370,
 `+sub.comm2+`); a new user's or local login's last call `+d5$+` (`+i/lo.new+`
 4034, `+i/lo.idle+` 4767); `+e.last+` (`+i/lo.on+` 4132); the call's minutes
 (`+i/lo.off+` 4104); "Logon:" in `+sub.misc+` 60062; `+ct$+` in `+i.NM_auto+`
 3276; and `+i/lo-online+`.
 
-*The time connected, to the second* (`+i/lo-online+`): `+lt$+`'s hour and
-minute and `+ls+`'s seconds at connect, the TOD clock now, the difference
+*The time connected, to the second* (`+i/lo-online+`): ``+lt$+``{apos}s hour and
+minute and ``+ls+``{apos}s seconds at connect, the TOD clock now, the difference
 plus 86400 if it's negative (a call over midnight). Read the TOD clock
 hours first, which latches all four registers, and tenths last, which
 frees them:
@@ -935,12 +935,12 @@ it, the new user application (`+i/lo.new+`) writes a new caller's record,
 and the login module `+i/lo-sysop info+` has callers fill theirs in and
 check it (SYSOP_COMMANDS.md).
 
-A REL file of 250-byte records; record _n_ is user ID _n_'s. `+SF+`'s
+A REL file of 250-byte records; record _n_ is user ID _n_'s. ``+SF+``{apos}s
 Create (or `+i/lo.new+`, when there's no file) writes `+^+` to a record for
 each user. A record is one of:
 
 * `+^+`: nothing yet; `+i/lo-sysop info+` asks the caller to fill it in.
-* `+n+`: the caller doesn't run an Image BBS; never asked. `+SF+`'s Delete and
+* `+n+`: the caller doesn't run an Image BBS; never asked. ``+SF+``{apos}s Delete and
 "Change file to n" write this.
 * 14 fields, each ended by a carriage return:
 
@@ -962,26 +962,26 @@ each user. A record is one of:
 today's, to ask once a month. `+SF+` drops one leading space from each
 field it reads.
 
-=== NetMail's overlays: `+++ net+`, `+++ path+`, `+++ netsub+`, `+++ netlist+`
+=== NetMail's overlays: ``pass:c[++ net]``, ``pass:c[++ path]``, ``pass:c[++ netsub]``, ``pass:c[++ netlist]``
 
 NetMail (the `+i.NM_*+` and `+i/NM.*+` modules, `+i/IM.netmail+`, `+i/SM.netfile+`
-and others) does its heavy work in four "++" overlays. A module loads one
-with `+a$="<name>":gosub 28+` (`+im+` loads the file `+++ <name>+` at protostart,
+and others) does its heavy work in four "{plus}{plus}" overlays. A module loads one
+with ``pass:c[a$="<name>":gosub 28]`` (`+im+` loads the file ``pass:c[++ <name>]`` at protostart,
 `+$1c00+`, with `+&,7+`; `+e%+` is nonzero if it couldn't), then calls it with
 `+&,16+`, `+&,16,x+` or `+&,16,x,y+`: `+x+` picks the routine, `+y+` is a number some
 of them take (a device, a length, a record). Only one overlay is in memory
 at a time, and each keeps its data just past itself, so loading another
-loses that data (`+++ path+`'s node list, `+++ netsub+`'s tables): load the one
+loses that data (``pass:c[++ path]``{apos}s node list, ``pass:c[++ netsub]``{apos}s tables): load the one
 you need again before using it.
 
 They read and set the ML's own variables (`+a$+`, `+an$+`, `+b$+`, `+a%+`, `+b%+`,
 `+dv%+`, `+qe+`, `+rc+`: BASIC_VARIABLES.md). The source is `+asm/net.asm+`,
 `+asm/path.asm+`, `+asm/netsub.asm+` and `+asm/netlist.asm+`; each one's header
-says what changed from the C64's. `+tests/standin/netovl.bas+` tries `+++ path+`,
-`+++ netsub+` and `+++ netlist+`; `+tools/netpair.py+` runs a NetMail exchange with
-`+++ net+` between two x128s (`+tests/standin/README.md+`).
+says what changed from the C64's. `+tests/standin/netovl.bas+` tries ``pass:c[++ path]``,
+``pass:c[++ netsub]`` and ``pass:c[++ netlist]``; `+tools/netpair.py+` runs a NetMail exchange with
+``pass:c[++ net]`` between two x128s (`+tests/standin/README.md+`).
 
-==== `+++ net+`: the transfer protocol
+==== ``pass:c[++ net]``: the transfer protocol
 
 `+i.NM_auto+` (calling another BBS, and answering one) and `+i/NM.netsub4+`.
 Everything goes through the modem file, `+131+`; files go to and from the
@@ -996,19 +996,19 @@ disk file `+2+`, which the module opens first.
 |`+&,16,3+` |receives a name block | |`+b$+` (to its Return, at most 79 characters), `+peek(512)+`
 |`+&,16,4+` |the sending side of the relaxed handshake | |`+peek(512)+`: 0 agreed, 1 no answer
 |`+&,16,5+` |its receiving side: relaxed timing stays on if the other side asks for it | |`+peek(512)+`: 0 agreed, 1 no answer
-|`+&,16,6,n+` |the modem chat: sends `+a$+` (if not empty), then keeps the last `+n+` characters that arrive |`+a$+`, `+n+` |`+b$+`; `+rc+` 1 and `+b$+` `+""+` if the carrier went or C= was held
+|`+&,16,6,n+` |the modem chat: sends `+a$+` (if not empty), then keeps the last `+n+` characters that arrive |`+a$+`, `+n+` |`+b$+`; `+rc+` 1 and `+b$+` ``pass:c[""]`` if the carrier went or C= was held
 |===
 
-* *`+peek(512)+`* (BASIC's input buffer, `+$0200+` on both machines) is 0
+* *``+peek(512)+``* (BASIC's input buffer, `+$0200+` on both machines) is 0
 when the transfer finished and 1 when it was aborted: the sysop held C=
 (`+shflag+` 2), the carrier went (`+carrst+` bit 7 clear), the other side
-sent three Ctrl-X, or `+++ net+` gave up waiting (it sends three Ctrl-X
+sent three Ctrl-X, or ``pass:c[++ net]`` gave up waiting (it sends three Ctrl-X
 then).
-* *`+b%+`* after `+&,16+` and `+&,16,1+` is a block count, but not the file's
+* *``+b%+``* after `+&,16+` and `+&,16,1+` is a block count, but not the file's
 size: it counts one for each good block and one for each 254 bytes (a
 1500-byte file gave 15).
 * *The name block* is what `+i.NM_auto+` sends before each file:
-`+"<to>/<from>/<A or R>/<file name>"+` (node IDs of 3 characters, so the
+``pass:c["<to>/<from>/<A or R>/<file name>"]`` (node IDs of 3 characters, so the
 file name starts at character 11, `+mid$(b$,11)+`); `+A+` appends to a file
 already there, `+R+` replaces it.
 * *The modem chat* (`+&,16,6,n+`) is how `+i.NM_auto+` logs in through
@@ -1018,8 +1018,8 @@ collects what arrives in `+b$+` until nothing has come for a while
 characters other than Return are dropped, and 32 is taken off characters
 from `+$60+` up. The module compares `+b$+` with the prompt it expects:
 `+&,16,6,len(c$)+`, then `+b$<>c$+`. `+rc+` is 1, not -1: Image's "minus one"
-(`+&,32+`) is `+$81,0,0,0,0+`, which is +1, on the C64 too.
-* *2 MHz:* in 80 columns each `+++ net+` call runs at 2 MHz (`+$d030+`),
+(`+&,32+`) is `+$81,0,0,0,0+`, which is {plus}1, on the C64 too.
+* *2 MHz:* in 80 columns each ``pass:c[++ net]`` call runs at 2 MHz (`+$d030+`),
 the VIC not being seen there, and reads the modem straight from the
 driver: at 1 MHz, and through `+&,4+`, a 128 lost the odd byte from a
 sender at the full 19200 line rate. Afterwards the speed is the screen
@@ -1028,12 +1028,12 @@ checkmark (flag 62) shows the speed whatever set it.
 * *Relaxed timing* waits longer for the other side: 100 rather than 35
 for a code, 30 rather than 16 for a block (in units of 256 passes of its
 wait loop). `+&,16,4+`/`+&,16,5+` agree on it, or a module sets it itself:
-`+poke {sym:protostart}+3,1+` (`+i.NM_auto+` 3196, for a node whose dial
+``pass:c[poke {sym:protostart}+3,1]`` (`+i.NM_auto+` 3196, for a node whose dial
 string starts with `+*+`).
 
 Before a transfer the module prints a counter line on row 15
-(`+" Good: 00000  Bad: 00000  Bytes: 000000"+`, `+i.NM_auto+` 3660), and
-`+++ net+` counts in it, in the 40-column screen's row 15 as on the C64; in
+(``pass:c[" Good: 00000  Bad: 00000  Bytes: 000000"]``, `+i.NM_auto+` 3660), and
+``pass:c[++ net]`` counts in it, in the 40-column screen's row 15 as on the C64; in
 80 columns it first copies the line the module printed from the VDC into
 that row, and each cell that changes goes to the VDC too (`+&,72+`, below).
 
@@ -1051,7 +1051,7 @@ sends `+chr$(1)+` until the answering side sends back `+chr$(2)+` (ten of them),
 reading each character with `+&,4+` and `+peek({sym:sareg})+` (3204-3210,
 3292-3296).
 
-==== `+++ path+`: routes through the network
+==== ``pass:c[++ path]``: routes through the network
 
 `+i.NM_*+`, `+i/NM.*+`, `+i/IM.netmail+`, `+i.EM+`, `+i/MM.sb-mail+` and
 `+i/SM.netfile+`. It keeps the node list (`+nm.nodelist+`, drive
@@ -1062,7 +1062,7 @@ each one links to.
 |===
 |Call |Does |Takes |Gives
 |`+&,16+` |loads the node list |`+a$+` the file (with `+dr$+`), `+dv%+` |`+a%+` the number of nodes
-|`+&,16,1+` |the path from one node to another |from: `+a%+` (a node's number), or `+a$+` (its ID) when `+a%+` is 0; to: `+b%+`, or `+b$+` when `+b%+` is 0 |`+an$+` the path; `+""+` if there's none or a node isn't known
+|`+&,16,1+` |the path from one node to another |from: `+a%+` (a node's number), or `+a$+` (its ID) when `+a%+` is 0; to: `+b%+`, or `+b$+` when `+b%+` is 0 |`+an$+` the path; ``pass:c[""]`` if there's none or a node isn't known
 |`+&,16,2+` |a node's number |`+a$+` its ID |`+a%+`; 0 if it isn't known
 |`+&,16,3+` |shortens a path |`+an$+` a path, `+a$+` a node's ID |`+an$+` from that node on
 |===
@@ -1075,7 +1075,7 @@ number of nodes (up to 255), then 8 bytes for each node, numbered from 1:
 its 3-character ID, a byte not used, and the numbers of up to 4 nodes it
 links to (0 for none).
 
-==== `+++ netsub+`: the NetSubs' repeat check
+==== ``pass:c[++ netsub]``: the NetSubs' repeat check
 
 `+i/NM.netsub2+` keeps, for each board ID (3 characters) that NetSub messages
 come from, the number of the last message taken from it, and rejects a
@@ -1093,7 +1093,7 @@ first table is updated as messages come in; the second is the copy that
 |`+&,16,2,dv%+` |loads both tables (cleared first) |`+a$+` the file |
 |`+&,16,3,dv%+` |saves both tables |`+a$+` the file |
 |`+&,16,4+` |takes a board out of the first table (later ones move up) |`+a$+` |`+qe+` its number; -1 if it wasn't there
-|`+&,16,5,n+` |the first table's record `+n+` (from 0) |`+n+` |`+an$+` the board ID and `+qe+` its number; `+an$+` `+""+` and `+qe+` -1 past the last
+|`+&,16,5,n+` |the first table's record `+n+` (from 0) |`+n+` |`+an$+` the board ID and `+qe+` its number; `+an$+` ``pass:c[""]`` and `+qe+` -1 past the last
 |`+&,16,6+` |clears both tables | |
 |`+&,16,7+` |copies the first table over the second | |
 |`+&,16,255+` |the version | |`+a%+` = 10
@@ -1102,7 +1102,7 @@ first table is updated as messages come in; the second is the copy that
 A board not in a table yet is added to it with the number 0, so `+&,16+`
 gives 0 for a new board, and -1 only when a table is full.
 
-==== `+++ netlist+`: a NetSub's definition
+==== ``pass:c[++ netlist]``: a NetSub's definition
 
 A NetSub (a sub-board shared through the network) is defined in the file
 `+nm.netsub<n>+`, _n_ 1 to 60, on drive 2. `+i/SM.reledit+` edits them;
@@ -1123,14 +1123,14 @@ after another, up to 16 (48 characters), padded with `+-+` (`+an$+` comes back
 padded too).
 * `+a%()+` must be DIMmed (`+dim a%(60)+`), or `+&,16+` and `+&,16,1+` print
 "Error-Sec?" and do nothing more.
-* `+a%(0)+` keeps only its low byte (enough for a count); `+a%(1)+`-`+a%(60)+`
-are kept whole. The release kept 120 bytes from `+a%(0)+`'s low byte on,
+* `+a%(0)+` keeps only its low byte (enough for a count); ``+a%(1)+``-``+a%(60)+``
+are kept whole. The release kept 120 bytes from ``+a%(0)+``{apos}s low byte on,
 so `+a%(60)+` lost its low byte, and a 60th sub-board's number was lost;
 the 128's keeps a 121st byte for it (11/05/2026). A file saved by the
 release (or the C64) hasn't that byte, so it loads as it always did,
-with `+a%(60)+`'s low byte 0.
+with ``+a%(60)+``{apos}s low byte 0.
 
-=== `+++ chatmode+`: chat between Lt. Kernal stations
+=== ``pass:c[++ chatmode]``: chat between Lt. Kernal stations
 
 A proof of concept (11/12/2026): on a multiplexed Lt. Kernal hard drive,
 where up to 16 computers (stations, the host adapter's ports 0-15) share
@@ -1138,15 +1138,15 @@ one drive, callers at different stations chat in one room, and the sysop
 comes in at any station by turning `+Cht+` on (and leaves by turning it
 off). `+modules/i.ltk chat.lbl+` runs it from the main prompt: the ECS
 command `+LTK+` (`+e.ecs.main+`; how to use it is in SYSOP_COMMANDS.md,
-"`+LTK+`: Lt. Kernal Chat"). The source is `+asm/chatmode.asm+`, whose header
-has the details; `+asm/build.sh+` writes it to the disk as `+++ chatmode+`
+{quot}``+LTK+``: Lt. Kernal Chat"). The source is `+asm/chatmode.asm+`, whose header
+has the details; `+asm/build.sh+` writes it to the disk as ``pass:c[++ chatmode]``
 with the other overlays (since 11/14/2026), and Image's own Lt. Kernal
 code (`+use_ltk+`, intro.asm) is on.
 
 `+LTK+` is a long ECS entry (32 bytes, `+asm/ecs.asm+` has the layout): flag
 `+$c0+` (active, used, a module, long), access `+$ff $03+` (all groups), the
 command at bytes 3-9, the module's name (without `+i.+`) at 10-23. The
-command's letters must be stored shifted, `+$c1+`-`+$da+` (`+LTK+` is
+command's letters must be stored shifted, ``+$c1+``-``+$da+`` (`+LTK+` is
 `+cc d4 cb+`), as im compares them; the module's name isn't (`+ltk chat+` is
 `+4c 54 4b 20 43 48 41 54+`). Written unshifted, the command is never
 matched ("Unknown Command").
@@ -1166,11 +1166,11 @@ again from the line's buffer (`+cmlnptr+`) right before reading the text
 |`+&,16,4,s+` |this station's state: 0 offline, 1 online; `+a$+` the handle
 |===
 
-The results are at `+peek({sym:protostart}+3)+` on: `++3+` 0 fine, 1 carrier
+The results are at ``pass:c[peek({sym:protostart}+3)]`` on: ``pass:c[+3]`` 0 fine, 1 carrier
 or time, 2 no room for the file on LU 10, 3 no LU 10 (or the new file not
 found), 4 no Lt. Kernal, 5 the room is full (15 stations), 6 an old
-`+chatfile+`; `++4+` the transcript's blocks shown; `++5+` this station's port;
-`++6+` the other stations online; `++7+` of those, in the room.
+`+chatfile+`; ``pass:c[+4]`` the transcript's blocks shown; ``pass:c[+5]`` this station's port;
+``pass:c[+6]`` the other stations online; ``pass:c[+7]`` of those, in the room.
 
 * *The file:* `+chatfile+` on LU 10, user 0 (where every port sees it),
 34 contiguous blocks: the header; a block for each port; the
@@ -1180,7 +1180,7 @@ at once "usually fatal", so a station writes only its own block (its
 state, handle, a tick, and its last 5 lines, numbered), and the others
 read it; the transcript is written by the lowest-numbered station in the
 room only. When that one leaves, the next takes over; a line can be lost
-or written twice then. Its writes are under `+&,13+`'s lock 0 (below), so
+or written twice then. Its writes are under ``+&,13+``{apos}s lock 0 (below), so
 two stations that both think they're the writer at a handover write one
 after the other.
 * *The chat:* a line is sent on Return. About twice a second the overlay
@@ -1191,13 +1191,13 @@ station whose tick stops for about 100 seconds is shown as timed out.
 `+na$+` at logon (3118, normal and Instant Login alike) and `+&,16,4,0+` on
 the way back to idle (3230: after every logoff, and at boot, which
 clears a station a crash left online), through its lines 3236-3239.
-They load `+++ chatmode+` at protostart (the idle screen loads `+++ clock+`
+They load ``pass:c[++ chatmode]`` at protostart (the idle screen loads ``pass:c[++ clock]``
 again itself, and nothing in the logon calls `+&,16+` before loading its
 own). Only with a Lt. Kernal configured: when `+lk%+`, its device number
-from `+e.data+` record 38, is 0 they return at once and `+++ chatmode+`
+from `+e.data+` record 38, is 0 they return at once and ``pass:c[++ chatmode]``
 isn't loaded, and `+i.ltk chat+` says so the same way (its line 3001).
 Otherwise `+gosub 28+` loads it and reads the drive's status (`+im+` 29 ends
-`+goto 5+`), so `+e%+` is the load's error (e.g. no `+++ chatmode+` on the
+`+goto 5+`), so `+e%+` is the load's error (e.g. no ``pass:c[++ chatmode]`` on the
 disk) and they return. Don't add a `+gosub 5+` after it: the status has
 been read, and a second read gives `+00, OK+`. (11/19/2026: `+lq%+`, which
 was to stop the overlay loading again, is gone. It was set after `+im+`
@@ -1237,7 +1237,7 @@ station writes, and have every module that writes it take that lock.
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 |Lock |Used by |For
-|0 |`+++ chatmode+` |the transcript in `+chatfile+` (only the room's writer takes it)
+|0 |``pass:c[++ chatmode]`` |the transcript in `+chatfile+` (only the room's writer takes it)
 |1-15 | |free
 |===
 
@@ -1247,7 +1247,7 @@ From BASIC, around writes to a shared file:
 3100 &,13,1,1:dr=3:a$="e.idle 1,s,a":gosub 4:print#2,d1$","b$:close 2:&,13,2,1
 ....
 
-From ML (as `+++ chatmode+` does): `+ldx #1+` (take; `+#2+` give back),
+From ML (as ``pass:c[++ chatmode]`` does): `+ldx #1+` (take; `+#2+` give back),
 `+ldy #lock+`, `+lda #13+`, `+jsr usetbl1+`.
 
 * *It waits as long as it takes.* There's no time limit and no way out:
@@ -1266,7 +1266,7 @@ to free it from another station yet.
 * *The lockfile:* `+lockfile+` on LU 10, user 0, 17 contiguous blocks:
 its header, then a block for each lock: the owner (its port + `+$80+`; 0
 for none) and how many times it has taken it. `+lockinit+` (intro.asm, at
-`+im+`'s `+sys 7171+`) finds it, or makes it (2.0 only found it), and frees
+``+im+``{apos}s `+sys 7171+`) finds it, or makes it (2.0 only found it), and frees
 every lock in a new one, and in any case the locks this station held
 before a crash or a reset.
 * *Taking one:* read its block; free (or already this station's): write
@@ -1285,8 +1285,8 @@ sharing VICE's emulated Lt. Kernal.
 
 === VIC screen cells to the VDC: `+&,72+`
 
-ML that draws on the VIC screen as it works (`+++ net+`'s and `+++ copier+`'s
-counters on row 15, `+++ 2+`'s `+BLKS:+` on row 21) isn't seen in 80 columns.
+ML that draws on the VIC screen as it works (``pass:c[++ net]``{apos}s and ``pass:c[++ copier]``{apos}s
+counters on row 15, ``pass:c[++ 2]``{apos}s `+BLKS:+` on row 21) isn't seen in 80 columns.
 `+&,72+` (`+vdccell+`, `+asm/vdc.asm+`) copies a cell across; in 40 columns it
 does nothing.
 
@@ -1294,27 +1294,27 @@ does nothing.
 |===
 |Call |Does
 |`+&,72,r,c+` |the character at VIC row `+r+` (0-24), column `+c+` (0-39) to the same row and column of the VDC
-|`+&,72,r+128,c+` |that, and the cell's color (VIC color RAM) as a VDC attribute, in the lowercase set
-|`+&,72,r+64,c+` |the other way: the VDC's characters from column `+c+` to 39 into that VIC row, so a module's line printed in 80 columns can be counted in by ML
-|`+&,72,r+32,c+` |the whole VIC row `+r+` (columns 0-39, characters; `+c+` not used) to the VDC's: `+++ copier+` shows each block it reads on rows 2-8 this way
+|``pass:c[&,72,r+128,c]`` |that, and the cell's color (VIC color RAM) as a VDC attribute, in the lowercase set
+|``pass:c[&,72,r+64,c]`` |the other way: the VDC's characters from column `+c+` to 39 into that VIC row, so a module's line printed in 80 columns can be counted in by ML
+|``pass:c[&,72,r+32,c]`` |the whole VIC row `+r+` (columns 0-39, characters; `+c+` not used) to the VDC's: ``pass:c[++ copier]`` shows each block it reads on rows 2-8 this way
 |===
 
 From ML: `+ldx #row+`, `+ldy #column+`, `+lda #72+`, `+jsr usetbl1+` (`+$192a+`).
-That goes through `+farcall+`, so an overlay started with `+sys+` (`+++ 2+`)
+That goes through `+farcall+`, so an overlay started with `+sys+` (``pass:c[++ 2]``)
 can call it too. Each call is a farcall, so a counter that changes every
-byte goes across now and then (`+++ copier+`'s `+Bytes:+`: every 64 bytes,
+byte goes across now and then (``pass:c[++ copier]``{apos}s `+Bytes:+`: every 64 bytes,
 and when the call ends).
 
 === The bus scan: `+sub.sysdos+` im=2
 
-`+im=2:a$="sysdos":gosub 74+` lists the drives on the serial bus (devices
+``pass:c[im=2:a$="sysdos":gosub 74]`` lists the drives on the serial bus (devices
 8-30): `+tt$(d)+` is each device's model, `+a%+` how many answered. A device
 answers `+open 15,d,15:close 15+` (as `+im+` line 353 checks); its model comes
 from its own ROM with `+m-r+` (no reset, no disk access): CMD's ID at
 `+$fea4+` (`+HD+`, `+FD+`, `+RL+`, `+RD+`, as CMD's fcopy/mcopy/bcopy check), else
 the power-on message's model number (`+$e5bb+`: 1541, 1570, 1571; `+$a6df+`:
 1581). `+tt$(d)+` is `+CMD HD+`, `+CMD FD+`, `+RAMLink+`, `+RAMDrive+`, `+1541+`...,
-`+?+` for one that answers but isn't recognized (SD2IEC), `+""+` for none.
+`+?+` for one that answers but isn't recognized (SD2IEC), ``pass:c[""]`` for none.
 About 0.1 s an absent device, 2-3 s a drive. The setup's Drives part uses
 it; tried in x128 with a 1541, 1571 and 1581, and a CMD FD-4000
 (`+-drive9type 4000 -dos4000 ROMs/dos4000+`, the ROM not in the repo).
@@ -1348,11 +1348,11 @@ Calls whose test isn't written yet say `+TODO: Finish this!+`, as in 3.0's
 version. #27 fixed `+&,20+`, `+&,21+` and `+&,26+` from what this found.
 
 `+i.test clocks+` (`+modules/i.test clocks.lbl+`, from the same place, with
-`+W+`, `+U+` and `+I+` added) tries each of `+sub.clocks+`' clock sources on a
+`+W+`, `+U+` and `+I+` added) tries each of ``+sub.clocks+``{apos} clock sources on a
 running BBS: `+R+`, class 3, `+test clocks+`. Each choice calls `+sub.clocks+`
 and shows what came back: `+e%+` (0: the clock was read, or written), `+z$+`
 (the date string it used), `+ck+` and `+cp+`. `+W+` writes the BBS's time to
 the clock saved in e.data record 37, `+U+` to an Ultimate; `+I+` talks to
 the Ultimate's Command Interface itself (its ID, the DOS target's
-identify string, `+GET_TIME+`'s raw reply). In VICE, which has no
+identify string, ``+GET_TIME+``{apos}s raw reply). In VICE, which has no
 Ultimate, try it with the DS12C887 (`+-ds12c887rtc -ds12c887rtcbase 0xd700+`).

@@ -41,7 +41,7 @@ One line per variable: its name, then `+=+` and its value.
 |Name ends in |Type |Value shown as
 |(nothing) |number |the number: `+2400+`, `+-1.5+`, `+0+`
 |`+%+` |whole number (integer) |`+10+`, `+-2+`
-|`+$+` |string |the text between quotes: `+"VL"+`, `+""+`
+|`+$+` |string |the text between quotes: ``pass:c["VL"]``, ``pass:c[""]``
 |===
 
 In a string:
@@ -51,7 +51,7 @@ codes 0-31 as the letter Ctrl types them with (Return, 13, is a
 reversed `+M+`), codes 128-159 as the shifted character 64 above them;
 * a `+£+` shows as `+£+`;
 * `+(static string in program text)+` instead of the text means the
-variable was set from text written in the program itself (`+d1$="..."+`)
+variable was set from text written in the program itself (``pass:c[d1$="..."]``)
 and still points there; it hasn't been changed since.
 
 A name followed by `+?+` is a function made with `+def fn+`, which has no
@@ -61,7 +61,7 @@ value to show.
 
 Answer `+Y+` to "View Arrays?" to list the arrays after the simple
 variables. Each array shows its name and size as it was DIMmed, then only
-the entries that hold something (not 0, not `+""+`), with their numbers:
+the entries that hold something (not 0, not ``pass:c[""]``), with their numbers:
 
 ....
  Arrays:
@@ -88,10 +88,10 @@ with `+Aborted!+`).
 
 * `+VL+` uses some variables of its own while it works (`+a+`, `+b+`, `+t+`,
 `+x+`, `+y+`, and for arrays `+e+`, `+i+`, `+j+`, `+k+`, `+n+`, `+p+`, `+q+`, `+s+`, `+w+`),
-so those show `+VL+`'s working values, not what they held before.
+so those show ``+VL+``{apos}s working values, not what they held before.
 * `+VL+` changes none of the BBS's settings: it only reads the variables.
 * Numbers are shown the way BASIC's `+str$()+` writes them: positive ones
-with a leading space, very large or small ones as `+1.5E+12+`.
+with a leading space, very large or small ones as ``pass:c[1.5E+12]``.
 
 === `+VF+`: View Feedback
 
@@ -277,7 +277,7 @@ of concept (11/2026).
 * The Lt. Kernal at device 8, with LU 10 (where the chat file goes; every
 station sees LU 10's user 0). Image finds the Lt. Kernal by itself at
 boot.
-* `+++ chatmode+` and `+i.ltk chat+` on the system disk. `+asm/build.sh+` puts
+* ``pass:c[++ chatmode]`` and `+i.ltk chat+` on the system disk. `+asm/build.sh+` puts
 both on `+build/image128.d81+`.
 * The `+LTK+` entry in the Extended Command Set. The `+e.ecs.main+` the build
 writes has it (any access group may use it). A BBS set up before
@@ -363,7 +363,7 @@ that moment.
 [width="100%",cols="50%,50%",options="header",]
 |===
 |Message |Means
-|Sorry, the chat module isn't on the system disk. |`+++ chatmode+` is missing
+|Sorry, the chat module isn't on the system disk. |``pass:c[++ chatmode]`` is missing
 |This BBS has no Lt. Kernal hard drive. |no Lt. Kernal found at boot
 |The chat file isn't ready (error _n_): tell the SysOp. |2: no room on LU 10 for `+chatfile+`; 3: no LU 10; 6: `+chatfile+` is an old, smaller one: scratch it (LU 10, user 0) and the next `+LTK+` makes a new one
 |The chat room is full. |15 stations are in it already
@@ -433,7 +433,7 @@ stays there for 30 seconds before `+System Idle+` comes back:
 |===
 |Key |Message
 |`+6+` |`+Resetting Modem+`, then `+Modem Reset+`
-|`+++` `+-+` |`+Default Color+` and its number
+|``pass:c[+]`` `+-+` |`+Default Color+` and its number
 |`+£+` |`+Answering Call+`
 |`+T+` |the carrier detect setting (below)
 |===
@@ -451,13 +451,13 @@ garbage collection, the memory figures (`+i.MM+`).
 through 4890, which turns the SuperCPU off, takes the modem off hook
 (`+ath1+`), sets `+tr%+` to 101 so the module's carrier checks pass, turns
 the clock display off and sets `+idletool+` (2799) to 1; then it loads
-the module (`+a$="MM":goto 70+`). Those blocks are run by GOTO
+the module (``pass:c[a$="MM":goto 70]``). Those blocks are run by GOTO
 (`+&,66,0+`, 4223), not GOSUB: a module loaded from inside a GOSUB
 leaves the GOSUB's frame on BASIC 7's stack.
 
 *Writing one.* At the module's exit, `+on peek({sym:idletool}) goto+`
 a line that turns the mask back on and reloads the idle screen,
-`+&,18,1:&,28,1:f1=3:a$="lo":goto 70+` (`+i.IM+` 3042-3043, `+i.MM+`
+``pass:c[&,18,1:&,28,1:f1=3:a$="lo":goto 70]`` (`+i.IM+` 3042-3043, `+i.MM+`
 3014); otherwise `+goto 300+`, the main prompt, as before. Check
 `+idletool+` at the start too, for what differs at the console: `+i.MM+`
 clears the screen first, `+i.IM+` sets a narrower line length. The idle
@@ -524,10 +524,10 @@ decide how the SwiftLink driver (`+rs232_swift.asm+`, `+setcarr+`) reads it:
 |`+Dcd+`, right |59 (`+$3b+`) |"Carrier Present": shown by the BBS, not a setting
 |===
 
-(`+Dsr+`'s right check, flag 61, turns the status line's RX/TX windows on;
+(``+Dsr+``{apos}s right check, flag 61, turns the status line's RX/TX windows on;
 it has nothing to do with the carrier. The user port driver,
 `+rs232_user.asm+`, reads the carrier from the user port and ignores
-`+Dsr+`; `+Dcd+`'s inversion, done in the IRQ, applies to both drivers.)
+`+Dsr+`; ``+Dcd+``{apos}s inversion, done in the IRQ, applies to both drivers.)
 
 *In VICE (`+start-image-128.sh+`), Dsr on, Dcd off, and tcpser without
 `+-I+`.* A SwiftLink cartridge wires the modem's DCD to the 6551's DSR
@@ -665,7 +665,7 @@ keeps what's there.
 |`+L+` |New User Credits |the credits a new account starts with: 1-65000 (58)
 |`+M+` |Prime Time |below
 |`+N+` |Chat Messages |the messages shown as the sysop enters and leaves chat (48, 49)
-|`+O+` |Main Menu |back to `+IM+`'s menu
+|`+O+` |Main Menu |back to ``+IM+``{apos}s menu
 |===
 
 ==== Misc. Features `+M+`: Prime Time
@@ -735,8 +735,8 @@ time; any other use of the character passes through as data.
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 |Flag 13 |S2 |Effect
-|not set (`+00+`, older configurations) |27, Esc |what Image has always sent: a caller typing `+++++` can't take the modem to command mode
-|`+43+` |`+++`, the Hayes default |`+++++` with the guard times takes the modem to command mode
+|not set (`+00+`, older configurations) |27, Esc |what Image has always sent: a caller typing ``pass:c[+++]`` can't take the modem to command mode
+|`+43+` |``pass:c[+]``, the Hayes default |``pass:c[+++]`` with the guard times takes the modem to command mode
 |another 0-255 |that character |
 |===
 
@@ -761,7 +761,7 @@ silence around them. A module sending raw Escs (`+&,51+`) should do the same.
 |`+B+` |Alarms |the alarm table |`+e.alarms+`
 |`+C+` |NetMail Alarms |the network alarm times |`+nm.times+`
 |`+D+` |Lightbar Labels |the lightbar's 64 labels |`+e.lightbar+`
-|`+E+` |Main Menu |back to `+IM+`'s menu |
+|`+E+` |Main Menu |back to ``+IM+``{apos}s menu |
 |===
 
 Lightbar Defs reads the lightbar help text (`+s.lightdefs+`, a line for
@@ -787,17 +787,17 @@ checkmarks. The list:
 * *Check:* the checkmark the alarm sets and clears
 * *Active?:* `+Yes+` (always on), `+No+` (off), or `+if+` and a checkmark: on
 only while that checkmark is set (alarms 1-8 come that way, each switched
-on by one of page 8's `+At1+`-`+At8+` left checkmarks)
-* *`+*+`* at the end: this alarm runs on specific days only (option 5)
+on by one of page 8's ``+At1+``-``+At8+`` left checkmarks)
+* *``+*+``* at the end: this alarm runs on specific days only (option 5)
 
 Checkmarks are shown by their label as the lightbar has it, and the side:
-`+At1-R+` is `+At1+`'s right checkmark. A label renamed in Lightbar Labels
+`+At1-R+` is ``+At1+``{apos}s right checkmark. A label renamed in Lightbar Labels
 (`+D+`) shows here at once.
 
 The BBS checks the alarms once a minute, so an alarm acts on the minute it
 names, not over a range: 2:00 to 3:00 means "set at 2:00, clear at 3:00".
 
-*`+--:--+` means never.* As an on time, the alarm never sets its
+*``+--:--+`` means never.* As an on time, the alarm never sets its
 checkmark. As an off time, it never clears it: the checkmark stays set
 until something else clears it. That's how the daylight saving time alarm
 works: it sets `+DST+` (checkmark 64) at 2:00, and the idle screen clears it
@@ -831,7 +831,7 @@ Then:
 |`+2+` |the off time, the same way
 |`+3+` |active: `+E+` always, `+D+` never, `+C+` while a checkmark (its number) is set
 |`+4+` |the checkmark it sets
-|`+5+` |the days it runs: digits `+1+`-`+7+` for Sunday to Saturday (`+17+` is weekends), `+0+` every day, or `+?+` to answer Yes or No for each day in turn
+|`+5+` |the days it runs: digits ``+1+``-``+7+`` for Sunday to Saturday (`+17+` is weekends), `+0+` every day, or `+?+` to answer Yes or No for each day in turn
 |===
 
 Return at the list asks to save the table to `+e.alarms+`, and then whether to
@@ -858,12 +858,12 @@ Load/Save/Next/Prev/#/Quit:
 
 `+Checks+` are the label's two checkmark numbers, its left then its right
 (label 1 on page 1 is 0 and 1, label 1 on page 2 is 16 and 17): the
-numbers modules use for the flag (`+&,52,+`_number_`+,+`...).
+numbers modules use for the flag (``+&,52,+``_number_``+,+``...).
 
 [width="100%",cols="50%,50%",options="header",]
 |===
 |Key |Does
-|`+1+`-`+8+` |edit that label on this page
+|``+1+``-``+8+`` |edit that label on this page
 |`+N+`, `+P+` |next or previous page (page 8 wraps to 1)
 |`+L+` |load the labels from `+e.lightbar+` again, dropping unsaved changes
 |`+S+` |save them to `+e.lightbar+`
@@ -912,7 +912,7 @@ black, with the checkmark on or off, so a color set before you turned the
 checkmark off is cleared too. The 80-column screen has no border; the
 colors show on the 40-column screen only.
 
-Modules set it with `+a=+`_color_`+:gosub 24+` (`+PROGRAMMING.md+`), using the
+Modules set it with ``+a=+``_color_``+:gosub 24+`` (`+PROGRAMMING.md+`), using the
 VIC-II's color numbers: 0 black, 2 red, 5 green, 6 blue, 14 light blue.
 
 === Daylight saving time
@@ -950,7 +950,7 @@ time. The Ultimate is kept on standard time too: when the BBS sets it
 
 ==== `+IM+` Misc. Features `+H+`: DST Rules
 
-From `+IM+`'s main menu: `+I+` (Misc. Features), then `+H+`.
+From ``+IM+``{apos}s main menu: `+I+` (Misc. Features), then `+H+`.
 
 The rules say when DST starts and ends; each zone names its rule by letter.
 The screen starts with the system's zone and where its clock stands, then
@@ -999,7 +999,7 @@ to change them.
 A caller chooses a protocol in Terminal Parameters, option 7 (`+U/D Protocol+`); going to a transfer area loads the one chosen (`+sub.param1+`
 61102), or the list's first, Punter, for a caller who hasn't chosen. The
 list is `+s.m.protos+` on the System drive (its format: DATA_FILES.md, "Transfer
-protocols"); each line loads an overlay, `+++ punter+` or `+++ xmodem+`
+protocols"); each line loads an overlay, ``pass:c[++ punter]`` or ``pass:c[++ xmodem]``
 (built for the 128 since 11/20/2026):
 
 [width="100%",cols="34%,33%,33%",options="header",]
@@ -1015,7 +1015,7 @@ protocols"); each line loads an overlay, `+++ punter+` or `+++ xmodem+`
 Xmodem-1K is new with Image 128: on the C64 its 1K block wouldn't fit
 the overlay's memory. Only one file goes at a time with Xmodem; Punter
 can send several (multi-Punter). At the console, the list also offers
-`+Copier+`, which copies files between two of the BBS's drives (`+++ copier+`) instead of over the modem.
+`+Copier+`, which copies files between two of the BBS's drives (``pass:c[++ copier]``) instead of over the modem.
 
 To leave a protocol out, take its line out of `+s.m.protos+` (a SEQ file:
 copy it off with c1541, edit it, and write it back as `+s.m.protos,s+`).
@@ -1098,7 +1098,7 @@ To change what it uses, set these before the command, e.g.
 |`+-rsdev3baud+` |`+19200+` (`+BAUD+`)
 |`+-userportdevice+` |`+0+`: no user-port modem, so only the SwiftLink has the line
 |`+-autostart-warp+` |loads at full speed, then runs at 1x (a modem needs 1x)
-|`+-autostart+` |`+"build/setup-test.d81:boot 128"+`: runs `+boot 128+`
+|`+-autostart+` |``pass:c["build/setup-test.d81:boot 128"]``: runs `+boot 128+`
 |===
 
 In Image, to match:
@@ -1106,12 +1106,12 @@ In Image, to match:
 * *Clock:* `+IM+`, *K* Set Time, _Choose Different Clock Source_,
 *D* _DS12C887 Clock Chip_, base address `+d700+` (it offers `+$D500+`,
 where the chip is on a C64; on the 128 that's the MMU).
-* *Modem:* `+IM+`'s modem configuration: the RS-232 interface (flag 11)
+* *Modem:* ``+IM+``{apos}s modem configuration: the RS-232 interface (flag 11)
 is the SwiftLink, and the modem profile is "tcpser (VICE)".
 * *Carrier:* tcpser runs without `+-I+`, and VICE's SwiftLink puts its
 DCD on the 6551's DSR bit: set the lightbar's `+Dsr+` left check on and
 `+Dcd+` left off; `+T+` at the idle screen then says `+DCD Normal: OK+`.
-Save it in Lightbar Defs ("`+T+`: carrier detect (DCD)", above).
+Save it in Lightbar Defs ({quot}``+T+``: carrier detect (DCD)", above).
 * *Drives:* the new-system setup's Drives part, for drives 8 and 9.
 
 ==== Trying the setup
@@ -1147,7 +1147,7 @@ each x128 and tcpser has its own ports.
 |Message |Means
 |`+port 25232 is already in use (is another tcpser running?)+` |a tcpser (or another BBS) is still running: quit it, or use other ports
 |`+tcpser not found+` |set `+TCPSER+` to where it is
-|`+moved a stray "127.0.0.1:25232" file to build/+` |x128 had left a file named like the modem's address; it would have taken the modem's data. Moved aside, and the BBS starts normally
+|``pass:c[moved a stray "127.0.0.1:25232" file to build/]`` |x128 had left a file named like the modem's address; it would have taken the modem's data. Moved aside, and the BBS starts normally
 |`+an x128 has build/setup-try.d81 open+` (`+start-setup.sh+`) |quit the x128 using it first, or `+-k+`
 |===
 
