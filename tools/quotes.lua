@@ -10,8 +10,11 @@ local opens_after = { [' '] = true, ['('] = true, ['['] = true, ['{'] = true,
                       ['\u{2014}'] = true, ['\u{2013}'] = true, ['/'] = true }
 
 -- a quote opens after one of those, and only with text right after it: one
--- with a space or the end after it closes ("Command? " ends with a closing
--- quote). more: whether text (bold, code...) follows this Str's last
+-- with a space, closing punctuation or the end after it closes ("Command? "
+-- ends with a closing quote, and the " key in (Shift+2, ") is one too).
+local closes_before = { [')'] = true, [']'] = true, [','] = true, ['.'] = true,
+                        [';'] = true, [':'] = true, ['!'] = true, ['?'] = true }
+-- more: whether text (bold, code...) follows this Str's last
 -- character, not a space or the end
 local function curl(s, prev, more)
   local out, chars = {}, {}
@@ -19,7 +22,8 @@ local function curl(s, prev, more)
     chars[#chars + 1] = utf8.char(c)
   end
   for i, ch in ipairs(chars) do
-    local after = chars[i + 1] ~= nil or more
+    local nxt = chars[i + 1]
+    local after = (nxt ~= nil and not closes_before[nxt]) or (nxt == nil and more)
     local opens = (prev == nil or opens_after[prev]) and after
     if ch == '"' then
       ch = opens and '\u{201C}' or '\u{201D}'

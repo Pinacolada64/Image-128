@@ -154,7 +154,7 @@ character is printed as it is, so one format can make a whole line:
 |===
 |Format |Values |Prints
 |``pass:c["total ###"]`` |5 |`+[total   5]+`
-|``pass:c["##) ########## #,###"]`` |3,"bob",1234 |`+[ 3) bob        1,234]+`
+|``pass:c["##) ########## #,###"]`` |``pass:c[3,"bob",1234]`` |`+[ 3) bob        1,234]+`
 |``pass:c["time ##:##"]`` |12,5 |`+[time 12: 5]+`
 |===
 
