@@ -8,11 +8,13 @@
 #                               left out: docs/loop-report.adoc is
 #                               build/docs/loop-report.pdf)
 #   make build/docs/PORTING_NOTES.pdf   just one
-#   make manual                 the reference docs as one book,
-#                               build/docs/Image128-Manual.pdf: a title page,
-#                               one table of contents, each doc a chapter
-#                               (MANUAL, below: the working notes, TODO, the
-#                               PR catalog and the loop report, left out)
+#   make manual                 the reference docs as two books, each with a
+#                               title page, one table of contents and each
+#                               doc a chapter: build/docs/Image128-Sysop-Manual.pdf
+#                               and build/docs/Image128-Programmer-Manual.pdf
+#                               (SYSOP_DOCS and PROGRAMMER_DOCS, below: the
+#                               working notes, TODO, the PR catalog and the
+#                               loop report left out)
 #   make clean-docs
 #
 # Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
@@ -36,7 +38,7 @@
 #   (not the widths in its cols="..."), so long names and hex don't break
 #   mid-word.
 
-DOCS := PORTING_NOTES.adoc PROGRAMMING.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
+DOCS := PORTING_NOTES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
 	BASIC_VARIABLES.adoc SYSOP_COMMANDS.adoc STATUS_LINE.adoc editor.adoc \
 	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc KNOWN_ISSUES.adoc PRINT_USING.adoc \
 	modules/TODO.adoc \
@@ -66,33 +68,50 @@ PANDOC_FLAGS := -f docbook -t pdf --pdf-engine=lualatex \
 PDFS := $(patsubst %.adoc,$(OUT)/%.pdf,$(patsubst docs/%,%,$(DOCS)))
 FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/*.svg))
 
-# 11/23/2026: the book. Each doc has one "== " heading, its chapter: what's
-# new first, then setting up, the sysop's docs, the programmer's, and the
-# editor's notes last. build/docs/manual.adoc includes them, as a book.
-MANUAL_DOCS := NEW_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc VISUAL_EDITOR.adoc STATUS_LINE.adoc DATA_FILES.adoc PROGRAMMING.adoc PRINT_USING.adoc \
+# The books. Each doc has one "== " heading, its chapter. The sysop's
+# manual: what's new, setting up and running the BBS; the programmer's:
+# writing modules, the & calls, the variables, and the editor's notes last.
+# build/docs/<book>.adoc includes a book's chapters.
+SYSOP_DOCS := NEW_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
+	VISUAL_EDITOR.adoc STATUS_LINE.adoc
+PROGRAMMER_DOCS := DATA_FILES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc PRINT_USING.adoc \
 	BASIC_VARIABLES.adoc DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
-MANUAL := $(OUT)/Image128-Manual.pdf
-MANUAL_ADOC := $(OUT)/manual.adoc
+SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
+PROGRAMMER_MANUAL := $(OUT)/Image128-Programmer-Manual.pdf
+MANUALS := $(SYSOP_MANUAL) $(PROGRAMMER_MANUAL)
+BOOK_ADOCS := $(OUT)/sysop-manual.adoc $(OUT)/programmer-manual.adoc
 MANUAL_FLAGS := -V documentclass=report --top-level-division=chapter \
-	-M title="Image BBS 128" -M subtitle="Reference Manual" \
+	-M title="Image BBS 128" \
 	-M date="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
+
+# a book's .adoc: an include for each chapter (its prerequisites)
+define book_adoc
+	@mkdir -p $(dir $@)
+	{ printf '= Image BBS 128\n:doctype: book\n\n'; \
+	  for d in $^; do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
+endef
 
 .PHONY: docs manual clean-docs
 
-manual: $(MANUAL)
+manual: $(MANUALS)
 
-$(MANUAL_ADOC): $(MANUAL_DOCS)
-	@mkdir -p $(dir $@)
-	{ printf '= Image BBS 128\n:doctype: book\n\n'; \
-	  for d in $(MANUAL_DOCS); do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
+$(OUT)/sysop-manual.adoc: $(SYSOP_DOCS)
+	$(book_adoc)
 
-$(MANUAL): $(XML)/manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
-	@echo "Rendering the manual -> $@"
-	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -o $@
+$(OUT)/programmer-manual.adoc: $(PROGRAMMER_DOCS)
+	$(book_adoc)
 
-$(XML)/manual.xml: $(MANUAL_ADOC) $(TODOCBOOK)
+$(XML)/sysop-manual.xml $(XML)/programmer-manual.xml: $(XML)/%.xml: $(OUT)/%.adoc $(TODOCBOOK)
 	@mkdir -p $(dir $@)
 	$(TODOCBOOK) $< $@
+
+$(SYSOP_MANUAL): $(XML)/sysop-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
+	@echo "Rendering the sysop's manual -> $@"
+	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Sysop's Manual" -o $@
+
+$(PROGRAMMER_MANUAL): $(XML)/programmer-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
+	@echo "Rendering the programmer's manual -> $@"
+	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Programmer's Manual" -o $@
 
 docs: $(PDFS)
 
@@ -117,4 +136,4 @@ $(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
 clean-docs:
-	rm -rf $(PDFS) $(MANUAL) $(MANUAL_ADOC) $(FIGS) $(XML)
+	rm -rf $(PDFS) $(MANUALS) $(BOOK_ADOCS) $(FIGS) $(XML)
