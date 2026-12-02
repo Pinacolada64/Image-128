@@ -67,12 +67,11 @@
 ' lines, stay), and it's put back when the copies are done
 	&,70,0,2:&"{$1b}@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
-	q=.:w=.:x=.:y=.:xf$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}
-	if k=. or t$="d" then {:next}
-	if su%(10+k)=bv and su%(20+k)=su%(20) then {:next}
-	if t$="r" then y=y+1:goto {:next}
-	gosub {:one}
-{:next}
+' 12/01/2026: no gotos (BASIC 7.0, the user's): {:mine} says if a file is
+' copied; REL files are counted (y) and copied after, with ++ 2
+	q=.:w=.:x=.:y=.:xf$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}:gosub {:mine}
+	if a and t$="r" then y=y+1
+	if a and t$<>"r" then gosub {:one}
 	next:if y then gosub {:rels}
 	gosub {:screen}
 	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
@@ -82,12 +81,17 @@
 ' old "Go on anyway?"); keep or delete setup.log before going on or back.
 ' BASIC 7.0 (instr, do...loop: the user's), so the build makes this module
 ' with C64List 4.06 (tools/basic7.py)
+' the menu until G or B (or a re-copy that worked: a 3); R and V come back
+' to it (each sets a again: what they call uses a)
 {:failed}
+	do
 	&,70,0,17:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{$1b}q{f6}"
 	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}{$1b}q"
-{:failed1}
-	gosub 7:a=instr("RVGB",a$):if a=. then {:failed1}
-	&a$+"{f6}":on a goto {:recopy},{:viewlog},{:keeplog},{:keeplog}
+	do:gosub 7:a=instr("RVGB",a$):loop until a
+	&a$+"{f6}":if a=1 then gosub {:recopy}
+	if a=2 then gosub {:viewlog}
+	loop until a>2
+	goto {:keeplog}
 
 ' the files in xf$ again: the others first with ++ copier, then the REL ones
 ' with ++ 2 (each loaded over the other); the counts from 0. A file that
@@ -97,22 +101,21 @@
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	a$=b0$+"++ copier":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
-	if t$="r" then y=y+1:goto {:recopy1}
-	gosub {:drive}:gosub {:one}
-{:recopy1}
-	next:if y=. then {:recopy3}
+	if t$="r" then y=y+1:else gosub {:drive}:gosub {:one}
+	next:if y then gosub {:recrels}
+' a 1: back to the menu; all copied: a 3, "Done!", and on as G
+	gosub {:screen}:a=1:if x=. then a=3:a$="G":&,70,0,17:&"{white}Done!{$1b}q{f6}"
+	return
+{:recrels}
 	a$=b0$+"++ 2":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
 	if t$="r" then gosub {:drive}:gosub {:rel}
-	next
-{:recopy3}
-	gosub {:screen}:if x then {:failed}
-	&,70,0,17:&"{white}Done!{$1b}q{f6}":a$="G":goto {:keeplog}
+	next:return
 
-' setup.log, a line at a time (&,2 reads up to 80), then back to the menu
+' setup.log, a line at a time (&,2 reads up to 80), then back to the menu (a 2)
 {:viewlog}
 	&,70,0,2:&"{$1b}@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
 	do:&,2,5:s=st:&"{white}"+a$+"{f6}":loop until s
-	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:goto {:failed}
+	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:a=2:return
 
 ' go on (G, or once a re-copy worked) or back to the review (B): setup.log
 ' kept, or scratched
@@ -127,6 +130,12 @@
 {:screen}
 	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":goto {:counts}
+
+' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
+' drive, isn't a d. file, and that drive isn't the boot disk's own
+{:mine}
+	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
+	return
 
 ' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
 {:drive}
@@ -165,11 +174,8 @@
 ' comment at the top). ++ 2 keeps its buffer in the VIC screen's rows 7-13:
 ' cleared after, and the heading put back
 {:rels}
-	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):if t$<>"r" then {:rels1}
-	gosub {:drive}:if k=. then {:rels1}
-	if su%(10+k)=bv and su%(20+k)=su%(20) then {:rels1}
-	gosub {:rel}
-{:rels1}
+	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
+	if t$="r" then gosub {:drive}:gosub {:mine}:if a then gosub {:rel}
 	next:for i=7 to 14:&,70,0,i:&"{$1b}q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
 
 ' one REL file, n$, to drive k. h: the target's command channel, 15 when
@@ -189,8 +195,8 @@
 	print#15,"p"+chr$(3)+chr$(1)+chr$(0)+chr$(0):print#h,"p"+chr$(2)+chr$(1)+chr$(0)+chr$(0)
 ' 12/01/2026: X 0 for the sys (the 128's sys loads X from sxreg, 7): ++ 2
 ' takes X and Y both 254 as &,16,254, its build date (asm/ovlver.asm)
-	on -(rn=1) goto {:rel2}:poke {sym:sxreg},.:sys {sym:protostart}
-{:rel2}
+' (rn 1: only the +28 call, as Copier 3.0 did: for 2 to 1 runs once)
+	if rn>1 then poke {sym:sxreg},.:sys {sym:protostart}
 	for u=2 to rn:sys {sym:protostart}+28:next:close 2:close 3:q=q+1
 ' checked: the copy's record length and count, found the same way
 	open 2,d,2,g$+n$:input#h,e,e$:c=2:a=h:gosub {:rel_size}:close 2:close 14:close 15
