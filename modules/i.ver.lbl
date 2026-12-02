@@ -15,10 +15,11 @@
 ' overlay built before 12/01/2026 doesn't know 254: it would run its own
 ' code instead, so the disk's overlays should all be from one build
 3010 &"Overlays, built:{f6}":restore3030
-3012 readc$:ifc$="end"then3020
-3014 a$=c$:gosub28:ife%then:&"{pound}{back arrow}02++ {pound}$c{pound}{back arrow}14not on the disk{f6}":goto3012
-3016 a$="":&,16,254,254:v$=a$+"":ifv$=""thenv$="(no date)"
-3018 &"{pound}{back arrow}02++ {pound}$c{pound}{back arrow}14{pound}$v{f6}":goto3012
-3020 &"{f6}":goto300
+3012 do:read c$:if c$<>"end" then gosub 3020
+3014 loop until c$="end":&"{f6}":goto 300
+' each overlay: its name, then its date, or why there's none
+3020 &"  ++ {pound}$c:{pound}{back arrow}14":a$=c$:gosub28:ife%then:&"Not on the disk{f6}":return
+3022 a$="":&,16,254,254:v$=a$+"":ifv$=""thenv$="(no date)"
+3024 &"{pound}$v{f6}":return
 3030 data index,clock,menu2,2,read,post,path,net,netsub,netlist,copier,visual,chatmode,xmodem,punter,end
 3040 rem "i.VER 2026-12-01 rs"
