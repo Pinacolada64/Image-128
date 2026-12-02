@@ -74,7 +74,7 @@ pbuf2= $500
 
 reset = rsinabl
 
-	jmp entry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 
 relaxflg:
 	byte 0
@@ -1333,3 +1333,8 @@ showc1:
 	tax
 	pla
 	rts
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = entry
+{include:"ovlver.asm"}
+

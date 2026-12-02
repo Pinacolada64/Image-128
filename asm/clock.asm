@@ -27,7 +27,7 @@ colorm= colorram + 40	; c64: $d828
 c1= color		; c64: 646 (doclock makes clk_c1 from it)
 
 ml:
-	jmp doclock
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 
 doclock0:
 	rts
@@ -451,3 +451,8 @@ clk_c1:
 ; VDC RGBI for each VIC color: vdc.asm's vdccolor
 clk_color:
 	byte $00,$0f,$08,$07,$0b,$04,$02,$0d,$0a,$0c,$09,$06,$01,$05,$03,$0e
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = doclock
+{include:"ovlver.asm"}
+

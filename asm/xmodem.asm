@@ -75,6 +75,7 @@ pscr	= $0400+80	; row 2 on: the block's bytes (c64: $0400)
 ; &,16,x passes x in X: 255 (wraps to 0 on inx) = protocol number,
 ; then 0-4, and anything above 4 reads the flag
 ; 128: in 80 columns at 2 MHz, as ++ net's entry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 entry:
 	bit mode
 	bpl dispatch	; 40 columns: 1 MHz, as on the C64
@@ -1220,6 +1221,11 @@ displcl4:
 	sta pbuf3+tcount,x
 	inx
 	rts
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = entry
+{include:"ovlver.asm"}
+
 
 ; the 1K block buffer, then the CRC tables (made by mkcrctab, not in
 ; the file): all must end below protobuf ($2b00); asm/build.sh checks
