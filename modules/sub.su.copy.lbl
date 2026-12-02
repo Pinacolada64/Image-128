@@ -51,7 +51,11 @@
 	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
-	open 15,bv,15,"s"+b0$+"setup.log":close 15:l$="Image BBS 128 setup: files that didn't copy":gosub {:log}
+' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
+' that isn't there is 62 FILE NOT FOUND, so until now setup.log was never
+' made and the failures went nowhere
+	open 15,bv,15,"s"+b0$+"setup.log":close 15
+	open 5,bv,5,b0$+"setup.log,s,w":print#5,"Image BBS 128 setup: files that didn't copy":close 5
 	a$=b0$+"++ copier":&,7,bv,2
 ' the screen: the file, where it goes, the counts, and the copier's own
 ' counter line on row 15 (it counts there: ++ copier's pbuf0). 11/08/2026:
