@@ -55,9 +55,12 @@
 	a$=b0$+"++ copier":&,7,bv,2
 ' the screen: the file, where it goes, the counts, and the copier's own
 ' counter line on row 15 (it counts there: ++ copier's pbuf0). 11/08/2026:
-' from row 9: ++ copier shows each block on rows 2-8 as it goes (the frame
-' and the window's top), which are drawn again after (3400, 3405)
-	gosub 3414:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
+' from row 9: ++ copier shows each block on rows 2-8 as it goes (in 80
+' columns copied to the VDC, &,72), and ++ 2 its REL records on rows 7-13.
+' 12/01/2026 (the user's): those drew over the boot frame (rows 2-5), so it
+' goes first, the screen cleared from row 2 (rows 0-1, the boot's version
+' lines, stay), and it's put back when the copies are done
+	&,70,0,2:&"{$1b}@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	q=.:w=.:x=.:y=.:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}
 	if k=. or t$="d" then {:next}
@@ -66,9 +69,11 @@
 	gosub {:one}
 {:next}
 	next:if y then gosub {:rels}
-	gosub {:counts}:&,70,0,11:&"{$1b}q":&,70,0,12:&"{$1b}q"
-	y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
-	for i=6 to 8:&,70,0,i:&"{$1b}q":next
+' the copies done: what the blocks drew cleared (row 2 on), and the screen
+' put back: the boot frame and its two lines (3400, 3405), the device line,
+' the counts
+	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
+	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":gosub {:counts}
 	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
 	&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{f6}Go on anyway{question} "
 	gosub 94:su%(8)=1-a:return
