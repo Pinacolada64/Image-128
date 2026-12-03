@@ -9,8 +9,8 @@ chosen and writes the configuration files.
 
 ____
 *Not done yet.* The file copy doesn't copy the System (`+s.+`) and
-Etcetera (`+e.+`) files yet, nor any RELative (REL) file: below, "What
-the file copy doesn't do yet", for how to put them on by hand.
+Etcetera (`+e.+`) files yet: below, "What the file copy doesn't do yet",
+for how to put them on by hand.
 ____
 
 === Getting Image BBS 128
@@ -127,6 +127,13 @@ copied with ``pass:c[++ copier]``, then compared with the boot disk's; an old co
 on the drive is scratched first. `+bd.data+` and `+boot 128+` stay on the
 boot disk. A file that fails is written to `+setup.log+` on the boot disk
 with the reason; you can go on or go back to the review.
++
+RELative (REL) files can't be copied as a stream of bytes, so they're
+copied after the rest, as Copier 3.0 copies them (12/01/2026): the
+original's record length and number of records found by positioning in it
+a bit at a time, the copy made with the same, and its records copied one
+at a time with ``pass:c[++ 2]``, Copier 3.0's copier. Each copy is checked
+by finding its record length and number of records again.
 . *The configuration files* (`+sub.su.write+`): `+bd.data+` on the boot
 drive (where `+e.data+` is, and the main prompt), then `+u.config+` (the
 sysop's account), `+u.index+`, `+e.stats+`, `+e.data+` and `+e.access+` on the
@@ -146,12 +153,6 @@ release's `+MASTER D2+` disk. They aren't copied to the System drive.
 * *Etcetera files (`+e.+`):* the shipped tables and settings (`+e.macros+`,
 `+e.say+` and the rest, DATA_FILES.md) aren't copied to the Etcetera drive
 either; setup writes only its own (`+e.stats+`, `+e.data+`, `+e.access+`).
-* *REL files:* a RELative file can't be copied as a stream of bytes, so
-the copy counts any it finds as not copied. Setup makes the REL files a
-new system needs (`+u.config+`, `+u.index+`, `+e.stats+`, `+e.data+`,
-`+e.access+`); any other, from an older system or the release disk, has to
-be copied with a tool that knows REL files (a file copier on the 128,
-or the Lt. Kernal's own).
 
 Until then, put the System and Etcetera files on by hand. With c1541, from
 the 3.0 release disk to the drive's disk image, giving `+,s+` for a SEQ file:

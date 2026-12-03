@@ -42,10 +42,10 @@ system, and any part can be gone back to and changed; a scan of the bus
 that names each drive, CMD partitions and Lt. Kernal LUs included; the
 files copied to the drives chosen with Image's own copier, each copy
 compared with the original (`+&,16,3+`), and any that fail listed in
-`+setup.log+`; conversion from Image 1.2 and 2.0, asking before 2.0's own
-files are scratched (Setting up a new system). The file copy doesn't
-copy System, Etcetera or REL files yet, or ask for more distribution
-disks.
+`+setup.log+`; REL files copied a record at a time, as Copier 3.0 copies
+them; conversion from Image 1.2 and 2.0, asking before 2.0's own files
+are scratched (Setting up a new system). The file copy doesn't copy
+System or Etcetera files yet, or ask for more distribution disks.
 * *The blocks-free list,* at boot and on the idle screen (`+3+`), shows
 each drive's device, drive (the partition or Lt. Kernal LU) and kind
 (1581, CMD HD, Lt. Kernal...), one drive to a line (Sysop Commands,
