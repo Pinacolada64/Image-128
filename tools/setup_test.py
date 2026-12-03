@@ -298,7 +298,7 @@ while time.time() < deadline:
         if copy_keys and cur.rstrip().endswith('ack to the review:'):
             k = copy_keys.pop(0); press(k); print(ts(), 'copy failures menu:', k)
             time.sleep(2); continue
-        if keep_log and 'keep setup.log? [yes]' in screen.lower():
+        if keep_log and 'keep setup.log?' in screen.lower() and 'yes' in screen.lower().split('keep setup.log?')[1][:8]:
             press(keep_log); print(ts(), 'keep setup.log?', keep_log); keep_log = None
             time.sleep(2); continue
         if pw and cur.startswith(pw[0][0]) and 'they don' not in cur:
