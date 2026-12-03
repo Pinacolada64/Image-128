@@ -51,7 +51,11 @@
 	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
-	open 15,bv,15,"s"+b0$+"setup.log":close 15:l$="Image BBS 128 setup: files that didn't copy":gosub {:log}
+' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
+' that isn't there is 62 FILE NOT FOUND, so until now setup.log was never
+' made and the failures went nowhere
+	open 15,bv,15,"s"+b0$+"setup.log":close 15
+	open 5,bv,5,b0$+"setup.log,s,w":print#5,"Image BBS 128 setup: files that didn't copy":close 5
 	a$=b0$+"++ copier":&,7,bv,2
 ' the screen: the file, where it goes, the counts, and the copier's own
 ' counter line on row 15 (it counts there: ++ copier's pbuf0). 11/08/2026:
@@ -62,21 +66,66 @@
 ' lines, stay), and it's put back when the copies are done
 	&,70,0,2:&"{$1b}@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
-	q=.:w=.:x=.:y=.:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}
+	q=.:w=.:x=.:y=.:xf$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}
 	if k=. or t$="d" then {:next}
 	if su%(10+k)=bv and su%(20+k)=su%(20) then {:next}
 	if t$="r" then y=y+1:goto {:next}
 	gosub {:one}
 {:next}
 	next:if y then gosub {:rels}
-' the copies done: what the blocks drew cleared (row 2 on), and the screen
-' put back: the boot frame and its two lines (3400, 3405), the device line,
-' the counts
-	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
-	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":gosub {:counts}
+	gosub {:screen}
 	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
-	&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{f6}Go on anyway{question} "
-	gosub 94:su%(8)=1-a:return
+
+' 12/01/2026 (the user's): files failed (x of them, xf$): R)e-copy them,
+' V)iew setup.log, G)o on, or B)ack to the review (su%(8) 1, as "No" to the
+' old "Go on anyway?"); keep or delete setup.log before going on or back.
+' BASIC 7.0 (instr, do...loop: the user's), so the build makes this module
+' with C64List 4.06 (tools/basic7.py)
+{:failed}
+	&,70,0,17:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{$1b}q{f6}"
+	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}{$1b}q"
+{:failed1}
+	gosub 7:a=instr("RVGB",a$):if a=. then {:failed1}
+	&a$+"{f6}":on a goto {:recopy},{:viewlog},{:keeplog},{:keeplog}
+
+' the files in xf$ again: the others first with ++ copier, then the REL ones
+' with ++ 2 (each loaded over the other); the counts from 0. A file that
+' fails again goes in xf$ (and setup.log) again
+{:recopy}
+	xo$=xf$:xf$="":q=.:w=.:x=.:y=.:&,70,0,2:&"{$1b}@"
+	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
+	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
+	a$=b0$+"++ copier":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
+	if t$="r" then y=y+1:goto {:recopy1}
+	gosub {:drive}:gosub {:one}
+{:recopy1}
+	next:if y=. then {:recopy3}
+	a$=b0$+"++ 2":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
+	if t$="r" then gosub {:drive}:gosub {:rel}
+	next
+{:recopy3}
+	gosub {:screen}:if x then {:failed}
+	&,70,0,17:&"{white}Done!{$1b}q{f6}":a$="G":goto {:keeplog}
+
+' setup.log, a line at a time (&,2 reads up to 80), then back to the menu
+{:viewlog}
+	&,70,0,2:&"{$1b}@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
+	do:&,2,5:s=st:&"{white}"+a$+"{f6}":loop until s
+	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:goto {:failed}
+
+' go on (G, or once a re-copy worked) or back to the review (B): setup.log
+' kept, or scratched
+{:keeplog}
+	su%(8)=-(a$="B"):&,70,0,19:&"{lt. blue}Keep setup.log{question} {$1b}q":gosub 96
+	if a=. then open 15,bv,15,"s"+b0$+"setup.log":close 15
+	return
+
+' the copies done (or the log seen): what the blocks drew cleared (row 2
+' on), and the screen put back: the boot frame and its two lines (3400,
+' 3405), the device line, the counts
+{:screen}
+	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
+	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":goto {:counts}
 
 ' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
 {:drive}
@@ -101,10 +150,10 @@
 ' reading the status) shut #2 before the copy, and nothing was written
 	close 15:close 3:close 2:open 15,d,15,"s"+g$+n$
 	open 3,bv,3,b0$+n$+y$+",r":open 2,d,2,g$+n$+y$+",w":input#15,e,e$
-	if e>=20 then close 2:close 3:close 15:x=x+1:l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:log}:goto {:counts}
+	if e>=20 then close 2:close 3:close 15:x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:log}:goto {:counts}
 	&,16,0:close 2:close 3:close 15:q=q+1
 	open 3,bv,3,b0$+n$+y$+",r":open 2,d,2,g$+n$+y$+",r":a%=9:&,16,3:close 2:close 3
-	if a% then x=x+1:l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:counts}
+	if a% then x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:counts}
 	w=w+1
 {:counts}
 	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+"{$1b}q"
@@ -145,9 +194,9 @@
 ' checked: the copy's record length and count, found the same way
 	open 2,d,2,g$+n$:input#h,e,e$:c=2:a=h:gosub {:rel_size}:close 2:close 14:close 15
 	if l=rl and v=rn then w=w+1:goto {:counts}
-	x=x+1:l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:counts}
+	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:counts}
 {:rel_fail}
-	close 2:close 3:close 14:close 15:x=x+1:gosub {:log}:goto {:counts}
+	close 2:close 3:close 14:close 15:x=x+1:xf$=xf$+chr$(f):gosub {:log}:goto {:counts}
 
 ' a REL file's size, file c on the drive whose command channel is a: l its
 ' record length (the last offset in record 1 the drive takes), v its
