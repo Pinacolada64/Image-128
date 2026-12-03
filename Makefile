@@ -8,13 +8,12 @@
 #                               left out: docs/loop-report.adoc is
 #                               build/docs/loop-report.pdf)
 #   make build/docs/PORTING_NOTES.pdf   just one
-#   make manual                 the reference docs as two books, each with a
-#                               title page, one table of contents and each
-#                               doc a chapter: build/docs/Image128-Sysop-Manual.pdf
-#                               and build/docs/Image128-Programmer-Manual.pdf
-#                               (SYSOP_DOCS and PROGRAMMER_DOCS, below: the
-#                               working notes, TODO, the PR catalog and the
-#                               loop report left out)
+#   make manual                 the two books: build/docs/Image128-Sysop-Manual.pdf
+#                               (SYSOP_DOCS, below, each doc a chapter) and the
+#                               Programmer's Reference Guide (make prg)
+#   make prg                    the Programmer's Reference Guide,
+#                               build/docs/Image128-Programmers-Reference.pdf
+#                               and .html (docs/prg-master.adoc)
 #   make clean-docs
 #
 # Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
@@ -38,7 +37,7 @@
 #   (not the widths in its cols="..."), so long names and hex don't break
 #   mid-word.
 
-DOCS := PORTING_NOTES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
+DOCS := PORTING_NOTES.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
 	BASIC_VARIABLES.adoc SYSOP_COMMANDS.adoc STATUS_LINE.adoc editor.adoc \
 	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc KNOWN_ISSUES.adoc PRINT_USING.adoc \
 	modules/TODO.adoc \
@@ -68,18 +67,29 @@ PANDOC_FLAGS := -f docbook -t pdf --pdf-engine=lualatex \
 PDFS := $(patsubst %.adoc,$(OUT)/%.pdf,$(patsubst docs/%,%,$(DOCS)))
 FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/*.svg))
 
-# The books. Each doc has one "== " heading, its chapter. The sysop's
-# manual: what's new, setting up and running the BBS; the programmer's:
-# writing modules, the & calls, the variables, and the editor's notes last.
-# build/docs/<book>.adoc includes a book's chapters.
+# The sysop's manual: each doc has one "== " heading, its chapter; what's
+# new, setting up and running the BBS. build/docs/sysop-manual.adoc
+# includes them, as a book.
 SYSOP_DOCS := NEW_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
 	VISUAL_EDITOR.adoc STATUS_LINE.adoc
-PROGRAMMER_DOCS := DATA_FILES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc PRINT_USING.adoc \
-	BASIC_VARIABLES.adoc DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
 SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
-PROGRAMMER_MANUAL := $(OUT)/Image128-Programmer-Manual.pdf
-MANUALS := $(SYSOP_MANUAL) $(PROGRAMMER_MANUAL)
-BOOK_ADOCS := $(OUT)/sysop-manual.adoc $(OUT)/programmer-manual.adoc
+BOOK_ADOCS := $(OUT)/sysop-manual.adoc
+
+# 11/26/2026: the Programmer's Reference Guide, in AsciiDoc (docs/prg-*.adoc):
+# Image BBS 3.0's guide (ImageBBS3 docs/prg-*.adoc) ported to the 128 a
+# chapter at a time, with what was PROGRAMMING (docs/prg-image128.adoc) and,
+# until their sections are ported into its chapters, the programmer's docs
+# at the top level (PRG_DOCS, which docs/prg-master.adoc includes).
+# Needs asciidoctor-pdf, the asciidoctor-lists and pygments.rb gems, and
+# Python Pygments; tools/pygments has the imagebasic lexer and the imagebbs
+# style, found through PYTHONPATH (as in ImageBBS3).
+PRG_DOCS := PRINT_USING.adoc DATA_FILES.adoc BASIC_VARIABLES.adoc DEBUG_TECHNIQUES.adoc \
+	PORTING_NOTES.adoc editor.adoc
+PRG_SRC := $(wildcard docs/prg-*.adoc docs/includes/*.adoc docs/images/*.svg) $(PRG_DOCS)
+PRG_PDF := $(OUT)/Image128-Programmers-Reference.pdf
+PRG_HTML := $(OUT)/Image128-Programmers-Reference.html
+PRG_FLAGS := -r asciidoctor-lists -a docdate="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
+MANUALS := $(SYSOP_MANUAL) $(PRG_PDF)
 MANUAL_FLAGS := -V documentclass=report --top-level-division=chapter \
 	-M title="Image BBS 128" \
 	-M date="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
@@ -91,17 +101,14 @@ define book_adoc
 	  for d in $^; do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
 endef
 
-.PHONY: docs manual clean-docs
+.PHONY: docs manual prg clean-docs
 
 manual: $(MANUALS)
 
 $(OUT)/sysop-manual.adoc: $(SYSOP_DOCS)
 	$(book_adoc)
 
-$(OUT)/programmer-manual.adoc: $(PROGRAMMER_DOCS)
-	$(book_adoc)
-
-$(XML)/sysop-manual.xml $(XML)/programmer-manual.xml: $(XML)/%.xml: $(OUT)/%.adoc $(TODOCBOOK)
+$(XML)/sysop-manual.xml: $(OUT)/sysop-manual.adoc $(TODOCBOOK)
 	@mkdir -p $(dir $@)
 	$(TODOCBOOK) $< $@
 
@@ -109,9 +116,15 @@ $(SYSOP_MANUAL): $(XML)/sysop-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMO
 	@echo "Rendering the sysop's manual -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Sysop's Manual" -o $@
 
-$(PROGRAMMER_MANUAL): $(XML)/programmer-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
-	@echo "Rendering the programmer's manual -> $@"
-	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Programmer's Manual" -o $@
+prg: $(PRG_PDF) $(PRG_HTML)
+
+$(PRG_PDF): $(PRG_SRC) tools/pygments/imagebbs_lexer.py
+	@mkdir -p $(dir $@)
+	PYTHONPATH=tools/pygments asciidoctor-pdf $(PRG_FLAGS) docs/prg-master.adoc -o $@
+
+$(PRG_HTML): $(PRG_SRC) tools/pygments/imagebbs_lexer.py
+	@mkdir -p $(dir $@)
+	PYTHONPATH=tools/pygments asciidoctor $(PRG_FLAGS) docs/prg-master.adoc -o $@
 
 docs: $(PDFS)
 
@@ -136,4 +149,4 @@ $(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
 clean-docs:
-	rm -rf $(PDFS) $(MANUALS) $(BOOK_ADOCS) $(FIGS) $(XML)
+	rm -rf $(PDFS) $(MANUALS) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML)

@@ -1,47 +1,28 @@
-// enable kbd:[] macro
-:experimental:
-:icons: font
-:source-highlighter: pygments
-:toc:
+// Ported from Image BBS 3.0's guide (ImageBBS3 docs/prg-ampersand-calls.adoc),
+// 11/26/2026: the 128's addresses, routines and source files, each checked
+// against asm/; the 128's own calls (&,15,7 to &,15,9, &,71, &,72) added;
+// and the & sections of what was PROGRAMMING.md (prg-image128.adoc) moved
+// in: Writing & output, Centering, Formatting numbers, &,13's locks, &,66,
+// &,72.
+[[ampersand-calls]]
+=== `&` Routines
 
-== The `&` calls
+`&` is the command character which is BASIC`'s interface to the machine language routines of Image BBS.
+Image BBS 3.0 has 70 of them, `&,1` to `&,70`; Image BBS 128 has the same 70 with the same numbers, and seven of its own, <<amp-71,`&,71`>> to <<amp-74-77,`&,77`>> (the jump table is `asm/jmptb.asm`).
 
-`&` is the command character which is BASIC`'s interface to the machine language routines of Image BBS: 70 in Image 3.0, 78 in Image 128 (`&,71`-`&,77` are new).
-
-This chapter is Image BBS 3.0's reference (the C64 repository, `ImageBBS3`, branch `docs`: `docs/prg-ampersand-calls.adoc` at `ec1b57f`, 11/06/2026), ported to the 128.
-Where a call differs on the 128, an *On the 128* box says how; addresses, source files and line numbers are the 128's.
-The 128's own jump table is `asm/jmptb.asm`, and `modules/i.test calls.lbl` tries or demonstrates every call.
-
-=== What's different on the 128
-
-* *Addresses.* Image's variables moved (`asm/equates.asm` gives the C64 number beside each).
-Use the `{sym:...}` names in modules rather than numbers:
-+
-[%autowidth]
-[%header]
-|===
-| Name | C64 | 128 | Holds
-
-| `sareg`, `sxreg`, `syreg` | `780`-`782` | `6`-`8` | an `&` routine's A, X and Y: `peek(780)` is `peek(6)` on the 128
-| `var` (FAC1) | `$61` | `$63` | the floating point accumulator, where `usevar` puts a variable
-| `ndx` | `198` | `208` | the number of keys in the keyboard buffer
-| `curdsp` | `4836` | `2772` | the idle timer flag (`&,53`)
-| `mask` | `4850` | `2786` | the password mask character (`&,1`, `&,6`)
-| `passmode` | `$12fa` | `2794` | the password flags
-| `mci` | `2031` | `6350` | MCI and control code display (`&,24`)
-| `datebuf` | `831` | `6147` | `&,65`'s 11-digit date
-| `bootdate` | `52935` | `3783` | the clock's date (`&,62`'s example)
-| `usetbl1` | `$cd03` | `$192a` | the `&` table for ML
-| `protostart` | `49152` | `7168` (`$1c00`) | where `++` overlays load (`&,7` segment 2, `&,16`, `&,17`)
-|===
-+
-Unchanged: Image's flags at `$d000`-`$d010` (`53248`-`53264`: `poke 53252` for the input length, `peek(53254)` after `&,1`), the VIC, SID and CIA registers, the sound table at `$13f0` and the alarm table at `$1660`.
-* *BASIC 7.0's strings* have a back-link to their variable, which the C64's don't.
-The `&` calls that make or move strings keep it (PORTING_NOTES.md, "BASIC 7's strings"), and garbage collection is BASIC 7.0's own.
-* *Swapped modules* (`swap1`-`swap3`, the editor, ECS, struct) wait in bank 1's hidden top and are swapped in when one of their calls is made (`caller`, `asm/calls.asm`; PROGRAMMING.md, "Memory: banks 0 and 1").
-* *80 columns.* Where a call takes a column, it's 0-79 on an 80-column screen.
-* *Fixed on the 128:* `&,1` (`an$` copied), `&,2` (`a$` copied), `&,9` (number variables), `&,11`, `&,15,5`/`&,15,6` (strings left in pieces), `&,16,0` (files 254 × _n_ bytes long), `&,20`/`&,21`, `&,26`, `&,62` (noon), `&,66,1` (BASIC 7.0's stack).
-* *New:* `&,15,7`-`&,15,9`, `&,71`-`&,77`; `&,13` and `&,72` do something now.
+[[amp-128-differences]]
+.What's different on the 128
+****
+* An `&` routine's registers come back in `peek(6)`, `peek(7)` and `peek(8)` (`+{sym:sareg}+`, `+{sym:sxreg}+`, `+{sym:syreg}+`), not the C64's 780-782.
+So `&,4`, `&,20,_x_,1`, `&,23` and `&,48` leave their result in `peek(6)`.
+* Most of Image's memory locations moved.
+This chapter gives the 128's, as names from `asm/equates.asm` with the number after: in a `.lbl` listing, write the name, `+poke {sym:mask},42+`, and the build puts the number in (see <<pokes>>).
+* `&,16` and `&,17` run the overlay at `protostart`, `$1c00` (7168), not 49152.
+* New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
+* `&,13` is the Lt. Kernal lock, working since 11/12/2026: <<arbit>>.
+* The 128 screen editor's Esc sequences work in `&` output on the console: <<writing-amp-output>>.
+* Source files are `+asm/*.asm+` in the Image BBS 128 repository where 3.0's guide names `+source/*.s+`; `modules/i.test calls.lbl` is the test program: R at the main prompt, `test calls`, then an item's number, which for `&,1`-`&,70` is the call's (items 71-77 are the 128's own); each call's "`Test program`" line here gives it (<<trying-the-amp-calls>>).
+****
 
 ====
 NOTE: This section is undergoing discovery of what some routines are for and how they are used.
@@ -175,7 +156,7 @@ As it relates to carriage returns, though, we can see in the following table:
 | kbd:[f7] ^| kbd:[H] | kbd:[*] asterisk ^| kbd:[f8] ^| kbd:[L] | kbd:[^] up arrow
 |==============
 
-_Key_ is what you type on the Commodore keyboard.
+_Key_ is what you type on the Commodore 64 keyboard.
 
 _Quoted_ is what it looks like in "`quote mode.`"
 
@@ -202,12 +183,12 @@ This means:
 * What a user types can be written to a SEQ file as it is: commas, colons and quotes can't break up the record.
 * A program checking what was typed must compare against the encoded character.
 A typed `?` arrives as `chr$(137)`, so `if an$="?" then...` is never true; use `if an$=chr$(137) then...`.
-* Wildcards typed for `&,60,11` Scan for String (Image 3.0's manual, "Structures") arrive ready to use.
+* Wildcards typed for `&,60,11` Scan for String (in 3.0's Structures chapter, not ported yet) arrive ready to use.
 
 There is no `&` call to encode a string built in BASIC; `&,15,2`, <<_15_4,`&,15,4` Decode All Function Keys>> and <<convstr,`&,64` Convert String>> only decode.
 Write the encoded characters in yourself, _e.g._ `"ok"+chr$(136)`.
 
-The encoding is done by `getchr` in `asm/chrio.asm`, from `getchr11` on: each character is looked up in the ML's `spchars` table, and if found (except kbd:[Return]), replaced with `$85` plus its position in the table.
+The encoding is done by `getchr` in `asm/chrio.asm`, from `getchr11` on: each character is looked up in the ML's `spchars` table (`$0e0b`, in the buffer page), and if found (except kbd:[Return]), replaced with `$85` plus its position in the table.
 
 ==== `&` By Itself
 
@@ -232,7 +213,6 @@ and simplify it further with:
 
 ====
 TIP: Because of a quirk in the BASIC interpreter, you must follow a `then` clause with a colon before using the ampersand.
-The wedge only sees `&` at the start of a statement; BASIC 7.0 is the same.
 
 In other words, the following results in a `?syntax&#160;&#160;error`:
 
@@ -244,6 +224,30 @@ This must be used instead:
 [source,imagebasic]
 if b then:&"hello"
 ====
+
+[[writing-amp-output]]
+==== Writing `&` output
+
+* After THEN, write `+then:&"..."+`: the wedge only sees `&` at the start
+of a statement, so `+then &"..."+` is a `?syntax error`.
+* With `lp=1` before it, a string is printed with word wrap, and the ML
+ends the line itself unless the string ends with a space; `lp` is back
+to 0 after each string, so set it before each one (<<_word_wrap>>).
+* The 128 screen editor's Esc sequences work in `&` output (11/05/2026),
+in 40 and 80 columns: Esc goes to the editor's own print (`$c72d`), and
+so does the character after it, so the editor runs the sequence on the
+cursor Image uses. Write the Esc as `+{$1b}+` in the string (or
+`chr$(27)` in `a$`). Clearing:
+** `+&"{$1b}q"+` clears from the cursor to the end of its line;
+** `+&"{$1b}@"+` clears from the cursor to the end of the window: the
+editor's window, whose bottom Image keeps at `botline` (row 23, or 15
+with the screen mask on: `setwin`), so the mask's rows stay.
++
+Put the cursor first with `&,70,column,row`. `im` 3414 clears under the
+boot frame this way (`+&,70,0,6:&"{$1b}@"+`). Only on the console: a
+caller's terminal doesn't know the 128's Esc codes, so leave them out
+of text that callers see. `tests/standin/escq.bas` and `escq80.bas`
+try both.
 
 === BASIC Editing Modes
 
@@ -274,9 +278,42 @@ kbd:[Shift+Return] gets out of quote and insert mode, but does _not_ add the cur
 
 ==== String Literals
 
+Text in quotes is printed as it stands, with its colors and cursor codes acted on and its MCI commands interpreted:
+
+[source,imagebasic]
+&"{white}Welcome to {cyan}the BBS{white}!{f6}"
+
+A literal can't hold a quotation mark: BASIC ends the string there.
+Use the encoded quotation mark instead, kbd:[f5] in quote mode (`\{f5}` in a listing), which `&` prints as `"`:
+
+[source,imagebasic]
+&"Type {f5}HELP{f5} for help.{f6}"
+
+The other encoded characters (`\{f1}` for a comma, `\{f3}` for a colon and so on: see <<encoded-function-keys>>) can stand for themselves in a literal too, though BASIC takes commas and colons inside quotes as they are.
+
+On the 128 a program line, as typed in BASIC 7.0's editor, is at most 160 characters, which limits a literal; a longer text goes out with several ``&``s.
+
 ==== String Variables
 
+`&` followed by a string variable prints its value: `&na$`, `&tt$(3)`.
+`&` alone prints `a$` (<<_by_itself>>).
+Colors, cursor codes and MCI commands in the variable's text are acted on, just as in a literal.
+
+Inside a literal, `£$__x__` prints a one-letter string variable, `£v__n__` one of Image's own (see the table below):
+
+[source,imagebasic]
+a$="SYSOP":&"Hello, {pound}$a, from {pound}v5.{f6}"
+
 ==== Concatenation
+
+Strings joined with a plus sign are printed as one: `pass:c[&"Hello, "+na$+"!{f6}"]`.
+BASIC builds the joined string first, in its string area, so a long one costs string space and garbage collection; several `&` statements in a row print the same thing without it:
+
+[source,imagebasic]
+&"Hello, ":&na$:&"!{f6}"
+
+A string is at most 255 characters, so a joined string can't be longer than that either.
+Numbers are joined in with `str$()` (<<_floating_point>>), or printed with the MCI number commands (<<_integers>>).
 
 ==== Word-Wrap
 
@@ -285,7 +322,7 @@ kbd:[Shift+Return] gets out of quote and insert mode, but does _not_ add the cur
 A new feature of the text output routine is _word-wrap_.
 This is where a word which would extend past the right hand margin is moved to the following line instead.
 
-The position to wrap words is usually 40 columns on the console (80 on the 128's 80-column screen), whatever the remote user`'s screen width is, and 80 columns on the printer, if one is attached.
+The position to wrap words is usually 40 columns on the console, whatever the remote user`'s screen width is, and 80 columns on the printer, if one is attached.
 
 Setting the variable `lp=1` and outputting text with `&"..."` will enable word-wrap.
 
@@ -320,7 +357,82 @@ The use of `&#163;m<__x__` and `&#163;m>__x__` together allows you to make "`blo
 
 ==== MCI Commands
 
-// TODO
+_MCI_ (Message Command Interpreter) commands are two- or three-character codes inside text that `&` prints: a kbd:[£] (written `\{pound}` in a listing), a letter, and a parameter.
+They work in literals, in string variables, and in files read with <<_3_read_file_from_disk,`&,3`>>, so a text file can change colors, ask for input or skip lines.
+The parameter is a digit `0`-`9`, or `j`-`o` for 10-15.
+A doubled `££` prints one `£`.
+The lightbar's `Mac` right checkmark (MCI Disable in Editor) stops callers typing kbd:[£] into messages, and `mci` (`+{sym:mci}+`) turns interpretation off (see <<xchrout1>>).
+
+[%autowidth]
+[%header]
+|===
+| Command | Does
+
+| `£A__n__text£` | compares MCI variable _n_ (`£V`) with _text_, for `£D` and `£E`: `£A2SYSOP£` is true for the handle SYSOP
+| `£B__n__` | sends _n_ bells (`chr$(7)`)
+| `£C__n__` | sets the color, 1-15 (the table below); `£C0` is the default color
+| `£D__n__` | skips _n_ lines if the last compare (`£A`, `£T`, `£Y`) was _not_ equal
+| `£E__n__` | skips _n_ lines if it _was_ equal
+| `£F1` | clears the screen (a form feed for an ASCII caller)
+| `£G__n__` | waits for a key, into `an$`; `£G1` makes it uppercase
+| `£H__n__` | sends _n_ backspaces (deletes)
+| `£I__n__` | lets the caller type a line, into `an$`; `£I1` uppercase
+| `£J__n__` | skips _n_ lines
+| `£K__n__` | "`Kolorific`" mode: each character in the next color, starting at color _n_; `£K0` off
+| `£L__n__` | printer: `£L1` copies the rest of the line to the printer, `£L0` stops
+| `£M<__n__`, `£M>__n__` | the left and right margins (<<_set_margins>>)
+| `£N__n__` | sends _n_ carriage returns
+| `£O__c__` | prints the character _c_ 19 times, for menu lines: `\*£O-£O-*` is a line of 38 dashes between stars
+| `£P__n__` | print mode 0-9: each character sent with extra characters around it (`e.printmodes`), until the end of the line
+| `£Q__n__` | resets: printer, reverse and uppercase off, print mode and speed 0, and the color the default; `£Q__n__` with _n_ not 0 makes color _n_ the default
+| `£R__n__` | reverse on (`£R1`) or off (`£R0`), until the end of the line
+| `£S__n__` | print speed: a delay after each character, 0 none
+| `£T__n__text£` | compares, as `£A`: `£T1` with `an$`, `£T2` with the access group
+| `£U__n__` | the character set: `£U1` upper case and graphics, `£U0` lower and upper case
+| `£V__n__` | prints MCI variable _n_ (the table below)
+| `£W__n__` | waits about _n_ seconds
+| `£X1` | ends the file being read (as an abort does)
+| `£Y__n__` | asks yes or no, for `£D` and `£E`
+| `£#__n__` | how many digits `£%` prints, with leading zeroes (`£#0`: as many as the number has); `£#` and a space: leading spaces
+| `£%__x__` | prints the integer variable `__x__%` (one letter)
+| `£!__x__` | prints the floating point variable _x_ (one letter: <<_floating_point>>)
+| `£$__x__` | prints the string variable `__x__$` (one letter)
+| `£←__nn__` | tabs to column _nn_ (two digits): `£←05`; on the caller's line when the modem gets output (see <<center>>)
+|===
+
+.MCI variables (`£V`)
+[%autowidth]
+[%header]
+|===
+| _n_ | Variable | _n_ | Variable
+| `0` | `d1$`, the date and time | `8` | `d2$`
+| `1` | `ld$`, the caller's last call | `9` | `d3$`
+| `2` | `na$`, the caller's handle | `j` | `ak$`, the separator line
+| `3` | `rn$`, the caller's real name | `k` | `lt$`
+| `4` | `ph$`, the caller's phone number | `l` | `d4$`
+| `5` | `bn$`, the BBS's name | `m` | `ag$`, the access group's name
+| `6` | `b$` | `n` | `cc$`
+| `7` | `an$`, the last input | `o` | `dd$`
+|===
+
+`mcivars` in `asm/mcicm.asm`; Image 1.2's guide had `D5$` at `k` and nothing at `n` and `o`.
+
+.MCI colors (`£C`)
+[%autowidth]
+[%header]
+|===
+| _n_ | Color | _n_ | Color
+| `1` | white | `9` | brown
+| `2` | red | `j` | light red
+| `3` | cyan | `k` | dark gray
+| `4` | purple | `l` | gray
+| `5` | green | `m` | light green
+| `6` | blue | `n` | light blue
+| `7` | yellow | `o` | light gray
+| `8` | orange | |
+|===
+
+From Image 1.2's guide ("`MCI Command Reference`"), checked against `asm/mcicm.asm` (`comtbl` and the routines it lists).
 
 ****
 
@@ -350,6 +462,17 @@ This outputs as expected:
 === Outputting Numbers
 
 ==== Integers
+
+`£%__x__` prints a one-letter integer variable, `__x__%`, inside any text `&` prints:
+
+[source,imagebasic]
+a%=5:&"You have {pound}%a new messages.{f6}"
+
+`£#__n__` before it sets how many digits: `£#3£%a` prints `005` for 5, and `£#` followed by a space pads with spaces instead (`£# £%a`).
+`£#0` goes back to as many digits as the number has.
+A negative number gets its minus sign.
+
+Only one-letter names work: copy a two-letter variable first (`a%=ac%`), or use `str$()`, which puts a space in front of a positive number.
 
 ==== Floating Point
 
@@ -389,7 +512,9 @@ xx=-3.14:&"Value of pi in the mirror universe:"+str$(xx)
 
 Output `Value of pi in the mirror universe:-3.14`
 
-=== ``&`` Parameters Explained
+TIP: On the 128, BASIC 7.0's `print using` formats a number (digits, commas, decimal places, a `$`) and <<using,`&,15,9`>> catches what it prints in a string for `&`: `+&,15,9:print using "##,###.##";x;:&,15,9,1:&"You owe $"+a$+".{f6}"+`.
+
+== ``&`` Parameters Explained
 
 `&` commands from this point on have additional parameter(s) called by at least one number, followed by optional parameter(s).
 These variables are denoted in _italics_.
@@ -439,6 +564,7 @@ It handles features including word wrap, MCI access, line length, and the abilit
 _Enter:_
 
 `poke 53252,_line_length_` limits the length of the input to _line_length_ characters, 1-79.
+53252 (`llen`, `$d004`) is the same address on the 128 as on the C64: in a `.lbl` listing, `+poke {sym:llen},n+` for a length of _n_.
 
 `p$`: text of the prompt shown before `:&#160;` and input is accepted.
 
@@ -504,7 +630,7 @@ _Exit:_
 If the user did not type anything and just hit kbd:[Return] or kbd:[Enter], `an$` is set to a null string (`""`).
 |===
 
-`peek(53254)` returns status information:
+`peek(53254)` (`chat`, `$d006`, the same on the 128) returns status information:
 
 [%header]
 [%autowidth]
@@ -530,7 +656,7 @@ If the user did not type anything and just hit kbd:[Return] or kbd:[Enter], `an$
 
 _Explanations:_
 
-Test program: `modules/i.test calls.lbl`, line `{:3250}`: password input, masked and not shown, and input with any editor flags, which you turn on and off one at a time from a list.
+Test program: `i.test calls`, item 1: password input, masked and not shown, and input with any editor flags, which you turn on and off one at a time from a list.
 
 Edit mode::
 The prompt (`p$`) is displayed, and the default response (`w$`) is displayed.
@@ -547,21 +673,14 @@ Then, the prompt (`p$`) is displayed again, and one of three choices can be made
 [%autowidth]
 |=====
 | Binary | Decimal | Purpose
-| `%00000001` | 1 | show the mask character, `peek(2786)` (`mask`, `$0ae2`; C64 `4850`; `X` when Image starts), for each character typed
+| `%00000001` | 1 | show the mask character, `+peek({sym:mask})+` (2786, `$0ae2`; 4850 on the C64; `X` when Image starts), for each character typed
 | `%00000010` | 2 | no output: nothing typed is shown
 |=====
 
 `an$` holds what was actually typed either way.
 
-NOTE: Before October 2026, `&,1` left the password flags set when it returned, so after `&,1,_x_,1` everything Image printed came out as the mask character until the next `&,1`. `&,1` now clears them when input ends, as <<_6_password_input,`&,6` Password Input>> always did.
-
-
-.On the 128
-****
-`an$` is copied into a string of its own before the next statement runs (`anfix`, 10/27/2026).
-On the C64 it pointed at Image's input buffer, and BASIC 7.0's `c$=an$` copies only the pointer, so `c$` changed with the next input.
-`an$+""` copies are no longer needed (PORTING_NOTES.md, {quot}``an$`` after an input").
-****
+NOTE: `&,1` clears the password flags when input ends (`inline`, `asm/swap1.asm`), as <<_6_password_input,`&,6` Password Input>> does.
+Image 3.0's, before October 2026, left them set, so after `&,1,_x_,1` everything Image printed came out as the mask character until the next `&,1`.
 
 _Exit:_
 
@@ -573,7 +692,7 @@ _Examples:_
 [source,imagebasic]
 poke 53252,15:p$="Password":&,1,0,1
 
-`&,1,0,1`: no editor flags; password flag 1 shows the mask character (`X` unless changed with `poke 2786,_char_`; C64 `4850`) for each character typed.
+`&,1,0,1`: no editor flags; password flag 1 shows the mask character (`X` unless changed with `+poke {sym:mask},c+`, _c_ a character code) for each character typed.
 
 .Input Line: Password, Not Shown
 [source,imagebasic]
@@ -624,6 +743,13 @@ poke 53252,30:p$="New Prompt":&,1,9:if an$<>"" then po$=an$
 
 `&,1,9`: Setting bits 3 and 0 (a value of 8 + 1) allow MCI and graphics characters to be entered.
 
+.On the 128
+****
+`an$` is copied into a string of its own before the next statement runs (`anfix`, `+{sym:anfix}+`, 10/27/2026).
+`&,1` leaves it pointing at Image's input buffer, and BASIC 7.0's `c$=an$` copies only the pointer, so `c$` changed with the next input; `trace0`, which the wedge calls before every statement, makes the copy.
+`an$+""` copies are no longer needed.
+****
+
 '''
 
 === `&,2` Disk File Input
@@ -665,10 +791,9 @@ _Exit:_
 
 `a$`: bytes from file
 
-.On the 128
-****
-`a$` is copied into the string area (`dskina`, 10/26/2026): it pointed at `buf2`, and BASIC 7.0's `x$=a$` copied only the pointer, so every `x$` changed with the next `&,2` (PORTING_NOTES.md, {quot}``&,2,2``{apos}s ``a$``{quot}).
-****
+NOTE: On the 128, `a$` is made a string of its own as the call ends (`dskina`, `asm/miscl.asm`).
+BASIC 7.0 copies only a string's pointer in `x$=a$`, so without this every copy of `a$` (`im`'s `d3$`, ``sub.modem``'s `mt$`...) changed with the next line read.
+An ML caller (an overlay through `usetbl1`) gets the bytes in Image's buffer, as on the C64.
 
 _Example:_
 
@@ -744,13 +869,13 @@ _Parameters:_
 
 === `&,4` Get Byte from Modem
 
-This returns the character received from the modem in `peek(780)` (128: `peek(6)`, `{sym:sareg}`).
-This routine does no ASCII translation, and no high bit stripping; it gets the character directly from the RS232 routines.
+This returns the character received from the modem in `peek(6)` (`+{sym:sareg}+`; 780 on the C64).
+It gets the character directly from the RS232 routines and does no ASCII translation; with the `Asc` left checkmark (flag 16, an ASCII caller) on, bit 7 is cleared (`getmdm`, `asm/chrio.asm`).
 
 _Exit:_
 
-`x=peek(6)` (C64: `peek(780)`) reads the character from the RS232 routines.
-If no character is received from the modem, it's `0`.
+`+x=peek({sym:sareg})+` reads the character from the RS232 routines.
+If no character is received from the modem, it is `0`.
 
 '''
 
@@ -760,33 +885,22 @@ Get the version information embedded in the BBS ML.
 
 _Exit:_
 
-`lp`: version, major.minor, as a floating-point number (`3.1`)
+`lp`: version, as a floating-point number: `1` on Image BBS 128 (`versnum`, `asm/buffer-page.asm`).
 
-`a%`: revision (`0`)
+`a$`: the date and time the ML was built, from C64List's `+{usedef:__BuildDate}+` and `+{usedef:__BuildTime}+` (`version`, `asm/buffer-page.asm`).
+In Image 1.3 it was also the date the ML was made (`"12/29/91  1:18p"`); Image 3.0's is the first 8 characters of the git commit.
 
-`a$`: the first 8 characters of the git commit the ML was built from (`"f9850df0"`).
-In Image 1.3 it was the date the ML was made (`"12/29/91  1:18p"`).
-
-To show the version, print `lp`, a period, and `a%`:
+The 128's `&,5` doesn't set `a%` (Image 3.0's revision number): it keeps whatever it had.
 
 [source]
 ----
-&,5:v=lp:&"Image BBS 64 v{pound}!v.{pound}%a{colon} {pound}$a{f6}"
+&,5:v=lp:&"Image BBS 128 v{pound}!v{colon} {pound}$a{f6}"
 ----
 
-shows `Image BBS 64 v3.1.0: f9850df0`.
-Image 1.3's `im` (line 1335) showed `Image BBS 64 V1.3.1: 12/29/91  1:18p` this way.
+Modules check `lp` to see what they are running under: `i.MU` takes `lp<1.3` for Image 1.2 (`3010 &,5:if lp<1.3 then gosub 3020`), which the 128's `1` also is.
+`im` 3075 shows the same build date and time on the boot screen, from `+{usedef:__BuildDate}+` in `im` itself.
 
-Until 10/13/2026, the 3.0 ML returned version 2.0 and never set `a%`, so this showed `2.` followed by whatever `a%` happened to be.
-In 3.0 the version and revision are at the end of `source/ml.s` (`versnum`, `version_revision`).
-
-Test program: `modules/i.test calls.lbl`, line `{:3450}`.
-
-.On the 128
-****
-`lp` is `1.0` (`versnum`, `asm/buffer-page.asm`) and `a$` is the date and time the ML was built (`version`: `+__BuildDate+`, `+__BuildTime+`).
-`a%` isn't set.
-****
+Test program: `i.test calls`, item 5.
 
 '''
 
@@ -800,8 +914,8 @@ _Parameters:_
 
 `&,6[,_x_]`: _x_ is more password flags, as for `&,1`: `&,6,2` shows nothing at all.
 
-`poke 2786,_mask_` (C64: `4850`): show _mask_ (a character code) instead of each character typed.
-Image sets it to `X` when it starts; `+poke 2786,asc("*")+` changes it to `+*+`.
+`+poke {sym:mask},c+` (2786, `$0ae2`; 4850 on the C64): show the character with code _c_ instead of each character typed.
+Image sets it to `X` when it starts (`im` 3144 sets it from the configuration); `+poke {sym:mask},asc("*")+` changes it to `+*+`.
 
 _Exit:_
 
@@ -836,20 +950,23 @@ _Syntax:_
 .Details: Segments
 ****
 Segments are pre-defined addresses that a module will load to, regardless of the file's load address (the first two bytes of the file).
+On the 128 they are all in the RAM below `$4000` that every configuration shares, and the file is loaded into bank 0 (`prgfile`, `asm/dskio.asm`; the table is `modtbl`).
 
 Not all segments are currently defined.
+Without a segment, or with an undefined one (0, 1, 3-6), the file is loaded as a BASIC program (`loadprg`); with 13 or more, nothing happens.
+Device `0` is device 8.
 
 [%autowidth]
 [%header]
 |====================
-^| Segment <| Purpose
-^| 2  | Protocols, or blocks of ML
-^| 7  | Print mode table
-^| 8  | Lightbar text
-^| 9  | Alarm table
-^| 10 | ASCII-to-Commodore translation table
-^| 11 | Commodore-to-ASCII translation table
-^| 12 | Print mode table
+^| Segment <| Purpose <| 128 address
+^| 2  | Protocols, or blocks of ML (`protostart`) | `$1c00` (C64: `$c000`)
+^| 7  | Print mode table (`pmodetbl`) |
+^| 8  | Lightbar text (`bartbl`) |
+^| 9  | Alarm table (`alarmtb`) | `$1660`
+^| 10 | ASCII-to-Commodore translation table (`tblatc`) | `$1480`
+^| 11 | Commodore-to-ASCII translation table (`tblcta`) | `$1500`
+^| 12 | NetMail alarm table (`netalrm`; 3.0's guide said "`Print mode table`") | `$1450`
 
 |====================
 
@@ -880,7 +997,7 @@ This line loads an ML protocol (`++` file).
 ml$="++ "+a$
 
 Assign `ml$` the ``++ `` prefix for error reporting purposes.
-On the 128, `cm$=ml$:gosub 9` also shows it in the status line's Area field.
+(The 128's line also shows it in the status area's `Area` window: `cm$=ml$:gosub 9`.)
 
 [source,imagebasic]
 a$=dr$+ml$
@@ -891,7 +1008,7 @@ This is the filename to load.
 [source,imagebasic]
 &,7,dv%,2
 
-Do a module load using device `dv%` into segment 2 (the protocol address, `protostart`: `7168` or `$1c00` on the 128, `49152` or `$c000` on the C64).
+Do a module load using device `dv%` into segment 2 (the protocol address, `protostart`: `$1c00`, 7168, on the 128; `49152` or `$c000` on the C64).
 
 [source,imagebasic]
 goto 5
@@ -927,11 +1044,6 @@ _Exit:_
 
 `st`: `if 64 and st then ...` (checking if bit 7 is `1`) checks for the end of the directory.
 
-.On the 128
-****
-Setup reads the Lt. Kernal's directory with `&,8` too (`sub.su.copy`).
-****
-
 ====
 TIP: The reason the `if` statement is not written `if st and 64` is because of how the BASIC interpreter tokenizes keywords.
 If there were no spaces between keywords here, `ifstand64` gets tokenized by the BASIC interpreter as `if s tan d 64` (`tan` being a mathematical function).
@@ -951,11 +1063,19 @@ The secondary address must be **`0`** to instruct the drive to return the disk d
 
 <2> `&,8,**2**,0`: Use lfn#**2** to get the entire disk directory (`0`). `close 2`: close lfn#2. `goto 300`: go to main prompt.
 
+.On the 128
+****
+Setup reads the directory of a Lt. Kernal LU with `&,8` too (`sub.su.copy`).
+****
+
 '''
 
 === `&,9` Bottom Variable [[amp-9-bottom-variable]]
 
-Output variables to 16-character status window: the right end of row 22 (columns 24-39 in 40 columns, 64-79 in 80), while the screen mask is on (STATUS_LINE.md).
+Output variables to 16-character status window.
+In 80 columns the window is columns 64-79 of row 22 (`btmwin`, which the status line code copies there); in 40 columns, columns 24-39 of row 22.
+A string shorter than 16 characters is centered in it.
+With the screen mask off (`scnmode`, 2787, 1) `&,9` draws nothing.
 
 _Parameters:_
 
@@ -977,11 +1097,12 @@ _Parameters:_
 |  ``9 ld$`` | ``19 mw `` | ``29 tr%`` | ``39 c3$`` | ``49 mn%``
 |====================
 
+The numbers are the ML's variable numbers (`var_an_string` 0, `var_a_string` 1... in `asm/equates.asm`).
+
 Number variables (``lp``, ``a%`` and so on) are shown as digits, as `print` would show them but without the leading space; negative integers have a minus sign.
 
-NOTE: Before October 2026, `&,9` only handled strings: it showed garbage for a number variable.
-`btmvar` (`asm/swap2.asm`) now checks the variable's type first; on the 128 through <<amp-73-usevarn,`&,73`>> (11/27/2026).
-PROGRAMMING.md, "A variable in the window: ``&,9``{quot}, has the 128's details.
+NOTE: Before October 2026, Image 3.0's `&,9` only handled strings: it showed garbage for a number variable.
+The 128's did the same until 11/27/2026: `btmvar` (`asm/swap2.asm`) now gets the variable through <<amp-73,`&,73`>> (`usevarn`), which turns a number into text.
 
 _Examples:_
 
@@ -995,18 +1116,35 @@ _Examples:_
 
 `&,9,4`: output `d1$` to status window
 
-
 '''
 
 === `&,10` Terminal Mode
 
-kbd:[C=,Ctrl] leaves terminal mode
+Terminal mode: whatever is typed on the console goes to the modem, and whatever comes from the modem is shown on the console, until kbd:[C=+Ctrl] is held down.
+With the lightbar's `Ans` left checkmark on, ANSI cursor and color codes from the modem are interpreted (`outansi`); otherwise characters go to the screen as they are.
+`i.t` (Image Terminal) and ``sub.comm2``'s `T` use it.
+
+[source,imagebasic]
+&"Terminal Mode. (C= + CTRL Exits){f6:2}":&,10
+
+`term`, in the `swap2` module (`asm/swap2.asm`).
+
+.On the 128
+****
+`term` checks for kbd:[C=+Ctrl] by reading location 653, the C64's shift-key flags.
+On the 128 those are at 211 (`shflag`, `$d3`), so as the source stands, kbd:[C=+Ctrl] doesn't leave terminal mode.
+`net.asm` reads 653 the same way (line 1197).
+Tried (`tests/standin/ampcalls.bas`): with `&,10` running, it stays in terminal mode until location 653 is poked with 6 (kbd:[C=] and kbd:[Ctrl]), then leaves.
+To be fixed (`lda shflag`, as `irqhn.asm` and `punter.asm` do).
+****
 
 '''
 
 === `&,11` Clear Array
 
-[[table-array-numbers]]Clear array #_x_.
+Clear array #_x_.
+
+[[table-array-numbers]]
 
 .Array Numbers
 [%header]
@@ -1036,43 +1174,107 @@ arrays2:
 		.text "CO"
 ////
 
+On the 128 `&,11` is resident (`arrclr`, `asm/miscl.asm`; Image 3.0's is in the struct module), and for the string arrays (0-4) it marks their strings as garbage first, as BASIC 7.0's own garbage collection needs.
+A number past 11, or an array that isn't ``dim``ensioned, does nothing.
+
 _Example:_
 
 `&,11`::
 Clear `tt$()` array.
 
-.On the 128
-****
-`&,11` is resident on the 128 (`arrclr`, `asm/miscl.asm`; it was in the struct module), and marks the cleared strings as garbage, so BASIC 7.0's collection doesn't follow their back-links (PORTING_NOTES.md, {quot}``&,11`` leaving strings linked").
-****
-
 '''
 
 === `&,12` New User
 
-Non-abortable file read.
+Reads an open SEQ file to the screen and the caller, as <<_3_read_file_from_disk,`&,3`>> does, but the caller can't stop it: a kbd:[/], kbd:[Space] or kbd:[Ctrl+C] doesn't end the read.
+It's for text everyone has to see, such as the new-user information.
+
+_Parameters:_
+
+`&,12,_lfn_`: _lfn_ is the logical file number of the open file.
+
+The read stops at the end of the file, at a line starting with `^`, or at a disk error.
+Each line is printed with word wrap (`lp=1`), except a full 80-character one, which runs on into the next.
+
+[source,imagebasic]
+.i/lo.new
+4014 dr=1:gosub3:open5,dv%,5,dr$+"s.new user,s,r":&,12,5:close5:gosub12
+
+`newuser`, in the `swap3` module: it sets `readmode` and goes into ``&,3``'s reader (`read0`).
 
 '''
 
-=== `&,13` arbit [[arbit]]
+=== `&,13` arbit: locks between Lt. Kernal stations [[arbit]]
 
-A function to arbitrate port use in multi-port Lt.Kernal hard drive setups.
+On a multiplexed Lt. Kernal hard drive, the stations (up to 16 computers,
+the host adapter's ports 0-15) share one drive, and two writing the same
+file at once can wreck it. `&,13` is Image's lock between them (`arbit`,
+`asm/miscl.asm`, from Image 2.0; the 128's since 11/12/2026):
 
-.On the 128
-****
-It works on the 128 (11/12/2026): a lock between Lt. Kernal stations.
-
-[%autowidth]
-[%header]
+[width="100%",cols="50%,50%",options="header",]
 |===
-| Call | Does
-| `&,13,1,_n_` | takes lock _n_ (0-15), waiting while another station has it (a reverse `L` on the status line meanwhile)
-| `&,13,2,_n_` | gives it back
+|Call |Does
+|`&,13,1,n` |takes lock `n` (0-15), waiting while another station has it (a reverse `L` on the status line meanwhile); taken twice, it must be given back twice
+|`&,13,2,n` |gives it back
 |===
 
-Without a Lt. Kernal both do nothing, so a module can call them on any system.
-PROGRAMMING.md, {quot}``&,13``: locks between Lt. Kernal stations", says how to pick a lock.
-****
+Take the lock, do the writes, give it back. Without a Lt. Kernal (or its
+`lockfile`) both do nothing, so a module can call them on any system.
+
+A lock is only a number the stations agree on: it doesn't know about
+files, and a station that writes without taking it isn't stopped. Pick one
+lock for each file (or set of files written together) that more than one
+station writes, and have every module that writes it take that lock.
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Lock |Used by |For
+|0 |`pass:c[++ chatmode]` |the transcript in `chatfile` (only the room's writer takes it)
+|1-15 | |free
+|===
+
+From BASIC, around writes to a shared file:
+
+[source,imagebasic]
+----
+3100 &,13,1,1:dr=3:a$="e.idle 1,s,a":gosub 4:print#2,d1$","b$:close 2:&,13,2,1
+----
+
+From ML (as `pass:c[++ chatmode]` does): `+ldx #1+` (take; `+#2+` give back),
+`+ldy #lock+`, `+lda #13+`, `jsr usetbl1`.
+
+* *It waits as long as it takes.* There's no time limit and no way out:
+the station shows a reverse `L` at column 31 of the status line (row 24,
+copied to the VDC in 80 columns too) until the lock is free, and the
+caller sees nothing happen. So hold a lock only for the writes
+themselves: never across a prompt, a key, or a modem transfer.
+* *Taking it again is fine:* a station that holds a lock gets it again
+at once, and the count goes up; it's free once the count is back to 0
+(as many gives as takes). Giving back a lock the station doesn't hold
+does nothing, and so does a lock past 15 or any call but 1 and 2.
+* *A station that crashes holding a lock* keeps it until it boots
+again: `lockinit` frees that station's locks then (the owner is the
+port). Until it does, the others wait on that lock. There's no command
+to free it from another station yet.
+* *The lockfile:* `lockfile` on LU 10, user 0, 17 contiguous blocks:
+its header, then a block for each lock: the owner (its port + `$80`; 0
+for none) and how many times it has taken it. `lockinit` (intro.asm, at
+``im``'s `sys 7171`) finds it, or makes it (2.0 only found it), and frees
+every lock in a new one, and in any case the locks this station held
+before a crash or a reset.
+* *Taking one:* read its block; free (or already this station's): write
+this station's and the count, wait (up to ~65 ms, CIA 1's timer B), read
+it again, and start over if another station wrote in between.
+* *On the 128:* the Lt. Kernal's routines (BNKOUT, BNKIN, DRIVER) are
+in its own ROM and RAM, where Image's ML can't call them from its
+configuration, so the block reads and writes are in glue.asm
+(`ltkblock`, `ltklkblk`, the shared 16K), with `$ff00` set as W. J.
+Brier's LK Mini-Mon (a C-128 program) sets it. The Lt. Kernal is found
+as the C64 found it, by the `jsr` its KERNAL has at `$ffd2` (read with
+the ROMs in), once, at boot.
+
+`tests/standin/lock.bas` (`+tools/ltk_lock.py+`) tries it on two x128s
+sharing VICE's emulated Lt. Kernal.
 
 '''
 
@@ -1087,7 +1289,7 @@ Output from 1 to however many elements were ``dim``ensioned for _array_.
 Output elements of _array_ from 1-_end_.
 
 ====
-NOTE: See <<table-array-numbers,Array Numbers>> for the arrays which correspond to _array_.
+NOTE: See <<table-array-numbers>> for the arrays which correspond to _array_.
 ====
 
 '''
@@ -1180,6 +1382,7 @@ When converting a date to text, `&,15` and kbd:[Ctrl+d] accept either `12`/`00` 
 <<newdate,`&,15,5`>> changes `12` to `00` and `92` to `80` so that dates sort correctly.
 
 The 12 o`'clock hour is shown as `12` and `92` in the source: see `irq2` (the midnight check `hrs = $12`), `makdate` (`asm/irqhn.asm`), and `htom`/`mtoh` (`asm/swap3.asm`).
+The 128 uses the same clock, CIA #1's.
 ====
 
 The current time and date is stored in the string `d1$`, which is continually updated by the ML.
@@ -1275,8 +1478,9 @@ See <<encoded-function-keys>>.
 This is the same as <<convstr,`&,64,4`>>.
 
 ====
-NOTE: <<_15_1,`&,15,1` Title Case>> through `&,15,4` all go through the same entry in ``&,15``'s table, so they can look like the same call in the source.
+NOTE: <<_15_1,`&,15,1` Title Case>> through `&,15,4` all go through the same entry in ``&,15``'s table (`convtbl`/`convtbh`, `asm/strio.asm`), so they can look like the same call in the source.
 The sub-function number is passed along to <<convstr,`&,64`>>, which picks the conversion.
+The 128's table has ten entries, 0 to 9; `&,15,10` and up aren't defined.
 ====
 
 '''
@@ -1302,12 +1506,6 @@ Because AM hours (`00`-`11`) sort before PM hours (`80`-`91`), two converted dat
 ====
 NOTE: Don't display the result with kbd:[Ctrl+d]: that always reads 11 digits, so a 10-digit string is decoded one position off (_e.g._ `??? Oct 38, 2001`).
 ====
-
-.On the 128
-****
-`&,15,5` and `&,15,6` leave each result a string of its own (`strrest`, `asm/miscl.asm`).
-On the C64 they shortened `an$` by moving its pointer past the first characters, which BASIC 7.0's garbage collection can't walk (PORTING_NOTES.md).
-****
 
 '''
 
@@ -1394,63 +1592,120 @@ NOTE: `133`=kbd:[f1], Image `,`
 
 '''
 
-==== `&,15,7` Center a String [[_15_7]]
+[[center]]
 
-New in Image 128 (11/20/2026, `asm/center.asm`).
-Puts the MCI tab (`£←__nn__`) in front of a string, to the column that centers it.
+.On the 128
+****
+`&,15,5` and `&,15,6` leave each result a string of its own (`strrest`, `asm/miscl.asm`).
+Image 3.0 shortened `an$` by moving its pointer past the first characters, which BASIC 7.0's garbage collection can't walk: it reads the skipped characters as a back-link and writes through it.
+****
+==== Centering: `&,15,7`
 
-[%autowidth]
-[%header]
+`&,15,7` puts the MCI tab (`+{pound}{back arrow}nn+`) to column
+`(width - visible) / 2` in front of a string (11/20/2026, `asm/center.asm`):
+
+[cols=",,",options="header",]
 |===
-| Call | Centers | For
-| `&,15,7` | `a$` | `ll%` columns
-| `&,15,7,_w_` | `a$` | _w_ columns (0: `ll%`)
-| `&,15,7,_w_,_s$_` | _s$_, any string variable | _w_ columns (0: `ll%`)
+|Call |Centers |For
+|`&,15,7` |`a$` |`ll%`
+|`&,15,7,w` |`a$` |`w` columns (0: `ll%`)
+|`&,15,7,w,s$` |`s$`, any string variable |`w` (0: `ll%`)
 |===
 
-Colors and other control characters count nothing; MCI commands count what they print.
-A tab already at the start is replaced.
+`&` reads two numbers after the command (7 and `w`), so a variable comes
+third: `&,15,7,0,b$`. A tab already at the string's start is replaced,
+so it can be centered again for another width. A number variable is left
+as it is; with no `ll%` yet (0) nothing changes.
+
+The visible length is what the string prints. Colors, reverse and the
+other control characters ($00-$1f, $80-$9f, and Image's return, $8b)
+count nothing, but Image's encoded punctuation (`+{comma}+`, `+{colon}+`,
+`+{quotation}+`, `+{asterisk}+`, `+{question}+`, `+{equal}+`, `+{uparrow}+`: $85-$8a,
+$8c) one each, as it prints. MCI commands count what they print: `+{pound}$x+`
+and `+{pound}vX+` the variable's length, `+{pound}%x+` the integer's digits
+and sign (at least the width of an earlier `+{pound}#n+` in the same
+string), `+{pound}o+` 19, `+{pound}h+` back its number, `+{pound}a+` (a compare)
+nothing up to the next `+{pound}+`, the rest nothing. `+{pound}!x+`, a
+floating point number, counts nothing. Two ``+{pound}+``s print one.
 
 [source,imagebasic]
+----
 b$="Good "+x$+", "+an$:&,15,7,0,b$:&"{f6}"+b$
+----
 
-PROGRAMMING.md, "Centering: ``&,15,7``{quot}, has what each MCI command counts.
+The MCI tab itself (`mtab`, `+asm/center_lo.asm+`) counts columns on the
+caller's line when the modem gets output (`local` 0, a console login
+too): `modclm`, up to `modclmn - 1`, which the ML keeps at `ll%`. At the
+idle screen (`local` 1) it is the screen's (`scnpos`, up to `rmargin`).
+It used the screen's always, so on a 40-column console a tab past column
+39 did nothing for an 80-column caller. `tests/standin/center.bas` tries
+both.
+
+Test program: `i.test calls`, items 71 (`&,15,7`) and 73 (the MCI tab).
 
 '''
 
-==== `&,15,8` Widest String [[_15_8]]
+[[widest]]
+==== `&,15,8` The widest of `tt$()`
 
-New in Image 128 (11/20/2026).
-`&,15,8,_s_,_n_` gives the widest visible width among `tt$(1)`-`tt$(_n_)`, each from its character _s_ (0 or 1: all of it), counted as `&,15,7` counts, in `peek(6)` (`{sym:sareg}`).
-`sub.columns` uses it for its column width:
+`&,15,8,s,n` gives the widest visible width among `tt$(1)` to `tt$(n)`,
+each from its character `s` (0 or 1: all of it), counted as `&,15,7`
+counts (11/20/2026, `asm/widest.asm`). BASIC reads the result as `peek(6)` (`sareg`; an `&` routine's
+`.a`). `n` 0, or no `tt$()`, gives 0. `sub.columns` uses it for its
+column width:
 
 [source,imagebasic]
+----
 &,15,8,s,n:w=peek({sym:sareg})
+----
+
+Test program: `i.test calls`, item 72.
 
 '''
 
-==== `&,15,9` Catch `print using` [[_15_9]]
+[[using]]
+==== Formatting numbers: `&,15,9` and `PRINT USING`
 
-New in Image 128 (11/24/2026, `asm/using.asm`).
-What BASIC prints on the screen goes into a buffer instead, and then into `a$`, so BASIC 7.0's `print using` can format a number for `&` to send to the caller.
+BASIC 7.0's `PRINT USING` formats a number (`+#+`, `,`, `.`, `$`, `pass:c[+]`/`-`,
+`+^^^^+`) and `PUDEF` changes its fill, comma, point and dollar characters,
+but a `print` only reaches the console's screen. `&,15,9` catches it in a
+string instead, for `&` to print to the caller with MCI, word wrap and
+translation as usual (11/24/2026, `asm/using.asm`):
 
-[%autowidth]
-[%header]
+[width="100%",cols="50%,50%",options="header",]
 |===
-| Call | Does
-| `&,15,9` | starts: what BASIC prints goes to the buffer, not the screen
-| `&,15,9,1` | stops, and puts what was printed (up to 255 characters) in `a$`
-| `&,15,9,1,_s$_` | stops, and puts it in _s$_
+|Call |Does
+|`&,15,9` |starts: what BASIC prints on the screen goes into a buffer, not the screen
+|`&,15,9,1` |stops, and puts what was printed in `a$`
+|`&,15,9,1,s$` |stops, and puts it in `s$` (any string variable)
 |===
 
-PRINT_USING.md is a tutorial; PROGRAMMING.md, "Formatting numbers: `&,15,9` and ``PRINT USING``{quot}, the details.
+[source,imagebasic]
+----
+&,15,9:print using "##,###.##";x;:&,15,9,1:&"You owe $"+a$+".{f6}"
+----
+
+Image's `CHROUT` hook (`out`, `asm/shdlr.asm`) keeps the screen's
+characters (device 3) while it's on, so `+print#+`, `cmd` and `&` output
+aren't affected; anything printed on the screen is, so stop it in the
+same statement line or soon after (a module that ends between the two
+leaves BASIC's ``print``s off the screen until the next `&,15,9`). Returns
+are dropped, so the `;` at the end doesn't matter. Up to 255 characters
+are kept. Plain ``print``s work too (`print "credits";x;` gives
+`credits 7`), and a number too wide for its field prints ``+*+``s, as BASIC
+does.
+
+Write `print using` and `pudef` as they are, in any module: the build
+tokenizes BASIC 7.0's keywords in a preface module too (<<basic7-keywords>>).
+`i.test calls`, item 76, tries them. `PRINT_USING.md`
+is a tutorial: each kind of field, `PUDEF`, and an example.
 
 '''
 
-=== `&,16` sys49152
+=== `&,16` sys protostart
 
-Perform `sys 49152` (128: `sys 7168`, `protostart`, `$1c00`).
-Usually this is used in a file transfer protocol for performing a file copy, upload, or download.
+Perform `+sys {sym:protostart}+`: `sys 7168` (`$1c00`) on the 128, `sys 49152` on the C64.
+Usually this is used in a file transfer protocol for performing a file copy, upload, or download: segment 2 of <<load-file,`&,7`>> loads one there.
 
 _Parameters:_
 
@@ -1459,20 +1714,21 @@ _Parameters:_
 Following `&,16` with a _sub-function_ number (_e.g._, `&,16,2`) calls a sub-function of the module through a _jump table_.
 
 ====
-TIP: Refer to Image 3.0's manual, "Jump Tables", for more information.
+TIP: Image 3.0's guide lists the overlays' jump tables in an appendix, not ported yet.
 ====
 
 .On the 128
 ****
-The overlays' sub-functions are in PROGRAMMING.md (`pass:c[++ net]`, `pass:c[++ path]`) and DATA_FILES.md (the protocols).
-``pass:c[++ copier]``{apos}s `&,16,0` wrote one byte too many to a file 254, 508, 762... bytes long (#45, 11/25/2026); `&,16,3` compares two files, which setup uses to check its copies.
+``pass:c[++ copier]``'s copy, `&,16,0`, wrote one byte too many to a file 254, 508, 762... bytes long until 11/25/2026 (#45): it checked for a full block before the end of the file.
+`&,16,3` compares two files byte by byte; setup uses it to check each file it copies.
 ****
 
 '''
 
-=== `&,17` sys49155
+=== `&,17` sys protostart+3
 
-Perform `sys 49155` (128: `sys 7171`) as shown above.
+Perform `+sys {sym:protostart}+3+` (`sys 7171` on the 128, `sys 49155` on the C64), the overlay's second entry.
+`im` 3074 does `+sys {sym:protostart}+3:&,53+` at boot.
 
 '''
 
@@ -1484,6 +1740,9 @@ The bottom status line (showing the date and time, status indicators, and the ti
 
 _Parameters:_
 
+Each only does something when the mask isn't already that way (`setmode`, `asm/shdlr.asm`).
+On the 128 it also sets the bottom of the screen editor's window (`botline`: row 15 with the mask on, 23 off), so text printed or scrolled there leaves the mask's rows alone; in 80 columns the mask's console part is drawn on the VDC.
+
 `&,18,0`: Turn the screen mask off, enabling full screen mode (24 lines for viewing caller activity).
 
 `&,18,1`: Turn the screen mask on, enabling split screen mode (16 lines for viewing caller activity).
@@ -1492,11 +1751,6 @@ The 9 lines of the screen mask show:
 * the lightbar interface
 * system, caller, protocol or network transfer information depending on the BBS's mode
 * the modem I/O windows, `M=` free memory, and `L=` BASIC line number currently executing
-
-.On the 128
-****
-The 128's screen mask, in 40 and 80 columns, is in STATUS_LINE.md.
-****
 
 '''
 
@@ -1522,11 +1776,12 @@ _Parameters:_
 
 `index`: position in table (see table)
 
-`command`: [`0`=put in `a%` | `1`=return in accumulator, `peek(780)` (128: `peek(6)`)]
+`command`: [`0`=put in `a%` | `1`=return in accumulator, `+peek({sym:sareg})+`]
 
-[[interface-table-addresses]]The interface table:
+An _index_ past the table gives `0` (`read_interface_byte`, `asm/swap3.asm`; fixed in #27: `&,20` printed the copyright message, and index 1 up read the bytes after the table as an address).
 
 .Interface Table Addresses
+[[interface-table-addresses]]
 [%autowidth]
 [%header]
 |====================
@@ -1534,13 +1789,7 @@ _Parameters:_
 | 0     | `53252`  | `$d004`     | Input line length
 |====================
 
-For now, refer to Image 3.0's manual, "Pokes and Memory Locations", to see the list of ``poke``s you may use (on the 128, `asm/equates.asm`).
-
-.On the 128
-****
-`&,20` and `&,21` work as described since 11/20/2026 (#27).
-Before, `&,20` printed the copyright notice (its jump table entry pointed at the `swap3` entry before; the C64's table has the same mistake), and both read the table with an index that wasn't doubled, so `&,21,0,_y_` did nothing and `&,21,2,_y_` wrote somewhere else.
-****
+For now, refer to <<pokes>> to see the list of ``poke``s you may use.
 
 '''
 
@@ -1553,9 +1802,11 @@ While the functionality is there, it is limited, but should be expanded in the f
 
 _Parameters:_
 
-`index`: see <<interface-table-addresses,Interface Table Addresses>> for more information
+`index`: see <<interface-table-addresses>> for more information
 
 `value`: the value you would normally `poke` into a memory location
+
+An _index_ past the table does nothing.
 
 _Example:_
 
@@ -1589,14 +1840,14 @@ _Parameters:_
 .Get Character from Modem
 [source]
 ----
-3000 &,23:c=peek(6):if c<>32 then 3000 <1>
+3000 &,23:c=peek({sym:sareg}):if c<>32 then 3000 <1>
 ----
 <1> Get character from modem.
 Save in `c`.
 Loop until the caller hits kbd:[Space] [`chr$(32)`].
 
 TIP: `&,23` doesn't stop and wait for input, unlike the `&#163;g1` MCI command.
-If no character is received from the connected user, `peek(6)=0` (C64: `peek(780)`).
+If no character is received from the connected user, `+peek({sym:sareg})+` (`peek(6)`; 780 on the C64) is `0`.
 
 // 1.2 docs say $fe
 
@@ -1607,9 +1858,8 @@ If no character is received from the connected user, `peek(6)=0` (C64: `peek(780
 
 === `&,24` xchrout1 [[xchrout1]]
 
-====
-WARNING: This following routine is used by Image BBS machine language itself; there is little reason to call it from BASIC.
-====
+:function_count: 1
+include::includes/prg-ml-function-warning.adoc[]
 
 Output one character to the user, through Image BBS's output routine: to the local screen, the modem and the printer, in the current output mode.
 This is the routine to use when writing ML that needs to output a character.
@@ -1626,7 +1876,7 @@ The X and Y registers are preserved; the accumulator holds the character (from `
 ==== Calling It
 
 * In the main ML (`asm/chrio.asm`), `xchrout` stores the accumulator in `$fe` and falls through into `xchrout1`.
-* An ML module (`++` file) calls it by number, through the interface page at `$192a` (`usetbl1`; C64 `$cd03`), as `asm/struct.asm` and `asm/visual.asm` do:
+* An ML module (`++` file) calls it by number, through the interface page at `$192a` (`usetbl1`, 6442; `$cd03` on the C64), as `asm/struct.asm` and `asm/visual.asm` do:
 +
 [source,asm]
 ----
@@ -1637,17 +1887,18 @@ xchrout1:
 		jmp usetbl1	// $192a (c64: $cd03): run & call 24
 ----
 +
-`usetbl1` also saves A, X and Y in 6-8 (C64: 780-782) for the call.
+`usetbl1` also saves A, X and Y in `sareg`, `sxreg` and `syreg` (6-8; 780-782 on the C64) for the call.
+On the 128 it goes through `farcall`, so an overlay started with `sys` can call it too.
 `asm/swap1.asm` has a variant, `xchrout0`, which outputs nothing at all when the password "`no output`" mode is on (`passmode` bit 1).
 
 * From BASIC, `&"`...`"` is the usual way to output text.
-A single character could be sent with ``poke 254,``__c__``:&,24``, though this hasn't been tested.
+A single character could be sent with ``poke 254,``__c__``:&,24``, though this hasn't been tested; `poke 254,c:&,51` sends one to the modem alone (<<outmod>>).
 
 ==== What It Does
 
 `xchrout1` saves X and Y and calls `outchr` (`asm/chrio.asm`), which:
 
-. turns the encoded input characters `$85`-`$8c` back into what was typed (`,` `:` `"` `*` `?` `=` `^`: see <<input-encoding>>), with `chkspcl` (`$1936`; C64 `$cd0f`);
+. turns the encoded input characters `$85`-`$8c` back into what was typed (`,` `:` `"` `*` `?` `=` `^`: see <<input-encoding>>), with `chkspcl` (`$1936`; `$cd0f` on the C64);
 . picks the output mode (`setoutmd`), checked again for every character:
 +
 [%autowidth]
@@ -1655,31 +1906,28 @@ A single character could be sent with ``poke 254,``__c__``:&,24``, though this h
 |===
 | When | Output
 
-| Password mask on (`passmode` bit 0, `$0aea`; C64 `$12fa`)
-| Control codes are sent as they are; any other character is replaced by the mask character (`mask`, `$0ae2`; C64 `$12f2`), as when a password is typed.
+| Password mask on (`passmode` bit 0, `$0aea`)
+| Control codes are sent as they are; any other character is replaced by the mask character (`mask`, `$0ae2`), as when a password is typed.
 
-| Bit 7 of `mci` (`$18ce`, 6350; C64 `$07ef`, 2031) set: "`show control codes`" (see below)
+| Bit 7 of `mci` (`$18d7`, 6350) set: "`show control codes`" (see below)
 | Control codes (except kbd:[Return] and kbd:[Delete]) are shown instead of acted on: as the character plus 64, in reverse, so `{white}` (5) shows as a reverse `E`.
 
-| Word wrap on (`wrapflg`, 6266; C64 950)
-| Characters are collected in `wrapbuf` (6186, up to 80; C64 870) until a space or control code ends the word.
+| Word wrap on (`wrapflg`, 6266)
+| Characters are collected in `wrapbuf` (6186, up to 80) until a space or control code ends the word.
 If the word won't fit on the screen, printer or modem line, a kbd:[Return] goes first; then the word is sent.
 
 | Otherwise
 | The character goes to the screen (`outscn0`), the modem (`outmdm0`) and the printer (`outptr`).
 |===
 
-.On the 128
-****
-The modem's output goes through `outmod` (`asm/modem.asm`), which lets Esc through for an ANSI caller (lightbar flag 18), so a module can send ANSI sequences (PROGRAMMING.md, "What an ASCII or ANSI caller gets").
-On the console, the 128 screen editor's Esc codes work in `&` output (PROGRAMMING.md, "Writing `&` output").
-****
+==== `mci` (6350)
 
-==== `mci` (6350; C64 2031)
+On the C64, `mci` is 2031 (`$07ef`); on the 128, `+{sym:mci}+`, 6350 (`$18d7`).
+
 
 `mci` controls MCI and control codes in output:
 
-* bit 0 set: MCI commands aren't interpreted (Image BBS 1.2's `poke 2031,1`; on the 128, `poke 6350,1`);
+* bit 0 set: MCI commands aren't interpreted (Image BBS 1.2's `poke 2031,1`; on the 128, `+poke {sym:mci},1+`);
 * bit 7 set: control codes are shown, as above.
 
 The message editor sets `mci` to `$81` (both) for its `.L` List, `.R` Read, `.E` Edit, `.F` Find and `.K` Replace commands, so the text appears exactly as stored, with its codes visible; and to `0` for `.M` MCI Read, which shows the text as it will look (`asm/editor.asm`, `comlist`).
@@ -1725,9 +1973,10 @@ Entering chat mode also stops a repeating sound.
 
 Only sounds `0`-`3` are defined: each is 16 bytes of the 64-byte sound table at `$13f0`, so a higher number reads whatever follows the table.
 
+The 128 plays them on its SID as the C64 does, and the table is at the same address.
 Source: `asm/swap2.asm` (`sound`); the repeats are in `asm/irqhn.asm`.
 
-Test program: `modules/i.test calls.lbl`, line `{:4450}`: play each sound once, repeat one, play one forever, and see that another `&,25` is ignored while it does.
+Test program: `i.test calls`, item 25: play each sound once, repeat one, play one forever, and see that another `&,25` is ignored while it does.
 
 === `&,26` Find Record by Flags and Name [[ecschk]]
 
@@ -1736,15 +1985,9 @@ Search a table of fixed-size records held in an integer array (such as a struct:
 The routine is called `ecschk` in the source, but it is not the same as the `ecschk` used by <<_42_check_for_ecs_command,`&,42`>>.
 
 ====
-NOTE: This description comes from reading the source code (see <<ecschk-source>>), and has not been tested on a running BBS yet.
-Nothing in Image BBS 3.0's BASIC code calls `&,26`.
+NOTE: This description comes from reading the source code (see <<ecschk-source>>). On the 128, `i.test calls`, item 26, tries it: a struct of two records, searched with three masks.
+Nothing in Image BBS 3.0's BASIC code calls `&,26`, and nothing in the 128's does.
 ====
-
-.On the 128
-****
-On the 128, `&,26` never found a record until 11/20/2026 (#27): it read the string's address from the C64's `$22`, where BASIC 7.0's `evalstr` leaves it at `$24`.
-`i.test calls`' demos found this.
-****
 
 .Syntax
 `&,26,` _size_, _count_, _mask_, _array%(element)_, _string$_
@@ -1948,7 +2191,7 @@ To check this description against the code:
 | `asm/ecs.asm`: `ecschk:` and `ecsc3`
 |===
 
-Test program: `modules/i.test calls.lbl`, line `{:4500}`.
+Test program: `i.test calls`, item 26 (#27 fixed `&,26` from what it found).
 
 '''
 
@@ -1958,7 +2201,21 @@ This saves pointers that tell BASIC where variables and arrays start and end.
 When modules introduce arrays not already defined in `im`, the variable pointers can be restored with `&,28`.
 This erases unnecessary variables after they're done being used.
 
-#FIXME#
+`&,27[,_level_]` saves where BASIC's arrays start and end as a numbered level (left out, 0; only _level_ `and 7` counts).
+<<restore-variable-pointers,`&,28[,_level_]`>> puts them back, which drops every simple variable and array made since: a module ``dim``s its arrays after an `&,27` and gets their memory back with the `&,28`.
+The routines are Image 3.0's (`arraysv0`, `asm/wedge.asm`; `&,28` is `asm/arrays.asm`), at the same addresses.
+
+A level is two numbers, not a copy of the arrays: `arytab`-`vartab` and `strend`-`vartab`, 4 bytes at `$13d0`+4×_level_ (`arryptrs`, bank 0).
+They are offsets, not addresses, so a level still fits when a module of another length loads and the variables move.
+
+* *Levels 4-6 write over `daysofm`* (`$13e0`-`$13eb`, the days in each month, used by the time zone date change): only `$13d0`-`$13df` is set aside (`arryptrs`, 16 bytes, levels 0-3).
+Level 7 lands on `emptym2`, 4 spare bytes.
+Image uses 0 (`im` 304), 1 (boot; the main prompt and the error trap restore it), 2 (`i/MM.load`), 3 (the idle screen, `i/IM.modem`) and 7 (`sub.menus`): use 2 and 3 in modules.
+* Make every simple variable you still need after the `&,28` before the `&,27`: one first used in between is dropped (using it again makes a new one, `0` or `""`).
+* A level hides nothing: BASIC finds an array anywhere from `arytab` to `strend`.
+So `&,27,3:dim tt$(10):&,27,4:dim tt$(10)` does _not_ give two `tt$()` arrays: the second `dim` is `?redim'd array`.
+(And in `im`, `tt$()` is already ``dim``ensioned: any `dim tt$()` is that error.)
+* Levels nest: `&,27,3`, ``dim``s, `&,27,4`, ``dim``s; `&,28,4` drops the second set, `&,28,3` the first.
 
 ==== Creating New Arrays
 
@@ -1985,11 +2242,13 @@ Image 1.3 and above adds multiple levels of save and restore with an additional 
 
 <3> <<restore-variable-pointers,`&,28,2` Restore Variable Pointers>>: restore level 2 array pointers (this frees up memory used by the array but preserves level 1 system variables still needed by the BBS). `goto 300`: go to main prompt.
 
-.BASIC's pointers, the offsets saved for each level, and the 8 levels from $13d0
-image::docs/images/amp27-save-table.svg[BASIC's pointers, the offsets saved for each level, and the 8 levels from $13d0]
+.BASIC's pointers, the offsets a and s, and the 8 levels from $13d0
+image::images/amp27-save-table.svg[BASIC's pointers, the offsets a and s, and the 8 levels from $13d0]
 
 .&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step
-image::docs/images/amp27-levels-example.svg[&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step]
+image::images/amp27-levels-example.svg[&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step]
+
+`tests/standin/arrays27.bas` runs those steps and checks each, and which levels change `daysofm` (Image 3.0's `i.test arrays` does the same as a module); the diagrams come from Image 3.0's `tools/amp27-diagrams.py`.
 
 ====
 TIP: The main prompt restores level 1 array pointers and already does a <<restore-variable-pointers,`&,28,1` Restore Variable Pointers>> there.
@@ -2002,23 +2261,17 @@ This causes a `?redim\'d array&#160;&#160;error in 306` (_i.e._, redimensioned a
 
 === `&,28` Restore Variable Pointers [[restore-variable-pointers]]
 
-`&,28[,_level_]` puts back the pointers `&,27` saved as _level_ (0-7; left out, 0), which drops every simple variable and array made since.
+`&,28[,_level_]` sets `strend` = `vartab` + the level's second offset and `arytab` = `vartab` + its first, then moves the saved arrays down to the new `arytab`, over the simple variables made since (each one moved the arrays up 7 bytes).
+See <<save-variable-pointers,`&,27`>> for the levels.
 
-A level is two offsets from `vartab` (to `arytab` and to `strend`), 4 bytes at `$13d0` + 4 × _level_, not a copy of the arrays.
-Only `$13d0`-`$13df` (levels 0-3) is set aside: levels 4-6 write over the days in each month (`daysofm`), and 7 over 4 spare bytes.
-Image uses 0, 1 (the main prompt and the error trap restore it), 2, 3 and 7: use 2 and 3 in modules.
-
-.On the 128
-****
-`&,28` also marks the dropped variables' and string arrays' strings as garbage, and points the moved string arrays' strings back at their elements (BASIC 7.0's back-links: `arrmark`, `arrmarka`, `arrlink`, resident in `asm/arrays.asm`).
-PROGRAMMING.md, "Saving and restoring the variable pointers: `&,27` and ``&,28``{quot}, has the rest.
-****
+On the 128 it also marks the dropped variables`' and dropped string arrays`' strings as garbage, and links the moved string arrays`' strings to their new places (`arrmark`, `arrmarka`, `arrlink` in `asm/arrays.asm`): BASIC 7.0 keeps a link from each string back to the variable that holds it, and its garbage collection goes by those.
+It is resident (at `arrayres_hi`, `$fc00`), as the wedge had no room for that.
+`tests/standin/arrayrs.bas` tries it.
 
 '''
 
-====
-WARNING: These following 8 routines are used by Image BBS machine language themselves; there is little reason to call them from BASIC.
-====
+:function_count: 8
+include::includes/prg-ml-function-warning.adoc[]
 
 === `&,29` usevar
 
@@ -2029,70 +2282,102 @@ _Prerequisite:_
 
 `ldx` _variable_number_ ; variable to access.
 
-(Refer to variable table #FIXME#.)
+The variable numbers are the ML's (`var_*` in `asm/equates.asm`): the table under <<amp-9-bottom-variable,`&,9`>>.
 
 _Exit:_
 
-`$61` (128: `$63`): Start of buffer holding the variable contents.
+`var` (`$63`; `$61` on the C64, the start of FAC1): Start of buffer holding the variable contents: a number's 5 bytes, or a string's length and address.
 
 '''
 
 === `&,30` putvar
 
 Assign a value to a variable.
-This stores the contents of the buffer at `$61` (128: `$63`) into a variable.
+This stores the contents of the buffer at `var` (`$63`; `$61` on the C64) into a variable.
+
+On the 128 it also keeps BASIC 7.0's string links: the string the variable held is marked garbage, and its new one is linked back to it (`strold`, `strnew`, `asm/varbl.asm`).
 
 _Prerequisite:_
 
 `ldx` _variable_number_ ; variable to access.
 
-(Refer to variable table #FIXME#.)
+The variable numbers are the ML's (`var_*` in `asm/equates.asm`): the table under <<amp-9-bottom-variable,`&,9`>>.
 
-_Exit:_
+_Enter:_
 
-`$61` (128: `$63`): Start of buffer holding the variable contents.
-
-.On the 128
-****
-`putvar` (and `putarr`, `&,34`) does what BASIC 7.0's assignment does around writing a string's descriptor: marks the old string garbage and links the new one to the variable (`strold`, `strnew`, `asm/varbl.asm`).
-ML that writes a descriptor itself leaves the string unlinked, and the next garbage collection scrambles the strings (PORTING_NOTES.md, "BASIC 7's strings").
-****
+`var` (`$63`): the value to store, in the form <<_29_usevar,`&,29`>> gives it.
 
 '''
 
 === `&,31` zero
 
-This stores the floating point equivalent of `0` in the buffer starting at `$61` (128: `$63`).
+Puts the floating point number `0` in `var` (`$63`; `$61` on the C64): all five bytes 0.
+ML uses it before <<_30_putvar,`&,30`>> to set a variable to 0.
 
 '''
 
 === `&,32` minusone
 
-This stores the floating point equivalent of `-1` in the buffer starting at `$61` (128: `$63`).
+Despite its name, this puts *+1* in `var` (`$63`): five bytes `$81,0,0,0,0` (exponent `$81`, mantissa 0, sign bit clear), the same on the C64.
+Image's ML uses it as "`true`": ``&,3``'s reader sets `lp` with it.
+For -1, a program would have to set the sign bit (`$64`, the mantissa's first byte) as well.
 
 '''
 
 === `&,33` getarr
 
-Get descriptor (length and pointer) for an element of `tt$(x)`.
+Gets the descriptor (length and address) of an element of `tt$()`.
 
-_Prerequisite:_
+_Enter:_
 
-`ldx` _element_ ; element to access.
+`ldx` _element_: which element, 0-255.
 
-_Exit:_ `$61` (128: `$63`): Start of buffer holding the descriptor.
+_Exit:_
+
+`var` (`$63`): the descriptor, 3 bytes: length, then address (low, high).
+On the 128 the string itself is in bank 1.
 
 '''
 
 === `&,34` putarr
 
+Stores the descriptor in `var` (`$63`: length, address) in an element of `tt$()`, as BASIC's `tt$(x)=...` would.
+
+_Enter:_
+
+`ldx` _element_: which element, 0-255.
+
+`var` (`$63`): the new string's descriptor.
+
+On the 128 it keeps BASIC 7.0's string links: the string the element held is marked garbage, and the new one is linked back to the element (`stroldx`, `strnewx`, `asm/varbl.asm`).
+
 '''
 
 === `&,35` getln
 
+Copies an element of `tt$()` into Image's input buffer (`buffer`, 80 bytes; `$0e77` on the 128), and its length to `index`.
+Only the first 80 characters fit.
+The message editor uses it to work on a line.
+
+_Enter:_
+
+`ldx` _element_: which element of `tt$()`.
+
+_Exit:_
+
+`buffer`: the line's characters; `index`: its length.
+
 '''
 
 === `&,36` putln
+
+The other way: makes a new string of `index` characters from Image's input buffer (`buffer`) and stores it in an element of `tt$()`, through <<_34_putarr,`&,34`>>.
+
+_Enter:_
+
+`ldx` _element_: which element of `tt$()`.
+
+`buffer` and `index`: the characters and how many.
 
 '''
 
@@ -2101,6 +2386,8 @@ _Exit:_ `$61` (128: `$63`): Start of buffer holding the descriptor.
 Enable error-trap routine.
 BASIC run-time errors will be caught, and redirected to the BBS error handler at line 2000.
 
+On the 128 the error number is in `peek(6)` and its line in `peek(7)+peek(8)*256`, and BASIC 7.0's `resume` doesn't work after it: see <<image-trap>>.
+
 '''
 
 ===	`&,38` trapoff
@@ -2108,22 +2395,31 @@ BASIC run-time errors will be caught, and redirected to the BBS error handler at
 Disable error-trap routine.
 BASIC run-time errors will not be caught, and will crash like in regular BASIC, halting the program and putting you back at the `ready.` prompt.
 
-.On the 128
-****
-BASIC 7.0 has a `trap` of its own.
-Turn Image's off before using it, and back on after: `&,38:trap 5000` ... `trap:&,37`.
-Under `&,37`, `resume` gives `?can't resume error` (PROGRAMMING.md, "Errors").
-****
+On the 128, `&,38` with BASIC 7.0's own `trap` is how a routine gets `resume` back: see <<image-trap>>.
 
 '''
 
-====
-WARNING: This following routine is used by Image BBS machine language itself; there is little reason to call it from BASIC.
-====
+:function_count: 1
+include::includes/prg-ml-function-warning.adoc[]
+
+.On the 128
+****
+BASIC 7.0 has a `trap` of its own.
+Turn Image's off before using it, and back on after: `+&,38:trap 5000+` ... `+trap:&,37+`.
+Under `&,37`, a `resume` gives `?can't resume error`.
+****
 
 === `&,39` prtln
 
-Prints the array element `tt$()` contained in the `.x` register.
+Prints an element of `tt$()`, with MCI and word wrap as `&` output does.
+
+_Parameters:_
+
+`&,39,_element_`
+
+[source,imagebasic]
+.i.EM: print the lines of a message
+3054 gosub3046:&"{f6}":forj=1tokk-1:lp=1:&,39,j:next:&"{f6}":return
 
 '''
 
@@ -2132,13 +2428,9 @@ Prints the array element `tt$()` contained in the `.x` register.
 Perform a garbage collection (freeing RAM by erasing unused strings).
 While the garbage collection is being performed, `G` shows in the status indicator area on the bottom status line.
 
-kbd:[FG] also performs garbage collection if you are in pseudo-local mode.
+On the 128 this is BASIC 7.0's own garbage collection (`forcegc`, `asm/wedge.asm`), not Image's: BASIC 7.0 keeps a link from each string back to its variable, and Image's C64 routine (`asm/gc.asm`) doesn't.
 
-.On the 128
-****
-Image's own collection (`gc.asm`) can't keep BASIC 7.0's back-links, so `&,40` calls BASIC 7.0's (`k_garbag`, through the wedge's `collect`).
-The idle screen's `5` collects, then shows the memory figures (`i.MM`).
-****
+kbd:[FG] also performs garbage collection if you are in pseudo-local mode.
 
 '''
 
@@ -2158,17 +2450,24 @@ _Parameters:_
 |===
 |Parameter | BPS rate
 | `&,41,0` | 300
-| `&,41,1` | _not used_
+| `&,41,1` | 600
 | `&,41,2` | 1200
 | `&,41,3` | 2400
 | `&,41,4` | 4800
 | `&,41,5` | 9600
 | `&,41,6` | 19200
 | `&,41,7` | 38400
+| `&,41,254` | drop DTR (hang up)
+| `&,41,255` | raise DTR again
 |===
 
+The rate is 300 × 2 to the power _x_: `sub.comm2` shows it as `qb=300*2^a`.
+3.0's guide had 1 as "`not used`"; both drivers take it as 600 (`setbaud`, `asm/rs232_swift.asm` and `asm/rs232_user.asm`).
+The user port driver takes 0-4 only (300-4800), and any number from 128 up as DTR: an even one drops it, an odd one raises it.
+`sub.modem` 60295-60300 hangs up with `&,41,254`, a wait, and `&,41,255`.
+
 ====
-TIP: To utilize speeds higher than 2400 BPS, you must have a SwiftLink, Turbo232 or compatible high-speed RS232 cartridge connected to the expansion/cartridge port of your Commodore 64 or 128.
+TIP: To utilize speeds higher than 2400 BPS, you must have a SwiftLink, Turbo232 or compatible high-speed RS232 cartridge connected to the expansion/cartridge port of your Commodore 128.
 ====
 
 '''
@@ -2322,45 +2621,68 @@ TIP: Line 4016 is the root example, lines 4010 and 4018 are provided for context
 
 '''
 
-====
-WARNING: These following 9 routines are used by Image BBS machine language themselves; there is little reason to call them from BASIC.
-====
+:function_count: 9
+include::includes/prg-ml-function-warning.adoc[]
 
 === `&,43` chatchk
 
-Checks for presence of the `Cht` left check mark.
+Is the lightbar's `Cht` left checkmark (check 8, enter chat) on?
+The result is in `peek(6)` (`+{sym:sareg}+`): 1 when it's on, 0 when it's off (tried with `&,52,8,1` and `&,52,8,0`).
+Image's own ML uses it in the input loop and the chat; a comment in `asm/chrio.asm` wonders whether it still needs to be in the `&` table.
+From BASIC, <<_52_lightbar_interface,`&,52`>> reads any checkmark the same way.
 
 '''
 
 === `&,44` trace
 
-Checks for presence of the `Trc` left check mark.
+Runs, once, what the ML does between every two BASIC statements (`trace0`, `asm/shdlr.asm`):
+
+* copies `an$` into a string of its own if an input left it in Image's buffer (`anfix`);
+* updates the screen mask's numbers (`P=`, `V=`, `L=`) when the mask is on;
+* rebuilds `ak$` when `ll%` has changed, and copies the status rows to the 80-column screen.
+
+There's little reason to call it from BASIC, since the wedge runs it before every statement anyway.
+In Image 3.0's guide this was described as checking the `Trc` checkmark; that checkmark only decides whether `L=` shows the line running.
 
 '''
 
 === `&,45` prtvar
 
-Prints a variable with MCI enabled.
+Prints a string variable, given by its ML variable number (the table under <<amp-9-bottom-variable,`&,9`>>), as `&` would print it.
+
+_Parameters:_
+
+`&,45,_variable_`: `&,45,1` prints `a$`.
+
+`prtvar`, `asm/varbl.asm`.
+_Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. With `mci` off (`+poke {sym:mci},1+`), `&,45,1` printed the `£$b` in `a$` as it is, and `&,46,1` printed `b$`._
 
 '''
 
 === `&,46` prtvar0
 
-Prints a variable with MCI disabled.
+As <<_45_prtvar,`&,45`>>, but with MCI commands and control codes acted on whatever `mci` (`+{sym:mci}+`) was set to: it sets `mci` to 0 for the print, and puts it back after.
+The chat (`&,56`) prints its messages `c1$`, `c2$` and `c3$` this way.
+
+NOTE: Image 3.0's guide has this the other way round ("`with MCI disabled`"); `mci` 0 is MCI _on_ (see <<xchrout1>>).
 
 '''
 
 === `&,47` carchk
 
-Checks for the presence of a Carrier Detect signal.
+Is the caller still there?
+The result is in `peek(6)` (`+{sym:sareg}+`):
 
-_Exit:_
+[%autowidth]
+[%header]
+|===
+| Result | Means
+| `0` | carrier present, or local mode (`local`, or the lightbar's `Loc` left checkmark)
+| `1` | carrier dropped: the caller's time remaining is also set to 0
+| `2` | time expired (unless input ignores time remaining, <<amp-1-input-line,`&,1`>>'s editor flag 64)
+|===
 
-`0`: carrier present, or local mode
-
-`1`: carrier dropped
-
-`2`: timeout
+`carchk`, `asm/chrio.asm`.
 
 '''
 
@@ -2372,35 +2694,43 @@ This can also be used from BASIC.
 
 _Exit:_
 
-`peek(198)` (128: `peek(208)`, `ndx`): Character typed
+`+peek({sym:sareg})+` (`peek(6)`): Character typed, taken from the keyboard buffer (`getkbd`, `asm/chrio.asm`).
+A function key macro being typed out comes first.
+An encoded function key character (`$85`-`$8c`) comes back as `0`.
 
 TIP: `&,48` does not stop and wait for input, unlike the `&#163;g1` MCI command.
-If no character is typed on the keyboard, `peek(198)=0` (128: `peek(208)`).
-
-#FIXME#: verify this
+If no character is typed on the keyboard, it is `0`.
+(3.0's guide gave `peek(198)`, the C64's count of keys in the buffer; the 128's is `+peek({sym:ndx})+`, 208.)
 
 '''
 
 === `&,49` getmod
 
-Gets a character from the modem, with ASCII translation.
+Gets a character from the modem, as <<_4_get_byte_from_modem,`&,4`>> does, but translated for an ASCII caller: with the lightbar's `Asc` left checkmark on, through Image's ASCII-to-Commodore table (`tblatc`).
+The character is in `$fe` (254) and `peek(6)`; `0` when nothing came in, or while the `Cht` right checkmark (check 9, Disable modem input) is on.
+
+`getmod`, `asm/modem.asm`.
 
 '''
 
 === `&,50` outscn
 
-Output a character to the BBS console.
+Shows the character in `$fe` (254) on the console only: nothing goes to the modem or the printer.
+
+[source,imagebasic]
+poke 254,65:&,50
+
+It also takes the screen blanker off, waits while kbd:[No Scroll] holds output, and scrolls the console's window.
+
+`outscn`, `asm/shdlr.asm`.
+_Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026._
 
 '''
 
 === `&,51` outmod
 
-Outputs character in accumulator [`peek(780)`; 128: `peek(6)`] to modem.
-
-.On the 128
-****
-For an ANSI caller (lightbar flag 18), `outmod` lets Esc through, so a module can send ANSI sequences a character at a time: `poke 254,_c_:&,51` (PROGRAMMING.md, "What an ASCII or ANSI caller gets").
-****
+Outputs the character in `$fe` (254) to the modem alone: `poke 254,c:&,51`.
+What an ASCII or ANSI caller gets is in <<outmod>>.
 
 '''
 
@@ -2432,22 +2762,21 @@ Option 5 does the same thing in ML as option 4 does in BASIC.
 
 .On the 128
 ****
-The 128's lightbar has 8 pages of 8 labels, each with a left and right checkmark (SYSOP_COMMANDS.md, {quot}``IM`` H: Lightbar/Alarms").
-`im` line 24 reads check 57 this way: `&,52,57,3:if a% then color 4,a+1`.
+The 128's lightbar has 8 pages of 8 labels, each with a left and a right checkmark.
+`im` line 24 reads check 57 (Border Color on Event) this way: `+&,52,57,3:if a% then color 4,a+1+`.
 ****
 
 '''
 
 === `&,53` Logoff [[logoff]]
 
-====
-WARNING: This following routine is used by Image BBS machine language itself; there is little reason to call it from BASIC.
-====
+:function_count: 1
+include::includes/prg-ml-function-warning.adoc[]
 
 Reset the sysop screen's indicators and BBS flags after a user logs off, and set or clear the idle timer flag `curdsp`.
 
 ====
-NOTE: This description comes from reading the source code (see <<logoff-source>>), and has not been tested on a running BBS yet.
+NOTE: This description comes from reading the source code (see <<logoff-source>>). Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. `curdsp`, the chat page and sound repeat flags, and `d1$` put back on the clock, are as described.
 ====
 
 .Syntax
@@ -2461,7 +2790,7 @@ NOTE: This description comes from reading the source code (see <<logoff-source>>
 
 | _idle_
 | `0`-`255`
-| Stored in `curdsp` (`$0ad4`, decimal `2772`; C64 `$12e4`, `4836`).
+| Stored in `curdsp` (`$0ad4`, decimal `2772`; `$12e4`, 4836, on the C64).
 `0` (or leaving it out) turns the idle timer off; anything else turns it on.
 |===
 
@@ -2479,21 +2808,17 @@ NOTE: This description comes from reading the source code (see <<logoff-source>>
 | `chatpage` (`$d008`, decimal `53256`) is set to `0`
 
 | Clears the sound repeat counter
-| `sndrept` (decimal `6278`; C64 `962`) is set to `0`
+| `sndrept` (decimal `6278`; 962 on the C64) is set to `0`
 
 | Re-links `d1$` to the BBS clock
 | `d1$` is pointed back at the 11-byte date string which the ML keeps up to date (`d1str`).
 If a module assigned its own value to `d1$`, this undoes it.
 
-| Blanks 3 status line indicators
-| Columns 30-32 of the bottom line of the sysop screen are set to reverse spaces (on the 128, the indicators are drawn by `draw_status_line`: STATUS_LINE.md).
-These columns show:
+| Turns off the status line's indicators
+| On the 128, indicators 0-7 and the overrun's `O`, which stays on until then; `Int` and `Car` follow the hardware (`stat_clear`, `asm/status.asm`).
+These include `A`/`P` (output aborted or paused), `G` (garbage collection), `L` (waiting for the Lt. Kernal lock, <<arbit,`&,13`>>) and `F` (the SwiftLink driver's flow control).
 
-* column 30: `A` when the user aborts output (kbd:[/], kbd:[Space] or kbd:[Ctrl+c]), or `P` while output is paused (kbd:[Ctrl+s])
-* column 31: `G` during garbage collection, or `L` while waiting for the Lt.Kernal port lock (<<arbit,`&,13`>>)
-* column 32: `F` while the SwiftLink driver has paused the modem for flow control (`rs232_swift.asm`)
-
-See STATUS_LINE.md for the 128's status line (in 80 columns, `Pau` rather than `P`, and so on).
+`STATUS_LINE.md` describes the 128's status line.
 |===
 
 ==== The Idle Timer (`curdsp`) [[logoff-idle-timer]]
@@ -2510,8 +2835,8 @@ In Image BBS 3.0, `&,53` is the only thing that writes `curdsp`, and the BBS onl
 |===
 | Where | Call | `curdsp`
 
-| `im`, startup (`{:3074}` in older listings)
-| `sys 49155:&,53` (128: `sys {sym:protostart}+3:&,53`, line 3074)
+| `im`, startup (3074)
+| `+sys {sym:protostart}+3:&,53+`
 | `0`
 
 | `i/lo.idle`, logoff
@@ -2522,7 +2847,8 @@ In Image BBS 3.0, `&,53` is the only thing that writes `curdsp`, and the BBS onl
 So, as far as this source shows, the idle timer is never turned on.
 
 #TODO#: Check on a running BBS whether `I=` counts while a user is online.
-If it doesn't, `poke 4836,1` (128: `poke 2772,1`) should make it start counting.
+If it doesn't, `+poke {sym:curdsp},1+` should make it start counting.
+`i.test calls`, item 53, turns it on with `&,53,1` to watch for that.
 
 ==== Screen Masks
 
@@ -2534,7 +2860,7 @@ Line 375 of `im` uses `&,53` and then displays a sysop screen mask:
 <1> `&,53,a`: reset the indicators and flags, and store `a` in `curdsp`.
 `im=2+a:goto 443`: load `sub.display` and show screen mask `im`.
 
-The screen mask numbers are ``sub.display``'s `im` values, listed under `gosub 443` in Image 3.0's manual ({quot}``im`` routines").
+The screen mask numbers are ``sub.display``'s `im` values, listed under `gosub 443` in 3.0's `im` routines chapter (not ported yet).
 They are not the value stored in `curdsp`: that is `a`, which is `im-2`.
 For example, `a=0` stores `0` in `curdsp` and shows mask `2`, "`waiting for call`".
 
@@ -2564,20 +2890,24 @@ This suggests `curdsp` and the screen mask number were never meant to be the sam
 | Idle timer display (checks `curdsp`)
 | `asm/shdlr.asm`: `dspidle`
 
-| Status line column 30 (`A`, `P`)
+| Status line indicators (`A`, `P`)
 | `asm/chrio.asm`: `output0` through `output2`
 
-| Status line column 31 (`G`, `L`)
-| `asm/gc.asm`: `gc` (C64; the 128's `&,40` uses BASIC 7.0's); `asm/miscl.asm`: `lock`
+| Status line indicators (`G`, `L`)
+| `asm/wedge.asm`: `forcegc`; `asm/miscl.asm`: `lock`
+
+| Turning them off
+| `asm/status.asm`: `stat_clear`
 
 | BBS code that calls `&,53`
-| `im 128.bas`: lines 375 and 3074; `modules/i_lo.idle.lbl`: `gosub 375`
+| `im 128.bas`: 375 and 3074 (the startup line with `+sys {sym:protostart}+3+`); `modules/i_lo.idle.lbl`: `gosub 375`
 
 | Screen masks
 | `modules/sub.display.lbl`: `on im gosub ...` at line 60000
 |===
 
-Test program: `modules/i.test calls.lbl`, line `{:5850}`.
+Test program: `i.test calls`, item 53.
+
 '''
 
 === `&,54` Text Editor Interface
@@ -2606,15 +2936,9 @@ When `a=1`, entering the editor keeps the existing text in the `tt$()` array, an
 When `a=2`, the text editor exits to BASIC in order to check for an extended dot command.
 
 TIP: Look at `i.WF` for information on how to write an extended command.
-The key hit is stored in `peek(780)` (128: `peek(6)`) and can be checked for and dispatched in your BASIC module.
+The key hit is stored in `+peek({sym:sareg})+` (`peek(6)`; 780 on the C64) and can be checked for and dispatched in your BASIC module.
 
 How to use the editor in your BASIC programs is described later in "`The Editor.`"
-
-.On the 128
-****
-The editor is a swapped module on the 128 (11/29/2026): `&,54` (`swap1`{apos}s `useeditr`) goes to it through <<amp-74-77-editor,`&,74`-`&,77`>>, which swap it in.
-`&,54,3` runs ``pass:c[++ visual]``{apos}s dot command (VISUAL_EDITOR.md).
-****
 
 ////
 &,54,0	don't preserve text in tt$() array
@@ -2624,27 +2948,58 @@ The editor is a swapped module on the 128 (11/29/2026): `&,54` (`swap1`{apos}s `
 
 '''
 
-====
-WARNING: These following 2 routines are used by Image BBS machine language themselves; there is little reason to call them from BASIC.
-====
+:function_count: 2
+include::includes/prg-ml-function-warning.adoc[]
+
+.On the 128
+****
+The editor is a swapped module on the 128 (11/29/2026): it waits in bank 1's hidden top with the other swapped modules, and `&,54` (`swap1`'s `useeditr`) reaches it through <<amp-74-77,`&,74`-`&,77`>>, which swap it in.
+`&,54,3` runs ``pass:c[++ visual]``'s dot command.
+****
 
 === `&,55` output
+
+Outputs the character in `$fe` (254) as `&` does (console, modem and printer), then checks for a key from the caller or the console:
+
+* kbd:[/], kbd:[Space] or kbd:[Ctrl+C]: abort; `peek(53254)` (`chat`) gets the key, and the status line shows `A` (`Abt`);
+* kbd:[Ctrl+S]: pause until the next key (the status line's `P`, or `Pau` in 80 columns).
+
+The key is in `peek(6)`, `0` for none.
+It's what Image's file reader (`&,3`) prints each character of a movie file with.
+
+`output`, `asm/chrio.asm`.
 
 '''
 
 === `&,56` chatmode
 
+Chat between the sysop and the caller: what either types is shown to both, until the sysop turns the lightbar's `Cht` left checkmark off.
+
+. It clears the chat page and a repeating sound, prints `c1$` (the chat's opening message, through `&,46`), and turns upper/lower case conversion off.
+. While `Cht` left is on, characters from the console keyboard and the modem go out to both (kbd:[Ctrl+S] is ignored).
+. When `Cht` goes off, it prints `c2$` (the closing message), and `c3$` too if the input it interrupted takes kbd:[.] or kbd:[Delete] on column one (``&,1``'s editor flags 2 and 128), then shows `co$` in the status window (<<amp-9-bottom-variable,`&,9`>>).
+
+Image's input routine calls it when `Cht` is checked; a module has no reason to.
+
+`chatmode`, in the `swap2` module (`asm/swap2.asm`).
+This is the sysop's chat: chat between Lt. Kernal stations is `++ chatmode`, an overlay of its own (<<arbit>>).
+
 '''
 
 === `&,57` relread
 
-Reads records from an open RELative file until the character `^` is encountered.
+Reads a record of an open RELative file to the screen and the caller, as <<_3_read_file_from_disk,`&,3`>> reads a SEQ file: line by line, until a line starting with `^`.
+Unlike `&,3`, it doesn't stop at the end of the record (status 64), only at a `^` line, an abort or another disk error.
 
 _Parameters:_
 
-`&,57,_lfn_`
+`&,57,_lfn_`: _lfn_ is the logical file number of the RELative file, already positioned at the record.
 
-`lfn`: logical file number
+[source,imagebasic]
+.i/MM.sb-edit
+4078 rc=.:sh=.:&"{pound}q0":&,57,2:return
+
+`relread`, in the `swap3` module: it masks the end-of-record bit and goes into ``&,3``'s reader.
 
 '''
 
@@ -2666,7 +3021,7 @@ A BASIC program has to do that swap itself.
 
 _Example:_
 
-.sub.clocks: set the clock, then the alarm
+.im 3182: set the clock, then the alarm
 [source,imagebasic]
 &,62,b,c:b=b+80*((b=92)-(b=12))+12*((b=93)or(b=13)):&,58,b,.
 
@@ -2676,16 +3031,16 @@ The expression also changes `13` to `1` and `93` to `81`, though neither can com
 This suggests the alarm was meant to be set to the top of the _next_ hour (`b+1`).
 As written, the alarm is set to the current hour at `:00`, which has already passed.
 
-In Image BBS 3.0, the CIA alarm doesn't trigger anything:
+In Image BBS 3.0 and 128, the CIA alarm doesn't trigger anything:
 
 * `setirq` (`asm/intro.asm`) writes `$1f` to CIA #1's interrupt control register (`$dc0d`).
-With bit 7 clear, this turns _off_ all five CIA #1 interrupt sources, the alarm included: Image BBS runs from the VIC-II raster interrupt instead.
+With bit 7 clear, this turns _off_ all five CIA #1 interrupt sources, the alarm included: Image BBS runs from the VIC-II raster interrupt instead (on the 128, ahead of the KERNAL's own handler).
 * Nothing checks the alarm's flag in `$dc0d` either.
 The only other code that reads `$dc0d` is `tdelay` (`asm/miscl.asm`), which waits for Timer B, and clears all the flags as it reads them.
 
 So `&,58` is probably left over from an earlier version, which would also explain why setting the alarm to an hour that has already passed went unnoticed.
 
-NOTE: The lightbar's alarms (SYSOP_COMMANDS.md, {quot}``IM`` H: Lightbar/Alarms") don't use the CIA alarm.
+NOTE: The lightbar's alarms (Alarm Triggers, in 3.0's lightbar appendix, not ported yet) don't use the CIA alarm.
 They are a table of 16 entries at `alarmtb` (`$1660`, 8 bytes each: see `asm/equates.asm`), loaded at boot.
 Once a minute, after updating the date, the IRQ handler calls `alarm` (`asm/irqhn.asm`), which works out the minute of the day (`cminute`, also copied to `mn%`) and, for each enabled entry, sets its lightbar check mark at its "`set`" minute and clears it at its "`clear`" minute.
 The NetMail alarm times (`netalrm`) are checked the same way, and set the `Net` right check mark.
@@ -2730,7 +3085,7 @@ Cause error `14`, `?illegal quantity&#160;&#160;error`.
 
 .On the 128
 ****
-BASIC 7.0 has more errors (31-41: `?can't resume`, `?loop not found`, ...); `im` names them from BASIC 7.0's own `err$()`.
+BASIC 7.0 has more errors, 31 to 41 (`?can't resume`, `?loop not found`, `?bend not found`...); `im` names them from BASIC 7.0's own `err$()`.
 ****
 
 '''
@@ -2739,8 +3094,8 @@ BASIC 7.0 has more errors (31-41: `?can't resume`, `?loop not found`, ...); `im`
 
 Structures (or _structs_ for short) allow you to access and manipulate the memory used by arrays at machine language speeds.
 
-See the "Structures" chapter of Image 3.0's manual for more information.
-On the 128 the struct module reaches `putvar` through <<amp-71-putvar2,`&,71`>>, to keep BASIC 7.0's string back-links.
+Image 3.0's guide has a chapter on them, not ported yet.
+On the 128, the struct module puts strings with <<amp-71,`&,71`>>, which keeps BASIC 7.0's string links.
 
 ////
 [Ray: &,60 handles X=0,1,2,3,14,15, any other x calls &,68]
@@ -2757,7 +3112,7 @@ _Parameters:_
 
 `&,61,_column_,_row_`
 
-`column`: 0-39
+`column`: 0-39 (0-79 on the 128's 80-column screen)
 
 `row`: 0-24
 
@@ -2766,16 +3121,12 @@ NOTE: `0,0` is the top left corner of the screen.
 ====
 
 `poscrsr` (`asm/shdlr.asm`) swaps the two values (it gets _column_ in the X register and _row_ in Y) and calls the KERNAL's `PLOT` routine (`$fff0`, with the carry clear), which wants the row in X and the column in Y.
+On the 128 that is the screen editor's, for whichever screen (40 or 80 columns) the BBS is on.
 So it only changes where the next character printed on the local screen appears.
-
-.On the 128
-****
-On the 128 it calls the 128 KERNAL's `PLOT`, on whichever screen the console is: _column_ is 0-79 in 80 columns.
-****
 
 .im: Position Terminal Cursor
 [source,imagebasic]
-4004 &,38:&,61,.,8:print"&,37:goto300:":end
+4004 &,38:&,61,.,8:print"&,37:goto 300:":end
 
 `&,61,0,8`: position the cursor at column 0, row 8 (the ninth line), then `print` recovery information if the BBS crashes.
 Since this is printed with BASIC's `print` after <<_38_trapoff,`&,38` trapoff>> (trap off), it only needs the local cursor.
@@ -2786,17 +3137,11 @@ Since this is printed with BASIC's `print` after <<_38_trapoff,`&,38` trapoff>> 
 
 Set the hours and minutes of the BBS clock: the time-of-day (TOD) clock in Complex Interface Adapter #1 (CIA #1).
 The date is not changed.
+The 128 has the same CIA #1 and the same code (`settim`, `asm/irqhn.asm`).
 
 ====
-NOTE: This description comes from reading the source code (see <<set-time-source>>), and has not been tested on a running BBS yet.
+NOTE: This description comes from reading the source code (see <<set-time-source>>). On the 128, `tests/standin/settim.bas` tries it: each hour set, then the hours register read back.
 ====
-
-.On the 128
-****
-The CIA flips the PM bit on a write of hour 12 only when the byte written differs from what's in the register: `$12` written over a `$12` stays 12 AM.
-So `settim` writes hour 1 first, then the hour it was asked for (11/30/2026): a noon boot showed 12:52 AM before.
-`tests/standin/settim.bas` tries it; PROGRAMMING.md, "The clock in BASIC", has more about the TOD clock and `d1$`.
-****
 
 .Syntax
 `&,62,` _hour_, _minute_
@@ -2845,6 +3190,13 @@ Bit 7 of the hours register is the PM flag, so `80`-`92` (`$80`-`$92` in BCD) ar
 `0` and `80` are not valid hours for the CIA clock, and are not checked for.
 It is not yet known what the CIA does with them.
 
+.On the 128
+****
+The CIA flips the PM bit on a write of hour 12 only when the byte written differs from what's in the register: `$12` written over a `$12` stays 12 AM.
+So `settim` writes hour 1 first, then the hour it was asked for (11/30/2026); a noon boot showed 12:52 AM before.
+`tests/standin/settim.bas` tries it.
+****
+
 ==== Why Hours 12 and 92 Are Swapped
 
 The 6526 CIA flips the AM/PM flag whenever hour 12 is written to its hours register.
@@ -2862,17 +3214,21 @@ If a user is online with 1-100 minutes left, this also takes 1 minute off their 
 
 ==== Example
 
-.sub.clocks: set the date and time from z$
+.im 3170-3182: set the date and time from z$
 [source,imagebasic]
-a=val(left$(z$,1)):gosub {:sub.to_bcd}:poke {sym:bootdate_at},a
-a=val(mid$(z$,2,2)):gosub {:sub.to_bcd}:poke {sym:bootdate_at}+3,a
-a=val(mid$(z$,4,2)):gosub {:sub.to_bcd}:poke {sym:bootdate_at}+1,a
-a=val(mid$(z$,6,2)):gosub {:sub.to_bcd}:poke {sym:bootdate_at}+2,a
-b=val(mid$(z$,8,2)):c=val(mid$(z$,10,2))
-&,62,b,c
+----
+3170 a=val(left$(z$,1)):gosub 3184:poke {sym:bootdate_at},a
+3172 a=val(mid$(z$,2,2)):gosub 3184:poke {sym:bootdate_at}+3,a
+3174 a=val(mid$(z$,4,2)):gosub 3184:poke {sym:bootdate_at}+1,a
+3176 a=val(mid$(z$,6,2)):gosub 3184:poke {sym:bootdate_at}+2,a
+3178 b=val(mid$(z$,8,2))
+3180 c=val(mid$(z$,10,2))
+3182 &,62,b,c:b=b+80*((b=92)-(b=12))+12*((b=93)or(b=13)):&,58,b,.:return
+----
 
 `z$` holds an 11-digit date.
-`&,62` only sets the time, so the weekday, year, month and date are converted to BCD (by `{:sub.to_bcd}`) and ``poke``d into the ML's date storage (`bootdate_at`, `$0ec7`-`$0eca`, 3783-3786; C64 `52935`-`52938`) instead.
+`&,62` only sets the time, so the weekday, year, month and date are converted to BCD (by 3184) and ``poke``d into the ML's date storage (`bootdate`, `asm/buffer-page.asm`, at `bootdate_at`: `$0ec7`; `$cec7` on the C64) instead.
+`sub.clocks` does the same when it sets the BBS's clock from a clock source.
 
 ==== Source References [[set-time-source]]
 
@@ -2900,18 +3256,22 @@ b=val(mid$(z$,8,2)):c=val(mid$(z$,10,2))
 | `asm/irqhn.asm`: `irq2`, `irq2a`
 
 | BBS code that calls `&,62`
-| `im 128.bas`: line 3170; `modules/sub.clocks.lbl`: `{:sub.set_bbs_clock}`
+| `im 128.bas`: 3182; `modules/sub.clocks.lbl`
 |===
 
-Test program: `modules/i.test calls.lbl`, line `{:6300}`.
+Test program: `i.test calls`, item 62.
 
 '''
 
-====
-WARNING: These following 3 routines are used by Image BBS machine language themselves; there is little reason to call them from BASIC.
-====
+:function_count: 3
+
+include::includes/prg-ml-function-warning.adoc[]
 
 === `&,63` inline1
+
+Line input again, without setting it up again: <<amp-1-input-line,`&,1`>>'s editor and password flags and its case setting stay as the last `&,1` left them, and the prompt is shown again.
+``swap1``'s `inline0`, the part of `&,1` after it has read its parameters.
+_Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. After an `&,1` at the prompt `one`, `&,63` showed `two` and took the next line into `an$`._
 
 '''
 
@@ -2920,7 +3280,7 @@ WARNING: These following 3 routines are used by Image BBS machine language thems
 Convert the characters of `an$` in place, using one of four conversions.
 
 ====
-NOTE: This description comes from reading the source code (see <<convstr-source>>), and has not been fully tested yet.
+NOTE: This description comes from reading the source code (see <<convstr-source>>). Tried on the 128 with `tests/standin/ampcalls.bas` (`tools/ampcalls.py`), 12/01/2026. All four conversions are as described; `&,64,1` gives `O'malley's Bar` from capitals typed shifted or not.
 ====
 
 .Syntax
@@ -2975,6 +3335,13 @@ If it was assigned from another variable (`an$=a$`), that variable may share the
 Adding `{plus}""` (`an$="THE CHIEF"{plus}""`) makes a separate copy first.
 ====
 
+.On the 128
+****
+None of that happens on the 128: BASIC 7.0 copies a string into its string area on every assignment, a literal's too (a string there has one back-link, to the one variable holding it).
+So `an$` is always a string of its own, and `&,64` changes only `an$`: `tests/standin/ampcalls.bas` converted `an$="WORD"` in a loop, and the second pass still started from `WORD`; after `an$=b$`, `b$` stayed as it was.
+The `{plus}""` copies aren't needed.
+****
+
 ==== Source References [[convstr-source]]
 
 [%autowidth]
@@ -2983,10 +3350,10 @@ Adding `{plus}""` (`an$="THE CHIEF"{plus}""`) makes a separate copy first.
 | What | Where
 
 | `&,64` jump table entry
-| `asm/jmptb.asm`: `word swap2_swap_address+9 ;64-convstr` (3.0: `$f809`)
+| `asm/jmptb.asm`: `word swap2_swap_address+9 ;64-convstr`: the `swap2` module, kept in bank 1 at `$b800` and swapped in to run (`usetbl0` sends it through `caller`, `asm/calls.asm`)
 
 | Entry point, and the sub-function dispatch
-| `asm/swap2.asm`: `jmp convert`, then `convert:` with tables `lotbl`/`hitbl`
+| `asm/swap2.asm`: `hc009` (`jmp convert`), then `convert:` with tables `lotbl`/`hitbl`
 
 | Conversions
 | `asm/swap2.asm`: `convnam` (with `isalpha`), `convdsk` (with table `convd0`), `convimg` (with table `convi0`); `asm/ml.asm`: `chkspcl0` (with table `spchars`)
@@ -2995,7 +3362,7 @@ Adding `{plus}""` (`an$="THE CHIEF"{plus}""`) makes a separate copy first.
 | `asm/strio.asm`: `convtbl`/`convtbh`, which send sub-functions 1-4 to `convstr`; `asm/calls.asm`: `convstr:` (jump table entry 64)
 |===
 
-Test program: Image 3.0's `core/tests/i.test convert.lbl` (not ported yet).
+Image 3.0's test program for it is `i.test convert`; on the 128, `i.test calls`, item 64, tries the four conversions.
 
 '''
 
@@ -3013,7 +3380,7 @@ From BASIC, it is easier to use `&,15`, which does both steps for you.
 | Memory | Address | Contents
 
 | `datebuf`
-| `$1803` (`6147`)-`$180d` (`6157`); C64 `$033f` (`831`)-`$0349` (`841`)
+| `$1803` (`6147`)-`$180d` (`6157`); C64: `$033f` (`831`)-`$0349` (`841`)
 | Input: an 11-digit date (see <<date-format>>)
 
 | `date1`
@@ -3024,13 +3391,13 @@ The hour is adjusted for the user`'s time zone.
 
 .Example
 [source,imagebasic]
-d$="30408178427":for i=1 to 11:poke 6146+i,asc(mid$(d$,i,1)):next
+d$="30408178427":for i=1 to 11:poke {sym:datebuf}-1+i,asc(mid$(d$,i,1)):next
 &,65:for i=5856 to 5880:&chr$(peek(i)):next
 
 ====
 NOTE: Before Image BBS 3.0's source was available, `&,65` was believed to be a group of string conversion functions.
 Those are <<convstr,`&,64`>>.
-In 3.0's jump table, `&,64` is `$f809` (the `swap2` module) and `&,65` is `$fc09` (the `swap3` module, routine `convdate`); on the 128 they're `swap2_swap_address+9` and `swap3_swap_address+9`; <<convan,`&,15` Convert `an$`>> calls entry 65 to build its long date.
+In the jump table, `&,64` is `swap2_swap_address+9` (the `swap2` module) and `&,65` is `swap3_swap_address+9` (the `swap3` module, routine `convdate`); on the C64, `$f809` and `$fc09`; <<convan,`&,15` Convert `an$`>> calls entry 65 to build its long date.
 ====
 
 '''
@@ -3038,6 +3405,7 @@ In 3.0's jump table, `&,64` is `$f809` (the `swap2` module) and `&,65` is `$fc09
 === `&,66` Calculated `goto` [[calcgoto]]
 
 `goto` line number held in `a%`.
+`&,66` and `&,66,0` are a `goto` (`mlgoto`, `asm/ml.asm`); `&,66,1` is a <<_661_calculated_gosub,`gosub`>>, whose `return` comes back to the statement after the `&` (`calcgoto`, `asm/miscl.asm`).
 If you have 13 4-digit `goto` targets on a line, this can save a fair amount of RAM (and BASIC interpretation time).
 
 _Enter:_
@@ -3146,22 +3514,30 @@ Therefore, calculated ``gosub``s cannot be used in a `sub.*` module to call line
 ****
 GOSUB frames are on BASIC 7.0's own run-time stack (`$0800`-`$09ff`), not the CPU's.
 `&,66,1` puts its frame there, as BASIC 7.0's `gosub` would; it used to push it onto the CPU's stack, where `return` never found it.
-`&,66,0` is the plain `goto`: the idle screen runs its keys' code with it, so a module loaded from there leaves no GOSUB frame behind (PORTING_NOTES.md, "BASIC 7's own stack").
+`&,66,0` is the plain `goto`: the idle screen runs its keys' code with it, so a module loaded from there leaves no GOSUB frame behind.
 ****
 
 '''
 
 === `&,67` copyrite
 
-Display the copyright message.
+Prints Image's name and version, "`Image BBS 128 v1.0`", from column 7 (`copymsg`, `asm/swap3.asm`, through `&,46`), and leaves it in `an$`.
+It also puts the plain `&` (output `a$`) back in the `&` table's first entry.
+
+[source,imagebasic]
+&,67
 
 '''
 
 === `&,68` struct
 
 // Ray:
+Certain sub-functions of <<_60_structures,`&,60` Structures>> are re-directed here: `&,60` handles 0-3, 14 and 15 itself, and passes any other to `&,68`, the struct module's second entry.
+They can be called as `&,68` directly, with the same parameters.
 
-Certain sub-functions of <<_60_structures,`&,60` Structures>> are re-directed here.
+[source,imagebasic]
+.i/lo-last: a date from the last callers' struct
+4604 &,68,5,0,l%(1,x),an$:tt$(x)=tt$(x)+mid$(an$,4,2)+"/"+mid$(an$,6,2)+" @"
 
 '''
 
@@ -3179,20 +3555,15 @@ _Parameters:_
 
 `&,69,_column_,_row_,_text_,_color_`
 
-`column`: `0-39` (`0-79` in 80 columns)
+`column`: `0-39`; in 80 columns, `0-79`
 
-`row`: `0-24`
+`row`: `1-24`: row `0` draws nothing (`dispstr6`, `asm/shdlr.asm`)
 
 ====
 NOTE: Upper left of the screen starts at column 0, row 0.
 ====
 
-.On the 128
-****
-In 80 columns, text on a status row's left half (rows 16-24, columns 0-39) goes to the VIC screen and is copied to the VDC at once (11/30/2026); on other rows and the right half (columns 40-79) `&,69` draws straight on the VDC.
-STATUS_LINE.md has the rows and windows.
-****
-
+In 80 columns, rows 0-15 (the console) are drawn straight on the VDC screen, as are columns 40-79 of the status area (rows 16-24, kept in `vdcright`); columns 0-39 of the status area are drawn on the VIC screen, as in 40 columns, which the 128's status code copies across.
 
 `text`: can be a string (`a$`), literal text (`"Hi there!"`), or a combination of both (`"Hi there, "+a$+"!"`)
 
@@ -3208,7 +3579,7 @@ _Example:_
 
 .im: Display String on Console
 [source,imagebasic]
-13 &,69,4,21,left$(" "+cm$+"{21 spaces}",22),$8c
+8 &,69,4,21,left$(" "+cm$+"{21 spaces}",22),$8c:return
 
 [start=1]
 . `&,69,4,21`: position string at column 5, row 22
@@ -3265,6 +3636,11 @@ TIP: The module `sub.display` is a good example of using `&,69`.
 |                       |          |
 |===
 
+.On the 128
+****
+Since 11/30/2026, text on a status row's left half (rows 16-24, columns 0-39) reaches the VDC at once: `dispstr` calls `vdcsrow` for its row, where the status code used to copy it up to 8 jiffies later.
+****
+
 === `&,70` Position Terminal Cursor [[position-cursor]]
 
 Move the cursor to a column and row, on both the local screen and the caller's terminal.
@@ -3273,7 +3649,7 @@ _Parameters_:
 
 `&,70,_column_,_row_`
 
-`column`: 0-39 (0-79 in 80 columns)
+`column`: 0-39 (0-79 for an 80-column caller)
 
 `row`: 0-24
 
@@ -3293,19 +3669,16 @@ Before moving, it checks the caller's terminal (`cursmode`):
 | `Asc` left (ASCII translation, lightbar flag 16) | `Ans` left (ANSI colour, flag 18) | Result
 
 | off | | Commodore: the cursor is moved
-| on | on | ANSI: the cursor is moved (the same Commodore codes are sent)
+| on | on | ANSI: the cursor is moved with one CUP, `+Esc[row;columnH+`, counted from 1 (`cursans`, `asm/ansicup.asm`, 11/15/2026); the console still gets kbd:[Home], downs and rights
 | on | off | plain ASCII, which has no cursor movement: nothing is sent
 |===
 
-.On the 128
-****
-For an ANSI caller, `&,70` sends one `Esc[__row__;__column__H` (counted from 1) instead of kbd:[Home], downs and rights (11/15/2026, `asm/ansicup.asm`); the console still gets kbd:[Home], downs and rights.
-`&,70` then kbd:[Esc] codes clears part of the console: `&,70,0,6:&"{$1b}@"` (PROGRAMMING.md, "Writing `&` output").
-****
+Image 3.0 sends an ANSI caller the Commodore codes, which the translation makes kbd:[Home] and a 3-byte `+Esc[B+` or `+Esc[C+` for each row and column (154 bytes for row 20, column 30).
+So use `&,70` to place the cursor, not cursor keys, for ANSI callers`' sake (<<outmod>>).
 
 .i.IM: Position Terminal Cursor
 [source,imagebasic]
-3350 ... &,70,.,n/2+8.5:&"{white}"
+3352 ... &,70,.,n/2+8.5:&"{white}"
 
 ==== `&,61` or `&,70`?
 
@@ -3316,45 +3689,68 @@ NOTE: The visual editor (`asm/visual.asm`) has its own `crsrpos`, which keeps tr
 
 '''
 
-=== `&,71` putvar2 [[amp-71-putvar2]]
+[[amp-71]]
+=== `&,71` putvar2
 
-New in Image 128.
-For ML: stores the descriptor in `var` (`$63`) into the variable `varpnt` points at, keeping BASIC 7.0's string back-links (`asm/varbl.asm`).
-The struct module (<<_60_structures,`&,60`>>) is assembled on its own and reaches `putvar`'s code through it.
+:function_count: 1
+include::includes/prg-ml-function-warning.adoc[]
+
+New on the 128.
+Stores the 5 bytes at `var` (`$63`) in the variable or array element whose descriptor `varpnt` (`$49`/`$4a` on the 128; `$47`/`$48` on the C64) points to, as <<_30_putvar,`&,30` putvar>> does once it has found the variable (`putvar2`, `asm/varbl.asm`).
+
+BASIC 7.0 keeps, after each string in its string area (bank 1), a link back to the descriptor holding it, and its garbage collection goes by those: a string nothing links to is garbage.
+Writing a descriptor straight in, as C64 ML could, left the new string marked garbage (the next collection gave its room away) and the old one linked to a descriptor holding something else.
+So `putvar2`, around writing the descriptor:
+
+. marks the string the descriptor held as garbage, if it's in the string area and links back to it (`strold`);
+. writes the 5 bytes;
+. links the new string back to the descriptor, if it's in the string area (`strnew`).
+
+The struct module (`asm/struct.asm`) calls it where Image 3.0's copied the descriptor itself, to put the string it built in the variable: `getdate`'s (at `getd3`) and `gamescan`'s, `&,60,12`: `lda #71`, `jmp usetbl1`.
+Any ML that writes a string variable's descriptor on the 128 should go through it, or through `&,30`.
 
 '''
 
-=== `&,72` VIC Screen Cells to the VDC [[amp-72-vdccell]]
+[[amp-72]]
+=== `&,72` VIC screen cells to the VDC
 
-New in Image 128 (`vdccellx`, `asm/vdc.asm` and `asm/lbar2.asm`).
-ML that draws on the VIC screen as it works isn't seen in 80 columns; `&,72` copies it across.
-In 40 columns it does nothing.
+New on the 128.
+ML that draws on the VIC screen as it works (``pass:c[++ net]``'s and ``pass:c[++ copier]``'s
+counters on row 15, ``pass:c[++ 2]``'s `BLKS:` on row 21) isn't seen in 80 columns.
+`&,72` (`vdccell`, `asm/vdc.asm`) copies a cell across; in 40 columns it
+does nothing.
 
-[%autowidth]
-[%header]
+[width="100%",cols="50%,50%",options="header",]
 |===
-| Call | Does
-| `&,72,_r_,_c_` | the character at VIC row _r_ (0-24), column _c_ (0-39) to the same row and column of the VDC
-| `&,72,_r_+128,_c_` | that, and the cell's color as a VDC attribute
-| `&,72,_r_+64,_c_` | the other way: the VDC's characters from column _c_ to 39 into that VIC row
-| `&,72,_r_+32,_c_` | the whole VIC row _r_ to the VDC (_c_ not used)
+|Call |Does
+|`&,72,r,c` |the character at VIC row `r` (0-24), column `c` (0-39) to the same row and column of the VDC
+|`pass:c[&,72,r+128,c]` |that, and the cell's color (VIC color RAM) as a VDC attribute, in the lowercase set
+|`pass:c[&,72,r+64,c]` |the other way: the VDC's characters from column `c` to 39 into that VIC row, so a module's line printed in 80 columns can be counted in by ML
+|`pass:c[&,72,r+32,c]` |the whole VIC row `r` (columns 0-39, characters; `c` not used) to the VDC's: `pass:c[++ copier]` shows each block it reads on rows 2-8 this way
 |===
 
-From ML: `ldx #row`, `ldy #column`, `lda #72`, `jsr usetbl1` (`$192a`).
-`pass:c[++ net]`, `pass:c[++ copier]` and `pass:c[++ 2]` show their counters this way.
-PROGRAMMING.md, "VIC screen cells to the VDC: ``&,72``{quot}.
+From ML: `+ldx #row+`, `+ldy #column+`, `+lda #72+`, `jsr usetbl1` (`$192a`).
+That goes through `farcall`, so an overlay started with `sys` (`pass:c[++ 2]`)
+can call it too. Each call is a farcall, so a counter that changes every
+byte goes across now and then (``pass:c[++ copier]``'s `Bytes:`: every 64 bytes,
+and when the call ends).
 
 '''
 
-=== `&,73` usevarn [[amp-73-usevarn]]
+[[amp-73]]
+=== `&,73` usevarn
 
-New in Image 128 (11/27/2026, `asm/usevarn.asm`).
-For ML: <<_29_usevar,`&,29` usevar>>, then, for a number variable, its value as text (BASIC's FOUT, to `$0100`) with a string descriptor for it in `var`.
-`&,9` (`btmvar`) shows number variables through it.
+New in Image 128 (11/27/2026, `asm/usevarn.asm`, resident in `ml.res2`).
+For ML: <<_29_usevar,`&,29` usevar>>, then, for a number variable, its value as text (BASIC's FOUT, to `$0100`) with a string descriptor for it in `var` (`$63`).
+<<amp-9-bottom-variable,`&,9`>> (`btmvar`) shows number variables through it.
+
+The variable's type is in its two name bytes, just before its value in bank 1: bit 7 set in both, an integer (converted through GIVAYF); in the second only, a string (left alone); in neither, floating point (unpacked in FAC1, `$63`, its sign to `facsgn`, `$68`).
+`tests/standin/btmvar.bas` tries integers, floating point and a string.
 
 '''
 
-=== `&,74`-`&,77` The Editor's Entries [[amp-74-77-editor]]
+[[amp-74-77]]
+=== `&,74`-`&,77` The Editor's Entries
 
 New in Image 128 (11/29/2026).
 The message editor is a swapped module: these four go to its entries through `caller` (`asm/calls.asm`), which swaps it in (and `swap1` out).
@@ -3367,5 +3763,5 @@ The message editor is a swapped module: these four go to its entries through `ca
 | `&,74` | entry 1: start with no text
 | `&,75` | entry 2: re-enter the main loop
 | `&,76` | entry 3: re-enter, not a command
-| `&,77` | entry 4: ``pass:c[++ visual]``{apos}s dot command
+| `&,77` | entry 4: ``pass:c[++ visual]``'s dot command
 |===
