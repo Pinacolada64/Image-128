@@ -27,7 +27,7 @@
 
 	orig protostart	; c64: $c000
 proto4_entry:
-	jmp proto4
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 	byte $08	; the overlay's number (c64 source: 255)
 
 ; the binary search's indices: high, low and current
@@ -781,6 +781,11 @@ vers:
 	byte $d2,$c5,$21,$0d,$c3,$4f,$50,$52	; "Copr.1990 New Image"
 	byte $2e,$31,$39,$39,$30,$20,$ce,$45
 	byte $57,$20,$c9,$4d,$41,$47,$45
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = proto4
+{include:"ovlver.asm"}
+
 
 ; the index is kept here, from the last byte on (the C64's "last"):
 ; struct indexdata { uint16 count (high byte first); uint16 data() }

@@ -27,7 +27,7 @@ ptr	= linnum	; c64: 20/21
 
 	orig protostart	; c64: $c000
 
-	jmp pathfind
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 
 	byte 255
 	ascii "07/05/90 11:34p"
@@ -317,6 +317,11 @@ usevar:
 putvar:
 	lda #30
 	jmp usetbl1
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = pathfind
+{include:"ovlver.asm"}
+
+
 ; the node list is kept here, from the last byte on: its count of nodes,
 ; then 8 bytes a node (calc: last+1+8*(node-1))
 last:

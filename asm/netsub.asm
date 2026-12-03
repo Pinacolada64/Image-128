@@ -38,7 +38,7 @@ tabsize	= 128*8	; each table's size: 128 records of 8 bytes
 
 	orig protostart	; c64: $c000
 netsub:
-	jmp entry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 	byte $0a	; the version
 	byte $30,$31,$2f,$30,$39,$2f,$39,$31	; "01/09/91  4:34P"
 	byte $20,$20,$34,$3a,$33,$34,$50,$00
@@ -424,6 +424,11 @@ zero:
 	lda #31
 	jmp usetbl1	; c64: $cd03
 	byte $00
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = entry
+{include:"ovlver.asm"}
+
 
 ; the tables, just past the overlay (not in the file)
 table1:

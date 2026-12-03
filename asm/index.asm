@@ -22,7 +22,7 @@
 
 	orig protostart	; c64: $c000
 L_c000:
-	jmp L_c010
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 	byte $04
 L_c004:
 	byte $00
@@ -490,6 +490,11 @@ L_c38d:
 	jmp usetbl1	; c64: $cd03
 	byte $30,$32,$2f,$30,$37,$2f,$39,$30
 	byte $20,$31,$32,$3a,$30,$30,$41
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = L_c010
+{include:"ovlver.asm"}
+
+
 L_end:
 L_c3a1 = L_end + 0	; past the end: a variable
 L_c3a2 = L_end + 1	; past the end: a variable

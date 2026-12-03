@@ -137,6 +137,7 @@ header_block_number_msb = 6
 header_size = 7
 
 ; 128: in 80 columns at 2 MHz, as ++ net's entry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 entry:
 	bit mode
 	bpl dispatch	; 40 columns: 1 MHz, as on the C64
@@ -1653,3 +1654,8 @@ displcl4:
 	sta pbuf3+tcount,x
 	inx
 	rts
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = entry
+{include:"ovlver.asm"}
+

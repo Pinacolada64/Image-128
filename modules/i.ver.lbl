@@ -8,5 +8,18 @@
 {alpha:alt}
 
 3000 rem display version
-3002 &,5:a=lp:lp=1:&"{f6}Image BBS 128 v1.0: {pound}$a{f6}":goto300
-3004 i.ver (c)nissa 200925 lh"
+3002 &,5:a=lp:lp=1:&"{f6}Image BBS 128 v1.0: {pound}$a{f6}"
+' 12/01/2026: each "++" overlay's build date and time (asm/ovlver.asm):
+' loaded through im 28, asked with &,16,254,254 (++ 2, run with sys, wants
+' y 254 as well), and a$ copied at once (it points into the overlay). An
+' overlay built before 12/01/2026 doesn't know 254: it would run its own
+' code instead, so the disk's overlays should all be from one build
+3010 &"Overlays, built:{f6}":restore3030
+3012 do:read c$:if c$<>"end" then gosub 3020
+3014 loop until c$="end":&"{f6}":goto 300
+' each overlay: its name, then its date, or why there's none
+3020 &"  ++ {pound}$c:{pound}{back arrow}14":a$=c$:gosub28:ife%then:&"Not on the disk{f6}":return
+3022 a$="":&,16,254,254:v$=a$+"":ifv$=""thenv$="(no date)"
+3024 &"{pound}$v{f6}":return
+3030 data index,clock,menu2,2,read,post,path,net,netsub,netlist,copier,visual,chatmode,xmodem,punter,end
+3040 rem "i.VER 2026-12-01 rs"
