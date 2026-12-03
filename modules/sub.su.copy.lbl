@@ -49,6 +49,7 @@
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
 	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
+	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at{$1b}q"
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
 ' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
@@ -219,18 +220,23 @@
 ' 7; the header and the "blocks" lines don't, and are skipped. The end: st,
 ' or the "blocks free" line. &,15,6 takes the name from between the quotes,
 ' then the type (prg, seq, usr, rel; * before it: not closed)
+' 12/01/2026 (the user's TODO, 11/13): each entry is shown as it's read,
+' on row 8 (under "Reading the boot disk...", row 7), with the count so
+' far, so a long listing (a Lt. Kernal LU's 217 files) shows progress; for
+' the distribution disks later too. BASIC 7.0: do...loop, exit
 {:dir}
 	nf=.:close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:s=st
-{:dir1}
-	if s then {:dir9}
-	&,8,2,1:s=st:if mid$(a$,7,1)="b" then {:dir9}
-	if mid$(a$,7,1)<>chr$(34) then {:dir1}
-	an$=mid$(a$,8):&,15,6,34:n$=a$
-{:dir2}
-	&,15,6,32:if a$="" and an$<>"" then {:dir2}
-	if a$="" or left$(a$,1)="*" or nf>253 then {:dir1}
-	nf=nf+1:tt$(nf)=left$(a$,1)+n$:goto {:dir1}
-{:dir9}
+	do until s
+	&,8,2,1:s=st:if mid$(a$,7,1)="b" then exit
+	if mid$(a$,7,1)=chr$(34) then gosub {:dir1}
+	loop
 	close 2:return
+' one entry (a$): shown, then its name and type taken
+{:dir1}
+	&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+"){$1b}q"
+	an$=mid$(a$,8):&,15,6,34:n$=a$
+	do:&,15,6,32:loop while a$="" and an$<>""
+	if a$="" or left$(a$,1)="*" or nf>253 then return
+	nf=nf+1:tt$(nf)=left$(a$,1)+n$:return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"
