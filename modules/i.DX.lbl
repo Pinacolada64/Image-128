@@ -72,8 +72,7 @@
 3108 &,8,2,1:a$=left$(a$,28):b$=a$:ifstthen3128
 3110 ifmid$(a$,26,1)<>"p"andmid$(a$,26,1)<>"s"thenlp=1:&:goto3108
 3112 &:&"{pound}{back arrow}30Y/N/S/A:{pound}g1{pound}h9"
-3114 fori=26to8step-1:ifmid$(b$,i,1)<>chr$(34)thennext
-3116 f$=mid$(b$,8,i-8)+","+mid$(b$,26,1)
+3114 c$=an$:an$=mid$(b$,8):&,15,6,34:f$=a$+","+mid$(b$,26,1):an$=c$
 3118 ifan$="A"then:&" Abort{f6}":close2:goto3064
 3120 if(an$="S")then:&" Start{f6}":goto3128
 3122 if(an$="Y")then:&" Yes{f6}":a%=a%+1:tt$(a%)=f$:goto3108

@@ -37,9 +37,8 @@
 3046 &"{f6} [8] Skip Eight Files{f6} [R]emaining Files Same As Last{f6:2}"
 3048 open1,f,0,"$"+f$+t$:get#1,a$,a$:&,8,1,1:lp=1:&:&"{f6}"
 3050 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3090
-3052 a=val(a$):c$=mid$(a$,8):a$=mid$(a$,26,1)
-3054 fori=2to17:ifmid$(c$,i,1)=qt$thenc$=left$(c$,i-1)
-3056 next:tt$=c$+","+a$:b$=a$:ifsthen3090
+3052 a=val(a$):an$=mid$(a$,8):b$=mid$(a$,26,1):&,15,6,34:c$=a$:a$=b$
+3056 tt$=c$+","+a$:ifsthen3090
 3058 ifs8thenc8=c8+1:ifc8<>8thena%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25Skip":goto3050
 3060 ifs1thenc1=c1+1:ifc1<>143thena%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25Skip":goto3050
 3062 s1=.:c1=.:c8=.:s8=.:a%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25"
@@ -89,9 +88,8 @@
 3150 &"{f6}{yellow} [Y]es [N]o [S]tart [A]bort{pound}q0{f6}{pound}vj"
 3152 &,8,1,1:lp=1:&a$+"{f6}"
 3154 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3168
-3156 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$
-3158 fori=2to17:ifmid$(f$,i,1)=qt$thenf$=left$(f$,i-1)
-3160 next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
+3156 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
+3160 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
 3162 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):lp=1:&mid$("No   Yes  StartAbort",x*5+1,5)
 3164 &"{f6}":onx+1goto3170,3166,3168,3168
 3166 f%=f%+1:a%(f%)=b%:tt$(f%)=f$:a%(f%)=b%:l=l+b%:goto3170
