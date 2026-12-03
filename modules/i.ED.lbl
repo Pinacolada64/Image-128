@@ -90,7 +90,7 @@
 3246 gosub 5:an$=tt$:kk=id:id=x:im=7:gosub 445:an$=tt$(1):gosub 3250
 3248 an$=tt$(1):if an$<>"{f8}" and an$<>"RES" then im=8:gosub 445
 3249 id=kk:return
-3250 a$="4":gosub 28:dr=6:gosub 3:a$=dr$+"u.weedinfo":&,16,1
+3250 a$="index":gosub 28:dr=6:gosub 3:a$=dr$+"u.weedinfo":&,16,1
 3252 gosub 5:if e%then return
 3254 a%=id:&,16,8:if a%then:&,16,5:goto 3254
 3256 a$=dr$+"u.weedinfo":print# 15,"s" a$:&,16,2:return
