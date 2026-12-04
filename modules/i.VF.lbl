@@ -17,9 +17,9 @@
 ' 11/19/2026 (user): the sysop at the console: ll% is the screen's width, sw
 3001 &,18,0:poke 53252,20:gosub 304:zz=1:&,52,4,1:&,52,5,1:id=1:im=2:gosub 445:ll%=sw:gosub 90:return
 3002 on bz+1 goto 3010:&"{f6}":for x=1 to bz:b%=x:b$=dt$(x):&" {pound}%b. {pound}$b{f6}":next:return
-' 10/27/2026: the count so far after each message, then that many backspaces
-' ({pound}h and the number of digits), so the next one prints over it
-3004 &,2,2:s=st:on-(a$<>"{^}" and s=.) goto 3004:a=a+1:a%=a:&"{pound}%a{pound}h"+chr$(49-(a>9)-(a>99)-(a>999)):on-(s=.) goto 3004:return
+' 10/27/2026: the count so far after each message (3484), printed over the
+' last; 12/04/2026: as BASIC 7.0 do...loops
+3004 do:do:&,2,2:s=st:loop until a$="{^}" or s:a=a+1:x=a:m=-(s=.):gosub 3484:loop until s:return
 3006 a=abs(int(val(mid$(an$,2,3)))):return
 3008 a=abs(int(val(an$))):return
 3010 return
@@ -34,7 +34,7 @@
 3028 return
 3030 &,2,2:h$=a$:&,2,2:f$=a$:&,2,2:d$=a$:&,2,2:s$=a$:&,2,2:t$=a$:&,2,2:c$=a$
 3032 &,2,2:z$=a$:&,2,2:y$=a$:k=1:a=a+1:if h$="" then h$="None"
-3034 &,2,2:tt$(k)=a$:k=k+1:on-(a$<>"{^}" and peek(144)=.) goto 3034:return
+3034 do:&,2,2:tt$(k)=a$:k=k+1:loop while a$<>"{^}" and st=.:return
 3036 z=1:a$="w":gosub 32:if e%then z=.:a$="a":gosub 32
 3038 print# 2,na$r$id;r$d1$r$;:for x=.to kk-1:print# 2,tt$(x):next:print# 2,"{^}":close 2
 3040 gosub 62:gosub 30:i=1:x=3:gosub 16:x=14:gosub 16:x=32:gosub 16
@@ -49,14 +49,14 @@
 ' file isn't there), as it goes
 3054 &"{f6}{cyan}* {lt. blue}Reading {cyan}Canned Messages {lt. blue}(s.can msg): {white}":bz=.:a$="s.can msg,s,r":dr=1:gosub 4:if e%then:&"None":close 2:return
 3056 &,2,2:bz=val(a$):if bz=.then:&"0":close 2:return
-3058 for x=1 to bz:&,2,2:dt$(x)=a$:a%=x:&"{pound}%a{pound}h"+chr$(49-(x>9)-(x>99)):next:close 2:return
+3058 for x=1 to bz:&,2,2:dt$(x)=a$:m=-(x<bz):gosub 3484:next:close 2:return
 3060 gosub 3006:on-(a<1 or a>bz) goto 3048:a$="s.can msg"+str$(a):dr=1:gosub 14:goto 3048
-3062 &"{f6}{cyan}* {lt. blue}Reading {cyan}Access Groups {lt. blue}(e.access): {white}":gosub 31:for i=.to 9:x=i+1:gosub 1:&,2,2:&,2,2:fl$(i)=a$:a%=x:&"{pound}%a{pound}h"+chr$(49-(x>9))
+3062 &"{f6}{cyan}* {lt. blue}Reading {cyan}Access Groups {lt. blue}(e.access): {white}":gosub 31:for i=.to 9:x=i+1:gosub 1:&,2,2:&,2,2:fl$(i)=a$:m=-(i<9):gosub 3484
 3064 next:return
 3066 rn=.:restore
-3068 read a$:on-(a$="{^}") goto 3074:rn=rn+1:nn$(rn)=a$:read bb$(rn),b%(rn),a
-3070 if a>.and a<>idand id<>1 then rn=rn-1
-3072 goto 3068
+3068 do:read a$:if a$="{^}" then exit
+3070 rn=rn+1:nn$(rn)=a$:read bb$(rn),b%(rn),a:if a>.and a<>idand id<>1 then rn=rn-1
+3072 loop
 ' each kind of message: Feedback and New Users are counted in st() (b%(i)),
 ' the others by reading their file (3004)
 3074 for i=1 to rn:a$=nn$(i):b$=bb$(i):&"{f6}{cyan}* {lt. blue}Reading {cyan}{pound}$a {lt. blue}(e.{pound}$b): {white}":if b%(i) then a=st(b%(i)):a%=a:&"{pound}%a":goto 3078
@@ -83,7 +83,7 @@
 3110 &"Quit{f6}":goto 3424
 3112 &"{f6}":gosub 3024:if e%then:&"No {pound}$k.":close 2:goto 3086
 3114 on lgoto 3118:for i=1 to l-1
-3116 &,2,2:on-(a$<>"{^}" and peek(144)=.) goto 3116:next
+3116 do:&,2,2:loop while a$<>"{^}" and st=.:next
 3118 gosub 3030
 3120 f1=.:f4=.:gosub 3206:&,52,12,3:if a%then 3174
 3122 gosub 12:on-(f4=3) goto 3278
@@ -106,7 +106,7 @@
 3152 &"{f6}{gray3}Send New User Welcome?: ":gosub 96:on tr%+1 goto 3424:if a=.then 3122
 3154 k=1:tt$(.)="[Welcome!]":dr=1:a$="s.nu welcome"+str$(g)+",s,r":gosub 4
 3156 if e%then:a$="s.nu welcome,s,r":gosub 4:if e%then:&:goto 3122
-3158 &,2,2:tt$(k)=a$:k=k+1:on-(st=.) goto 3158:kk=k:k=1:goto 3170
+3158 do:&,2,2:tt$(k)=a$:k=k+1:loop until st:kk=k:k=1:goto 3170
 3160 close 2:f1=2
 3162 &"{f6}Subject?: {pound}i0":on tr%+1 goto 3424:if an$="" then an$="RE: "+y$
 3164 &"{up}Subject : {pound}v7{f6}"
@@ -135,7 +135,8 @@
 3210 &"{f6} {cyan}Date:{white}{pound}{back arrow}10{$04}"+d$+"{f6}{cyan} Access:{white} {pound}{back arrow}09{pound}$s{f6} {cyan}Email:{white}{pound}{back arrow}10{pound}$t":s=s+rc
 3212 &"{f6}{cyan} Name:{white}{pound}{back arrow}10{pound}$c{f6}{cyan} Comp:{white}{pound}{back arrow}10{pound}$z{f6} {cyan}Subj:{white}{pound}{back arrow}10{pound}$y{f6}{blue}{pound}vj{cyan}":s=s+rc
 3214 i=1
-3216 a$=tt$(i):if a$<>"{^}" and rc=.then lp=1:&:i=i+1:goto 3216
+3216 do:a$=tt$(i):if a$="{^}" or rc then exit
+3217 lp=1:&:i=i+1:loop
 3218 &"{pound}q0":return
 3220 an$="N":gosub 3012:&"{f6:2}Archive {pound}$k.{f6}":gosub 95:on a+1 goto 3086
 3222 dr=3:gosub 61:if a<35 then x=2:gosub 390:goto 3086
@@ -149,8 +150,10 @@
 3238 goto 3112
 3240 &"{f6:2}Scanning For {pound}$k{f6}Since {pound}v1...{f6}":l=.
 3242 a=1:a$=ld$:gosub 3016:kk$=a$:gosub 3024:if e%then:&"No {pound}$k.":close 2:goto 3086
-3244 l=a:gosub 3030:&"."
-3246 t=-(st<>.):a$=d$:gosub 3016:x=1:if a$<kk$then on 1-tgoto 3244:x=.
+' 12/04/2026: as a do...loop: on to the next message while it's older than
+' kk$ and not the last; x=1 if one since kk$ was found
+3244 do:l=a:gosub 3030:&".":t=-(st<>.):a$=d$:gosub 3016:x=1:if a$>=kk$ then exit
+3246 x=.:loop until t
 3248 if x=.then lp=1:&"{f6} No {pound}$k Since {pound}v1. {pound}w1{f6}":goto 3086
 3250 goto 3120
 3252 close 2:f1=f1-(f1=.):fb=l:&"{f6:2}Forward As E-Mail...{f6}"
@@ -177,7 +180,7 @@
 3290 &"{f6}":pl=.:p$="Title":w$=dt$(bb):&,1,32:if an$="" then an$=dt$(bb)
 3292 dt$(bb)=an$:k=1:a$="s.can msg"+str$(bb)+",s,r":dr=1:gosub 4
 3294 if e%then:&:goto 3278
-3296 &,2,2:tt$(k)=a$:k=k+1:on-(st=.) goto 3296:kk=k:k=1:im=2:gosub 440:goto 3304
+3296 do:&,2,2:tt$(k)=a$:k=k+1:loop until st:kk=k:k=1:im=2:gosub 440:goto 3304
 3298 lh=1:bb=bz+1:if bz>59 then:&"{f6:2}You Are Only Allowed 60 Messages!{f6}":lh=.:goto 3278
 3300 &"{f6:2}Enter The Title of your Message{f6:2}: {pound}i0":on tr%+1 goto 3424:if an$="" then 3278
 3302 dt$(bb)=an$:im=1:gosub 440
@@ -277,4 +280,9 @@
 3478 data "Telecheck","telecheck",0,1
 3480 data "{^}"
 3482 x=.:gosub 31:for i=.to 9:x=x+1:gosub 1:&,2,2:&str$(i),a$r$:next:close 2:return
+' 12/04/2026: a count while reading: x printed, then backspaced over ({pound}h
+' and its number of digits) only if m (more to count), so the next count
+' prints over it and the last stays
+3484 a%=x:&"{pound}%a":if m then:&"{pound}h"+chr$(47+len(str$(x)))
+3486 return
 3999 rem "i.VF (c)nissa 230131 lh"
