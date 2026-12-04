@@ -1020,12 +1020,36 @@ can send several (multi-Punter). At the console, the list also offers
 To leave a protocol out, take its line out of `+s.m.protos+` (a SEQ file:
 copy it off with c1541, edit it, and write it back as `+s.m.protos,s+`).
 
-=== Image Terminal: phone book settings
+=== Image Terminal: the phone book
 
 The idle screen's `+←+` loads Image Terminal (`+i.t+`), for calling out with
-the BBS's modem. Its phone book (`+e.phone+` on the Etcetera drive) keeps,
-with each entry's name and number, a graphics mode and a speed
-(11/18/2026, #12):
+the BBS's modem. Its phone book (`+e.phone+` on the Etcetera drive) holds
+20 entries, shown in two columns as a lightbar, as in CCGMS's dialing
+directory (12/03/2026): entries 1-10 on the left, 11-20 on the right, an
+arrow (`+<-+` or `+->+`) between the columns pointing at the highlighted one,
+and its number, graphics mode and BPS rate below them.
+
+[cols="1,3",options="header"]
+|===
+|Key |Does
+|CRSR up/down |the entry above or below: down from 10 is 11, from 20 is 1
+|CRSR left/right |the entry beside it, in the other column
+|CLR |the first entry
+|Return |dial the highlighted entry
+|`+E+` |edit it: its name, number and settings (below)
+|`+D+` |dial an address that isn't in the phone book
+|`+L+`, `+S+` |load or save the phone book
+|`+Q+`, `+←+` |back to Image Terminal's menu
+|===
+
+After dialing or editing, the highlight is where it was. In 80 columns
+the entries stay in the left half; the rows of keys and the entry's
+details are 80 wide.
+
+=== Image Terminal: phone book settings
+
+Each phone book entry keeps, with its name and number, a graphics mode
+and a speed (11/18/2026, #12):
 
 * *Edit* (`+E+` at the phone book's prompt) asks, after the number, for
 the graphics mode (`+0+` not set, `+1+` PETASCII, `+2+` ASCII, `+3+` ANSI) and
