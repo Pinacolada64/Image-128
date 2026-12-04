@@ -1,0 +1,254 @@
+{uses:..\3_0-preface.lbl}
+' i/test calls 60: i.test calls' handlers for & calls 60-77 (11/20/2026: split
+' out of i.test calls, which had run out of room for a demo of each call).
+' i.test calls' dispatch sets a% to the handler, line 4100 + 100 * (the call
+' - 60), and loads this through im 72 (only when it isn't the one already
+' loaded); line 4000 jumps there (&,66). A handler returns to the dispatch.
+' i.test calls' subroutines, at fixed lines there:
+'   3004  sub.input_range (l, h, m, q: an, e9)
+'   3010  sub.out_of_range
+'   3012  sub.todo
+' g9 set on return: the dispatch runs that option next
+{alpha:alt}
+{crunch:on}
+{include:..\quoters.lbl}
+{include:"..\asm\equates.asm"}
+{assign:3004	=3004	}
+{assign:3010	=3010	}
+{assign:3012	=3012	}
+
+{:4000}
+{step:1}
+	&,66
+
+{:4100} ' &,60: structs
+' &,60,0,bytes,arr%(f,r),s$: s$ into the array (0s after it); &,60,1,...,v$:
+' back into v$; 2 and 3 load and save the array (a file); 14 and 15 a
+' variable's 5 bytes; others go to &,68. More in 3.0's "i.test structs"
+	&"{f6}&{comma}60 structs{f6:2}":if zs=. then dim zs%(7):zs=1
+	&,60,0,8,zs%(0),"Image":&,60,1,8,zs%(0),q$:a%=zs%(0):b%=zs%(1)
+	&"&{comma}60{comma}0{comma}8{comma}zs%(0){comma}{quotation}Image{quotation}{colon} zs%(0) {pound}%a{comma} zs%(1) {pound}%b{f6}&{comma}60{comma}1{comma}8{comma}zs%(0){comma}q${colon} {quotation}{pound}$q{quotation} (expect Image){f6}":return
+
+{:4200} ' &,61: poscrsr
+' &,61,col,row: the console's cursor moved (the screen only): x's printed
+' there, then the cursor put back (tblx 235, pntr)
+	&"{f6}&{comma}61 poscrsr{f6:2}":&"x at columns 30-32{comma} rows 1-3 (the console only){f6}":r=peek(235):c=peek({sym:pntr})
+	for i=1 to 3:&,61,29+i,i:print "x";:next:&,61,c,r:return
+
+{:4300} ' &,62: set time
+' &,62,hour,minute: hour as in d1$: 12, 1-11 = AM; 92, 81-91 = PM
+' The CIA hours register (BCD) should show the same two digits as the hour,
+' and d1$ (rebuilt by the ML on the next IRQ) should too.
+' 0 and 80 aren't valid CIA hours: see what happens.
+'
+' This changes the real BBS clock: d1$ is saved, and the time is restored
+' afterwards (seconds since the test started are lost).
+' Minute 30 is used so that 12 AM doesn't trigger the midnight date
+' rollover in irq2 (hours=$12 and minutes=0).
+' Each &,62 may take 1 minute off the user's time remaining.
+'
+' CIA #1 time of day: 56331 ($dc0b) hours, 56330 ($dc0a) minutes,
+' 56328 ($dc08) tenths. Reading hours freezes these registers until
+' tenths is read, so tenths is read last.
+	&"{f6}&{comma}62 Set Time{f6:2}"
+	lp=1:&"This changes the BBS clock (it is restored afterwards). Continue{question} ":gosub 96:if a=. then return
+	s$=d1$:hx$="0123456789abcdef":h$="1201119281910080"
+	&"{f6}Before{colon} d1${equal}{quotation}{pound}$s{quotation}{f6:2}"
+	for i=0 to 7:h=val(mid$(h$,i*2+1,2)):e$=mid$(h$,i*2+1,2):if i>5 then e$="??"
+	c=30:gosub {:sub.test_settim}:next
+	h=val(mid$(s$,8,2)):c=val(mid$(s$,10,2)):&,62,h,c
+	&"{f6}Restored{colon} d1${equal}{quotation}"+d1$+"{quotation}{f6}":return
+{:sub.test_settim}
+' set the time, wait for the next IRQ, then read the CIA clock and d1$
+	&,62,h,c:for w=1 to 100:next
+	hv=peek(56331):mv=peek(56330):tv=peek(56328)
+	r$=mid$(hx$,int(hv/16)+1,1)+mid$(hx$,(hv and 15)+1,1)
+	&"&{comma}62{comma}{pound}!h{comma}{pound}!c{colon} CIA hours ${pound}$r (expect {pound}$e){comma} d1$ hour "+mid$(d1$,8,2)+"{f6}"
+	return
+
+{:4400} ' &,63: inline1
+' &,63: input as &,1 did last (its flags, line length and case)
+	&"{f6}&{comma}63 inline1{f6:2}":l=peek(53252):poke 53252,20:p$="Type something":&,1,0,0:&"{f6}&{comma}1{colon} an${equal}{quotation}{pound}v7{quotation}{f6}"
+	&"Again with &{comma}63 (as &{comma}1 did){colon} ":&,63:&"{f6}&{comma}63{colon} an${equal}{quotation}{pound}v7{quotation}{f6}":poke 53252,l:return
+
+{:4500} ' &,64: convstr
+' &,64,x changes an$: 1 names (each word capitalized; an apostrophe doesn't
+' start one), 2 Image's encoded , : * ? = back, 3 $ , * ? : = ; to -, 4
+' chkspcl. &,15,1-4 are the same. an$ from an expression: in BASIC's
+' strings, not the program
+	&"{f6}&{comma}64 convstr{f6:2}":an$="the o'MALLEY'S bar"+"":x=1:gosub {:sub.convstr}
+	an$="a{comma}b{colon}c{asterisk}d"+"":c=asc(mid$(an$,2,1)):x=2:gosub {:sub.convstr}:d=asc(mid$(an$,2,1)):&"(its second character {pound}!c{comma} then {pound}!d){f6}"
+	an$="a$1,2*3?4:5=6;7"+"":x=3:gosub {:sub.convstr}:return
+{:sub.convstr}
+	&"&{comma}64{comma}{pound}!x{colon} {quotation}{pound}v7{quotation} to ":&,64,x:&"{quotation}{pound}v7{quotation}{f6}":return
+
+{:4600} ' &,65: convdate
+' &,65: the date in Image's datebuf (11 digits) as text in date1, for the
+' ML (&,15 puts an$ there and uses it). From BASIC: &,15
+	&"{f6}&{comma}65 convdate{f6:2}":lp=1:&"&{comma}65 turns the date in Image's datebuf into text (date1); &{comma}15 does it for an${colon}{f6}"
+	an$=d1$+"":&"&{comma}15 on d1$ ({quotation}{pound}v7{quotation}){colon} ":&,15:&"{quotation}{pound}v7{quotation}{f6}":return
+
+{:4700} ' &,66: calculated goto
+' a%=line:&,66 goes there (goto); &,66,1 calls it (gosub), back to the
+' statement after the &
+	&"{f6}&{comma}66 Calculated goto/gosub{f6:2}":lp=1:&"a%{equal}line{colon}&{comma}66 goes to line a%; &{comma}66{comma}1 calls it (gosub). Three gosubs{comma} then a goto{colon}{f6}"
+	for i=1 to 3:a%=4780+i:&,66,1:next
+	a%=4790:&,66
+	&"(not here){f6}":return
+{:4781}
+	&"&{comma}66{comma}1 with a% 4781{f6}":return
+	&"&{comma}66{comma}1 with a% 4782{f6}":return
+	&"&{comma}66{comma}1 with a% 4783{f6}":return
+{:4790}
+	&"&{comma}66 with a% 4790{comma} whose return ends this{f6}":return
+
+{:4800} ' &,67: copyright
+{:sub.copyright}
+' prints an$ from ml
+	&,67:return
+
+{:4900} ' &,68: struct
+' &,68,f,...: the struct module's other functions (f 4-13): 4 putdate, 5
+' getdate, 6 doscan, 7 sort, 8 scannums, 9 scansum, 10 cpystruc, 11
+' scanstr, 12 gamescan, 13 textread; f outside 4-13 jumps to garbage
+	&"{f6}&{comma}68 struct{f6:2}":if zs=. then dim zs%(7):zs=1
+	&,68,4,0,zs%(4),d1$:&,68,5,0,zs%(4),q$:lp=1:&"&{comma}68{comma}4 packs d1$ ({quotation}"+d1$+"{quotation}) into zs%(4); &{comma}68{comma}5 gives back {quotation}{pound}$q{quotation} (expect the same){f6}":return
+
+{:5000} ' &,69: display string on console
+' &,69,col,row,s$,color: s$ straight onto the console's screen (rows 1-24;
+' color bit 7 reverse; row 0 draws nothing), until it's drawn over
+	&"{f6}&{comma}69 Display on the Console{f6:2}":&"At the console's top{comma} yellow{comma} then reversed (the console only){f6}"
+	&,69,20,1,"&,69,20,1,..,7",7:&,69,20,2,"&,69,20,2,..,$87",$87:return
+
+{:5100} ' &,70: position terminal cursor
+' &,70,col,row: the caller's cursor home, then down and right (cursor keys,
+' in PETSCII or ANSI; nothing in plain ASCII): after a clear screen here
+	&"{f6}&{comma}70 Position Terminal Cursor{f6:2}A key{colon} the screen is cleared{comma} then text at (10{comma}3) and (30{comma}6). {pound}g1":&"{clear}"
+	&,70,10,3:&"(10{comma}3)":&,70,30,6:&"(30{comma}6)":&,70,0,9:&"{f6}":return
+
+' ********************************
+' *  Image 128 (11/20/2026)      *
+' ********************************
+
+{:5200} ' 71: &,15,7: center a string
+' &,15,7[,w[,s$]]: the MCI tab to column (w - visible) / 2 put in front of
+' s$ (a$ when left out); w 0: ll%. Colors and other control characters
+' count nothing, MCI commands what they print. Two pounds in & output
+' print one, so the text shows the commands as typed
+	&"{f6}&{comma}15{comma}7 Center a String{f6:2}"
+	b$="world":n%=128:lp=1:&"Type a string{comma} colors and MCI allowed ({pound}{pound}$b prints b$ {f5}{pound}$b{f5}{comma} {pound}{pound}%n n% {pound}%n). Return{colon} an example.{f6}"
+	w$="":poke 53252,38:p$="String":&,1,9,0:if tr%<1 then return
+	c$=an$:if c$="" then c$="{lt. blue}Hello{white}{comma} {pound}$b! {cyan}({pound}%n){white}"
+	poke 53252,2:p$="Width (Return{colon} ll%)":&,1,0,0:w=val(an$):if w<1 or w>80 then w=.
+	z=w:if z=. then z=ll%
+	a$=c$:&,15,7,w,c$:&"{f6}&{comma}15{comma}7{comma}{pound}!w{comma}c${colon} the tab put in front is {pound}{pound}{back arrow}"+mid$(c$,3,2)+"{f6}"
+	lp=1:&"Centered for {pound}!z columns (each line below ends at column {pound}!z){colon}{f6}":gosub {:sub.128_ruler}
+	&c$+"{f6}"
+' again for another width: the tab is replaced, not added to
+' then:& -- the wedge only sees & at the start of a statement
+	if z<>40 then:&,15,7,40,c$:&"{f6}...and for 40 (the old tab replaced){colon}{f6}":z=40:gosub {:sub.128_ruler}:&c$+"{f6}"
+	return
+
+{:5300} ' 72: &,15,8: the widest of tt$()
+' &,15,8,s,n: the widest visible width among tt$(1)-tt$(n), each from its
+' character s (0 or 1: all of it), in peek(sareg) (6)
+	&"{f6}&{comma}15{comma}8 Widest of tt$(){f6:2}":b$="world"
+	tt$(1)="plain":tt$(2)="{lt. red}red{white} and white":tt$(3)="hi {pound}$b!":tt$(4)="keykeykeyk the shown part"
+	for i=1 to 4:a$=tt$(i):l=len(a$):&"{pound}!i) "+a$+"{f6}   len {pound}!l{f6}":next
+	&,15,8,0,4:w=peek({sym:sareg}):lp=1:&"{f6}&{comma}15{comma}8{comma}0{comma}4{colon} widest {pound}!w (expect 25{colon} item 4; item 2 is 13{comma} not its len 15; item 3 is 9{comma} b$ counted){f6}"
+	&,15,8,12,4:w=peek({sym:sareg}):lp=1:&"&{comma}15{comma}8{comma}12{comma}4{colon} widest {pound}!w (expect 14{colon} from character 12{comma} item 4's {quotation}the shown part{quotation}){f6}"
+	&,15,8,0,0:w=peek({sym:sareg}):&"&{comma}15{comma}8{comma}0{comma}0{colon} {pound}!w (expect 0){f6}":return
+
+{:5400} ' 73: the MCI tab
+' {pound}{back arrow}nn pads with spaces to column nn. When the modem gets
+' output (local 0: a caller, and a console logon), the column counted is
+' the caller's (modclm, up to modclmn - 1, which the ML keeps at ll%); at
+' the idle screen (local 1) the screen's. So a caller at 80 columns on a
+' 40-column console gets tabs past 39
+	l=peek(53248):k=peek({sym:modclmn}):b%=ll%:&"{f6}MCI Tab ({pound}{pound}{back arrow}nn){f6:2}local {pound}!l{comma} ll% {pound}%b{comma} modclmn {pound}!k{f6}"
+	z=ll%:if l then z=peek({sym:rmargin})+1
+	lp=1:&"Columns counted to {pound}!z{colon} an x at 10{comma} 30{comma} 50 and 70 (past the last column{comma} nothing){colon}{f6}":gosub {:sub.128_ruler}
+	for i=10 to 70 step 20:a$=right$("0"+mid$(str$(i),2),2):&"{pound}{back arrow}"+a$+"x"+mid$(str$(i),2)+"{f6}":next:return
+
+{:5500} ' 74: sub.columns
+' im=1:gosub 432: tt$(1)-tt$(n) in 1-4 columns for ll%, down then across;
+' x 1 numbers them; s is where each item's shown text starts
+' a sample list (plain assignments: built with C64List 4.04, this module
+' has BASIC 2's keywords only, so no do/loop or instr)
+	&"{f6}sub.columns{colon} a List in Columns{f6:2}":tt$(1)="Punter":tt$(2)="Image 1.3 Punter":tt$(3)="Xmodem"
+	tt$(4)="Xmodem/CRC":tt$(5)="Ymodem":tt$(6)="Zmodem":tt$(7)="Kermit":tt$(8)="Copier":tt$(9)="Relaxed Punter"
+	tt$(10)="Relaxed Xmodem":tt$(11)="1K Xmodem":tt$(12)="Turbo":tt$(13)="Raw":tt$(14)="Ascii":n=14
+	z=ll%:b%=ll%:poke 53252,2:p$="Width (Return{colon} ll% {pound}%b)":&,1,0,0:w=val(an$):if w<20 or w>80 then w=z
+	&"Numbered{question} ":gosub 96:x=a:s=.
+	&"{f6}{pound}!n items{comma} ll% {pound}!w{colon}{f6}":ll%=w
+	im=1:gosub 432
+	ll%=z:b%=ll%:&"{f6}(ll% back to {pound}%b){f6}":return
+
+{:5600} ' 75: ak$ follows ll%
+' ak$ ({pound}vj in & output) is rebuilt by the ML (akfix) between
+' statements whenever ll% is 3-80 and len(ak$) differs: no module builds it
+	&"{f6}ak$ Follows ll%{f6}":z=ll%
+	for i=1 to 4:ll%=val(mid$("30406080",i*2-1,2)):a=len(ak$):b%=ll%:&"{f6}ll% {pound}%b{comma} len(ak$) {pound}!a{colon}{f6}{pound}vj":next
+	ll%=z:a=len(ak$):b%=ll%:&"{f6}ll% back to {pound}%b{comma} len(ak$) {pound}!a{f6}":return
+
+{:5700} ' 76: &,15,9: PRINT USING into a string
+' &,15,9 starts: what BASIC PRINTs to the screen goes into a buffer (asm/
+' using.asm), not the screen; &,15,9,1 stops and puts it in a$ (&,15,9,1,s$:
+' in s$). Returns are dropped. print using and pudef as they are: the build
+' makes a 4.06 copy of a module that uses BASIC 7.0 (tools/basic7.py)
+	&"{f6}&{comma}15{comma}9 PRINT USING into a String{f6:2}"
+	x=1234.5:&,15,9:print using "#,###.##";x;:&,15,9,1:&"{quotation}#{comma}###.##{quotation} 1234.5{colon}  [{pound}$a]{f6}"
+	x=-42:&,15,9:print using "#####";x:&,15,9,1:&"{quotation}#####{quotation} -42 (Return){colon} [{pound}$a]{f6}"
+	x=3.5:&,15,9:print using "$###.##";x;:&,15,9,1:&"{quotation}$###.##{quotation} 3.5{colon}     [{pound}$a]{f6}"
+	x=42:&,15,9:pudef "*":print using "#####";x;:pudef " ":&,15,9,1:&"pudef {quotation}{asterisk}{quotation} {quotation}#####{quotation} 42{colon} [{pound}$a]{f6}"
+	x=7:&,15,9:print "credits";x;:&,15,9,1,b$:&"print {quotation}credits{quotation};7 into b${colon} [{pound}$b]{f6}"
+	&,15,9:&,15,9,1:a=len(a$):&"nothing printed{colon} len(a$) {pound}!a (expect 0){f6}"
+	&,15,9:for i=1 to 30:print "abcdefghij";:next:&,15,9,1:a=len(a$):&"300 printed{colon} len(a$) {pound}!a (expect 255{colon} the most kept){f6}"
+	x=99.995:&,15,9:print using "##.##";x;:&,15,9,1:&"{quotation}##.##{quotation} 99.995 (too wide){colon} [{pound}$a]{f6}":return
+
+{:5800} ' 77: & output speed
+' The same 1000 characters (20 lines of 49 and a return) printed five ways,
+' each timed in jiffies (ti, 1/60 s): BASIC's print (the KERNAL's screen
+' editor only: the floor), then & with plain text, with a color code before
+' each word, with an MCI variable ({pound}$b), and with word wrap (lp=1).
+' All five at 1 MHz (slow), then at 2 MHz (fast), so what's CPU and what's
+' waiting on the VDC shows (the user's idea). In 40 columns fast turns the
+' VIC's screen off: a warning first, and a key to go on (the user's). The
+' More prompt (flag 34) is off while it runs. The table's columns at 21
+' and 30, so its widest row ends at column 38 in 40 columns.
+' 11/24/2026: to find where & output's time goes
+	&"{f6}& Output Speed{f6}":&,52,34,3:m=a%:&,52,34,0
+	l$="The quick brown fox jumps over the lazy dog 12345":p$=l$+"{f6}"
+	c$="{cyan}The {yellow}quick {white}brown {cyan}fox {yellow}jumps {white}over {cyan}the {yellow}lazy {white}dog 12345{f6}"
+	b$="fox":v$="The quick brown {pound}$b jumps over the lazy dog 12345{f6}"
+	dim t9(1,6)
+	for k=0 to 1:if k then gosub {:sub.bench_fast}
+	t=ti:for i=1 to 20:print l$:next:t9(k,1)=ti-t
+	t=ti:for i=1 to 20:&p$:next:t9(k,2)=ti-t
+	t=ti:for i=1 to 20:&c$:next:t9(k,3)=ti-t
+	t=ti:for i=1 to 20:&v$:next:t9(k,4)=ti-t
+	t=ti:for i=1 to 20:lp=1:&p$:next:t9(k,5)=ti-t
+	t=ti:for i=1 to 20:next:t9(k,6)=ti-t
+	slow:next
+	if m then:&,52,34,1
+	&"{f6}{white}1000 characters{colon} cps (jiffies){f6}"
+	&"{pound}{back arrow}21slow{pound}{back arrow}30fast{f6}"
+	dim n9$(5):n9$(1)="print (editor only)":n9$(2)="& plain":n9$(3)="& a color each word":n9$(4)="& MCI {pound}{pound}$b":n9$(5)="& word wrap (lp{equal}1)"
+	for j=1 to 5:&n9$(j):for k=0 to 1:x=t9(k,j):y=0:if x then y=int(60000/x)
+	&"{pound}{back arrow}"+mid$("2130",k*2+1,2)+"{pound}!y ({pound}!x)":next:&"{f6}":next
+	x=t9(0,6):y=t9(1,6):&"empty loop{colon} {pound}!x and {pound}!y jiffies{f6}"
+	return
+
+{:sub.bench_fast}
+' 2 MHz. In 40 columns (sw, im 3062) the 128 turns the VIC's screen off
+' while it's fast: say so first, and wait for a key
+	if sw<80 then lp=1:&"{f6}{yellow}Next{comma} the same at 2 MHz (FAST). In 40 columns the screen goes blank while it runs{comma} for about 10 seconds{comma} and comes back by itself. Press a key to go on.{white}{pound}g1{f6}"
+	fast:return
+
+{:sub.128_ruler}
+' a ruler z columns wide: the last digit of each column's number, every
+' tenth reversed
+	lp=0:a$="":for i=1 to z:a$=a$+right$(str$(i),1):next:&a$+"{f6}":return
+
+{nice:10}
+	rem "i/test calls 60"
