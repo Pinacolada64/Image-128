@@ -14,6 +14,9 @@
 ' instr(); the symbols in & output are quoter tokens; a dead "goto 3394"
 ' (3406) and the Scratch list's empty c$ are gone; the menu's first line
 ' after CR or View is right ({:menu}).
+' 12/04/2026: the message header two fields to a line at 80 columns
+' ({:field}); tt$() written with &,14 (Dump Array), not for...next; the
+' WatchDog line drawn with {pound}vj.
 '
 ' Kept between the parts: rn (kinds of message), nn$() bb$() b%() a%()
 ' (each kind's name, e. file, st() counter, count), bz and dt$() (canned
@@ -47,7 +50,7 @@
 ' 1) is only for that user and the sysop
 	rn=.:restore
 	do:read a$:if a$="{^}" then exit
-	rn=rn+1:nn$(rn)=a$:read bb$(rn),b%(rn),a:if a>. and a<>id and id<>1 then rn=rn-1
+	i=rn+1:nn$(i)=a$:read bb$(i),b%(i),a:if a=. or a=id or id=1 then rn=i
 	loop
 ' 10/27/2026: a line for each file read, with what it found ("None" if the
 ' file isn't there), as it goes. Feedback and New Users are counted in
@@ -72,7 +75,7 @@
 ' 12/04/2026: x (the items on the line so far) reset here: CR and V left
 ' it 1 (the user's ID), and the first line had one item
 {:menu}
-	x=.:dr=1:a$="s.VF"+str$(nl):if ll%=80 then a$=a$+" 80"
+	x=.:cw=2:dr=1:a$="s.VF"+str$(nl):if ll%=80 then a$=a$+" 80"
 	gosub 13
 	for i=1 to rn:a$=left$(nn$(i),1):b$=mid$(nn$(i),2):a%=a%(i):if x>1 then:&"{f6}":x=.
 	&" ({pound}$a){pound}$b{pound}{back arrow}13 {white}({pound}%a){cyan}{pound}{back arrow}18":x=x+1:next
@@ -161,7 +164,7 @@
 {:file_it}
 	a%=kk-1:&"{f6}Filing Mail For {pound}$h...":c$=h$:tt$=h$
 	y=val(f$):f1=2:z=1:a$="w":gosub 32:if e% then z=.:a$="a":gosub 32
-	print# 2,na$r$id;r$d1$r$;:for x=.to kk-1:print# 2,tt$(x):next:print# 2,"{^}":close 2
+	print# 2,na$r$id;r$d1$r$tt$(.):&,14,2,kk-1:print# 2,"{^}":close 2
 	gosub {:mail_counts}:&"{f6}":on -(f4=3) goto {:canned_menu}:goto {:msg_prompt}
 
 ' --- F: forward as e-mail
@@ -179,7 +182,7 @@
 	if i=. then:&"{f6}{f5}{pound}$b{f5} Not Found{f6}In Current User Files.{f6}":goto {:fwd_who}
 	tt$(.)="[Forwarded From Feedback]":kk=k:tt$=b$
 	z=.:a$="w":gosub 32:if e% then a$="a":gosub 32:z=1
-	print# 2,h$r$f$r$d1$r$tt$(.) r$"Sent:{$04}" d$:for k=1 to kk-1:print# 2,tt$(k):next
+	print# 2,h$r$f$r$d1$r$tt$(.) r$"Sent:{$04}" d$:&,14,2,kk-1
 	close 2:gosub {:mail_counts}:&"{f6}":l=fb:goto {:open_at}
 
 ' --- C: send a canned message (also from the canned messages' Send, f4=3)
@@ -287,7 +290,7 @@
 	if an$="D" then:&"Delete{f6}":&,22,2:goto {:sel_next}
 	if an$="A" then:&"Abort!{f6}":&,22,2:close 2:close 3:a$="e.temp":dr=3:gosub 19:goto {:menu}
 	k%=k%+1:&"Keep{f6}":&,22,2:print# 3,h$r$f$r$d$r$s$r$t$r$c$r$z$r$y$
-	for kk=1 to k-1:print# 3,tt$(kk):next:goto {:sel_next}
+	&,14,3,k-1:goto {:sel_next}
 {:sel_done}
 	dr=3:gosub 3:print# 15,"s"+dr$+"e."+n$
 	on k%+1 goto {:sel_none}:print# 15,"r" dr$"e." n$"=" dr$"e.temp"
@@ -320,7 +323,9 @@
 	dt$(bb)=an$:im=1:gosub 440
 {:file_canned}
 	on -(kk=.) goto {:canned_menu}:&"{f6:2}Filing Your Message.....":if lh=1 then bz=bb:lh=.
-	a$="s.can msg"+str$(bb):dr=1:gosub 18:for k=1 to kk:print# 2,tt$(k):next:close 2
+' 12/04/2026: lines 1 to kk-1, as sub.feedback files them; it wrote 1 to
+' kk, an empty line more, which Edit read back as a line of the message
+	a$="s.can msg"+str$(bb):dr=1:gosub 18:&,14,2,kk-1:close 2
 {:save_titles}
 	a$="s.can msg":dr=1:gosub 18:print# 2,bz:for x=1 to bz:print# 2,dt$(x):next:close 2:g%=bz:goto {:canned_menu}
 {:kill_canned}
@@ -380,7 +385,7 @@
 ' log b$ on drive dr shown, then scratched if wanted
 {:show_log}
 	a$=b$:gosub 14:if e% then:&"{f6}No Log Found.":return
-	&"{blue}{pound}o{$c0}{pound}o{$c0}{cyan}{f6:2}Delete "+b$+" {question} ":gosub 94:on tr%+1 goto {:quit}
+	&"{blue}{pound}vj{cyan}{f6}Delete "+b$+" {question} ":gosub 94:on tr%+1 goto {:quit}
 	if a=1 then print# 15,"s" dr$ b$:close 15
 	return
 
@@ -430,10 +435,15 @@
 ' the lines (body)
 {:header_t}
 	t=-(st<>.)
+' 12/04/2026: the fields through {:field}, two to a line at 80 columns
 {:header}
-	a%=l:sh=.:&"{clear}{pound}q0{blue}{pound}vj {cyan}#{pound}%a User{colon}{white}{pound}{back arrow}10{pound}$h [#{pound}$f]":s=rc
-	&"{f6} {cyan}Date{colon}{white}{pound}{back arrow}10{$04}"+d$+"{f6}{cyan} Access{colon}{white} {pound}{back arrow}09{pound}$s{f6} {cyan}Email{colon}{white}{pound}{back arrow}10{pound}$t":s=s+rc
-	&"{f6}{cyan} Name{colon}{white}{pound}{back arrow}10{pound}$c{f6}{cyan} Comp{colon}{white}{pound}{back arrow}10{pound}$z{f6} {cyan}Subj{colon}{white}{pound}{back arrow}10{pound}$y{f6}{blue}{pound}vj{cyan}":s=s+rc
+	sh=.:s=.:x=.:cw=1-(ll%=80):&"{clear}{pound}q0{blue}{pound}vj"
+	b$="#"+mid$(str$(l),2)+" User":a$=h$+" [#"+f$+"]":gosub {:field}
+	b$="Date":a$="{$04}"+d$:gosub {:field}:b$="Access":a$=mid$(str$(val(s$)),2):gosub {:field}
+	b$="Email":a$=t$:gosub {:field}:b$="Name":a$=c$:gosub {:field}
+	b$="Comp":a$=z$:gosub {:field}:b$="Subj":a$=y$:gosub {:field}
+	if x then:&"{f6}"
+	&"{blue}{pound}vj{cyan}"
 {:body}
 	i=1
 	do:a$=tt$(i):if a$="{^}" or rc then exit
@@ -453,10 +463,17 @@
 	a%=x:&"{pound}%a":if m then:&"{pound}h"+chr$(47+len(str$(x)))
 	return
 
-' the menu's two columns: after an item, a new line after every second
+' after an item in columns: a new line after every cw items (x: the
+' items on this line so far)
 {:column}
-	x=x+1:if x>1 then:&"{f6}":x=.
+	x=x+1:if x>=cw then:&"{f6}":x=.
 	return
+
+' a header field: label b$, value a$; the second on a line from column 40.
+' a$ is added to the string, not MCI, so "{$04}"+d$ prints as a date
+{:field}
+	if x then:&"{pound}{back arrow}40"
+	&" {cyan}{pound}$b{colon}{white}{pound}{back arrow}"+mid$(str$(10+40*x),2)+a$:s=s+rc:goto {:column}
 
 ' the kinds of message: name, e. file, st() counter (0: count the file),
 ' only for this ID and the sysop (0: everyone)
