@@ -104,3 +104,31 @@ x128 -80col -drive8type 1581 -userportdevice 2 -rsuserdev 0 -rsuserbaud 1200 \
 The listener should accept more than one connection: VICE reconnects
 when the driver drops and raises DTR at setup. Run at normal speed:
 in warp mode the SwiftLink lost the odd incoming byte.
+
+## `visual-fuzz.bas`: ++ visual under random keys
+
+Not run on its own: `tools/visual_fuzz.py` builds its disk, boots it in
+x128 (`-jamaction 2`, a breakpoint on the BRK vector) and types weighted
+random keys into ++ visual: text, cursor keys, Return, Delete, Insert, the
+Ctrl keys, colours, reverse, Ctrl-X, dot commands, Ctrl-H and Clear. A BRK,
+a JAM, or no exit within 20 seconds of a Ctrl-X (sent every 300 keys) stops
+it with the registers and a disassembly. After each exit the stand-in checks
+the text (no line over 117 bytes, mline at most `lines`+1, exit code 1, 4
+or 5) and goes back with `&,16,2`. The keys go to `build/visual-fuzz-<seed>.keys`.
+
+```
+asm/build.sh
+tools/visual_fuzz.py --cols 80 --seed 101
+tools/visual_fuzz.py --low-mem --seed 303
+tools/visual_fuzz.py --cols 40 --lines 10 --seed 404
+```
+
+`--low-mem` fills string space to about 4000 bytes free, so garbage
+collections come often; `--lines` is the limit (`lines`, default 99);
+`--port` lets runs go side by side. The stand-in turns the screen mask off
+(`&,18,0`) before the editor, as `sub.editor` does: a BASIC `print` turns
+it on, and ++ visual's 23 rows scroll out of the mask's 16-row window.
+
+12/07/2026: found ++ visual letting the user write past `lines` on the
+last page (line 109 with `lines` 99; fixed). 3000 keys each at 80 columns,
+40 columns and low memory: no crash.
