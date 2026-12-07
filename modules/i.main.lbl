@@ -20,7 +20,7 @@
 	if zz then on -(an$="R")-2*(an$="RL") goto {:3030},{:reload_module}
 	if val(an$) then gosub {:3020}:if a$<>"" then uu$=a$:goto {:3002}
 '	rem if an$="NORM"then mm=.:goto 2006
-	&"{f6}{lt. red}{pound}vj{pound}$q{lt. blue} {rvrs on} Unknown Command. Enter {f5}?{f5} For Help. {f6}{lt. red}{pound}vj":goto {:3002}
+	q$="{lt. blue} {rvrs on} Unknown Command. Enter {f5}?{f5} For Help. ":&,15,7,0,q$:&"{f6}{lt. red}{pound}vj"+q$+"{f6}{lt. red}{pound}vj":goto {:3002}
 {:3020}
 '	a%=val(an$):a$="{^}":if a%<1ora%>4then return
 	a%=val(an$):if a%<1 or a%>4 then return

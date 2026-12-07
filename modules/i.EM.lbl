@@ -275,7 +275,7 @@
 3474 close2:&"Unknown Node #!{f6}":return
 3476 poke53252,q:return
 3478 a$="a":b$="em log":gosub36:ife%thena$="w":gosub36
-3479 print#2,"{blue}{pound}vj {cyan}{pound}$q       E-Mail Log"
+3479 print#2,"{blue}{pound}vj {cyan}       E-Mail Log"
 3480 print#2,"{blue}{pound}vj"
 3481 ad$=nn$:hr$=d1$:&,15
 3482 print#2,"{cyan}Type:{white} "+fd$+"{pound}{back arrow}39  {cyan}On  : {white}{$04}"+hr$

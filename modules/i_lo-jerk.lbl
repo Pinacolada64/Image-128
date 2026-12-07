@@ -8,8 +8,9 @@
 {alpha:alt}
 
 4500 &"{f6}{gray3}Vote for Jerk Award? ":gosub96:ona+1goto999
-4502 a=8:gosub11:q=a:gosub90:a$="n.$Jerk Award":dr=1:gosub13
-4504 &"{f6:2}{pound}{back arrow}12{lt. red}{rvrs on} Port Commodore {rvrs off}{f6}{pound}{back arrow}13{green}Presents....{f6:2}{pound}{back arrow}10{white}The {rvrs on}{purple}JERK{green}{rvrs off} Award!!{f6}"
+4502 a=8:gosub11:q=a:a$="n.$Jerk Award":dr=1:gosub13
+4504 q$="{lt. red}{rvrs on} Port Commodore {rvrs off}":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}":q$="{green}Presents....":&,15,7,0,q$:&q$
+4505 q$="{white}The {rvrs on}{purple}JERK{green}{rvrs off} Award!!":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}"
 4506 a$="e.jerks":dr=3:gosub4:ife%then:&"{f6}Not configured{pound}w2":goto4600
 4508 x=17:gosub1:&,2,2:d=val(a$):x=1:gosub1:&,2,2:ifa$="{^}"then4550
 4510 ifa$="{$ff}"then4550

@@ -15,7 +15,7 @@
 ' Mail Check on the menu (3103, 3107), and back to idle on quitting (3425)
 3000 poke 53280,0:dim fl$(15):f4=.:lh=.:on peek({sym:idletool}) gosub 3001:goto 3080
 ' 11/19/2026 (user): the sysop at the console: ll% is the screen's width, sw
-3001 &,18,0:poke 53252,20:gosub 304:zz=1:&,52,4,1:&,52,5,1:id=1:im=2:gosub 445:ll%=sw:gosub 90:return
+3001 &,18,0:poke 53252,20:gosub 304:zz=1:&,52,4,1:&,52,5,1:id=1:im=2:gosub 445:ll%=sw:return
 3002 on bz+1 goto 3010:&"{f6}":for x=1 to bz:b%=x:b$=dt$(x):&" {pound}%b. {pound}$b{f6}":next:return
 ' 10/27/2026: the count so far after each message, then that many backspaces
 ' ({pound}h and the number of digits), so the next one prints over it
@@ -65,7 +65,7 @@
 3078 a%(i)=a:next:return
 3080 &"{clear}{f6}{lt. blue} {rvrs on} View Feedback/Errlog/Telecheck {pound}q0{f6:2}{lt. blue}  Getting {cyan}Messages{lt. blue} And {cyan}Information{lt. blue}..."
 3082 gosub 3066:gosub 3062:gosub 3054
-3084 g%=bz:gosub 12:f4=.:gosub 90:lp=1:x=.
+3084 g%=bz:gosub 12:f4=.:lp=1:x=.
 3086 dr=1:a$="s.VF"+str$(nl):if ll%=80 then a$=a$+" 80"
 3088 gosub 13
 3090 for i=1 to rn:a$=left$(nn$(i),1):b$=mid$(nn$(i),2):a%=a%(i):if x>1 then:&"{f6}":x=.
@@ -249,7 +249,7 @@
 3424 on peek({sym:idletool}) goto 3425:f1=.:goto 300
 3425 &,28,1:ac%=16:f1=3:a$="lo":goto 70
 3426 if id<>1 then 3470
-3428 gosub 90:lp=1:&"{clear}{f6:2}{blue}{pound}vj {cyan}{pound}{back arrow}12{pound}$qWatchDog Files{pound}{back arrow}39{f6}{blue}{pound}vj{pound}q0"
+3428 q$="{cyan}WatchDog Files":gosub 90:lp=1:&"{clear}{f6:2}{blue}{pound}vj "+q$+"{f6}{blue}{pound}vj{pound}q0"
 3430 &"{f6}{cyan} 1.{white} Network Error Log"
 3432 &"{f6}{cyan} 2.{white} E-Mail Sent Log"
 3434 &"{f6}{cyan} 3.{white} Netsub Tracking Log"
