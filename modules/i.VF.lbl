@@ -249,7 +249,7 @@
 3424 on peek({sym:idletool}) goto 3425:f1=.:goto 300
 3425 &,28,1:ac%=16:f1=3:a$="lo":goto 70
 3426 if id<>1 then 3470
-3428 q$="{cyan}WatchDog Files":gosub 90:lp=1:&"{clear}{f6:2}{blue}{pound}vj "+q$+"{f6}{blue}{pound}vj{pound}q0"
+3428 q$="{cyan}WatchDog Files":&,15,7,0,q$:lp=1:&"{clear}{f6:2}{blue}{pound}vj"+q$+"{f6}{blue}{pound}vj{pound}q0"
 3430 &"{f6}{cyan} 1.{white} Network Error Log"
 3432 &"{f6}{cyan} 2.{white} E-Mail Sent Log"
 3434 &"{f6}{cyan} 3.{white} Netsub Tracking Log"

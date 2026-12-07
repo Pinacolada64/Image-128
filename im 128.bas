@@ -134,13 +134,15 @@
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
-' 12/07/2026: q$ centered for ll% (&,15,7: an MCI tab in front) and padded
-' with spaces to column ll%-1 (an MCI tab at the end), for a header bar:
-' &"{rvrs on}"+q$ reverses the whole line. It was q$ as a margin (spaces
-' centering 40 columns on a wider screen), printed as {pound}$q by about 25
-' modules; a tab after it ({pound}{back arrow}nn, an absolute column) did
-' nothing once the margin had passed it, so 80-column headers were off
-90 &,15,7,0,q$:q$=q$+"{pound}{back arrow}"+right$(str$(99+ll%),2)
+' 12/07/2026: q$ as a header bar: reversed from column 2 to ll%-3 (two
+' short of each edge, as ak$ is ll%-2 wide), the text centered for ll%
+' (&,15,7; centered in ll%-4 from column 2 is the same column). MCI tabs
+' ({pound}{back arrow}nn, absolute columns) place it: print it after a
+' color, e.g. &"{cyan}"+q$. It was q$ as a margin (spaces centering 40
+' columns on a wider screen), printed as {pound}$q by about 25 modules; a
+' tab after it did nothing once the margin had passed it, so 80-column
+' headers were off. Text centered without a bar: &,15,7,0,q$ alone
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
 91 return
 92 &"{f6}{lt. blue}>{cyan}>{white}Canceled!{f6}":return
 

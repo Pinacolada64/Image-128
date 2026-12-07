@@ -13,7 +13,7 @@
 
 4000 rem" 'i.lo.instant'  10Apr95  JLF           Instant Login Module         "
 4002 &,27,2:dim fb%(29,15),ff%(15):dr=3:gosub 3
-4004 q$="SysOp Instant Login":gosub 90:&" {f6:2}{blue}{pound}vj {rvrs on}{cyan}"+q$+"{f6}{blue}{pound}vj"
+4004 q$="SysOp Instant Login":gosub 90:&" {f6:2}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
 4005 &,60,2,.,fb%(.,.),dr$+"e.sysoplist",dv%:gosub 5:if e%then 4028
 4006 &,52,4,3:&,60,8,fb%(.,.),60,2^(a%+3),fb%(11,1),ff%(1),1:if a%=.then 4028
 4008 for i=1 to a%:x=ff%(i):&,60,1,20,fb%(1,x),an$:&,15,1:b%=fb%(.,x)

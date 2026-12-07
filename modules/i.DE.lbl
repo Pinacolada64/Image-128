@@ -149,7 +149,7 @@
 3280 &,18,1:close2:goto300
 3282 close2:goto3000
 3284 a=abs(int(val(an$))):return
-3418 q$="{cyan}Direct Log Files":gosub90:lp=1:&"{clear}{f6:2}{blue}{pound}vj "+q$+"{f6}{blue}{pound}vj{pound}q0"
+3418 q$="{cyan}Direct Log Files":&,15,7,0,q$:lp=1:&"{clear}{f6:2}{blue}{pound}vj"+q$+"{f6}{blue}{pound}vj{pound}q0"
 3420 &"{f6}{cyan} 1.{white} Read e.dirlog"
 3422 &"{f6}{cyan} 2.{white} Read e.dx log"
 3426 &"{f6:2}   {lt. blue}=> {pound}g1":a=val(an$):iftr%<1then3446

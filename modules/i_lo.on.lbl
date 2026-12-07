@@ -26,7 +26,7 @@
 4036 return
 ' 11/20/2026: c$, b$ as a reversed bar across the line, centered, so it
 ' fits 40 and 80 columns alike (12/07/2026: im's line 90 builds it)
-4090 q$=b$:gosub 90:c$="{rvrs on}"+q$+"{rvrs off}":return
+4090 q$=b$:gosub 90:c$=q$:return
 4100 f4=.:oncd%gosub4010:cd%=1:ifll%<1thenll%=40
 4101 ifpw$=""thenna$="VISITOR"
 ' 11/19/2026: ak$ follows ll% by itself now (the ML's akfix, trace.asm)
@@ -34,7 +34,7 @@
 4103 f1=.:ao%=ac%:gosub320
 4104 an$=ff$:&,15,1:a=1:b=7:ifmn%>719thena=8:b=9:ifmn%>1079thena=17:b=7
 4106 b$="Good "+mid$("MorningAfternoonEvening",a,b)+", "+an$+"!"
-4108 gosub4090:&"{clear}{f6}{blue}{pound}vj {cyan}"+c$+"{f6}{blue}{pound}vj"
+4108 gosub4090:&"{clear}{f6}{blue}{pound}vj{cyan}"+c$+"{f6}{blue}{pound}vj"
 4110 gosub33:x=1:gosub1:&,2,2:ca=val(a$):close2:&,52,20,em:poke{sym:ptrlinm},.
 ' 10/26/2026: the modem type is mt$'s first character; val(mt$) of a line of
 ' digits (mt$ left pointing at &,2,2's buffer) overflowed 2^a: ?overflow here
@@ -54,7 +54,7 @@
 4134 an$=na$:&,15,1:&,60,.,20,l%(8,.),an$:gosub4222:&,60,.,25,l%(18,.),b$
 4136 a$="e.last":gosub19:&,60,3,.,l%(.,.),620,dr$+"e.last",dv%
 4138 on-(x%+k%+i%>.)goto4140:a$="last":gosub4004:goto4142
-4140 b$="Xpress Login Active!":gosub4090:&" {yellow}"+c$+"{f6}{blue}{pound}vj"
+4140 b$="Xpress Login Active!":gosub4090:&"{yellow}"+c$+"{f6}{blue}{pound}vj"
 4142 gosub30:i=1:x=20:gosub16:forx=1to11:st(x)=.:gosub17:next:close2
 4144 onsgn(id)gosub4020:dd$=cc$+mid$(str$(id),2)
 4146 &,52,16,3:b$="C/G":ifa%thenb$="ASCII":&,52,18,3:ifa%thenb$="ANSI"
@@ -63,7 +63,7 @@
 4151 a=val(left$(mt$,1)):qb=300*2^(a+(a=1)):qb$=str$(qb):ifzzthenqb$=" {white}Local Console"
 4152 a$=" {lt. red}BPS   {white}:"+qb$+r$+" {yellow}Stats {white}:"+str$(cr)+" {gray3}Credits"
 4154 on-(tc%>1)goto4160:b$="New User":ifid=.thenb$="Visitor"
-4156 t$=b$:b$="Welcome, "+t$+"!":gosub4090:b$=t$:&"{clear}{red}{pound}vj {lt. red}"+c$+"{f6}{red}{pound}vj"
+4156 t$=b$:b$="Welcome, "+t$+"!":gosub4090:b$=t$:&"{clear}{red}{pound}vj{lt. red}"+c$+"{f6}{red}{pound}vj"
 4158 a$=a$+" {gray1}({gray3}"+b$+"{gray1})":d$=a$:ifidthengosub30:i=1:x=8:gosub16:a$=d$
 4160 gosub50
 4162 a=1:gosub375:pt%=.:gosub84:&,52,7,3:ifa%thenpt%=1-pt%:ifp1%<1thenp1%=30
