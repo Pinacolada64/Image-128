@@ -14,16 +14,18 @@
 ' fills it to wn bytes, 4610 takes wn from its front into w1$, 4620 skips to
 ' byte wx. A drive can't seek in a PRG file, so the directory of a .d64 (91392
 ' bytes in) or .d81 (399360) means reading past everything before it: seconds
-' on a Lt. Kernal or CMD HD, minutes on a 1541 or 1581. So the listing is
-' kept on the Etcetera drive as e.sv<U/D#>.<name>, whose first line says which
-' file it is (U/D#/name/blocks), and shown from there the next time.
+' on a Lt. Kernal or CMD HD; on a 1541, 1571 or 1581 the drive skips for
+' itself (drive code, 4700), still about a minute for a .d64 on a 1541. So
+' the listing is kept on the Etcetera drive as e.sv<U/D#>.<name>, whose first
+' line says which file it is (U/D#/name/blocks), and shown from there the
+' next time.
 '
 ' The listing is built in tt$(41)-tt$(253) (tt$(1)-tt$(40) hold a disk image's
 ' directory sectors until they're put in order), shown, then written to the
 ' cache: the archive is closed first, as opening the cache (gosub 4) reopens
 ' the command channel, which closes the drive's other files.
 '
-' Variables: w* and v1-v3, which im and i.UD don't use. ws: the read hit
+' Variables: w*, v*, and b1-b3 (16, 256, 65536), which im and i.UD don't use. ws: the read hit
 ' the end of the file (or the caller stopped it: wq too).
 
 {alpha:alt}
@@ -34,7 +36,7 @@
 4000 rem "i/MM.ud-view"
 4002 wk=a:wq=.:wt=.:wv=.:gosub 4500:if wd then gosub 4520
 4004 on -(wd=. or wv=1) goto 4090:dr=bn+6:a$=wf$+","+wy$+",r":gosub {$34}:if e% then close 2:&"{f6}{lt. red}"+e$+"{f6}":goto 4090
-4006 wb$="":wp=.:ws=.:wl=40:wr=.:w0=.:sp$="                 ":gosub 4400:if wt then on wt gosub 4100,4100,4100,4200,4300,4350
+4006 wb$="":wp=.:ws=.:wz=.:b1=16:b2=b1*b1:b3=b2*b2:wl=40:wr=.:w0=.:sp$="                 ":gosub 4400:if wt then on wt gosub 4100,4100,4100,4200,4300,4350
 4008 close 2:if wq then:&"{f6}{lt. red}Stopped.{f6}":goto 4090
 4010 if wt=. or wl=40 then:&"{f6}{lt. red}That isn't a disk image or an archive this can list.{f6}":goto 4090
 4012 gosub 4560
@@ -169,6 +171,7 @@
 4620 w9=wx-wp:if w9<. then ws=1:return
 4622 if w9<=len(wb$) then wb$=mid$(wb$,w9+1):wp=wx:return
 4624 w9=w9-len(wb$):wb$="":wp=wx:wg=-(w9>8000):w2=w9:w8=.:if wg then:&"{f6}{lt. blue}Reading{colon}   0%{pound}h4"
+4625 if w9>2000 and wz>=. then gosub 4700
 ' 320 bytes a pass (BASIC's own work, a pass, costs about what a read does)
 4626 do while w9>=320 and ws=.:&,2,2,80:&,2,2,80:&,2,2,80:&,2,2,80:ws=st and 66:w9=w9-320:w8=w8+1:if wg and (w8 and 7)=. then gosub 4632
 4627 loop:do while w9>=80 and ws=.:&,2,2,80:ws=st and 66:w9=w9-80:loop
@@ -212,3 +215,46 @@
 ' byte w9 of the sector in h1$/h2$, into wo
 4690 if w9<128 then wo=asc(mid$(h1$,w9+1)):else wo=asc(mid$(h2$,w9-127))
 4692 return
+' drive code (12/08/2026): past 2000 bytes, a 1541, 1571 or 1581 skips them
+' itself. 78 bytes in a buffer of their own (open 3,"#": the DOS says which)
+' call the DOS's get-next-byte for channel 2 (the one its talk loop calls
+' after each byte: $d3aa, the 1581's $9303) n times, so the DOS follows the
+' track/sector links and the channel reads on from there. n is on the
+' drive's stack (no addresses in the code but the ROM's), patched in with
+' m-w (pha, lda #: chr$(72), chr$(169), as {alpha:alt} turns a {$48} into
+' $c8) for each 4096 bytes and run with m-e, so the progress shows and / or
+' space stops it; the computer waits for the drive in input#15. About 1650
+' bytes a second on a 1541, 2350 on a 1571, 5600 on a 1581 (the BASIC loop:
+' some 350). wz: 0 not looked at yet, -1 none (Lt. Kernal, CMD, SD2IEC, VICE's
+' file system device: the BASIC loop), 1 a 1541 or 1571, 2 a 1581, known by 3
+' bytes of each routine (m-r). tests/standin/drvskip.bas tests it.
+'   lda sa:pha:lda lindx:pha       sa/lindx: $83/$82 (1581 $52/$50)
+'   lda #c2:pha:lda #c1:pha:lda #c0:pha  (bytes 7, 10, 13)
+'   lda #2:sta sa:jsr fndrch:bcs done    ($d0eb, 1581 $9027)
+' loop tsx:lda $101,x:ora $102,x:ora $103,x:beq done
+'   ldx lindx:lda chnrdy,x:bpl done      ($f2, 1581 $0234: no byte, the end)
+'   jsr getbyt:tsx                       ($d3aa, 1581 $9303)
+'   (n-1 on the stack: dec $101,x after the borrows)
+'   clv:bvc loop
+' done pla:pla:pla:pla:sta lindx:pla:sta sa:rts
+4700 if wz=. then gosub 4730
+4702 if wz<. then return
+4704 open 3,dv%,3,"#":get#3,a$:vp=3+asc(a$+chr$(.)):for vg=1 to len(vd$) step 32
+4706 print#15,"m-w"chr$(vg-1)chr$(vp)chr$(len(mid$(vd$,vg,32)))mid$(vd$,vg,32):next
+4708 do while w9>. and ws=.:vf=w9:if vf>4096 then vf=4096
+4710 print#15,"m-w"chr$(7)chr$(vp)chr$(7)chr$(.)chr$(72)chr$(169)chr$(vf/b2)chr$(72)chr$(169)chr$(vf-int(vf/b2)*b2)
+4712 print#15,"m-e"chr$(.)chr$(vp):input#15,e%:w9=w9-vf:if wg then gosub 4632
+4714 loop:close 3:if ws then return
+' the next byte, so ws says whether the skip reached the end
+4716 &,2,2,1:ws=st and 66:wb$=a$:if ws and 2 then wb$=""
+4718 return
+' which drive? (once a view)
+4730 wz=-1:w8=53483:gosub 4740:if w1$=chr$(165)+chr$(131)+chr$(201) then w8=54186:gosub 4740:if w1$=chr$(166)+chr$(130)+chr$(32) then wz=1
+4732 if wz<. then w8=36903:gosub 4740:if w1$=chr$(165)+chr$(82)+chr$(201) then w8=37635:gosub 4740:if w1$=chr$(166)+chr$(80)+chr$(32) then wz=2
+4734 if wz<. then return
+4735 on wz goto 4736,4738
+4736 w1$="a58348a58248a90048a90048a90048a902858320ebd0b02cbabd01011d02011d0301f020a682b5"+"f2101a20aad3babd0101d00bbd0201d003de0301de0201de0101b850d468686868858268858360":goto 4739
+4738 w1$="a55248a55048a90048a90048a90048a9028552202790b02dbabd01011d02011d0301f021a650bd34"+"02101a200393babd0101d00bbd0201d003de0301de0201de0101b850d368686868855068855260"
+4739 vd$="":for vg=1 to len(w1$) step 2:vd$=vd$+chr$(dec(mid$(w1$,vg,2))):next:return
+' 3 bytes of drive memory at w8, into w1$
+4740 print#15,"m-r"chr$(w8-int(w8/b2)*b2)chr$(w8/b2)chr$(3):w1$="":for vg=1 to 3:get#15,a$:w1$=w1$+chr$(asc(a$+chr$(.))):next:return
