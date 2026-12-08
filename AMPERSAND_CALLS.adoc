@@ -626,7 +626,7 @@ poke 53252,30:p$="New Prompt":&,1,9:if an$<>"" then po$=an$
 
 '''
 
-=== `&,2` Disk File Input
+=== `&,2` Disk File Input [[disk-file-input]]
 
 Input data from an open disk file.
 This routine inputs a maximum of 80 characters into `a$`.
@@ -726,7 +726,7 @@ But most likely, you want to read `hello` and `there` into two separate variable
 
 '''
 
-=== `&,3` Read File from Disk
+=== `&,3` Read File from Disk [[read-file]]
 
 Read a file from disk.
 An optional _speed_ parameter can be specified for reading movie files, which adds an appropriate slowdown based on the value.
@@ -899,7 +899,7 @@ goto 5
 Check for a DOS error and `return` from the subroutine.
 ****
 
-=== `&,8` Disk Directory
+=== `&,8` Disk Directory [[disk-directory]]
 
 Display either:
 
@@ -1004,7 +1004,7 @@ kbd:[C=,Ctrl] leaves terminal mode
 
 '''
 
-=== `&,11` Clear Array
+=== `&,11` Clear Array [[clear-array]]
 
 [[table-array-numbers]]Clear array #_x_.
 
@@ -1076,7 +1076,7 @@ PROGRAMMING.md, {quot}``&,13``: locks between Lt. Kernal stations", says how to 
 
 '''
 
-=== `&,14` Dump Array
+=== `&,14` Dump Array [[dump-array]]
 
 Write `tt$()` array elements to an already-open file, using the specified logical file number.
 
@@ -1312,7 +1312,7 @@ On the C64 they shortened `an$` by moving its pointer past the first characters,
 '''
 
 [#_156_scan_string]
-==== `&,15,6` Scan String
+==== `&,15,6` Scan String [[_15_6]]
 
 Scan `an$` for the first occurrence of a specified character.
 You can specify the character to scan for in one of two ways:
@@ -2404,7 +2404,7 @@ For an ANSI caller (lightbar flag 18), `outmod` lets Esc through, so a module ca
 
 '''
 
-=== `&,52` Lightbar Interface
+=== `&,52` Lightbar Interface [[lightbar-interface]]
 
 This is how to read the status of lightbar checkmarks, change checkmarks`' status, and move the "`lit`" portion to a specific location.
 
