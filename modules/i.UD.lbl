@@ -164,10 +164,10 @@
 3296 jm=.:bl=.:gosub3014
 3297 gosub3174:gosub3488:a%=.:&"{white}N-Next {pound}$j{f6}{cyan}L-Last {pound}$j":iff%(a)>.orq>.then:&"{f6}{lt. blue}M-Mail {pound}$ler":a%=1
 3298 gosub3058:on-((a$<>nn$(a))and(q=.andf%(a)<1))goto3304:&"{f6}{purple}D-{pound}$k {pound}$j":gosub3058:ifa$=nn$(a)orq=1then:&"{f6}{yellow}E-Edit {pound}$j":iff%(a)>.andq=1then:&"{f6}U-Unvalidate"
-3300 a$=dt$(a):gosub3028:&"{f6}{green}C-Comments Read/Add{f6}{lt. red}R-Read {pound}$j"
+3300 a$=dt$(a):gosub3028:&"{f6}{green}C-Comments Read/Add{f6}{lt. red}R-Read {pound}$j{f6}{cyan}S-Show Contents"
 3302 kk=.:ifq>.andf%(a)<1then:&"{f6}{yellow}V-Validate {pound}$j":kk=1
 3304 &"{f6:2}{lt. green} -> {lt. blue}{pound}g1{pound}v7{f6}":goto3480
-3306 on-(an$="N")-(an$="D")*2-(an$="R")*3-(an$="L")*4-(an$="C")*5goto3308,3348,3328,3310,3384
+3306 on-(an$="N")-(an$="D")*2-(an$="R")*3-(an$="L")*4-(an$="C")*5-(an$="S")*6goto3308,3348,3328,3310,3384,3393
 3307 on-(an$="E")-(an$="M"anda%=1)*2-(an$="U"andq=1)*3gosub3372,3358,3374:onjmgoto3448:onblgoto3296:goto3214
 3308 a=a+1:on-(a<=rn)goto3296:ifa>rnthena=1:goto3296
 3310 a=a-1:on-(a=>1)goto3296:ifa<1thena=rn:goto3296
@@ -208,6 +208,9 @@
 3388 b$="ud-local":goto3402
 3390 b$="ud-misc":goto3402
 3392 b$="ud-edit":goto3402
+' 12/08/2026: S at About File (3306): i/MM.ud-view lists a disk image's
+' directory or an archive's files
+3393 lm=1:b$="ud-view":goto3402
 3394 b$="load":goto3402
 3396 b$="maint":onqgosub3402:goto3214
 3398 b$="subop":gosub3402:goto3214
@@ -245,7 +248,8 @@
 3468 next:on-(tz=.)goto3016:i=-tz:gosub30:x=28:gosub16:close2:gosub3040
 3470 &"{f6}":u%=1:fori=1torn:ifa%(i)=.thenv%=i:gosub3088:u%=u%+1:goto3478
 3472 b$=tt$(i):&"Killing: {f5}{pound}$b{f5}{f6}":kk=i:a$=" Kill:"+b$:gosub50
-3473 z$="e.ss."+left$(tt$(i),13):lx=dr:dr=3:a$=z$:gosub19:dr=lx:lx=.
+' 12/08/2026: and the file's cached S listing (i/MM.ud-view), e.sv<U/D#>.<name>
+3473 z$="e.ss."+left$(tt$(i),13):lx=dr:dr=3:a$=z$:gosub19:a$=mid$(str$(bn),2):a$="e.sv"+a$+"."+left$(tt$(i),11-len(a$)):gosub19:dr=lx:lx=.
 3474 ona%(i)goto3478:a$=tt$(i):gosub3004:gosub19
 3476 gosub3058:ifa$=nn$(i)andq=.thena=2:gosub11:cr=cr-c%(i)*a:ifcr<1thencr=.
 3478 next:gosub62:rn=rn-tz:goto3150

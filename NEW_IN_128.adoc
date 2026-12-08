@@ -95,6 +95,14 @@ didn't fit (Sysop Commands, "File transfer protocols").
 screen (``pass:c[++ visual]``: the full-screen editor).
 * *ANSI callers* get Esc through for cursor and screen codes, and one
 cursor-position code where `+&,70+` sent many cursor moves.
+* *S)how Contents* at a U/D file's About File prompt lists what's in it: the
+directory of a `+.d64+`, `+.d71+` or `+.d81+` disk image, or the files in a Lynx,
+ARC, SDA or SFX (LHA) archive (`+i/MM.ud-view+`). A drive can't skip ahead in a
+file, so the first look at a disk image reads up to its directory (about 91K
+into a `+.d64+`, 390K into a `+.d81+`): seconds on a Lt. Kernal or CMD HD,
+minutes on a 1541 or 1581, with how far it's got shown as it goes (/ or
+space stops it). The listing is kept on the Etcetera drive (`+e.sv+`...), so
+the next look is quick.
 * *Lists in columns:* the time zone and protocol lists, and others that
 use `+sub.columns+`, in as many columns as the caller's screen has room for.
 * *Mail file names* keep 14 characters of the handle (3.0: 13; `+i.rename   mail+` renames older ones).

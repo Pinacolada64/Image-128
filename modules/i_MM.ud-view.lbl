@@ -1,0 +1,214 @@
+' i/MM.ud-view (12/08/2026): S)how Contents at the U/D's About File prompt
+' (i.UD 3306, through 3393/3402 like the other i/MM.ud-* modules). It lists
+' what's inside file a of the U/D: the directory of a .d64, .d71 or .d81
+' disk image, or the files in a Lynx, ARC, SDA or SFX (LHA) archive.
+'
+' Disk images are known by their size in blocks (c%(a)), the rest by their
+' first bytes: Lynx has "LYNX" in its header line (after a 91-byte BASIC
+' stub), ARC starts with a 2, SDA has ARC entries from a block boundary after
+' its loader (7 blocks in the samples), SFX has LHA "-lh?-" headers after its
+' loader (and a plain .lzh has one at byte 0).
+'
+' Everything is read with &,2,2,80 (80 raw bytes: no stop at a CR, no EOF
+' check), through a buffer, wb$, that starts at byte wp of the file: 4600
+' fills it to wn bytes, 4610 takes wn from its front into w1$, 4620 skips to
+' byte wx. A drive can't seek in a PRG file, so the directory of a .d64 (91392
+' bytes in) or .d81 (399360) means reading past everything before it: seconds
+' on a Lt. Kernal or CMD HD, minutes on a 1541 or 1581. So the listing is
+' kept on the Etcetera drive as e.sv<U/D#>.<name>, whose first line says which
+' file it is (U/D#/name/blocks), and shown from there the next time.
+'
+' The listing is built in tt$(41)-tt$(253) (tt$(1)-tt$(40) hold a disk image's
+' directory sectors until they're put in order), shown, then written to the
+' cache: the archive is closed first, as opening the cache (gosub 4) reopens
+' the command channel, which closes the drive's other files.
+'
+' Variables: w* and v1-v3, which im and i.UD don't use. ws: the read hit
+' the end of the file (or the caller stopped it: wq too).
+
+{alpha:alt}
+{include:..\quoters.lbl}
+{include:..\Basic70.bas}
+{include:"..\asm\equates.asm"}
+
+4000 rem "i/MM.ud-view"
+4002 wk=a:wq=.:wt=.:wv=.:gosub 4500:if wd then gosub 4520
+4004 on -(wd=. or wv=1) goto 4090:dr=bn+6:a$=wf$+","+wy$+",r":gosub {$34}:if e% then close 2:&"{f6}{lt. red}"+e$+"{f6}":goto 4090
+4006 wb$="":wp=.:ws=.:wl=40:wr=.:w0=.:sp$="                 ":gosub 4400:if wt then on wt gosub 4100,4100,4100,4200,4300,4350
+4008 close 2:if wq then:&"{f6}{lt. red}Stopped.{f6}":goto 4090
+4010 if wt=. or wl=40 then:&"{f6}{lt. red}That isn't a disk image or an archive this can list.{f6}":goto 4090
+4012 gosub 4560
+4090 &"{f6}<Any Key> {pound}g0":a=wk:goto {$33}296
+
+' disk images: wt 1 .d64, 2 .d71 (track 18, 91392 bytes in, 19 sectors), 3
+' .d81 (track 40, 399360 bytes in, 40 sectors). Each directory sector goes in
+' tt$(sector+1): its link (2 bytes), then a line for each file, each ending
+' with a CR; 4180 then follows the links from the header's.
+4100 wx=91392:wm=19:v1=18:w3=65:if wt=3 then wx=399360:wm=40:v1=40:w3=68
+4102 for w8=1 to wm:tt$(w8)="":next:gosub 4620:if ws then wt=.:return
+4104 ty$="delseqprgusrrelcbmdir???":w0=.
+4106 do:wn=128:gosub 4600:gosub 4610:h1$=w1$:gosub 4600:gosub 4610:h2$=w1$:if len(h2$)<128 then exit
+4108 if w0=. then gosub 4120:if wt=. then exit
+4110 if wt=3 and (w0=1 or w0=2) then gosub 4130
+4112 if w0>2 or (w0>. and wt<3) then gosub 4140
+4114 w0=w0+1:loop until w0>=wm
+4116 on -(wt=.) goto 4118:gosub 4180:w1$="{yellow}"+str$(wr)+" blocks free.":gosub 4682
+4118 return
+' the header (sector 0): DOS type (byte 2: "A", or "D" on a .d81), the first
+' directory sector, the disk's name and ID, the blocks free (.d64, .d71)
+4120 if asc(mid$(h1$,3))<>w3 then wt=.:return
+4122 v2=asc(h1$):v3=asc(mid$(h1$,2)):if wt=3 then w5$=mid$(h1$,5,16):w4$=mid$(h1$,23,5):goto 4128
+4124 w5$=mid$(h2$,17,16):w4$=mid$(h2$,35,5):for w8=1 to 35:w9=4*w8:gosub 4690:wr=wr+wo*-(w8<>18):next
+4126 if wt=2 then for w8=36 to 70:w9=185+w8:gosub 4690:wr=wr+wo*-(w8<>53):next
+4128 gosub 4650:w6$=w5$:w9=nv:w5$=left$(w4$,2)+" "+mid$(w4$,4,2):gosub 4650:w1$="{white}0 {rvrs on}{f5}"+w6$+"{f5}"+left$(sp$,17-w9)+w5$+"{rvrs off}":goto 4682
+' the .d81's BAM, sectors 1 (tracks 1-40) and 2 (41-80): 6 bytes a track
+' from byte 16, the first its blocks free; track 40 is the directory's
+4130 for w8=. to 39:w9=16+6*w8:gosub 4690:wr=wr+wo*-(w0=2 or w8<39):next:return
+' a directory sector: 8 entries of 32 bytes
+4140 w4$=left$(h1$,2):for w8=. to 7:if w8<4 then we$=mid$(h1$,w8*32+1,32):else we$=mid$(h2$,w8*32-127,32)
+4142 gosub 4150:next:tt$(w0+1)=w4$:return
+' an entry: type (byte 2; 0 is an empty or scratched one), name (5-20),
+' blocks (30-31). * an unclosed file, < a locked one
+4150 w7=asc(mid$(we$,3)):if w7=. then return
+4152 vb=asc(mid$(we$,31))+256*asc(mid$(we$,32)):w5$=mid$(we$,6,16):gosub 4650
+4154 w6$=mid$(" *",-((w7 and 128)=.)+1,1)+mid$(ty$,(w7 and 7)*3+1,3)+mid$(" <",-((w7 and 64)>.)+1,1)
+4156 gosub 4170:if len(w4$)+len(w1$)<254 then w4$=w4$+w1$+chr$(13)
+4158 return
+' a listing line: blocks, name (w5$, nv long), type (w6$)
+4170 w1$=left$(mid$(str$(vb),2)+"     ",5)+"{f5}"+w5$+"{f5}"+left$(sp$,17-nv)+w6$:return
+' follow the directory's links from the header's (v2/v3), on its track only
+4180 w0=.:do while v2=v1 and v3<wm and w0<wm:we$=tt$(v3+1):if we$="" then exit
+4182 v2=asc(we$):v3=asc(mid$(we$,2)):we$=mid$(we$,3):w0=w0+1
+4184 do while we$<>"":wi=instr(we$,chr$(13)):w1$=left$(we$,wi-1):we$=mid$(we$,wi+1):gosub 4680:loop
+4186 loop:return
+
+' Lynx: CR-ended lines. The header line (" 3  *LYNX XVII ..."), the number
+' of files, then four lines a file: name, blocks, type, bytes in its last block
+4200 w8=.:do:gosub 4640:w8=w8+1:w9=-(val(w1$)>. and instr(w1$,"lynx")>.):loop until w9 or w8>5 or ws
+4202 if w9=. then wt=.:return
+4204 w5$=w1$:gosub 4650:w1$="{white}"+w5$:gosub 4682:gosub 4640:w9=val(w1$)
+' (once wb$ is used up, the four lines straight from &,2,2: no gosubs)
+4206 for w8=1 to w9:if wb$="" then:&,2,2:w5$=a$:&,2,2:vb=val(a$):&,2,2:w7$=left$(a$,1):&,2,2:ws=st and 66:goto 4208
+4207 gosub 4640:w5$=w1$:gosub 4640:vb=val(w1$):gosub 4640:w7$=left$(w1$,1):gosub 4640
+4208 gosub 4650:gosub 4660:w8=w8-(w9+1)*(ws<>. and wb$=""):next:goto 4280
+' the archive's totals
+4280 w1$="{yellow}"+str$(w0)+" files,"+str$(wr)+" blocks.":goto 4682
+
+' ARC (SDA after its loader): a header per file, 2, method, checksum (2
+' bytes), length (3), blocks (2), type, name length, name; the next file is
+' that many blocks (254 bytes) on
+4300 w1$="{white}ARC archive":gosub 4682
+4302 do:wn=40:gosub 4600:w2=1:gosub 4670:if w9=. then exit
+4304 vn=asc(mid$(wb$,5))+256*asc(mid$(wb$,6))+65536*asc(mid$(wb$,7))
+4306 vc=asc(mid$(wb$,8))+256*asc(mid$(wb$,9)):w7$=mid$(wb$,10,1):w5$=mid$(wb$,12,asc(mid$(wb$,11))):gosub 4650
+4308 vb=int((vn+253)/254):gosub 4660:if vc=. then exit
+4310 wx=wp+vc*254:gosub 4620:loop until (ws and wb$="") or wl>252
+4312 goto 4280
+
+' LHA (SFX after its loader): header size, checksum, "-lh?-", packed size
+' (4 bytes), size (4), time (4), attributes, level, name length, name (on
+' the 64: the name, a 0, the type letter), CRC; the next header is header
+' size + 2 + packed size on
+4350 w1$="{white}LHA archive":gosub 4682
+4352 do:wn=40:gosub 4600:if len(wb$)<24 then exit
+4354 vh=asc(wb$):if vh=. or mid$(wb$,3,3)<>wa$ then exit
+4356 vc=asc(mid$(wb$,8))+256*asc(mid$(wb$,9))+65536*asc(mid$(wb$,10))
+4358 vn=asc(mid$(wb$,12))+256*asc(mid$(wb$,13))+65536*asc(mid$(wb$,14)):vq=asc(mid$(wb$,22))
+4360 wn=22+vq:gosub 4600:w5$=mid$(wb$,23,vq):w7$="p":wi=instr(w5$,chr$(0)):if wi then w7$=chr$(asc(mid$(w5$,wi+1)+chr$(80)) and 223):w5$=left$(w5$,wi-1)
+' ASCII lowercase (the samples' names) to PETSCII's
+4362 we$="":for w8=1 to len(w5$):w9=asc(mid$(w5$,w8)):we$=we$+chr$(w9+32*(w9>96 and w9<123)):next:w5$=we$
+4364 gosub 4650:vb=int((vn+253)/254):gosub 4660
+4366 wx=wp+2+vh+vc:gosub 4620:loop until (ws and wb$="") or wl>252
+4368 goto 4280
+
+' which kind is it? wt=0: none this lists
+4400 wc=c%(wk):if (wc>688 and wc<693) or (wc>773 and wc<778) then wt=1:return
+4402 if wc>1376 and wc<1384 then wt=2:return
+4404 if wc>3225 and wc<3239 then wt=3:return
+4406 wn=160:gosub 4600:if instr(wb$,"lynx") and asc(wb$+chr$(0))<>2 then wt=4:return
+4408 w2=1:gosub 4670:if w9 then wt=5:return
+' SDA or SFX: look for an ARC header at each block boundary, and for "-lh",
+' in the first 8000 bytes of a program with a BASIC loader ($0801), or the
+' first 160 bytes of anything else (the window moves 80 bytes at a time)
+4410 wa$=chr$(45)+chr$(108)+chr$(104):w3=.:w4=-(left$(wb$,2)=chr$(1)+chr$(8))
+4412 do:wn=160:gosub 4600:wi=instr(wb$,wa$):if wi>2 then if mid$(wb$,wi+4,1)="-" then w3=6:wx=wp+wi-3:exit
+4414 w2=254*int((wp+253)/254)-wp+1:gosub 4670:if w9 then w3=5:wx=wp+w2-1:exit
+4416 if ws or wp>8000 or w4=. then exit
+4418 wn=80:gosub 4610:loop
+4420 if w3 then wt=w3:gosub 4620
+4422 return
+
+' the file's name (wf$) and type letter (wy$), from i.UD's dt$(); the cache's
+' name (wc$) and first line (wk$). wd=0: the caller can't see this file
+' (unvalidated, and neither theirs nor the sysop's: as D, i.UD 3298)
+4500 wf$=mid$(dt$(wk),23):wy$=right$(wf$,1):wf$=left$(wf$,len(wf$)-2):wd=1
+4502 a$=right$("0000"+mid$(str$(id),2),4)+na$:if a$<>nn$(wk) and q=. and f%(wk)<1 then wd=.:&"{f6}{lt. red}That file isn't validated yet.{f6}"
+4504 b$=mid$(str$(bn),2):wc$="e.sv"+b$+"."+left$(wf$,11-len(b$)):wk$=b$+"/"+wf$+"/"+mid$(str$(c%(wk)),2):return
+
+' show the cached listing, if there's one for this file: wv=1
+4520 dr=3:a$=wc$+",s,r":gosub {$34}:if e% then close 2:return
+4522 &,2,2:if a$<>wk$ then close 2:return
+4524 wv=1:poke {sym:ptrlinm},0:&"{f6}"
+4526 do:&,2,2:if a$="{^}" or st then exit
+4528 &a$+"{f6}":if rc then exit
+4530 loop:close 2:return
+
+' show the listing, then cache it (not if it was cut short, or the
+' Etcetera drive has under 10 blocks free)
+4560 poke {sym:ptrlinm},0:&"{f6}":for w8=41 to wl:&tt$(w8)+"{f6}":if rc then w8=wl
+4562 next:if ws and wt<4 then return
+4564 dr=3:gosub {$36}1:if bf<10 then return
+4566 a$=wc$:gosub {$31}8:if e% then close 2:return
+4568 print#2,wk$:for w8=41 to wl:print#2,tt$(w8):next:print#2,"{^}":close 2:gosub {$36}2:return
+
+' fill wb$ to wn bytes (or the end of the file)
+4600 do while len(wb$)<wn and ws=.:&,2,2,80:ws=st and 66:wb$=wb$+a$:loop:return
+' take wn bytes from wb$'s front, into w1$
+4610 w1$=left$(wb$,wn):wb$=mid$(wb$,wn+1):wp=wp+len(w1$):return
+' skip to byte wx; over 8000 bytes shows how far it's got (/ or space stops it)
+4620 w9=wx-wp:if w9<. then ws=1:return
+4622 if w9<=len(wb$) then wb$=mid$(wb$,w9+1):wp=wx:return
+4624 w9=w9-len(wb$):wb$="":wp=wx:wg=-(w9>8000):w2=w9:w8=.:if wg then:&"{f6}{lt. blue}Reading{colon}   0%{pound}h4"
+' 320 bytes a pass (BASIC's own work, a pass, costs about what a read does)
+4626 do while w9>=320 and ws=.:&,2,2,80:&,2,2,80:&,2,2,80:&,2,2,80:ws=st and 66:w9=w9-320:w8=w8+1:if wg and (w8 and 7)=. then gosub 4632
+4627 loop:do while w9>=80 and ws=.:&,2,2,80:ws=st and 66:w9=w9-80:loop
+4628 if w9>. and ws=. then:&,2,2,w9:ws=st and 66
+4630 if wg then w9=.:gosub 4632:&"{f6}"
+4631 return
+4632 w1$=mid$(str$(int((w2-w9)*100/w2)),2):&right$("   "+w1$,3)+"%{pound}h4":if rc then ws=1:wq=1
+4634 return
+' a line (to a CR) into w1$: from wb$ while it has one, then with &,2,2's
+' line mode (the ML finds the CR; Lynx's lines are short)
+4640 wi=instr(wb$,chr$(13)):if wi then w1$=left$(wb$,wi-1):wb$=mid$(wb$,wi+1):wp=wp+wi:return
+4642 if ws then w1$=wb$:wb$="":return
+4644 &,2,2:ws=st and 66:w1$=wb$+a$:wb$="":return
+' w5$, a name, made safe to show: cut at its padding (the first shifted
+' space: DOS ends a name there), controls and quotes as ? (in place: BASIC
+' 7.0's MID$ statement), a pound sign doubled (MCI); nv: how long it shows
+4650 wi=instr(w5$,chr$(160)):if wi then w5$=left$(w5$,wi-1)
+' the quick way first: &,15,8 (ML) gives tt$(1)'s width as it shows, as
+' &,15,7 counts it; the same as its length, with no quote or pound sign,
+' means no control characters (Image's encoded punctuation, $85-$8a and
+' $8c, counts one: it shows as , : " * ? = ^). tt$(1) is free: a disk
+' image's sector 0 isn't kept
+4651 nv=len(w5$):tt$(1)=w5$:&,15,8,1,1:if peek({sym:sareg})=nv and instr(w5$,chr$(34))=. and instr(w5$,chr$(92))=. then return
+4652 for wj=1 to len(w5$):wu=asc(mid$(w5$,wj)) and 127:if wu<32 or wu=34 then mid$(w5$,wj,1)="?"
+4654 next:nv=len(w5$):wi=instr(w5$,chr$(92)):if wi=. then return
+4656 we$="":do while wi:we$=we$+left$(w5$,wi)+chr$(92):w5$=mid$(w5$,wi+1):wi=instr(w5$,chr$(92)):loop:w5$=we$+w5$:return
+' an archive's file type, from its letter (w7$)
+4660 w6$="  "+mid$("???seqprgusrrel",instr("spur",w7$)*3+1,3)
+4662 gosub 4170:wr=wr+vb:w0=w0+1:goto 4680
+' is there an ARC header at wb$'s byte w2? w9=1 if so
+4670 w9=.:if len(wb$)<w2+11 then return
+4672 we$=mid$(wb$,w2,11):if asc(we$)<>2 or asc(mid$(we$,2))>5 then return
+4674 w8=asc(mid$(we$,11)):if instr("spur",mid$(we$,10,1))>. and w8>. and w8<17 then w9=1
+4676 return
+
+' a file's line, its blocks in light blue, into tt$(41) on: to tt$(251),
+' then a line saying there are more (the totals still fit after it)
+4680 w1$="{lt. blue}"+left$(w1$,5)+"{white}"+mid$(w1$,6):if wl>250 then w1$="{lt. red}(more not shown)":on -(wl>251) goto 4684
+4682 if wl<253 then wl=wl+1:tt$(wl)=w1$
+4684 return
+' byte w9 of the sector in h1$/h2$, into wo
+4690 if w9<128 then wo=asc(mid$(h1$,w9+1)):else wo=asc(mid$(h2$,w9-127))
+4692 return
