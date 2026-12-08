@@ -18,7 +18,7 @@
 4514 if d%(i)=.then d%(i)=k:c%(k)=1
 4516 next:t$="":for i=1 to j:t$=t$+tt$(d%(i)):next:if t$=z$then 4510
 4518 rem gosub4040
-4520 &"{clear}{f6:2}{gray3}    {rvrs on}Anagrams      {f6}{white}By: {gray3}{rvrs on}Port Commodore{f6}    {rvrs on}(The Chief)   "
+4520 gosub 89:&"{clear}{f6:2}{gray3}    {rvrs on}Anagrams      {f6}{white}By: {gray3}{rvrs on}Port Commodore{f6}    {rvrs on}(The Chief)   "
 4522 &"{f6:2}{yellow}{rvrs on}":for i=1 to j:&tt$(d%(i)):&" ":next
 4524 dr=1:a$="s.anagram":gosub 14
 4526 &"{f6:2}Solve? ":gosub 96:if a=.then 4576
@@ -46,6 +46,6 @@
 4570 tt$(4)="TELEPHONE":tt$(5)="DISCOVERY":tt$(6)="ELEPHANT":tt$(7)="DICTIONARY"
 4572 tt$(8)="CROISSANT":tt$(9)="ENTERPRISE":tt$(10)="BATTLESHIP"
 4574 i=int(rnd(1)*a)+1:z$=tt$(i):return
-4576 &,28,2:return
+4576 gosub 88:&,28,2:return
 4578 rem on.anagram by port commodore
 4580 rem "i/lo-anagram (c)nissa 2021-03-27 lh, 2026-10-31 rs"

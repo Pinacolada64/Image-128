@@ -134,6 +134,13 @@
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
+' 12/07/2026: a 40-column block centered on a wider screen: 89 sets the MCI
+' left margin ({pound}m<: spaces after each Return, to the screen and the
+' modem) to (ll%-40)/2, 0 at 40 columns or less; 88 sets it back to 0
+' ({pound}q0 does too, with the rest of the MCI settings). The block's own
+' tabs ({pound}{back arrow}nn) count from the margin (center_lo.asm's mtab)
+88 poke {sym:mleft},.:return
+89 poke {sym:mleft},-int((ll%-40)/2)*(ll%>40):return
 ' 12/07/2026: q$ as a header bar: reversed from column 2 to ll%-3 (two
 ' short of each edge, as ak$ is ll%-2 wide), the text centered for ll%
 ' (&,15,7; centered in ll%-4 from column 2 is the same column). MCI tabs

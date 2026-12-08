@@ -22,9 +22,9 @@
 4616 for i=2 to 7:if l%(.,x) and 2^ithen tt$(x)=tt$(x)+" "+mid$(b$,((i-2)*2)+1,2)
 4617 next
 4618 tt$(x)=tt$(x)+"{pound}{back arrow}38{purple}{$dd}{f6}":next:a$="{pound}o{$c0:18}"
-4620 &" {purple}{$b0}"+a$+"{$ae}{f6} {$dd}{lt. blue}Last Five Callers & Activity Listing{purple}{$dd}{f6}"
+4620 gosub 89:&"{pound}{back arrow}00 {purple}{$b0}"+a$+"{$ae}{f6} {$dd}{lt. blue}Last Five Callers & Activity Listing{purple}{$dd}{f6}"
 4622 for x=1 to 5:&" {purple}{$ab}"+a$+"{$b3}{f6}"+tt$(x):next:&" {purple}{$ad}"+a$+"{$bd}{f6}":&"{lt. green}({green}Press a Key{lt. green}){pound}g1"
-4624 &"{f6}{cyan}Updating Records...{f6}":return
+4624 gosub 88:&"{f6}{cyan}Updating Records...{f6}":return
 4700 for x=1 to 7:tt$(x)="":&,60,1,20,l%(8,x),a$:&,60,1,25,l%(18,x),b$
 4702 tt$(x)=" {purple}{$dd}{cyan}"+a$+" {gray3}("+left$(b$,33-len(a$))+"{gray3}) {yellow}On "
 4704 &,68,5,0,l%(1,x),an$:tt$(x)=tt$(x)+mid$(an$,4,2)+"/"+mid$(an$,6,2)+" @"

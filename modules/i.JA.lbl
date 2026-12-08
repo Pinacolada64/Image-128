@@ -12,9 +12,9 @@
 3004 close2:return
 3006 a=8:gosub11:q=a
 3008 dr=1:a$="n.$Jerk Award":gosub13:a$=" {green}JA{yellow}":gosub50
-3010 q$="{lt. red}{rvrs on} Port Commodore {rvrs off}":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}":q$="{green}Presents.....":&,15,7,0,q$:&q$
+3010 gosub88:q$="{lt. red}{rvrs on} Port Commodore {rvrs off}":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}":q$="{green}Presents.....":&,15,7,0,q$:&q$
 3012 q$="{white}The {pound}p5{rvrs on}{purple}JERK{green}{rvrs off}{pound}p0 Award!!":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}"
-3014 a$="e.jerks":dr=3:gosub4:ife%then3092
+3014 gosub89:a$="e.jerks":dr=3:gosub4:ife%then3092
 3016 x=17:gosub1:&,2,2:d=val(a$):x=1:gosub1:&,2,2:ifa$="{^}"then3056
 3018 ifa$="{$ff}"then3056
 3020 n$=a$:&"{f6:3}{lt. green}The {white}NOMINEES{lt. green} Are: {f6}":c=.
@@ -53,8 +53,8 @@
 3086 gosub1:print#2,"000"nn$:x=x+1:gosub1:print#2,"{^}":goto3090
 3088 gosub1:print#2,"000"nn$
 3090 gosub3004:&"{f6:2}{orange}Your Nominee Has Been Added!{f6}":goto3136
-3092 d=.:x=.:c=.:gosub3004:onq+1goto300
-3094 &"{f6:2}{lt. green}Sysop!{f6:2}You May Make Changes If You Wish.{f6}"
+3092 d=.:x=.:c=.:gosub3004:gosub88:onq+1goto300
+3094 gosub89:&"{f6:2}{lt. green}Sysop!{f6:2}You May Make Changes If You Wish.{f6}"
 3096 &"{f6:2}R)estart, D)elete or Q)uit?{f6}> {pound}g1{lt. green}{pound}v7{f6}"
 3098 on-(an$="Q"oran$=""ortr%<1)-(an$="D")*2-(an$="R")*3goto300,3114,3100
 3100 &"{f6:2}Restart? ":gosub94:ifa=.then3096

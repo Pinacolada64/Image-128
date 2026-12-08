@@ -73,7 +73,9 @@
 {assign:85	=85	} ' im.prompt_leave_feedback
 
 ' messages:
-{assign:90	=90	} ' im.center
+{assign:88	=88	} ' im.margin_off (MCI left margin 0)
+{assign:89	=89	} ' im.margin_40 (MCI left margin: a 40-column block centered)
+{assign:90	=90	} ' im.center_bar (q$ as a centered header bar)
 {assign:92	=92	} ' im.msg_canceled
 
 {assign:93	=93	} ' im.are_you_sure.no
