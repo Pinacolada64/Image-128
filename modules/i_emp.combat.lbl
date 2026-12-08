@@ -57,8 +57,10 @@
 ' into the cassette buffer): those past it can be attacked again
 	if peek({sym:emp6mem}+2)<{sym:emp6max} then poke {sym:emp6mem}+2,peek({sym:emp6mem}+2)+1:poke {sym:emp6mem}+2+peek({sym:emp6mem}+2),g1
 {:_30}
-	if g1=g3 then:lp=1:&"{f6:2}{lt. red}Attack YOURSELF? {red}Bad mistake!{f6}{lt. blue} "
-	la=la-fn r(la/2):goto {:_182}
+' 12/08/2026: the penalty on the same line as its if: on a line of its own
+' (as in 1.2) every attack cost the attacker up to half his land and went
+' to the quests (found attacking a ruler at play, Lt. Kernal test BBS)
+	if g1=g3 then:lp=1:&"{f6:2}{lt. red}Attack YOURSELF? {red}Bad mistake!{f6}{lt. blue} ":la=la-fn r(la/2):goto {:_182}
 {:_34}
 	if af=1 or wa<1 then:&"{f6:2}{yellow}Your army is immobilized!":goto {:_182}
 	sd=0:nj=.
