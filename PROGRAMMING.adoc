@@ -498,7 +498,94 @@ too): `+modclm+`, up to `+modclmn - 1+`, which the ML keeps at `+ll%+`. At the
 idle screen (`+local+` 1) it is the screen's (`+scnpos+`, up to `+rmargin+`).
 It used the screen's always, so on a 40-column console a tab past column
 39 did nothing for an 80-column caller. `+tests/standin/center.bas+` tries
-both.
+both. Since 12/07/2026 the column counts from the MCI left margin: see
+the next section.
+
+==== Centered layouts: `+im+` lines 88-91
+
+`+im 128+` has two ways to center a layout for the caller's width
+(12/07/2026):
+
+[cols=",,",options="header",]
+|===
+|Line |Does |Reads
+|88 |the MCI left margin back to 0 |
+|89 |the MCI left margin for a 40-column block: `+(ll% - 40) / 2+`, 0 at 40 columns or less |`+ll%+`
+|90-91 |`+q$+` as a header bar (91 is its `+return+`) |`+q$+`, `+ll%+`
+|===
+
+They replace line 90's old `+q$+`: a row of spaces, set at logon, that
+about 25 modules printed as `+{pound}$q+` to center a 40-column layout on a
+wider screen. A tab after it did nothing once the spaces had passed its
+column (`+{pound}{back arrow}nn+` is a column, not a distance), so headers came
+out off center in 80 columns. Modules that use `+q$+` for their own text
+(`+i.BB+`, `+i_SM.netfile+`, `+i_MM.ud-misc+`) also left that text in the
+margin. `+q$+` is a scratch variable now.
+
+===== A header bar: `+gosub 90+`
+
+....
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
+91 return
+....
+
+Line 90 makes `+q$+` a reversed bar from column 2 to `+ll% - 3+`, two short of
+each edge as `+ak$+` is `+ll% - 2+` wide, with the text centered for `+ll%+`
+(centered in `+ll% - 4+` columns from column 2 is the same column). MCI tabs
+place it, so print it after a color, joined to the string as in the `+&,15,7+`
+example; nothing else turns reverse on or off:
+
+....
+q$="Login Options Menu":gosub 90:&" {f6}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
+....
+
+`+right$(str$(98+ll%),2)+` is the bar's end column as two digits, 38 or 78:
+the tab pads with spaces up to it. (A tab to `+ll%+` itself does nothing:
+`+mtab+` stops at the last column.) For centered text without a bar, use
+`+&,15,7,0,q$+` alone: line 90's padding would only send spaces. Line 90's
+users: `+i/lo.login+`, `+i/lo.instant+` and `+i/lo.on+` (4090, its greetings).
+
+===== A 40-column block: `+gosub 89+` ... `+gosub 88+`
+
+....
+88 poke {sym:mleft},.:return
+89 poke {sym:mleft},-int((ll%-40)/2)*(ll%>40):return
+....
+
+A layout drawn for 40 columns (a table, a box, two columns of figures) is
+centered on a wider screen with the MCI left margin, `+mleft+` (what
+`+{pound}m<nn+` sets): after each Return, output sends that many spaces to
+the screen, the modem and the printer. Line 89 sets it for `+ll%+`, line 88
+sets it back to 0. `+{pound}q0+` clears it too, with the rest of the MCI
+settings, so call 89 after a `+{pound}q0+` in the block (`+sub.editor+` 60011).
+
+Tabs in the block count from the margin: `+mtab+` adds `+mleft+` to `+nn+`, so the
+second column in `+sub.editor+`, `+{pound}{back arrow}20+`, is at column 40 behind a
+margin of 20. `+{pound}{back arrow}00+` moves a line that started without a
+Return to the margin (the box in `+i/lo-last+`, 4620). The tab that
+`+&,15,7+` puts in counts from the margin too, so turn the margin off around centered text
+(`+i.JA+` 3010).
+
+The spaces go out when the Return is sent, so call 88 before the block's
+last Return, or the next line starts indented:
+
+....
+4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}..."
+ ...
+4514 gosub 88:&"{f6:2}{pound}w3":f1=1:return
+....
+
+* A full-width line (`+{pound}vj+`) in the block starts at the margin and
+wraps: turn the margin off before it (`+sub.editor+` 60014).
+* The margin goes to the console's screen as well as the modem: on a
+40-column console with an 80-column caller, the console's lines wrap.
+* Left set (a lost carrier, say), it stays until line 88 or a
+`+{pound}q0+`.
+* `+i.GF+` shows files with a margin of 2 (`+{pound}m<2+`): tabs in them move 2
+with it.
+
+Line 89's users: `+i/lo-stats+`, `+i/lo-anagram+`, `+i/lo-last+` (its 40-column
+box), `+i.JA+`, `+sub.editor+` (the line count) and `+sub.menus+`.
 
 ==== Formatting numbers: `+&,15,9+` and `+PRINT USING+`
 

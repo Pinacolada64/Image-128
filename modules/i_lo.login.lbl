@@ -35,8 +35,8 @@
 4056 a$="lo."+"new":goto 72
 4060 a$="help":gosub 4004:if a=2 then 4200
 4100 pw$="":k=.
-4102 poke 53252,20:ac%=16:id=.:x%=.:i%=.:k%=.:&,52,32,3:gosub 90
-4104 &" {f6}{blue}{pound}vj {rvrs on}{cyan}{pound}{back arrow}10{pound}$qLogin Options Menu{pound}{back arrow}39{f6}{blue}{pound}vj"
+4102 poke 53252,20:ac%=16:id=.:x%=.:i%=.:k%=.:&,52,32,3
+4104 q$="Login Options Menu":gosub 90:&" {f6}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
 4105 &"{f6:2} {cyan}Press {yellow}RETURN{cyan}/{yellow}ENTER {cyan}To Login{pound}{back arrow}39  Press {f5}{yellow}!{cyan}{f5} To Logoff"
 4106 &"{f6} Press {f5}{yellow}*{cyan}{f5} To Change ASCII Translation":if a%=.then 4110
 4108 &"{pound}{back arrow}39  Press {f5}{yellow}M{cyan}{f5} For Mail-Check"

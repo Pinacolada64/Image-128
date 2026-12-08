@@ -13,7 +13,7 @@
 
 4000 rem" 'i.lo.instant'  10Apr95  JLF           Instant Login Module         "
 4002 &,27,2:dim fb%(29,15),ff%(15):dr=3:gosub 3
-4004 &" {f6:2}{blue}{pound}vj {rvrs on}{cyan}{pound}{back arrow}05{pound}$qSysOp Instant Login{pound}{back arrow}39{f6}{blue}{pound}vj"
+4004 q$="SysOp Instant Login":gosub 90:&" {f6:2}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
 4005 &,60,2,.,fb%(.,.),dr$+"e.sysoplist",dv%:gosub 5:if e%then 4028
 4006 &,52,4,3:&,60,8,fb%(.,.),60,2^(a%+3),fb%(11,1),ff%(1),1:if a%=.then 4028
 4008 for i=1 to a%:x=ff%(i):&,60,1,20,fb%(1,x),an$:&,15,1:b%=fb%(.,x)
@@ -29,7 +29,7 @@
 4032 z$=an$:on-(z$="") goto 4050
 4040 im=2:gosub 445:if na$="{^}" or na$="RES" then 4052
 4042 on-(pw$<>z$) goto 4050
-4043 im=2:gosub 445:&"{f6}{lt. red}Login Complete!{f6}":ll%=l9%:poke {sym:modclmn},ll%:gosub 90:if zz=.then k%=i%:i%=.
+4043 im=2:gosub 445:&"{f6}{lt. red}Login Complete!{f6}":ll%=l9%:poke {sym:modclmn},ll%:if zz=.then k%=i%:i%=.
 4044 x%=1:mm=10:goto 3000
 4050 &"{f6}{lt. red}Login is not valid.{f6}":goto 4022
 4052 lp=1:&"{f6}{lt. red}That account has been deleted or is not active.{f6}":goto 4022

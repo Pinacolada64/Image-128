@@ -15,7 +15,7 @@
 4510 nexti
 4512 goto4526
 4514 &"{f6}{yellow}{pound}v5 News:{f6}{white}{rvrs on}{pound}$b{white}{f6:2}":dr=1:b$=a$:on-(e1=1)goto4516:goto4518
-4516 gosub90:a$="n."+left$(ed$(i),14)+",s,r":dr=1:gosub14:goto4520
+4516 a$="n."+left$(ed$(i),14)+",s,r":dr=1:gosub14:goto4520
 4518 a$="n."+left$(ed$(i),14)+",s,r":dr=1:gosub4:on-(e%<>.)goto4520:&,12,2:close2
 4520 close2:gosub12:iftr%<1theni=t
 4522 &"{pound}w1"

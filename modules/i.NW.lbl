@@ -21,7 +21,7 @@
 3016 &,2,2:iflen(a$)+len(h$)<254thenh$=h$+a$+r$:on-(st=0)goto3016
 3018 dr=2:a$="nm.nodes":gosub4:onsgn(e%)goto3036:&,2,2:a=val(a$):ifnn>athen3036
 3020 x=nn+1:gosub1:&,2,2:nn$=a$:&,2,2:&,2,2:bb$=a$:close2
-3022 gosub90:lp=1:&"{clear}{f6}{blue}{pound}vj{pound}$q{pound}{back arrow}09 {cyan}Network Graffiti V3.0{pound}{back arrow}39 {blue}{pound}vj{pound}q0{f6:2}":goto3038
+3022 q$="{cyan}Network Graffiti V3.0":&,15,7,0,q$:lp=1:&"{clear}{f6}{blue}{pound}vj"+q$+"{f6}{blue}{pound}vj{pound}q0{f6:2}":goto3038
 3024 poke{sym:mjump},255:&,3,2:return
 3026 ifh$<>""thenprint#2,h$:print#2,"{lt. blue}By{white} "na$"{blue} @ {white}"nn$:goto3030
 3028 print#2,"{lt. blue}By{white} "na$"{blue} @ {white}"nn$:ifnnthenprint#2,"{lt. blue}At {white}"bb$r$kk$

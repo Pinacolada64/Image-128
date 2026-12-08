@@ -88,7 +88,7 @@
 42 a$="s."+a$:dr=1:goto 13
 43 dr=3:a$="e.say":gosub 4:on sgn(e%) goto 46:x=1:gosub 1:input#2,x
 44 a=rnd(-ti):x=int(rnd(1)*x)+2:gosub 1
-45 input#2,b$,c$,d$,f$:gosub 90:lp=1:&"{f6}{pound}$q{white} {pound}$b{f6}{pound}$q{cyan} {pound}$c{f6}{pound}$q{yellow} {pound}$d{f6}{pound}$q{orange} {pound}$f{f6}{pound}q0"
+45 input#2,b$,c$,d$,f$:&,15,7,0,b$:&,15,7,0,c$:&,15,7,0,d$:&,15,7,0,f$:lp=1:&"{f6}{white}"+b$+"{f6}{cyan}"+c$+"{f6}{yellow}"+d$+"{f6}{orange}"+f$+"{f6}{pound}q0"
 46 close 2:return
 ' 10/27/2026: read LFN 6 into tt$(kk) on, kk then the next free line (as 39
 ' writes them); stops at the end of the file, at tt$(253), or with under 100
@@ -134,10 +134,22 @@
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
-' FIXME: building the string like this is terribly inefficient
-90 q$="":if ll%>42 then q$=left$("{space:42}",(ll%-42)/2)
-' 90 q$="":if ll%>42 then for r=1 to int((ll%-42)/2):q$=q$+" ":next
-' else won't help above
+' 12/07/2026: a 40-column block centered on a wider screen: 89 sets the MCI
+' left margin ({pound}m<: spaces after each Return, to the screen and the
+' modem) to (ll%-40)/2, 0 at 40 columns or less; 88 sets it back to 0
+' ({pound}q0 does too, with the rest of the MCI settings). The block's own
+' tabs ({pound}{back arrow}nn) count from the margin (center_lo.asm's mtab)
+88 poke {sym:mleft},.:return
+89 poke {sym:mleft},-int((ll%-40)/2)*(ll%>40):return
+' 12/07/2026: q$ as a header bar: reversed from column 2 to ll%-3 (two
+' short of each edge, as ak$ is ll%-2 wide), the text centered for ll%
+' (&,15,7; centered in ll%-4 from column 2 is the same column). MCI tabs
+' ({pound}{back arrow}nn, absolute columns) place it: print it after a
+' color, e.g. &"{cyan}"+q$. It was q$ as a margin (spaces centering 40
+' columns on a wider screen), printed as {pound}$q by about 25 modules; a
+' tab after it did nothing once the margin had passed it, so 80-column
+' headers were off. Text centered without a bar: &,15,7,0,q$ alone
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
 91 return
 92 &"{f6}{lt. blue}>{cyan}>{white}Canceled!{f6}":return
 

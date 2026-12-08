@@ -25,7 +25,7 @@
 3024 poke53252,ll%:onpeek({sym:idletool})goto3025:goto300
 3025 poke53252,40:&,28,1:&,18,1:f1=3:a$="lo":goto70
 3026 rem program reader
-3028 &"{clear}{f6:2}{pound}{back arrow}11{rvrs on}{green}Program Reader{f6}{rvrs off}":a$="read":poke53252,16
+3028 q$="{rvrs on}{green}Program Reader":&,15,7,0,q$:&"{clear}{f6:2}"+q$+"{f6}{rvrs off}":a$="read":poke53252,16
 3030 gosub28:ife%then:&"Error Loading {f5}++ read{f5}:":&:goto3024
 3032 gosub349:gosub350:gosub353:onagoto3044:d1%=dv%:d2%=val(dr$)
 3034 &"{f6}{gray2}Enter Filename:{lt. blue} ":gosub289:ifan$=""thenreturn
@@ -41,7 +41,7 @@
 3054 a%=ll%:&"{f6}Screen width (RETURN={pound}#0{pound}%a): {pound}i1":y=val(an$):ify<22ory>80theny=ll%
 3056 return
 3058 rem relative file reader
-3060 &"{clear}{f6:2}{pound}{back arrow}09{green}-<>{rvrs on}{blue}  Relative File  {rvrs off}{green}<>-{f6}"
+3060 q$="{green}-<>{rvrs on}{blue}  Relative File  {rvrs off}{green}<>-":&,15,7,0,q$:&"{clear}{f6:2}"+q$+"{f6}"
 3062 &"{pound}{back arrow}09{green}-<>{rvrs on}{blue} Reader & Editor {rvrs off}{green}<>-{f6}"
 3064 &"{pound}{back arrow}09{yellow}Written By: The Phantom{f6}"
 3066 &"{f6}{f5}${f5} gets a directory."
@@ -70,14 +70,14 @@
 3112 on-(st=.)goto3108:x=x+1:gosub1:gosub5:ife%=50thenclose2:goto3066
 3114 f%=0:goto3106
 3116 rem directory reader
-3118 &"{clear}{f6:2}{pound}{back arrow}11{rvrs on}{lt. red}Quik Directory{rvrs off}{f6:3}{yellow}"
+3118 q$="{rvrs on}{lt. red}Quik Directory{rvrs off}":&,15,7,0,q$:&"{clear}{f6:2}"+q$+"{f6:3}{yellow}"
 3120 gosub349:gosub350:onagoto3128
 3122 an$="":&"{f6}{rvrs on}{lt. green}Pattern ({f7}):{rvrs off}{white} ":gosub289:ifan$=""thenan$="*"
 3124 close1:&"{f6}":open1,dv%,0,"$"+dr$+an$:&,8,1:close1
 3126 &"{f6:2}{rvrs on}{lt. green}Another?{rvrs off}{white} ":gosub94:onagoto3118:return
 3128 &"{white}Device Not Present{pound}w2":goto3126
 3130 rem seq file reader
-3132 &"{clear}{f6:2}{pound}{back arrow}11{rvrs on}{lt. green}Seq File Reader{rvrs off}{f6:3}{yellow}":a=2
+3132 q$="{rvrs on}{lt. green}Seq File Reader{rvrs off}":&,15,7,0,q$:&"{clear}{f6:2}"+q$+"{f6:3}{yellow}":a=2
 3134 gosub349:onagoto3144:gosub350:gosub353
 3136 &"{f6:2}{lt. blue}{rvrs on}Filename?:{rvrs off}{white} ":gosub289:ifan$=""thenclose2:return
 3138 a$=an$+",s,r":gosub4:ife%then:&:goto3142
