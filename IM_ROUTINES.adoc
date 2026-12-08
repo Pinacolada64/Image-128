@@ -1,0 +1,1090 @@
+// enable kbd:[] macro
+:experimental:
+:icons: font
+:toc:
+
+== `im` Subroutines
+
+Some routines are needed too often by too many modules to put in every one of them.
+`im 128`, the core program, keeps them, and a module reaches them with `gosub` (or `goto`) and the line number.
+This chapter lists them by line.
+
+This chapter is Image BBS 3.0's reference (the C64 repository, `ImageBBS3`, branch `docs`: `docs/prg-im-routines.adoc` at `3898156`, 11/02/2026), ported to the 128 (12/07/2026).
+Every entry was checked against `im 128.bas`, and says what the 128's line does where it differs from 3.0's.
+Lines 3.0's chapter didn't cover are added, among them 18, 19, 24, 36-39, 47, 48, 52-54, 84-92, 289, 309 and the `sub.*` loaders at 430-450.
+
+====
+&#8658; Contributions by Jack "`Rascal`" Followay, Jr; Larry "`X-Tec`" Hedman, Jay "`Hoy Brothers`" Campey, and Ryan "`Pinacolada`" Sherwood.
+====
+
+=== What's different on the 128
+
+* *Addresses.* `im 128` pokes and peeks Image's variables by their `{sym:...}` names (`asm/equates.asm`), as modules should: <<AMPERSAND_CALLS.adoc#,The `&` calls>>, "What's different on the 128", lists the common ones.
+* *Modules reach the lines of `im` by number.* A labeled module (C64List `+{:label}+`) gets them through `3_0-preface.lbl`, which names each line used (`{assign:90=90}`): add a line there before a module can `gosub` it.
+* *New lines.* Lines 88-91 center layouts for the caller's width (12/07/2026); 309 runs the 1.3 emulator; 436-450 load more `sub.*` modules than 3.0's.
+* *The old `q$` margin is gone.* Line 90 made `q$` a row of spaces that centered 40 columns on a wider screen; it now makes `q$` a header bar, and lines 88 and 89 center a 40-column block with the MCI left margin (<<PROGRAMMING.adoc#,Programming Image BBS 128>>, "Centered layouts").
+
+=== The routines
+
+[[line-0]]
+==== `goto 0`: Start
+
+_Image 1.2/2.0:_ `goto 1812`
+
+`+on peek({sym:linflg}) goto 3000,4000:goto 300+`
+
+Goes on to a module's first line when `linflg` says one was loaded there (1: line 3000, an `i.` module; 2: line 4000, an `i/` module), otherwise to the main prompt (<<line-300,line 300>>).
+3.0's line 0 went to line 300 always.
+
+[[line-1]]
+==== `gosub 1`: Position REL pointer
+
+_Image 1.2/2.0:_ `gosub 1001`
+
+Position the record pointer of the REL file open on LFN 2 (it calls <<line-10,line 10>> twice).
+
+There is a 1/10^th^-second delay (<<AMPERSAND_CALLS.adoc#amp-22-wait,`&,22,1` Wait _x_ Tenths of a Second>>) between the two, to give a drive's read/write head (or a slower filesystem, such as an SD card) time to move to the record.
+
+_Enter:_
+
+`x`: the record number
+
+[[line-2]]
+==== `gosub 2`: Set active device
+
+_Image 1.2/2.0:_ `gosub 1009`
+
+Sets the active device and drive from the configured setup.
+
+_Enter:_
+
+`dr`: the system drive (1-6) wanted, or 0 for the device and drive in `d1%` and `d2%`:
+
+[[drive-assignments]]
+.Drive Assignments
+[%autowidth]
+[%header]
+[cols="^1,2,3"]
+|===
+| `dr` | Purpose | Prefix
+| 1 | System files | ``s.``, ``n.``
+| 2 | E-mail/NetMail | ``m.``, ``nm.``
+| 3 | Etcetera Files | ``e.``
+| 4 | Directory Files | ``d.``
+| 5 | Plus Files | ``i.``, ``i/``, ``sub.``, ``{plus}{plus}``
+| 6 | User Files | ``u.``
+|===
+
+_Exit:_
+
+[cols="1m,2", frame="none", grid="rows"]
+|===
+| dv%
+| the device
+
+| dr$
+| the drive, and `:`
+
+| d3%
+| the drive, as a number
+|===
+
+This routine exits via `return`.
+
+[[line-3]]
+==== `gosub 3`: Close/reopen command channel
+
+_Image 1.2/2.0:_ `gosub 1010`
+
+Closes, then re-opens the command channel (LFN 15) on the device and drive in `dr` (<<line-2,line 2>>).
+
+This routine exits via `return`.
+
+[[line-4]]
+==== `gosub 4`: Open a file
+
+_Image 1.2/2.0:_ `gosub 1011`
+
+Opens the file named in `a$` (with `,s,r` or the like: line 14 adds `,s,r` itself) on LFN 2, on the device and drive in `dr`, after lines 2 and 3.
+
+This routine continues to line 5.
+
+[[line-5]]
+==== `gosub 5`: Read error channel
+
+_Image 1.2/2.0:_ `gosub 1012`
+
+Reads the error channel of the active device and drive.
+
+_Exit_:
+
+[cols="1m,2", frame="none", grid="rows"]
+|===
+| Variable | Value
+
+| e%
+| the error number
+
+| e$
+| the error message
+
+| t%
+| the track the error occurred on
+
+| s%
+| the sector the error occurred on
+
+| a$
+| the status to show: `+{f6}Status:nn:message:tt:ss{f6}+` (MCI: print it with `+&a$+`)
+|===
+
+This routine exits via `return`.
+
+[[line-6]]
+==== `gosub 6`: Input routine
+
+_Image 1.2/2.0:_ `gosub 1006`
+
+The input routine (<<AMPERSAND_CALLS.adoc#amp-1-input-line,`&,1` Input Line>>, uppercase).
+
+. Stacked commands (`uu$`, _e.g._ `SB4\^R3^Q`) are checked for first: if any are pending, the next is taken from `uu$` (<<line-310,line 310>>) and echoed (<<line-314,line 314>>) instead of input.
+. Line 310 also checks for `^?` (show the command history) and `^` and a digit (run a command from it).
+
+_Enter:_
+
+`p$`: the text of the prompt.
+
+`poke 53252,_x_`: the number of characters allowed.
+
+_Exit:_
+
+`an$`: what was typed.
+
+This routine exits via `return` on either:
+
+. <<line-310,line 310>> or
+. <<line-314,line 314>>.
+
+[[line-7]]
+==== `gosub 7`: Wait for a key
+
+_Image 1.2/2.0:_ `gosub 1007`
+
+Waits for a key (MCI `+{pound}g1+`).
+
+_Exit:_
+
+`a$`, `an$`: the key, a single uppercase character.
+
+This routine exits via `return`.
+
+[[line-8]]
+==== `gosub 8`: Show cm$ in the Area line
+
+Shows `cm$` in the `Area` line of the sysop's screen mask (<<AMPERSAND_CALLS.adoc#display-string-on-console,`&,69` Display String on Console>>), and ``return``s.
+
+[[line-9]]
+==== `gosub 9`: Display cm$ in Area line of screen mask
+
+_Image 1.2/2.0:_ `gosub 1360`
+
+Shows `cm$` in the `Area` line of the sysop's screen mask (<<line-8,line 8>>), unless a network transfer is on (`nt=1`): `+on -(nt=.) goto 8:return+`.
+
+3.0 showed it on line 9 itself, and jumped to <<line-999,line 999>> to skip it.
+
+[[line-10]]
+==== `gosub 10`: Position REL pointer
+
+_Image 1.2/2.0:_ `gosub 1002`
+
+Positions the REL file's record pointer: `+record#2,x,1+` (BASIC 7.0).
+Call it through <<line-1,line 1>>, which allows for slower drives.
+
+This routine exits via `return`.
+
+[[line-11]]
+==== `gosub 11`: Check user flag
+
+_Image 1.2/2.0:_ `gosub 1004`
+
+Each user has 20 flags, stored in `fl$`, which decide their access to the BBS's functions and areas, a digit each.
+Set `a` to the flag number (1-20; 19 is the second digit of flag 18) and `gosub 11`.
+
+_Exit:_
+
+`a`: the flag's value; 0 means no access.
+
+[[user-flags]]
+.User Flags
+[%autowidth]
+[%header]
+[cols="^1,2,^3,4"]
+|===
+| Flag | Purpose | Flag | Purpose
+
+|  1 | Non-Weed Status
+| 11 | BAR/Log View Access
+
+|  2 | Credit Ratio
+| 12 | Sub Maint Access
+
+|  3 | Local Maint Access
+| 13 | Files Maint Access
+
+|  4 | Post/Respond Access
+| 14 | MCI Access
+
+|  5 | U/D Access
+| 15 | Prime Time U/D Access
+
+|  6 | Max. Editor Lines
+| 16 | Max. Idle Time
+
+|  7 | Unlimited Downloads
+| 17 | Calls Per Day Allowed
+
+|  8 | Remote Maint Access
+h| 18 | Time Per Day Allowed (first digit)
+
+| 9  | E-mail Access
+h| 19 | Time Per Day Allowed (second digit)
+
+| 10 | User List Access
+| 20 | Downloads Per Call Allowed
+|===
+
+[[line-12]]
+==== `gosub 12`: Reset output
+
+_Image 1.2/2.0:_ `gosub 1914`
+
+Resets the output to its defaults: clears `flag`, `mjump`, `mci` and `mupcase`, and the MCI settings (`+{pound}u0+`, `+{pound}q+` and the default color, `df%`).
+
+[[line-13]]
+==== `gosub 13`: Clear the screen
+
+_Image 1.2/2.0:_ `gosub 1075`
+
+Clears the screen.
+
+This routine continues to line 14.
+
+[[line-14]]
+==== `gosub 14`: Display a SEQ file
+
+_Image 1.2/2.0:_ `gosub 1076`
+
+Shows the SEQ file in `a$` on drive `dr` to the console and the caller (<<AMPERSAND_CALLS.adoc#read-file,`&,3` Read File from Disk>>), if it opened without an error, then closes it (line 15).
+
+[[line-16]]
+==== `gosub 16`: Update BAR statistic
+
+_Image 1.2/2.0:_ `gosub 1025`
+
+Updates Board Activity Register (BAR) statistic `x`.
+
+This routine:
+
+. reads `st(x)` from record `x` of `e.stats`
+. adds `i` to it (negative to subtract)
+
+_Prerequisite:_
+
+. <<line-30,`gosub 30`>>
+
+_Enter:_
+
+. `x`: the statistic to update:
++
+[[e-stats-records]]
+.e.stats records
+[%autowidth]
+[%header]
+[frame="none", grid="rows"]
+[cols="<1,^2,^3,^4,^5"]
+|====================
+| Description | Last | Log | Current | Total
+| Feedback    |   1  |  12 |   23    |  30
+| SysOp Mail  |   2  |  13 |   24    |  31
+| User Mail   |   3  |  14 |   25    |  32
+| Posts       |   4  |  15 |   26    |  33
+| Responses   |   5  |  16 |   27    |  34
+| Uploads     |   6  |  17 |   28    |  35
+| Downloads   |   7  |  18 |         |  36
+| New Users   |   8  |  19 |   29    |
+| Calls       |   9  |  20 |         |
+| Time Used   |  10  |  21 |         |
+| Time Idle   |  11  |  22 |         |
+|====================
+. `i`: the change (negative to subtract).
+
+This routine continues to line 17.
+
+[[line-17]]
+==== `gosub 17`: Write statistic to e.stats
+
+_Image 1.2/2.0:_ `gosub 1026`
+
+Writes `st(x)` to record `x` of `e.stats`, open on LFN 2 (`gosub 30` first).
+
+[[line-18]]
+==== `gosub 18`: Write a new file
+
+Scratches the file in `a$` on drive `dr` (<<line-19,line 19>>), then opens it for writing as a SEQ file (`,s,w`: <<line-4,line 4>>).
+
+[[line-19]]
+==== `gosub 19`: Scratch a file
+
+Opens the command channel (<<line-3,line 3>>) and scratches the file in `a$` on drive `dr`.
+
+[[line-24]]
+==== `gosub 24`: Border color on an event
+
+If lightbar check 57 is set, sets the border color to `a+1` (`color 4`).
+<<PROGRAMMING.adoc#,Programming Image BBS 128>>, "Border color change on an event", has the events that call it.
+
+[[line-28]]
+==== `gosub 28`: Load a ++ file
+
+_Image 1.2/2.0:_ `gosub 1750`
+
+Loads a `{plus}{plus}` (protocol or ML) file from the Plus File drive, if it isn't the one loaded already, and reads the DOS status.
+
+_Enter:_
+
+`a$`: the file's name, minus the `{plus}{plus}&#160;` prefix
+
+This routine:
+
+. sets `dr=5` and opens the command channel (<<line-3,line 3>>)
+. checks whether the file is loaded already (`ml$`): if so, sets `e%` to 0 and ``return``s
+. otherwise shows its name in the `Area` window (<<line-9,line 9>>), loads it (<<AMPERSAND_CALLS.adoc#load-file,`&,7` Load File>>), and goes to <<line-5,line 5>> for the status.
+
+_Exit:_
+
+`e%`: 0 if it's loaded; `ml$`: its name.
+
+(3.0's line 28 didn't read the status.)
+
+[[line-30]]
+==== `gosub 30`: Open e.stats
+
+_Image 1.2/2.0:_ `gosub 1060`
+
+Opens REL file `e.stats` on the Etcetera drive on LFN 2.
+
+[[line-31]]
+==== `gosub 31`: Open e.access
+
+_Image 1.2/2.0:_ `gosub 1061`
+
+Opens REL file `e.access` on the Etcetera drive on LFN 2.
+
+[[line-32]]
+==== `gosub 32`: Open m.* mail file
+
+_Image 1.2/2.0:_ `gosub 1062`
+
+Opens a user's E-mail file.
+
+_Enter:_
+
+`tt$`: the user's handle (the file name keeps its first 14 characters)
+
+`a$`: `r` to read the file, `w` to write it, `a` to append.
+
+[[line-33]]
+==== `gosub 33`: Open e.data
+
+_Image 1.2/2.0:_ `gosub 1063`
+
+Opens REL file `e.data` on the Etcetera drive on LFN 2.
+
+[[line-34]]
+==== `gosub 34`: Open e.log
+
+_Image 1.2/2.0:_ `gosub 1064`
+
+Opens the daily log, a SEQ file on the Etcetera drive: `e.log`, or with lightbar check 46 set, one log for each day of the week, `e.log` and the first character of `lt$`.
+
+_Enter:_
+
+`a$`: `a` to append to it, `r` to read, or `w` to write (create) it.
+
+[[line-35]]
+==== `gosub 35`: Open u.config
+
+_Image 1.2/2.0:_ `gosub 1065`
+
+Opens REL file `u.config` on the User Files drive.
+
+[[line-36]]
+==== `gosub 36`: Open an e. SEQ file
+
+Opens the SEQ file `e.` and `b$` on the Etcetera drive.
+
+_Enter:_
+
+`b$`: the name, minus the `e.` prefix; `a$`: `r`, `w` or `a`.
+
+[[line-37]]
+==== `gosub 37`: Append to an e. SEQ file
+
+Opens `e.` and `b$` to append to it, or creates it if it isn't there (<<line-36,line 36>>).
+
+[[line-38]]
+==== `gosub 38`: Write the caller's line
+
+Writes the caller's handle, ID, the date (`d1$`), access level, phone number, real name and computer type to LFN 2, a line each (`i.DX`).
+
+[[line-39]]
+==== `gosub 39`: Write the editor's text
+
+Writes the editor's text, `tt$(1)` to `tt$(kk-1)`, to LFN 2 (<<AMPERSAND_CALLS.adoc#dump-array,`&,14` Dump Array>>), then the `^` that ends a message, closes the file, and reads the blocks free (line 62, in <<line-61,line 61>>).
+
+[[line-40]]
+==== `gosub 40`: Display s.new user
+
+Displays the file `s.new user` (`a$="new user"`, then <<line-42,line 42>>).
+
+[[line-41]]
+==== `gosub 41`: Display s.config
+
+Displays the file `s.config` (`a$="config"`, then <<line-42,line 42>>).
+
+[[line-42]]
+==== `gosub 42`: Display an s. file
+
+Displays a SEQ file with an `s.` prefix, from the System drive (`dr=1`), after clearing the screen (<<line-13,line 13>>).
+
+_Enter:_
+
+`a$`: the file name, minus the `s.` prefix
+
+[[line-43]]
+==== `gosub 43`: Display record from e.say
+
+_Image 1.2/2.0:_ `gosub 1910`
+
+Shows a random saying from REL file `e.say` (record 1 holds the count): its four lines, each centered for the caller's width (<<AMPERSAND_CALLS.adoc#_15_7,`&,15,7` Center a String>>, 12/07/2026; they had one space in front).
+
+_Exit:_
+
+`x`: the record chosen
+
+[[line-47]]
+==== `gosub 47`: Read lines into tt$()
+
+Reads lines from the file open on LFN 6 into `tt$(kk)` on (<<AMPERSAND_CALLS.adoc#disk-file-input,`&,2,6` Disk File Input>>), adding 1 to `kk` for each, while more than 100 bytes of string space are free (<<line-48,line 48>>), `kk` is below 254, and the file isn't at its end.
+`kk` is then the next free line, as <<line-39,line 39>> writes them.
+
+`i.WF` and `sub.editor` use it: the loop runs here in `im`, so it doesn't search all of `im` for its line each pass as a module's `goto` would.
+
+[[line-48]]
+==== `gosub 48`: Free string space
+
+Puts the free string space (`fretop` - `strend`, bytes) in `z%`.
+
+[[line-50]]
+==== `gosub 50`: Check for instant mode
+
+_Image 1.2/2.0:_ `gosub 1490`
+
+``return``s if an "`instant logon`" was used (`i%=1`).
+
+This routine continues to line 51.
+
+[[line-51]]
+==== `gosub 51`: Print a$ to daily log
+
+_Image 1.2/2.0:_ `gosub 1096`
+
+Writes `a$` to the daily log (<<line-34,line 34>>), whether or not the logon was instant.
+With lightbar check 13 set it goes to the printer (device 4) too, if one answers (lines 52-54).
+
+_Exit:_
+
+`a$`, `an$`: the line written
+
+[[line-60]]
+==== `gosub 60`: Check for free directory entry
+
+_Image 1.2/2.0:_ `gosub 1085`
+
+Tests whether the directory of drive `dr` has room for another file (floppies especially).
+Call it before creating a file.
+
+. A file named `+{black}+` (the color code for black, a capital reverse P) is written to the directory of drive `dr`.
+. It's scratched.
+. `a` is set to `-sgn(e%)`:
+
+* `a=0` if `e%=0` (no error), or
+* `a=-1` if there was an error.
+
+(3.0's `a` was 1 for an error.)
+
+[[line-61]]
+==== `gosub 61`: Check blocks free
+
+_Image 1.2/2.0:_ `gosub 1079`
+
+Reads the blocks free on drive `dr`.
+
+Call it and check `bf` before creating a file, to be sure there's room.
+
+The blocks free are kept for each drive (`bf(dr)`), and come from there if known.
+Otherwise line 62 reads them: on the Lt. Kernal (`dv%=lk%`) with its `lg` command, elsewhere from the directory's last line, then keeps them for every drive with the same device and drive number.
+
+_Exit:_
+
+`bf`, `a`: the blocks free.
+
+[[line-70]]
+==== `gosub 70`: Load i.* file
+
+Loads an `i.` module and runs it from line 3000.
+These are the "`main`" modules.
+
+Sets `dr=5`, the Plus File drive.
+The module isn't loaded again if it's already the one in memory (`pr$`); otherwise <<line-76,line 76>> loads it.
+
+_Enter:_
+
+`a$`: the module name, minus the `i.` prefix
+
+[[line-72]]
+==== `gosub 72`: Load i/* file
+
+Loads an `i/` "`mini-module`" and runs it from line 4000.
+These are the equivalent of 1.2's `{plus}.MM.*` files.
+
+Sets `dr=5`, the Plus File drive.
+The module isn't loaded again if it's already the one in memory (`p1$`); otherwise <<line-77,line 77>> loads it.
+
+_Enter:_
+
+`a$`: the module name, minus the `i/` prefix
+
+[[line-74]]
+==== `gosub 74`: Load sub.* file
+
+Loads a `sub.` module and runs it from line 60000.
+`sub.` modules are subroutines that supplement `im`; they replace 2.0's `im.*` files.
+
+Every module except `sub.modem` goes to <<line-100,line 100>>, which loads it, runs it, and loads the previous `sub.` module again afterwards.
+
+`sub.modem` stays here: it's loaded (<<line-78,line 78>>) only if it isn't already the one in memory (`p2$`), from the Plus File drive (`dr=5`).
+Its name is pushed on the module stack (`is` is the stack depth, `im$(is)` the name), and it runs with `gosub 60000`.
+When it ``return``s, its name is popped, and the module that was on the stack before it, if any, is loaded again (line 78).
+
+_Enter:_
+
+`a$`: the module name, minus the `sub.` prefix
+
+[[line-76]]
+==== `gosub 76`: Load i.* file
+
+Prepares to load the `i.` module in `a$` (minus the `i.` prefix): adds the prefix, sets `pr$` to the module name, clears `p1$` and `p2$`, and deletes lines 3000 on (`new 3000`).
+Continues to <<line-79,line 79>>, which loads it from drive `dr`.
+
+[[line-77]]
+==== `gosub 77`: Load i/* file
+
+Prepares to load the `i/` module in `a$` (minus the `i/` prefix): adds the prefix, sets `p1$` to the module name, clears `p2$`, and deletes lines 4000 on (`new 4000`).
+Continues to <<line-79,line 79>>, which loads it from drive `dr`.
+
+[[line-78]]
+==== `gosub 78`: Load sub.* file
+
+Prepares to load the `sub.` module in `a$` (minus the `sub.` prefix): adds the prefix, sets `p2$` to the module name, and deletes lines 60000 on (`new 60000`).
+Falls through to <<line-79,line 79>>, which loads it from drive `dr`.
+
+[[line-79]]
+==== `gosub 79`: Load module in a$
+
+Loads the module in `a$` (with its prefix) from drive `dr`.
+Sets `cm$` to the module name and shows it in the sysop window (<<line-9,line 9>>), sets the device and drive (<<line-2,line 2>>), ``load``s the module, and ``return``s.
+
+Lines 70-75 go through lines 76-78 to this line, then on to the module's first line (3000, 4000 or 60000).
+
+NOTE: It doesn't read the DOS status afterwards (<<line-5,line 5>>): that needs the command channel (15) open, which line 2 doesn't do, so it would stop with `?file not open error`.
+Opening it (<<line-3,line 3>>) would make the drive close every file the caller has open on it.
+
+[[line-80]]
+==== `gosub 80`: Run i/* file as a subroutine
+
+Loads and runs the `i/` mini-module in `z$` (<<line-72,line 72>>), then loads the `i/` module that was in memory (`p1$`) again when it ``return``s, unless the main prompt is the current level (`lc=1`).
+
+_Enter:_
+
+`z$`: the module name, minus the `i/` prefix
+
+[[line-82]]
+==== `gosub 82`: Clear arrays 1-4
+
+_Image 1.2/2.0:_ `gosub 1093`
+
+Clears arrays 1-4 (`bb$()`, `dt$()`, `ed$()` and `nn$()`) in the <<AMPERSAND_CALLS.adoc#table-array-numbers,array table>> (<<AMPERSAND_CALLS.adoc#clear-array,`&,11` Clear Array>>).
+
+This routine falls through to line 83.
+
+[[line-83]]
+==== `gosub 83`: Clear tt$()
+
+_Image 1.2/2.0:_ `gosub 1094`
+
+Clears array 0 (`tt$()`) in the <<AMPERSAND_CALLS.adoc#table-array-numbers,array table>>.
+
+[[line-84]]
+==== `gosub 84`: Prime time
+
+Sets `pt%` to 1 during Prime Time, 0 otherwise.
+Prime Time runs from hour `p2%` until hour `p3%` (by `mn%`, the minute of the day), when `p1%` turns it on; an end before the start runs past midnight (10 PM-2 AM).
+
+[[line-85]]
+==== `gosub 85`: Leave feedback?
+
+Asks "`Would You Like To Leave Feedback?`".
+On a yes, it reads the blocks free on the Etcetera drive (<<line-61,line 61>>) and continues to line 86.
+
+[[line-86]]
+==== `gosub 86`: Leave feedback
+
+With fewer than 35 blocks free (`bf`), shows record 2 of `e.text` instead (line 390); otherwise runs `sub.feedback` with `im=1` (<<line-444,line 444>>).
+
+[[line-88]]
+==== `gosub 88`: MCI left margin off
+
+Sets the MCI left margin (`mleft`) back to 0, ending a 40-column block that <<line-89,line 89>> centered (12/07/2026).
+
+Call it before the block's last Return: the margin's spaces go out when a Return is sent, so after it the next line would start indented.
+
+[[line-89]]
+==== `gosub 89`: MCI left margin for 40 columns
+
+Centers a block drawn for 40 columns on a wider screen (12/07/2026): sets the MCI left margin (`mleft`, what `+{pound}m<nn+` sets) to `(ll% - 40) / 2`, 0 at 40 columns or less.
+
+* After each Return, output sends that many spaces to the screen, the modem and the printer.
+* The block's own tabs (`+{pound}{back arrow}nn+`) count from the margin (`mtab`, `asm/center_lo.asm`), so a second column at a tab moves with the block; `+{pound}{back arrow}00+` moves a line that started without a Return to the margin.
+* `+{pound}q0+` clears the margin too, with the rest of the MCI settings: call 89 again after one in the block.
+* Turn it off (<<line-88,line 88>>) before a full-width line (`+{pound}vj+`), which would start at the margin and wrap, and around text centered with <<AMPERSAND_CALLS.adoc#_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
+
+....
+4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}..."
+ ...
+4514 gosub 88:&"{f6:2}{pound}w3":f1=1:return
+....
+
+Used by `i/lo-stats`, `i/lo-anagram`, `i/lo-last` (its 40-column box), `i.JA`, `sub.editor` (the line count) and `sub.menus`.
+
+[[line-90]]
+==== `gosub 90`: Header bar
+
+Makes `q$` a header bar (12/07/2026): reversed from column 2 to `ll% - 3`, two short of each edge as `ak$` is `ll% - 2` wide, with the text centered for `ll%` (<<AMPERSAND_CALLS.adoc#_15_7,`&,15,7` Center a String>>).
+MCI tabs place it, so print it after a color, joined to the string; it turns reverse on and off itself.
+Line 91 is its `return`.
+
+....
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
+....
+
+....
+q$="Login Options Menu":gosub 90:&" {f6}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
+....
+
+_Enter:_
+
+`q$`: the text (colors count nothing)
+
+_Exit:_
+
+`q$`: the bar
+
+For centered text without a bar, use `+&,15,7,0,q$+` alone.
+Used by `i/lo.login`, `i/lo.instant` and `i/lo.on` (its greetings).
+
+Before 12/07/2026, line 90 made `q$` a margin: spaces centering 40 columns on a wider screen, which about 25 modules printed as `+{pound}$q+`.
+A tab after it did nothing once the spaces had passed its column, so headers came out off center in 80 columns.
+
+[[line-92]]
+==== `gosub 92`: Canceled
+
+Prints "`>>Canceled!`" on a line of its own.
+
+[[line-93]]
+==== `gosub 93`: Are You Sure? default No
+
+_Image 1.2/2.0:_ `gosub 1901`
+
+Prints `+Are You Sure [Y/N]?:+` (<<line-98,line 98>>), and falls through to line 94.
+
+[[line-94]]
+==== `gosub 94`: Wait for Yes/No hotkey, default No
+
+_Image 1.2/2.0:_ `gosub 1902`
+
+Prints `[No]`, then waits for a key (<<line-7,line 7>>); the answer is No unless kbd:[Y] is typed.
+Line 97 then prints the answer over the `[No]`.
+
+_Exit:_
+
+[cols="1m,2"]
+[frame="none", grid="rows"]
+[%header]
+|===
+| Variable | Purpose
+
+| a=0
+| If kbd:[Y] is not typed.
+
+| a=1
+| If kbd:[Y] is typed.
+
+| a$/an$
+| the key typed.
+|===
+
+[[line-95]]
+==== `gosub 95`: Are You Sure? default Yes
+
+Prints `+Are You Sure [Y/N]?:+` (<<line-98,line 98>>), and falls through to line 96.
+
+[[line-96]]
+==== `gosub 96`: Wait for Yes/No hotkey, default Yes
+
+_Image 1.2/2.0:_ `gosub 1907`
+
+Prints `[Yes]`, then waits for a key; the answer is Yes unless kbd:[N] is typed.
+Line 97 then prints the answer over the `[Yes]`.
+
+_Exit:_
+
+[cols="1m,2"]
+[frame="none", grid="rows"]
+[%header]
+|===
+| Variable | Purpose
+
+| a=0
+| If kbd:[N] is typed.
+
+| a=1
+| If kbd:[N] is not typed.
+
+| a$/an$
+| the key typed.
+|===
+
+[[line-98]]
+==== `gosub 98`: Are You Sure? prompt
+
+Prints `+Are You Sure [Y/N]?:+`, without the `+[Y/N]+` when `em` is 1.
+
+[[line-100]]
+==== `gosub 100`: Load and run a sub. module
+
+_Image 1.2/2.0:_ `gosub 1013`
+
+Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Plus File drive (`dr=5`, <<line-110,line 110>>), runs it from line 60000, and ``return``s.
+It also puts the name in `cm$` and shows it (<<line-9,line 9>>).
+
+The name goes on a "`module stack`", so that if a `sub.` module loads another, the first is loaded again when the second ``return``s.
+`is` is the stack depth, and `im$(is)` the module name.
+
+Like <<line-79,line 79>>, it doesn't read the DOS status afterwards.
+
+[[line-110]]
+==== `gosub 110`: Load a sub. module
+
+Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Plus File drive (`dr=5`), without the module stack: the previous module isn't loaded again when it ``return``s.
+
+[[line-200]]
+==== `200`: Prompt routine
+
+The prompt routine, used for all of the BBS's prompts.
+Not to be confused with line 1812 of 1.2's `im` (that is <<line-300,line 300>>).
+
+It prints the time, the minutes left (if fewer than 100) and, in local mode, the stack free, then the prompt in `p$` (<<line-6,line 6>>).
+It then checks what was typed (line 220 on).
+
+[[line-228]]
+==== `228`: Logoff or menu
+
+Checks for logoff (kbd:[O], or kbd:[Q] at the main prompt, `lc=1`) or menu (kbd:[?]) commands.
+
+_Exit:_
+On exit, this routine does `goto 3000` with `mm` set as follows:
+
+[%header]
+[%autowidth]
+|====
+| mm | Action
+|  0 | "`Init.`" Use this as an entry point.
+|  1 | Not a Global (ECS) Command.
+|  2 | Preparation for a prompt display.  (Set up `p$` and
+  any pre-prompt text, then `return`.)  This action
+  is called before the time and prompt in `p$` are shown.
+|  3 | Global (ECS) Command issued.  Clean up and exit.
+  (This could be a `gosub` or `goto` ECS command.
+  The purpose is to quickly perform a clean-up
+  [close files, etc.] before proceeding.  In most
+  cases, nothing is done.  Exit by issuing a `return`.
+
+NOTE: This is also the setting for `mm` that is used if the time limit is exceeded.
+
+|  4-? | *Internal usage by modules.*  Not related to
+  the prompt routine.
+|====
+
+NOTE: If an ECS command is found, line 304 is called.
+If nothing is entered (kbd:[Return]), the `lc` menu is shown.
+
+[[line-234]]
+==== `goto 234`: Logoff
+
+. Sets `f1=2` for "`Immediate logoff`" (kbd:[O!], kbd:[O%!]), otherwise `f1=1`.
+. Clears the `cd%` ("`carrier drop`") flag.
+. If the second character is a `%` (__i.e.__, kbd:[O%] or kbd:[O%!]), `goto 302` (load `i.lo`, the logoff module).
+. Otherwise, asks "`Update Message/File Scan Date?`" (line 236), then `goto 302`.
+
+[[line-250]]
+==== `goto 250`: Show the menu
+
+Shows the menu of the current level, `lc` (`sub.menus`, `im=1`: <<line-430,line 436>>).
+
+.Menu numbers
+[%autowidth]
+[%header]
+|===
+| `lc` | Menu | Accessed Via
+|  `1` | Main menu | kbd:[?]
+|  `2` | Message Base Menu | kbd:[SB]
+|  `3` | Editor Menu/Help | kbd:[.?] or kbd:[.H]
+|  `4` | Local Mode Menu | kbd:[??]
+|  `5` | File Transfer Menu | kbd:[UD]
+|  `6` | E-mail Menu | kbd:[EM]
+|  `7` | General Files Menu | kbd:[GF]
+|  `8` | End of Bulletin Menu | kbd:[SB]
+|  `9` | Disk Transfer Menu | kbd:[UX]
+|===
+
+[[line-280]]
+==== `gosub 280`: Check for ECS command
+
+Called by the prompt routine (<<line-200,line 200>>) to check for ECS commands.
+
+[[line-289]]
+==== `gosub 289`: Input a filename
+
+Inputs a line (MCI `+{pound}i0+`); if one was typed, decodes its function keys (<<AMPERSAND_CALLS.adoc#_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
+
+_Exit:_
+
+`an$`: what was typed ("" for nothing)
+
+Used for file names and patterns: `i.RF`, `i/SM.lk util`, `i/MM.ud-local`.
+
+[[line-300]]
+==== `goto 300`: Main prompt
+
+_Image 1.2/2.0:_ `goto 1812`
+
+The main prompt: loads `i.main` and runs it from line 3000 (<<line-70,line 70>>), with `mm=0`, after restoring the variable pointers (<<AMPERSAND_CALLS.adoc#restore-variable-pointers,`&,28,1` Restore Variable Pointers>>).
+With lightbar check 48 set, the 1.3 emulator is loaded first (<<line-309,line 309>>).
+
+(3.0's line 300 went back to a General Files library, `i.GF`, if one was open: the 128's doesn't.)
+
+[[line-302]]
+==== `goto 302`: Load i.lo
+
+_Image 1.2/2.0:_ `goto 1700`
+
+Loads `i.lo` and runs it with `mm=0` (init), as line 300 does `i.main`.
+What it does depends on `f1`:
+
+[%autowidth]
+[%header]
+[cols="^1,<2"]
+|====================
+| `f1` | Action
+|  `0` | connection established
+|  `1` | normal logoff
+|  `2` | fast logoff (kbd:[O\!], or out of time)
+|  `3` | normal entry (when loading `i.lo` for the "`Wait For Call`" screen)
+|====================
+
+[[line-304]]
+==== `gosub 304`: Reset the variables
+
+Restores the variable pointers to level 1 (<<AMPERSAND_CALLS.adoc#restore-variable-pointers,`&,28,1` Restore Variable Pointers>>), calls line 306, then saves them (<<AMPERSAND_CALLS.adoc#save-variable-pointers,`&,27` Save Variable Pointers>>) and ``return``s.
+
+[[line-306]]
+==== `gosub 306`: Image 1.2 arrays
+
+Image 1.2 Emulation Mode.
+``dim``s the arrays Image 1.2 used (`bb$(31)`, `dt$(61)`, `ed$(61)`, `nn$(61)`, `a%(61)`, `c%(61)`, `d%(61)`, `e%(31)`, `f%(61)`, `ac%(31)`, `so%(31)`; line 308 has the second half).
+
+"`Emulating`" 1.2 is not its only use: it's a quick way to `dim` common arrays for a program.
+
+[[line-309]]
+==== `gosub 309`: 1.3 emulator
+
+Loads the Image 1.3 emulator, `im.emul13`, from the Plus File drive, then goes to <<line-304,line 304>>.
+Lines 300 and 302 call it when lightbar check 48 is set.
+
+[[line-310]]
+==== `gosub 310`: Check for command history
+
+_Image 1.2/2.0:_ `gosub 1260`
+
+Checks for `^?`, the command history.
+If so, <<line-315,`goto 315`>>.
+
+[[line-311]]
+==== `gosub 311`: Execute command in command history
+
+Checks for `^` and a digit `0-9`, and runs that entry of the command history by putting it in `an$` and going to <<line-314,line 314>>.
+
+[[line-312]]
+==== `gosub 312`: Split stacked commands
+
+Splits off the first of several stacked commands.
+<<AMPERSAND_CALLS.adoc#_15_6,`&,15,6,140` Scan String>> splits `an$` at the first `^` (the <<AMPERSAND_CALLS.adoc#encoded-function-keys,encoded>> kbd:[f8], `chr$(140)`): the rest goes into `uu$`, the command stack, and the first command into `an$`.
+Line 313 then adds `an$` to the command history, `hs$()`, and ``return``s.
+
+[[line-314]]
+==== `gosub 314`: Echo command
+
+Prints the prompt in `p$` and `an$`, then ``return``s.
+
+[[line-315]]
+==== `gosub 315`: Display command history
+
+Shows the last 10 commands (the history, `hs$(10)`), for kbd:[^?].
+
+[[line-320]]
+==== `gosub 320`: Update access
+
+Lines 320-325 update the access group (`ag$`) and access flags (`fl$`) of the user online, from `e.access`.
+The prompt routine (line 220) calls it when the user's access level has changed (`ac%<>ao%`).
+
+Line 324 also gets three settings from the user flags: the lines allowed in the editor (`le`), the most idle time (`idlemax`), and the downloads allowed (`da%`).
+
+[[line-321]]
+==== `gosub 321`: Add new access flags
+
+If `fl$` is shorter than the record in `e.access`, adds the flags it lacks.
+This is for a user from Image 1._x_ upgraded to 2.0 or later, which have more flags.
+
+[[line-330]]
+==== `gosub 330`: Random macro
+
+_Image 1.2/2.0:_ `gosub 1930`
+
+Shows a random macro from `e.macros`.
+
+[[line-430]]
+==== `gosub 430-450`: Load sub. modules
+
+Each loads and runs a `sub.` module (<<line-74,line 74>>), from line 60000, with `im` (and the module's other variables) set first:
+
+[%autowidth]
+[%header]
+|===
+| Line | Module | Line | Module
+| 430 | `sub.param1` | 442 | `sub.protos`
+| 431 | `sub.param2` | 443 | `sub.display`
+| 432 | `sub.columns` | 444 | `sub.feedback`
+| 436 | `sub.menus` | 445 | `sub.misc`
+| 437 | `sub.sysdos` | 446 | `sub.modem`
+| 438 | `sub.stats` | 447 | `sub.info`
+| 439 | `sub.bar` | 448 | `sub.local`
+| 440 | `sub.editor` | 449 | `sub.misc2`
+| 441 | `sub.handles` | 450 | `sub.stack`
+|===
+
+Line 446 runs `sub.modem` without loading it when it's loaded already and no level is current (`lc=0`).
+Lines 442 and 443 follow.
+
+[[line-442]]
+==== `gosub 442`: Load sub.protos
+
+Loads `sub.protos`, and runs it from line 60000.
+
+_Enter:_
+
+`im`: what for; `b%`: 1 in Local mode.
+
+[%autowidth]
+[%header]
+|===
+| im | Purpose
+
+| 0
+| Load the file `s.m.protos` into `tt$()`.
+`x` is set to the number of protocols in `tt$()` (20 at most).
+
+| 1
+| Load and display the protocol list.
+Asks the user to pick a protocol (unless in Console Local mode, which uses Copier), then loads it.
+|===
+
+[[line-443]]
+==== `gosub 443`: Load sub.display
+
+Loads `sub.display`, which draws the sysop console's screen masks, and runs it from line 60000.
+
+_Enter:_
+
+`im`: what for:
+
+.sub.display functions
+[%autowidth]
+[%header]
+|===
+| im | Purpose
+
+| 1
+| The "`user online`" screen mask, with the user's information filled in.
+
+| 2
+| The "`waiting for call`" screen mask.
+
+| 3
+| The "`user online`" screen mask, without the user's information.
+
+| 4
+| The file transfer screen mask, for device `dv%(bn+6)`, drive `dr%(bn+6)`. ^*^
+
+| 5
+| The file transfer screen mask, for device `d1%`, drive `d2%`. ^*^
+|===
+
+^*^: for `im=4` or `im=5`, `an$` is the file name, and `x` one of:
+
+[%autowidth]
+[%header]
+|===
+| x | Shows
+| `1` | `Sending`
+| `2` | `Receiving`
+| `3` | `Copying`
+| `4` | `Scanning`
+|===
+
+The protocol chosen is shown too, from `d4$`.
+
+[[line-444]]
+==== `gosub 444`: Load sub.feedback
+
+Loads `sub.feedback` and runs it from line 60000 (<<line-85,line 85>> uses it with `im=1`).
+
+[[line-999]]
+==== `goto 999`: General-purpose return
+
+_Image 1.2/2.0:_ `goto 1603`
+
+A general-purpose `return`.
+
+When an `on ... goto` needs to leave a subroutine from the middle of a line, it can go here: `on nt goto 999:...:return` ``return``s at once when `nt` isn't 0, and runs the rest of the line otherwise, much like an `if ... then ... else`.
+(3.0's line 9 did this; the 128's line 9 does it the other way round, with `+on -(nt=.) goto 8+`, and BASIC 7.0 has `if ... then ... else` of its own.)
