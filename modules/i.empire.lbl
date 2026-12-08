@@ -259,7 +259,7 @@
 {:_353}
 ' 11/24/2026: the island trip first (i/emp.island), on this line so the
 ' lines after keep their numbers
-	gosub {:sub.island_trip}:&"{f6:2}{red}Heading to the Battlegrounds...{f6:2}"
+	gosub {:sub.island_trip}:&"{f6}{red}Heading to the Battlegrounds..."
 ' 128: the quests (i/emp.quests, Empire II's) after the battle, on the same
 ' line, so the lines after keep their numbers
 	a$="combat":gosub {:sub.load_lmp}:on -(tr%<1) goto {:save_stats_quit}:a$="quests":gosub {:sub.load_lmp}:if tr%<1 then {:save_stats_quit}
