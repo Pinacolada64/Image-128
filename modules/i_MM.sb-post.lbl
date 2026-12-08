@@ -49,7 +49,7 @@
 4072 gosub30:i=1:x=5:gosub16:x=16:gosub16:x=27:gosub16:x=34:gosub16:close2
 ' &,16,10: numindx: returns a%, the index's count
 4074 &,16,10:d%(br)=a%:xx%=a%:a=br:gosub{$33}052:dt$(br)=b$+d1$:s=br:gosub{$33}146:goto4038
-4076 x=zz%:gosub1:gosub5:ife%thenreturn
+4076 x=zz%:gosub1:ife%thenreturn
 4078 rc=.:sh=.:&"{pound}q0":&,57,2:return
 4080 gosub4082:goto{$33}228
 4082 ww%=.:m%=1:gosub4178:&"{f6} - Post To {pound}v8:{f6}":gosub{$33}028:ifa=.thenx=4:goto390
