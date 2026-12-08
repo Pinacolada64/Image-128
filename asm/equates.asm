@@ -428,6 +428,11 @@
 	; 11/20/2026: &,15,8 (widest.asm): s (the start index) and the items left
 	wst	= $0af5	; 2805
 	wn	= $0af6	; 2806
+	; 12/08/2026: 1 = the idle time ended the call (chrio.asm's getchr8 sets
+	; it with the time left 0); im 240 says "Idle Time Exceeded" for it, not
+	; "Time Limit", and clears it. idlemin can't tell: any output after
+	; ("Goodbye"...) zeroes the idle count (outscn0)
+	idleout	= $0af7	; 2807
 	keychk	= $033c	; 128 only: KEYCHK, the editor's vector for each decoded key
 			; on its way into the buffer (.a: the key; default $c6ad)
 
