@@ -520,11 +520,11 @@
 {:stat_noun}
 ' a$ the noun of field i9 (as {:sub.count_noun} takes it)
 	a$="||acre|soldier|serf|noble|bushel|percent tax|dollar|palace|market|mill|foundry|shipyard|diplomat|ship|colony/colonies|training|horse|ton of timber/tons of timber|ton of spices/tons of spices|cannon|fort|"
-' (C64List 4.04 doesn't tokenize BASIC 7's instr: a character at a time;
-' c8$ the list, j8 the bars passed, c8 the place)
-	c8$=a$:a$="":j8=.:for c8=1 to len(c8$):if mid$(c8$,c8,1)="|" then j8=j8+1
-	if j8=i9+1 and mid$(c8$,c8,1)<>"|" then a$=a$+mid$(c8$,c8,1)
-	next:return
+' 12/08/2026 (user): instr (this file is built with 4.06), not a mid$ a
+' character: the noun is after bar i9+1. A character at a time took
+' seconds a line of the news. c8$ the list, c8 the bar, j8 the bars passed
+	c8$=a$:c8=.:for j8=1 to i9+1:c8=instr(c8$,"|",c8+1):next
+	a$=mid$(c8$,c8+1,instr(c8$,"|",c8+1)-c8-1):return
 {:sub.no_negatives}
 ' none of the stats below 0 (the tax rate and training as they are)
 	la=la*-(la>.):wa=wa*-(wa>.):sf=sf*-(sf>.):nb=nb*-(nb>.):gr=gr*-(gr>.):pn=pn*-(pn>.):yc=yc*-(yc>.):i8=i8*-(i8>.)
