@@ -263,39 +263,63 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 {:_306}
 	poke 53252,10:&"{f6:2}{lt. blue}Investment: {red}"+in$(in)+".{f6}{lt. blue}Buy how many? {lt. green}{pound}i1":if tr%<1 then {$33}030
 	bn=int(val(an$)):if bn<1 then {:_296}
-	tc=bn*in(in):if tc>pn then:&"{red}":gosub {:sub.you_only_have}:&" ":x=pn:gosub {$33}010:& " dollars!":goto {:_306}
+	tc=bn*in(in):if tc>pn then:&"{f6}{red}":gosub {:sub.you_only_have}:&"$":x=pn:gosub {$33}010:&"!":goto {:_306}
 	on in goto {:_316},{:_324},{:_326},{:_328},{:_334},{:_336},{:_338},{:_342},{:_345}
 {:_316}
-	if bn+wa>nb*20 then gosub {:sub.you_only_have}:x=nb:gosub {$33}010:& " nobles!":goto {:_296}
-	if bn+wa>(f%(4)+1)*100 then gosub {:sub.you_only_have}:x=f%(4):gosub {$33}010:& " foundries!":goto {:_296}
+' 12/08/2026 (user): the grammar. Each limit says what sets it and how many
+' more can be bought ({:can_buy}); "You now have" with the item's noun and
+' its plural ({$33}210: 1.2 added "s" to in$(): "Foundrys", "Soldiers")
+	if bn+wa>nb*20 then:&"{f6}{lt. blue}Your ":x=nb:a$="noble":gosub {$33}210:&" can lead only ":x=nb*20:a$="soldier":gosub {$33}210:&" (20 each).":x=nb*20-wa:goto {:can_buy}
+	if bn+wa>(f%(4)+1)*100 then gosub {:foundries}:x=(f%(4)+1)*100-wa:goto {:can_buy}
 	if bn+wa>sf/3 then {:_388}
-	wa=wa+bn:sf=sf-bn:gosub {:_350}:x=wa:gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	wa=wa+bn:sf=sf-bn:gosub {:_350}:x=wa:a$="soldier":goto {:have_now}
 {:_324}
-	f%(2)=f%(2)+bn:gosub {:_350}:x=f%(2):gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	f%(2)=f%(2)+bn:gosub {:_350}:x=f%(2):a$="marketplace":goto {:have_now}
 {:_326}
-	f%(3)=f%(3)+bn:gosub {:_350}:x=f%(3):gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	f%(3)=f%(3)+bn:gosub {:_350}:x=f%(3):a$="grain mill":goto {:have_now}
 {:_328}
-	f%(1)=f%(1)+bn:gosub {:_350}:x=f%(1):gosub {$33}010:&" Palace(s),":nb=nb+bn*2
-	&"{f6}and ":x=nb:a$="noble":gosub {$33}210:&".":goto {:_296}
+	f%(1)=f%(1)+bn:gosub {:_350}:x=f%(1):a$="palace":gosub {$33}210:&" and ":nb=nb+bn*2
+	x=nb:a$="noble":goto {:have_now}
 {:_334}
-	f%(4)=f%(4)+bn:gosub {:_350}:x=f%(4):gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	f%(4)=f%(4)+bn:gosub {:_350}:x=f%(4):a$="foundry/foundries":goto {:have_now}
 {:_336}
-	f%(5)=f%(5)+bn:gosub {:_350}:x=f%(5):gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	f%(5)=f%(5)+bn:gosub {:_350}:x=f%(5):a$="shipyard":goto {:have_now}
 {:_338}
-	if nb+bn<sf/100 then nb=nb+bn:gosub {:_350}:x=nb:gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
-	lp=1:&"{f6}{lt. blue}Your serfs are too few to support that many nobles! ":goto {:_296}
+	if nb+bn<sf/100 then nb=nb+bn:gosub {:_350}:x=nb:a$="noble":goto {:have_now}
+	lp=1:&"{f6}{lt. blue}Your serfs are too few to support that many nobles (100 serfs each)!":x=-int(-sf/100)-1-nb:a$="noble":goto {:can_buy_any}
 {:_342}
-	if f%(6)+bn>3 then:&"{f6}{lt. green}You can only have 3 Diplomats at any time!{f6}":goto {:_296}
-	f%(6)=f%(6)+bn:gosub {:_350}:x=f%(6):gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	if f%(6)+bn>3 then:&"{f6}{lt. green}You can have only 3 diplomats at a time!":x=3-f%(6):a$="diplomat":goto {:can_buy_any}
+	f%(6)=f%(6)+bn:gosub {:_350}:x=f%(6):a$="diplomat":goto {:have_now}
 {:_345}
-	if bn+yc>(f%(5)+1)*50 then gosub {:sub.you_only_have}:x=f%(5):a$="shipyard":gosub {$33}210:&"!":goto {:_296}
-	yc=yc+bn:gosub {:_350}:x=yc:gosub {$33}010:&" "+in$(in)+"s.":goto {:_296}
+	if bn+yc>(f%(5)+1)*50 then gosub {:shipyards}:x=(f%(5)+1)*50-yc:a$="ship":goto {:can_buy_any}
+	yc=yc+bn:gosub {:_350}:x=yc:a$="ship":goto {:have_now}
 '	goto {:_351}
 {:_350}
 	pn=pn-tc:&"{f6}{yellow}You now have ":return
+{:have_now}
+' x of noun a$, a full stop, and the menu again
+	gosub {$33}210:&".":goto {:_296}
+{:can_buy}
+' x more soldiers can be bought (none below 0)
+	a$="soldier"
+{:can_buy_any}
+' x more of a$
+	x=x*-(x>.):&"{f6}{lt. blue}You can buy ":if x=. then:&"no more "+a$+"s.":goto {:_296}
+	gosub {$33}210:&" more.":goto {:_296}
+{:foundries}
+' what the foundries arm: 100 soldiers, and 100 more for each
+	if f%(4)=. then:&"{f6}{lt. blue}Without a foundry you can arm only 100 soldiers. Each foundry arms 100 more.":return
+	&"{f6}{lt. blue}Your ":x=f%(4):a$="foundry/foundries":gosub {$33}210:&" can arm only ":x=(f%(4)+1)*100:a$="soldier":gosub {$33}210:&" (100, and 100 for each).":return
+{:shipyards}
+' what the shipyards keep: 50 ships, and 50 more for each
+	if f%(5)=. then:&"{f6}{lt. blue}Without a shipyard you can keep only 50 ships. Each shipyard keeps 50 more.":return
+	&"{f6}{lt. blue}Your ":x=f%(5):a$="shipyard":gosub {$33}210:&" can keep only ":x=(f%(5)+1)*50:a$="ship":gosub {$33}210:&" (50, and 50 for each).":return
 
 {:_388}
-	a%=sf/3-wa:&"{gray2}":gosub {:sub.you_only_have}:lp=1:&" {pound}%a more male serfs of fighting age!{lt. blue} ":goto {:_296}
+' the soldiers come from the serfs: a third of them at most, the men of
+' fighting age
+	x=int(sf/3-wa):x=x*-(x>.):pz=x:a$="serf":gosub {$33}200:&"{f6}{gray2}Only ":gosub {$33}010
+	&" more "+a$+" "+vb$+" of fighting age (a third of your serfs).{lt. blue}":goto {:_296}
 
 {:sub.invest_menu}
 ' 12/08/2026 (user): each price at column 20, right-aligned in 7 (the most,
