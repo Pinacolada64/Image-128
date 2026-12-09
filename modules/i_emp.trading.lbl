@@ -298,11 +298,14 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 	a%=sf/3-wa:&"{gray2}":gosub {:sub.you_only_have}:lp=1:&" {pound}%a more male serfs of fighting age!{lt. blue} ":goto {:_296}
 
 {:sub.invest_menu}
-	&"{lt. green}{clear}{f6:2}  Investment Options{f6} {white}{pound}o{$af}{$af}{f6:2}":&"{yellow}{rvrs on}[1]{rvrs off}{white} Soldier{pound}{back arrow}20{green}$10{f6}"
-	&"{yellow}{rvrs on}[2]{rvrs off}{white} Marketplace  {green}$1,000{f6}":&"{yellow}{rvrs on}[3]{rvrs off}{white} Grain Mill   {green}$2,000{f6}":gosub {:sub.price_adjust}
-	&"{yellow}{rvrs on}[4]{rvrs off}{white} Palace{pound}{back arrow}20{green}${pound}v6{f6}":&"{yellow}{rvrs on}[5]{rvrs off}{white} Foundry{pound}{back arrow}20{green}$7,000{f6}"
-	&"{yellow}{rvrs on}[6]{rvrs off}{white} Shipyard{pound}{back arrow}20{green}$8,000{f6}":&"{yellow}{rvrs on}[7]{rvrs off}{white} Noble{pound}{back arrow}20{green}$25,000{f6}"
-	&"{yellow}{rvrs on}[8]{rvrs off}{white} Diplomat{pound}{back arrow}20{green}$50,000{f6}":&"{yellow}{rvrs on}[9]{rvrs off}{white} Ship{pound}{back arrow}20{green}$5,000{f6}":return
+' 12/08/2026 (user): each price at column 20, right-aligned in 7 (the most,
+' $100,000: a palace with one built), its $ at the left, as Your Status's
+' money ($2-3 had been padded to column 17)
+	&"{lt. green}{clear}{f6:2}  Investment Options{f6} {white}{pound}o{$af}{$af}{f6:2}":&"{yellow}{rvrs on}[1]{rvrs off}{white} Soldier{pound}{back arrow}20{green}$     10{f6}"
+	&"{yellow}{rvrs on}[2]{rvrs off}{white} Marketplace{pound}{back arrow}20{green}$  1,000{f6}":&"{yellow}{rvrs on}[3]{rvrs off}{white} Grain Mill{pound}{back arrow}20{green}$  2,000{f6}":gosub {:sub.price_adjust}
+	&"{yellow}{rvrs on}[4]{rvrs off}{white} Palace{pound}{back arrow}20{green}$"+right$("       "+b$,7)+"{f6}":&"{yellow}{rvrs on}[5]{rvrs off}{white} Foundry{pound}{back arrow}20{green}$  7,000{f6}"
+	&"{yellow}{rvrs on}[6]{rvrs off}{white} Shipyard{pound}{back arrow}20{green}$  8,000{f6}":&"{yellow}{rvrs on}[7]{rvrs off}{white} Noble{pound}{back arrow}20{green}$ 25,000{f6}"
+	&"{yellow}{rvrs on}[8]{rvrs off}{white} Diplomat{pound}{back arrow}20{green}$ 50,000{f6}":&"{yellow}{rvrs on}[9]{rvrs off}{white} Ship{pound}{back arrow}20{green}$  5,000{f6}":return
 {:sub.hemisphere}
 ' 11/24/2026: n9, the BBS's hemisphere: 2 south, 1 north. e.data record 46
 ' (as sub.clocks reads it) ends with a copy of the system time zone's DST
