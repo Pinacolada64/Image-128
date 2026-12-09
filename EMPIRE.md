@@ -512,13 +512,13 @@ to see what a routine leaves changed for its caller.
 
 #### `i/emp.maint`
 
-3 routines, 29 variables.
+3 routines, 30 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
 | `sub.check_for_duplicate` | `ok` `x` | `a$` `g3` `nn$` `xd$()` |
 | `sub.empty_record` | `w$` `x` | `r$` |
-| `start` | `a` `a$` `a%` `dr` `en$` `g3` `i` `im` `j` `kk` `l9$` `ln$` `mp$` `n` `n$` `nn$` `ok` `p$` `s` `tt$()` `w$` `x` `x%` `xd$()` | `an` `an$` `e%` `r$` `tr%` |
+| `start` | `a` `a$` `a%` `dr` `en$` `g3` `i` `im` `j` `kk` `l9$` `ln$` `mp$` `n` `n$` `nn$` `ok` `p$` `s` `tt$()` `w$` `x` `x%` `xd$()` | `an` `an$` `e%` `r$` `tr%` `z$` |
 
 #### `i/emp.quests`
 

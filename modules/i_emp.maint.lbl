@@ -93,10 +93,14 @@
 	&"{clear} Profile of #{pound}%a":if kk then:&" (Modified)"
 	&"{f6:2} 0) Name     : {pound}$n{f6}"
 ' 12/08/2026 (user): 1-22 through sub.columns (im 432): each label padded
-' to 9, ": ", the value; numbered (x=1). 17-21 had been printed in pairs
+' to 9, ":", the value; numbered (x=1). 17-21 had been printed in pairs.
+' 12/09/2026 (user): each value with commas, right-aligned in 11 (print
+' using, caught by &,15,9 into z$, as i.empire's Your Status does); as
+' it's stored in the record when edited (Value prompt)
 	l9$="Land     Soldiers Serfs    Nobles   Grain    Tax Rate Dollars  Palaces  Markets  Mills    Foundries"
 	l9$=l9$+"ShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    Islands  "
-	for i=1 to 22:tt$(i)=mid$(l9$,i*9-8,9)+": "+xd$(i):next:n=22:x=1:s=.:im=1:gosub 432
+	for i=1 to 22:&,15,9:print using "###,###,###";val(xd$(i));:&,15,9,1,z$
+	tt$(i)=mid$(l9$,i*9-8,9)+":"+z$:next:n=22:x=1:s=.:im=1:gosub 432
 {:_585}
 ' kk=modified flag
 ' 12/08/2026 (user): each input's length set (53252): 2 here, 20 for the
