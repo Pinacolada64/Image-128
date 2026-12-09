@@ -363,6 +363,61 @@ Text goes out with `&` (MCI, word wrap with `lp=1`, symbols as the quoter
 tokens: CLAUDE.md); numbers with `{:sub.comma_value}`, or `print using`
 caught with `&,15,9` (PRINT_USING.md) when they line up in columns.
 
+### Counts and plurals
+
+Two shared subroutines in `i.empire` choose between a noun's singular
+and plural, and the verbs that go with it: `{:sub.plural}` (3200) and
+`{:sub.count_noun}` (3210). From a module: `gosub {$33}200` and
+`gosub {$33}210`.
+
+**The noun in `a$`.** Give the singular alone when the plural adds an
+s (`"mill"`, `"soldier"`), or both with a slash when it doesn't
+(`"foundry/foundries"`, `"colony/colonies"`). Several words work the
+same way: `"ton of timber/tons of timber"`. `a$` comes back changed, so
+set it before each call.
+
+**Printing a count and its noun.** `{:sub.count_noun}` prints `x` with
+commas (`{:sub.comma_value}`), a space, and the noun:
+
+```
+x=4:a$="foundry/foundries":gosub {$33}210        : 4 foundries
+x=1:a$="bushel":gosub {$33}210                   : 1 bushel
+x=gr:a$="bushel":gosub {$33}210:&"!"             : 12,345 bushels!
+```
+
+It sets `pz` to `x`, and leaves `a$`, `vb$`, `vs$` and `hv$` as
+`{:sub.plural}` does, so the rest of the sentence can agree. It uses
+`{:sub.comma_value}`'s variables (`z$ a j l y`), so don't keep anything
+in those; `j=1` right-justifies the number.
+
+**Just the words.** When the count is printed some other way (`{pound}%a`
+in the text, or not at all), set `pz` to the count and call
+`{:sub.plural}`:
+
+```
+pz=a%:a$="foundry/foundries":gosub {$33}200
+&"{pound}%a "+a$+" "+vb$+" destroyed!"            : 3 foundries are destroyed!
+pz=a:a$="soldier":gosub {$33}200
+&"{pound}!a "+a$+" desert"+vs$+" your army."      : 1 soldier deserts your army.
+```
+
+| Out | `pz`=1 | Otherwise |
+|---|---|---|
+| `a$` | the singular | the plural |
+| `vb$` | `is` | `are` |
+| `vs$` | `s` (`desert`+`vs$`: deserts) | empty (desert) |
+| `hv$` | `has` | `have` |
+
+Only 1 is singular: 0 is "0 ships" and so is −1 (as English has it). For
+a count that may be negative, as a dispatch's changes are, pass
+`abs()` and print the sign yourself (`{:dispatch_show}`). `{:sub.plural}`
+uses `pw` (where the slash is, with BASIC 7.0's `instr`).
+
+**A noun for each field.** `{:stat_noun}` gives the noun of a ruler's
+field `i9` (1-21, the player log's order: 1 acre, 2 soldier, ... 21
+fort) in `a$`, ready for `{:sub.count_noun}`. "News from the front!"
+uses it.
+
 ### Testing
 
 In x128, a configured system with Empire on it: `build/empire-test.d81`
