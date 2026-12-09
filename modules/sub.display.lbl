@@ -193,16 +193,21 @@
 {:sub.system_box}
 	l=17:&,69,41,l,"Errors",$8f:a$=mid$(str$(st(39)),2)+"/"+mid$(str$(st(40)),2):gosub {:system_val}
 	&,69,41,l,"Stack ",$8f:a$=mid$(str$(usr(0)),2):gosub {:system_val}
-' row 19 is the ML's (Buf: status.asm); 20 and 21 blank
-	&,69,41,20,"{space:38}",12:&,69,41,21,"{space:38}",12:return
+' row 19 is the ML's (Buf: status.asm); 20 the Lt. Kernal station, if
+' there's one (12/09/2026, the user's: which station's screen is which,
+' with several on one desk); 21 blank
+	&,69,41,20,"{space:38}",12:if peek({sym:ltkon}) then l=20:&,69,41,l,"LtK   ",$8f:a$="station"+str$(peek({sym:ltkprt})):gosub {:system_val}
+	&,69,41,21,"{space:38}",12:return
 ' a$, a value, after row l's label: plain gray, padded to column 78
 {:system_val}
 	&,69,47,l,left$(" "+a$+"{space:31}",32),12:l=l+1:return
 
 ' row 22's columns 24-39: 40 columns, "Image BBS 128" (was "*Image BBS
-' v3.0*", user 11/16/2026); 80 columns, P= and V=,
-' which trace80 (status.asm) fills in, seeing the dashes (the version and
-' L= are in row 22's right half there)
+' v3.0*", user 11/16/2026), or on a Lt. Kernal "LtK station n", the port
+' (lockinit's ltkprt: 12/09/2026; 80 columns show it in the system box);
+' 80 columns, P= and V=, which trace80 (status.asm) fills in, seeing the
+' dashes (the version and L= are in row 22's right half there)
 {:mask_22}
 	if sw=80 then:&,69,24,22,"P=----- V=----- ",$81:return
-	&,69,24,22,"   Image BBS 128",$81:return
+	a$="Image BBS 128":if peek({sym:ltkon}) then a$="LtK station"+str$(peek({sym:ltkprt}))
+	&,69,24,22,right$("{space:16}"+a$,16),$81:return

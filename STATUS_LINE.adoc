@@ -21,7 +21,7 @@ rows and the right half `+&,69+` draws straight on the VDC.
 === 40 columns
 
 ....
-row 22   C=00000 N=000 I=000 A=0    Image BBS 128
+row 22   C=00000 N=000 I=000 A=0    Image BBS 128   (on a Lt. Kernal: LtK station 1)
 row 23   R           V=00000  L=00000           T
 row 24    Sun Nov 15, 2026 12:51:39 PMOAGF 00:00✓
 ....
@@ -29,16 +29,22 @@ row 24    Sun Nov 15, 2026 12:51:39 PMOAGF 00:00✓
 === 80 columns
 
 ....
-rows 17-19, right half (the system box):
+rows 17-20, right half (the system box):
          Errors 22/22
          Stack  219
          Buf    000/127
+         LtK    station 1   (on a Lt. Kernal only)
 row 22   C=00000 N=000 U=21 I=79 P=10924 V=07229 L=04232 M=sub.modem        Image BBS 128
 row 23   R<--------- receive, 38 ---------->  <--------- transmit, 38 --------->T
 row 24    Sun Nov 15, 2026 12:51:39 PM     00:00  Abt Pau Dsk GC  Swp Lck Ovr Flo Int Car
 ....
 
 The system box's labels are reversed light gray and its values plain gray.
+On a Lt. Kernal, `+sub.display+` shows the station: the host adapter's port
+(0-15, `+ltkprt+`, which `+lockinit+` reads at boot), so each station's screen
+says which it is. In 80 columns it's the system box's row 20; in 40
+columns it takes `+Image BBS 128+`'s place on row 22, until `+&,9+` puts the
+caller's computer type there.
 Row 22's right half carries on the reversed bar of its left half.
 
 === The `+=+` fields
