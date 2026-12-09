@@ -98,11 +98,16 @@
 ' TODO: ability to abort combat here:
 	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then {:retreat}
 	if a=5 then a=0:gosub {:combat_700}
-	a=a+1:wz=(wa*.08): ed=(ew*.08): if (rnd(1)*wz)+(rnd(1)*(300+z9*5)) > (rnd(1)*ed)+(rnd(1)*(300+og*5)) then {:combat_90}
-	wa=wa-1:a2=a2-1:b2=20:if wa>.and a2>.then {:_76}
+' 12/08/2026 (user): kc soldiers a step, not 1: 1 more for each 100 in the
+' smaller army (500 to 500: 6, about 170 steps, not 1,000). The rout (20
+' lost in a row, a2 b2) counted in soldiers, so it comes as often
+	a=a+1:wz=(wa*.08): ed=(ew*.08):kc=wa:if ew<kc then kc=ew
+	kc=1+int(kc/100):if (rnd(1)*wz)+(rnd(1)*(300+z9*5)) > (rnd(1)*ed)+(rnd(1)*(300+og*5)) then {:combat_90}
+	wa=wa-kc:a2=a2-kc:b2=20:if wa>.and a2>.then {:_76}
 	wa=0:pv=1:ew=int(ew+rnd(1)*(sr-ew)):goto {:_106}
 {:combat_90}
-	ew=ew-1:b2=b2-1:a2=20:if ew>.and b2>.then {:_76}
+	ew=ew-kc:b2=b2-kc:a2=20:if ew>.and b2>.then {:_76}
+	ew=ew*-(ew>.)
 	bn=1:if wa>fn r(ez) then:&"{f6:2}You conquered his land!":lt=ez:goto {:_100}
 	ew=0:&"{f6:2}{lt. green}Your forces were victorious!{f6:2}"
 	&"Your ":x=wa:gosub {$33}010:& " remaining soldiers managed to capture":z9=z9+1:if z9>100 then z9=100
