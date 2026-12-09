@@ -290,6 +290,73 @@ rulers they've attacked, +3 on their numbers (up to 14, `emp6max`). On
 the C64 this was the cassette buffer (899-915); on the 128 899-901 are
 CHRGET's, so it moved.
 
+### Combat
+
+Attacking another ruler (`i/emp.combat`, "Battle command" 1, Attack
+Army) is a run of steps, `{:_76}` to `{:combat_90}`. Each step one side
+wins and the other loses soldiers. Your side is `wa` (soldiers) and `z9`
+(training); the enemy's is `ew` and `og`.
+
+**A step.** Each side rolls, and the higher roll wins:
+
+```
+you:   rnd(1)*wa*.08 + rnd(1)*(300+z9*5)
+enemy: rnd(1)*ew*.08 + rnd(1)*(300+og*5)
+```
+
+The army counts for .08 a soldier and training for 5 a point; the 300
+keeps small armies in the fight. The loser loses `kc` soldiers: 1, plus
+1 for each full 100 in the smaller army (12/08/2026: before, always 1,
+and 500 against 500 took about 970 steps). Every fifth step prints a
+row of the "Your Army / Enemy Army" table (`{:combat_700}`).
+
+**The rout.** `a2` and `b2` count each side's steps lost in a row,
+starting at 20; a side's counter goes down 1 for each step it loses and
+back to 20 when it wins one. A side whose counter reaches 0 breaks:
+
+- **Your army routs** (`a2` 0): it's gone (`wa` 0), the enemy "resists"
+  (`pv` 1), and some of the enemy's fallen come back: `ew` goes up by a
+  random part of what it lost (`sr`, its size at the start). You still
+  seize land as you fall back (`{:_106}`): 100 acres, plus up to 4 times
+  the enemy's losses (Lord Randall's: 10), and lose 1 training (not
+  below −25).
+- **The enemy routs** (`b2` 0): you win as if their army were gone. If
+  your remaining soldiers outnumber a roll up to their acres
+  (`wa>fn r(ez)`), you take *all* their land ("You conquered his
+  land!"); otherwise you capture part of it, about 70% of your remaining
+  soldiers plus 200 to 700 acres, and gain 1 training (up to 100).
+
+Running out of soldiers (`wa` or `ew` 0) ends the battle the same way:
+the code after the loop doesn't know which it was. So the rout is a way to end early, by bad luck or a
+mismatch: with even odds 20 lost steps in a row is about 1 in a
+million, but a better-trained or bigger army makes it likely.
+
+**Counted in steps, not soldiers.** With `kc` above 1, the rout still
+counts steps. Counting soldiers (`a2=a2-kc`) broke a 500 army after 4
+lost steps, and nearly every battle ended in a rout. In a simulation
+(3,000 battles each; `og` 0):
+
+| Battle | Before (1 a step) | Steps (now) | Soldiers |
+|---|---|---|---|
+| 500 vs 500 | win 49%, lose 51%, 970 steps | win 51%, lose 49%, 440 steps | 99% routs, 19 steps |
+| 500 vs 300 | win 100%, 570 steps | win 100%, 345 steps | 47% routs, 200 steps |
+| 2,000 vs 1,000 | win 92%, enemy routs 8%, 1,520 steps | win 97%, enemy routs 3%, 440 steps | all routs, 3 steps |
+| 500 vs 500, `z9` 50 | win 66%, enemy routs 34%, 570 steps | win 83%, enemy routs 18%, 280 steps | 97% enemy routs, 9 steps |
+| 5,000 vs 5,000 | win 49%, lose 49%, routs 2%, 9,630 steps | win 47%, lose 47%, routs 6%, 730 steps | all routs, 1 step |
+
+Outcomes stay about the same; routs come somewhat less often in mid-size
+battles, since there are fewer steps to lose 20 of in a row.
+
+**Retreat.** Pressing `/` (or the abort key) during the battle asks
+"Retreat from battle?"; yes logs "FLED" to the news and ends the attack
+(`{:retreat}`, not finished: TODO).
+
+**After the battle.** A win (`{:_98}`) refills the enemy's army from its
+nobles, 10 to 20 a noble, and may turn up buildings and serfs on the new
+land (`{:_705}`). The changes go to the enemy's record, or to their
+dispatch if they're at play at another station (`{:sub.ruler_change}`,
+3300; "News from the front!" when they next load a module).
+
 ### Output
 
 Text goes out with `&` (MCI, word wrap with `lp=1`, symbols as the quoter
