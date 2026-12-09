@@ -129,10 +129,14 @@
 ' 11/24/2026: the island's year (Empire II, delx1 50725-50730): its grain
 ' from its forts, serfs and horses and the realm's land, a share of each at
 ' random; its herds grow by a third at most, and 10
-	gosub {$33}220:x=int(il(21)*rnd(1)+il(3)*rnd(1)+il(17)*rnd(1)+la*rnd(1)):il(5)=il(5)+x
+' 12/08/2026 (user): only with an island (ix, found on a colony voyage), and
+' the harvest grows with the islands: half again for each after the first
+	if ix<1 then {:island_year_done}
+	gosub {$33}220:x=int(il(21)*rnd(1)+il(3)*rnd(1)+il(17)*rnd(1)+la*rnd(1)):x=int(x*(1+ix)/2):il(5)=il(5)+x
 ' (three short lines: each fits 40 columns, no word wrap needed)
 	&"{lt. blue}Your island harvests ":a$="bushel":gosub {$33}210:&".{f6}Its stores{colon} ":x=il(5):a$="bushel":gosub {$33}210
 	x=int(rnd(1)*il(17)/3)+10:il(17)=il(17)+x:&".{f6}Its herds grow by ":a$="horse":gosub {$33}210:&".{f6}":gosub {$33}223
+{:island_year_done}
 ' 11/24/2026: the season, from Image's clock (d1$: the weekday, then YYMMDD,
 ' so the month is characters 4-5): Dec-Feb winter, Mar-May spring, Jun-Aug
 ' summer, Sep-Nov autumn, and the other way round south of the equator

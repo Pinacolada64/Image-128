@@ -82,16 +82,21 @@
 {:_550}
 ' g3=player #
 	g3=x:for j=1 to 21:input# 2,xd$(j):next
+' 12/08/2026 (user): 22, the islands; a record from before it, as i.empire's
+' {:sub.load_your_stats} tells (a space first, or not): 1 if the ruler's
+' island record is theirs
+	&,2,2:xd$(22)=a$:if left$(a$,1)=" " then {:profile}
+	x=g3+24:gosub 1:&,2,2:xd$(22)=mid$("01",1-(a$=nn$),1)
 
 {:profile}
 	a%=g3:n$=nn$:if n$="empty" then n$="(Deleted)"
 	&"{clear} Profile of #{pound}%a":if kk then:&" (Modified)"
 	&"{f6:2} 0) Name     : {pound}$n{f6}"
-' 12/08/2026 (user): 1-21 through sub.columns (im 432): each label padded
+' 12/08/2026 (user): 1-22 through sub.columns (im 432): each label padded
 ' to 9, ": ", the value; numbered (x=1). 17-21 had been printed in pairs
 	l9$="Land     Soldiers Serfs    Nobles   Grain    Tax Rate Dollars  Palaces  Markets  Mills    Foundries"
-	l9$=l9$+"ShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    "
-	for i=1 to 21:tt$(i)=mid$(l9$,i*9-8,9)+": "+xd$(i):next:n=21:x=1:s=.:im=1:gosub 432
+	l9$=l9$+"ShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    Islands  "
+	for i=1 to 22:tt$(i)=mid$(l9$,i*9-8,9)+": "+xd$(i):next:n=22:x=1:s=.:im=1:gosub 432
 {:_585}
 ' kk=modified flag
 ' 12/08/2026 (user): each input's length set (53252): 2 here, 20 for the
@@ -105,7 +110,7 @@
 ' 128: Save changes? only for an$="" (all on its if's line), and on a+1 for
 ' 1.2's on -(tr%<1)-2*(a=.)-3*(a=1), which time-out made 3 or 4
 	if an$="" then:&"{f6}Save changes? ":gosub 94:on -(tr%<1) goto 300:on a+1 goto {:start}, {:_716}
-	if an>21 then {:_585}
+	if an>22 then {:_585}
 ' edit name:
 	if an=. then {:change_name}
 '	kk=1:&"{f6}Enter new value for "+an$+":":gosub 1006:on tr%<1 goto 1811:xd$(r)=an$:goto {:profile}
@@ -173,7 +178,7 @@
 	w$=nn$+r$+xd$(1)+r$+xd$(2)+r$+xd$(3)+r$+xd$(4)
 	w$=w$+r$+xd$(5)+r$+xd$(6)+r$+xd$(7)+r$+xd$(8)+r$+xd$(9)
 	w$=w$+r$+xd$(10)+r$+xd$(11)+r$+xd$(12)+r$+xd$(13)+r$+xd$(14)+r$+xd$(15)
-	w$=w$+r$+xd$(16)+r$+xd$(17)+r$+xd$(18)+r$+xd$(19)+r$+xd$(20)+r$+xd$(21)
+	w$=w$+r$+xd$(16)+r$+xd$(17)+r$+xd$(18)+r$+xd$(19)+r$+xd$(20)+r$+xd$(21)+r$+xd$(22)
 	x=1:gosub {$33}025:x=g3:gosub 1:print# 2,w$:close 2:goto {:start}
 
 ' List Players is now in +.Empire6

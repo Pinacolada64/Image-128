@@ -70,8 +70,9 @@
 	x9=.:gosub {:sub.dispatch}:w$=na$+r$+str$(la)+r$+str$(wa)+r$+str$(sf)+r$+str$(nb)
 	w$=w$+r$+str$(gr)+r$+str$(tr)+r$+str$(pn)+r$+str$(f%(1))+r$+str$(f%(2))
 	w$=w$+r$+str$(f%(3))+r$+str$(f%(4))+r$+str$(f%(5))+r$+str$(f%(6))
-' 128: + Empire II's horses, timber, spices, cannons, forts (fields 17-21)
-	w$=w$+r$+str$(yc)+r$+str$(i8)+r$+str$(z9)+r$+str$(hs)+r$+str$(tb)+r$+str$(sp)+r$+str$(cn)+r$+str$(fo)
+' 128: + Empire II's horses, timber, spices, cannons, forts (fields 17-21);
+' 12/08/2026 (user): + field 22, the islands (ix)
+	w$=w$+r$+str$(yc)+r$+str$(i8)+r$+str$(z9)+r$+str$(hs)+r$+str$(tb)+r$+str$(sp)+r$+str$(cn)+r$+str$(fo)+r$+str$(ix)
 ' 12/08/2026 (user): under &,13's lock 1, as the other writes of the player
 ' log (another station's {:sub.ruler_change} reads this record under it)
 	&,13,1,1:gosub {:sub.open_playerlog}:x=g3:gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
@@ -80,7 +81,14 @@
 ' 128: the name first (z$), as {:sub.save_your_stats} writes it (1.2 read la
 ' from it: ?file data error; nothing called this there)
 	g3=x:gosub {$31}:input# 2,z$,la,wa,sf,nb,gr,tr,pn,f%(1),f%(2),f%(3),f%(4),f%(5),f%(6),yc,i8,z9,hs,tb,sp,cn,fo
-	close 2
+' 12/08/2026 (user): field 22, the islands (ix), if the record has it: a
+' number as str$ writes it, a space first (past an older record's end: its
+' padding, or a 1541's next record); else 1 if the ruler's island record
+' (g3+24) is theirs, else 0. Not st: whether the end of a relative record
+' sets it can differ by drive
+	&,2,2:ix=val(a$):if left$(a$,1)=" " then close 2:goto {:load_checks}
+	x=g3+24:gosub {$31}:&,2,2:ix=-(a$=z$):close 2
+{:load_checks}
 ' 11/25/2026: none of them below 0 (the -1 markets, mills and palaces, the
 ' -20 soldiers that combat, the earthquake and the town's penalty left in
 ' records, before they were fixed); the tax rate and training as they are
@@ -145,7 +153,7 @@
 
 {:sub.your_status}
 ' 11/24/2026 (the user's design): each stat formatted with PRINT USING, caught
-' by &,15,9, into tt$(1)-tt$(21): its color, label (9 wide, from l9$), value
+' by &,15,9, into tt$(1)-tt$(22): its color, label (9 wide, from l9$), value
 ' (###,###,### right-aligned; money $##,###,###, its $ at the field's left
 ' as in a ledger) and unit. &,15,8 gives the widest item (colors count
 ' nothing; peek(6), sareg); two columns when two of them fit in ll% (80
@@ -153,14 +161,14 @@
 ' Lines 3071-3084: 3090 (sub.log_event) is fixed (emp6-includes.lbl).
 ' Uses i9, k9, r9, w9, c9, x, c9$, f9$, h9$, l9$, u9$, v9$, tt$(1)-tt$(21)
 	a%=g3:&"{f6:2}{cyan}{pound}v2 (#{pound}%a){f6:2}":k9=.:c9$="{lt. green}":f9$="###,###,###":u9$=""
-	l9$="Land     Money    Grain    Tax rate Soldiers Serfs    Nobles   Palaces  Markets  Mills    FoundriesShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    "
+	l9$="Land     Money    Grain    Tax rate Soldiers Serfs    Nobles   Palaces  Markets  Mills    FoundriesShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    Islands  "
 	x=la:u9$=" acres":gosub {:sub.status_item}:x=pn:f9$="$##,###,###":gosub {:sub.status_item}
 	x=gr:u9$=" bushels":gosub {:sub.status_item}:x=tr:u9$="%":gosub {:sub.status_item}
 	x=wa:gosub {:sub.status_item}:x=sf:gosub {:sub.status_item}:x=nb:gosub {:sub.status_item}
 	c9$="{cyan}":for i9=1 to 6:x=f%(i9):gosub {:sub.status_item}:next
 	x=yc:gosub {:sub.status_item}:x=i8:gosub {:sub.status_item}:x=z9:gosub {:sub.status_item}
 	x=hs:gosub {:sub.status_item}:x=tb:gosub {:sub.status_item}:x=sp:gosub {:sub.status_item}
-	x=cn:gosub {:sub.status_item}:x=fo:gosub {:sub.status_item}
+	x=cn:gosub {:sub.status_item}:x=fo:gosub {:sub.status_item}:x=ix:gosub {:sub.status_item}
 	&,15,8,0,k9:w9=peek(6):c9=1:if ll%>=2*w9+2 then c9=2
 	r9=int((k9+c9-1)/c9):h9$="{pound}{back arrow}"+mid$(str$(int(ll%/2)),2)
 	for i9=1 to r9:&tt$(i9):if c9=2 then if i9+r9<=k9 then:&h9$+tt$(i9+r9)
@@ -226,7 +234,7 @@
 ' turning Empire's debugging on turns Image's troubleshooting display off
 ' 12/08/2026: g3=. (no player yet), so {:sub.load_lmp} doesn't save a
 ' previous game's stats (Empire again in the same call) over the record
-	&"{clear}":bn=.:ty=.:z9=.:g3=.:def fn r(x)=int(rnd(1)*x)+1:dim xd$(21),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
+	&"{clear}":bn=.:ty=.:z9=.:g3=.:ix=.:def fn r(x)=int(rnd(1)*x)+1:dim xd$(22),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
 	k$="Return":if co%>2 then k$="Enter"
 
 ' this will format things roughly for 40/80 columns, just &"{pound}$l"
@@ -380,8 +388,9 @@
 	x9=1:gosub {:sub.dispatch}:w$=il$:for i9=1 to 21:w$=w$+r$+str$(il(i9)):next
 	gosub {:sub.open_playerlog}:x=g3+24:gosub {$31}:print# 2,w$:close 2:return
 {:sub.island_trip}
-' after the colony trip (line 3111): ships needed, then i/emp.island
-	if yc<1 then return
+' after the colony trip (line 3111): ships needed, then i/emp.island.
+' 12/08/2026 (user): and an island (ix): found on a colony voyage
+	if yc<1 or ix<1 then return
 	&"{f6:2}{cyan}Sail to your island? (Y/N) >> {white}":gosub {$39}4:if a=. then return
 	a$="island":gosub {:sub.load_lmp}:if tr%<1 then {:save_stats_quit}
 	return
@@ -479,11 +488,15 @@
 ' rate, 6, and training, 16), written. Uses i9, x, a$, w$, ap, k9$, j8
 	if j7<1 or j7>24 then return
 	&,13,1,1:j8=j7:gosub {:court_read}:gosub {:sub.open_playerlog}:if ap then {:change_dispatch}
-	x=j7+24*x9:gosub {$31}:&,2,2:w$=a$:if a$<>nm$ then for i9=1 to 21:dl(i9)=dl(i9)+e0(i9):next:goto {:change_write}
+	x8$="":x=j7+24*x9:gosub {$31}:&,2,2:w$=a$:if a$<>nm$ then for i9=1 to 21:dl(i9)=dl(i9)+e0(i9):next:goto {:change_write}
 	for i9=1 to 21:&,2,2:dl(i9)=dl(i9)+val(a$):if dl(i9)<. and i9<>6 and i9<>16 then dl(i9)=.
-	next
+' 12/08/2026: a ruler's field 22 (the islands) kept as it is, x8$ (an attack
+' doesn't change it; written without it, the ruler's islands were lost), if
+' the record has it (as {:sub.load_your_stats} tells)
+	next:&,2,2:if left$(a$,1)=" " then x8$=a$
 {:change_write}
-	w$=nm$:for i9=1 to 21:w$=w$+r$+str$(dl(i9)):next:gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
+	w$=nm$:for i9=1 to 21:w$=w$+r$+str$(dl(i9)):next:if x8$>"" then w$=w$+r$+x8$
+	gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
 {:change_dispatch}
 	x=72+j7+24*x9:gosub {$31}:&,2,2:if a$=nm$ then for i9=1 to 21:&,2,2:dl(i9)=dl(i9)+val(a$):next
 	x=72+j7+24*x9:w$=nm$:for i9=1 to 21:w$=w$+r$+str$(dl(i9)):next:gosub {$31}:print# 2,w$

@@ -184,7 +184,7 @@
 {:_295}
 	&"{f6:2}{purple}Your Colony Stats:{f6}":gosub {:sub.colony_stats}:goto {:_459}
 {:_307}
-	&"{f6:2}{lt. green}You set sail toward the ":gosub {:msg.colony}:&"...":goto {:_313}
+	&"{f6:2}{lt. green}You set sail toward the ":gosub {:msg.colony}:&"...":gosub {:island_find}:goto {:_313}
 {:_310}
 	&"{f6}{lt. green}You set sail toward your empire..."
 {:_313}
@@ -347,5 +347,22 @@ lp=1:&"{f6:2}{cyan}Indian peace offering! You receive{white} ":x=ar:gosub {$33}0
 {:_998}
 	sf=sf+ys:ys=.:gr=gr+yg:yg=.:ye=.:x8=.:return
 
+{:island_find}
+' 12/08/2026 (user): an uncharted island found on the way out and claimed:
+' 1 in 20, and 1 in 100 more for each ship (yc), up to 1 in 5. The islands
+' are ix (the ruler's field 22); the first is a new island (i.empire's
+' {:sub.island_load}, {$33}220, makes it), each after it adds 500-800 serfs
+' and 50 horses to it (the island's harvest grows with ix: i/emp.trading).
+' Dbg asks. Uses y8
+	y8=5+yc:if y8>20 then y8=20
+	if db then:&"{f6}{yellow}Dbg{white}: find an island? ":gosub 94:on a goto {:island_found}:return
+	if fn r(100)>y8 then return
+{:island_found}
+	ix=ix+1:gosub {$33}220:if ix>1 then il(3)=il(3)+500+fn r(300):il(17)=il(17)+50
+	gosub {$33}223:lp=1:&"{f6:2}{yellow}Land ho! {lt. green}Your lookout sights an uncharted island, and you claim it for the realm!"
+	&"{f6}You now have ":x=ix:a$="island":gosub {$33}210:&".{f6}"
+	tt$="{lt. blue}"+na$+"{white} claims an uncharted island!":gosub {$33}090:return
+
 {number:4199}
 	REM +.emp6.colony
+

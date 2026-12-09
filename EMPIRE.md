@@ -63,7 +63,10 @@ the **H**elm, **S**hield or **L**ow, and **C**harge or ride **S**teady.
    diplomats, ships.
 3. **The colony** (`i/emp.colony`), with ships: serfs, grain and exports
    carried, the colonists fed, storms, pirates and the natives.
-   Then **the island** (`i/emp.island`, Empire II's), with ships: grain,
+   On the way out a ruler may find an uncharted island and claim it (1 in
+   20, and 1 in 100 more for each ship, up to 1 in 5: `ix`, the islands).
+   Then **the island** (`i/emp.island`, Empire II's), with ships and an
+   island: grain,
    serfs, nobles with their soldiers, navigators and spices out; spices
    traded for timber or exports, ships and forts built, the island fed;
    grain, serfs, soldiers, horses and exports home, the exports sold to
@@ -183,7 +186,7 @@ Sources: `modules/i.empire.lbl`, `modules/i_emp.<name>.lbl` (`_` for
 
 | File | Drive | Kind | Holds |
 |---|---|---|---|
-| `e.empire6` | 3 | REL, 200 bytes | records 1-24, a ruler each: name, land, soldiers, serfs, nobles, grain, tax rate, money, palaces, markets, mills, foundries, shipyards, diplomats, ships, colonies, training, horses, timber, spices, cannons, forts. Records 25-48, each ruler's island (record = the ruler's + 24), the same fields in the same order (the island's exports where the colonies are; the exports held in the mainland's dry dock where the training is): `{:sub.island_load}`, `{:sub.island_save}` |
+| `e.empire6` | 3 | REL, 200 bytes | records 1-24, a ruler each: name, land, soldiers, serfs, nobles, grain, tax rate, money, palaces, markets, mills, foundries, shipyards, diplomats, ships, colonies, training, horses, timber, spices, cannons, forts, islands (field 22, 12/08/2026: a record without it is read as 1 island if the ruler's island record is theirs, else 0). Records 25-48, each ruler's island (record = the ruler's + 24), the same fields in the same order (the island's exports where the colonies are; the exports held in the mainland's dry dock where the training is): `{:sub.island_load}`, `{:sub.island_save}` |
 | `e.emp6 config` | 3 | SEQ | the land an Emperor needs (`ln`), the auto-reset (`mp`), the BBS credit exchange and its rate (`en`, `nn`) |
 | `e.empnews6` | 3 | SEQ | the news (`{:sub.log_event}` appends) |
 | `e.emp6.wall` | 3 | SEQ | the Empire wall |
@@ -274,6 +277,7 @@ Table: Existing Player Data from v5.1
 | `sp` | spices |
 | `cn` | cannons |
 | `fo` | forts |
+| `ix` | islands (field 22: found on a colony voyage; the island trip and harvest need one) |
 
 Table: Added in the Image 128 port
 
@@ -477,7 +481,9 @@ it needs (most need room in the player record: the islands entry).
   storms and pirates
 - **Islands, as in Empire II**: a second holding with mirrored stats (a
   second record per ruler), sailing, exploring with Empire II's island
-  stories
+  stories. Islands are a stat now (12/08/2026), found on a colony voyage
+- **A navigable sea map**: made at each reset, the colonies and islands on
+  a grid of sea, sailed square by square
 
 ### The court
 
