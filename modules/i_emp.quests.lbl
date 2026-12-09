@@ -1,8 +1,8 @@
 ' i/emp.quests: a module of Empire 6.0 (i.empire): the quests, from Empire II
 ' (Empire Deluxe, Centipede 128 BBS: games/empire6/mdl.emp.delx3.txt lines
-' 50399-50905), with the payouts its code gives (games/empire6/
-' centipede-to-image.md, section 7). i.empire runs it each turn, after the
-' battle, as Empire II did.
+' 50399-50905), with the payouts its code gives (EMPIRE.md, "Appendix:
+' Centipede to Image", 7). i.empire runs it each turn, after the battle,
+' as Empire II did.
 ' Jumps to i.empire's lines are written {$33}nnn (the line 3nnn, its first
 ' digit a raw byte), which C64List 4.04 leaves as it is: it can't name a line
 ' outside the file, as 3.03 could (1.2's {uses:includes.lbl}). Their names:
