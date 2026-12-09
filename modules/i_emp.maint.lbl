@@ -86,29 +86,17 @@
 {:profile}
 	a%=g3:n$=nn$:if n$="empty" then n$="(Deleted)"
 	&"{clear} Profile of #{pound}%a":if kk then:&" (Modified)"
-	&"{f6:2} 0) Name     : {pound}$n"
-	&"{f6} 1) Land     : "+xd$(1)
-	&"{f6} 2) Soldiers : "+xd$(2)
-	&"{f6} 3) Serfs    : "+xd$(3)
-	&"{f6} 4) Nobles   : "+xd$(4)
-	&"{f6} 5) Grain    : "+xd$(5)
-	&"{f6} 6) Tax Rate : "+xd$(6)
-	&"{f6} 7) Dollars  : "+xd$(7)
-	&"{f6} 8) Palace   : "+xd$(8)
-	&"{f6} 9) Markets  : "+xd$(9)
-	&"{f6}10) Mills    : "+xd$(10)
-	&"{f6}11) Foundries: "+xd$(11)
-	&"{f6}12) Shipyards: "+xd$(12)
-	&"{f6}13) Diplomats: "+xd$(13)
-	&"{f6}14) Ships    : "+xd$(14)
-	&"{f6}15) Colonies : "+xd$(15)
-	&"{f6}16) Training : "+xd$(16)
-	&"{f6}17) Horses   : "+xd$(17)+"{pound}{back arrow}2018) Timber : "+xd$(18)
-	&"{f6}19) Spices   : "+xd$(19)+"{pound}{back arrow}2020) Cannons: "+xd$(20)
-	&"{f6}21) Forts    : "+xd$(21)
+	&"{f6:2} 0) Name     : {pound}$n{f6}"
+' 12/08/2026 (user): 1-21 through sub.columns (im 432): each label padded
+' to 9, ": ", the value; numbered (x=1). 17-21 had been printed in pairs
+	l9$="Land     Soldiers Serfs    Nobles   Grain    Tax Rate Dollars  Palaces  Markets  Mills    Foundries"
+	l9$=l9$+"ShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    "
+	for i=1 to 21:tt$(i)=mid$(l9$,i*9-8,9)+": "+xd$(i):next:n=21:x=1:s=.:im=1:gosub 432
 {:_585}
 ' kk=modified flag
-	&"{f6:2}Edit which #? {pound}i1":gosub {$33}015:if tr%<1 then 300
+' 12/08/2026 (user): each input's length set (53252): 2 here, 20 for the
+' name, 11 for a value (an input takes the last one's, if not set)
+	poke 53252,2:&"{f6:2}Edit which #? {pound}i1":gosub {$33}015:if tr%<1 then 300
 ' 128: no range check here: 0 is the name ({:change_name} below) and above 21
 ' has its own line ({:_585}); 1.2's on -(tr%<1)-2*(an<1 and an>16) only
 ' ever went on time-out
@@ -128,7 +116,7 @@
 
 ' 128: xd$(an), the field chosen (1.2: xd$(r), r never set: xd$(0), so
 ' no edit was kept)
-	w$=xd$(an):p$="Value":&,1,32:on tr%+1 goto 300:if an$<>"" then xd$(an)=an$:kk=1
+	poke 53252,11:w$=xd$(an):p$="Value":&,1,32:on tr%+1 goto 300:if an$<>"" then xd$(an)=an$:kk=1
 	goto {:profile}
 
 {:change_name}
@@ -137,7 +125,7 @@
 ' "^" deletes player.
 ' Player ID# or name is accepted.
 	&"{f6}{f5}{up arrow}{f5} deletes player.{f6}Player ID# or name is accepted.{f6:2}"
-	w$=nn$:p$="Name":&,1,32:on tr%+1 goto 300
+	poke 53252,20:w$=nn$:p$="Name":&,1,32:on tr%+1 goto 300
 	if an$<>"{up arrow}" then {:edit_name}
 	&"Delete this player? ":a=.:gosub 94
 ' 11/25/2026: the ruler's court and dispatches (49-120) too
