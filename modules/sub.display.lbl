@@ -186,14 +186,14 @@
 ' since the daily reset and since setup (st(39), st(40): im 4035) and free
 ' stack (usr(0), as im's 209 shows it), labels reversed light gray and
 ' values plain gray (11/16/2026; free string space went: row 22's V= shows
-' it all the time). Row 19 (Buf), row 22's P= V= L= M= and row 24's
+' it all the time). Row 19 (Buffer), row 22's P= V= L= M= and row 24's
 ' bar on to column 79 are the ML's (status.asm; vdcrinit). Only a$ and l, which this
 ' module uses anyway, so callers keep
 ' their variables. Drawn whenever the status area is drawn
 {:sub.system_box}
 	l=17:&,69,41,l,"Errors",$8f:a$=mid$(str$(st(39)),2)+"/"+mid$(str$(st(40)),2):gosub {:system_val}
 	&,69,41,l,"Stack ",$8f:a$=mid$(str$(usr(0)),2):gosub {:system_val}
-' row 19 is the ML's (Buf: status.asm); 20 the Lt. Kernal station, if
+' row 19 is the ML's (Buffer: status.asm); 20 the Lt. Kernal station, if
 ' there's one (12/09/2026, the user's: which station's screen is which,
 ' with several on one desk); 21 blank
 	&,69,41,20,"{space:38}",12:if peek({sym:ltkon}) then l=20:&,69,41,l,"LtK   ",$8f:a$="station"+str$(peek({sym:ltkprt})):gosub {:system_val}

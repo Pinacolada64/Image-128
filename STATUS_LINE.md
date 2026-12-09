@@ -32,7 +32,7 @@ row 24    Sun Nov 15, 2026 12:51:39 PMOAGF 00:00✓
 rows 17-20, right half (the system box):
          Errors 22/22
          Stack  219
-         Buf    000/127
+         Buffer 000/127
          LtK    station 1   (on a Lt. Kernal only)
 row 22   C=00000 N=000 U=21 I=79 P=10924 V=07229 L=04232 M=sub.modem        Image BBS 128
 row 23   R<--------- receive, 38 ---------->  <--------- transmit, 38 --------->T
@@ -61,7 +61,7 @@ Row 22's right half carries on the reversed bar of its left half.
 | `V=` | 40: 23, 12-18 (Prg right off) or 21-27 (on); 80: 22, 32-38 | Variable space: bank 1's free room between the arrays and the strings, `fretop - strend`. (Image 1.2's `M=`, all of free memory on the C64) | same |
 | `L=` | 40: 23, 21-27 (Prg right off); 80: 22, 40-46 | The BASIC line running (`curlin`), while the lightbar's left Trc (check 24) is on; Ctrl pauses it | same |
 | `M=` | 80: 22, 48-65 | The last module loaded, without its drive prefix (up to 16 characters; the wedge's `openroom` keeps it in `modname`) | `r80_mod` (`asm/status.asm`) |
-| `Buf` | 80: 19, 41-54 | Bytes waiting in the RS-232 receive buffer, out of 127 | `r80_buf` |
+| `Buffer` | 80: 19, 41-54 | Bytes waiting in the RS-232 receive buffer, out of 127 | `r80_buf` |
 
 In 40 columns, row 23 has room for two numbers only. The lightbar's
 `Prg` right checkmark (page 4, check 49) picks which:

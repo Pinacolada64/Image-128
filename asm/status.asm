@@ -205,7 +205,7 @@ rswin_no:
 ;           16 characters), and "Image BBS 128" at 67-79; P= program space and V= variable
 ;           space are at 24-39, on the VIC's half (sub.display draws
 ;           "P=----- V=----- " there; trace80 the digits)
-;   row 19  Buf: bytes waiting in the RS-232 receive buffer
+;   row 19  Buffer: bytes waiting in the RS-232 receive buffer
 ;   row 23  the transmit window, 38 wide (the receive window is the VIC's
 ;           columns 1-38, which vdcstat copies), then T
 ; Row 19 is the system box's third (sub.display draws 17-18 and blanks
@@ -226,7 +226,7 @@ r80tx1:
 	sta r80_dirty+2
 	rts
 
-; from stat_vdc (vdcstat, 80 columns): Buf and the module, then any row
+; from stat_vdc (vdcstat, 80 columns): Buffer and the module, then any row
 ; that changed, while the mask is on
 r80_vdc:
 	lda scnmode
@@ -323,7 +323,7 @@ r80r5:
 	bcc r80r2
 	rts
 
-; Buf: (ridbe - ridbs) and 127, three digits at row 19, columns 48-50
+; Buffer: (ridbe - ridbs) and 127, three digits at row 19, columns 48-50
 r80_buf:
 	lda ridbe
 	sec
@@ -600,8 +600,8 @@ r80_text:	; row 22: "L=00000 M=" name(16) " Image BBS 128", all reversed
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$c9,$8d,$81
 	byte $87,$85,$a0,$c2,$c2,$d3,$a0,$b1,$b2,$b8
-		; row 19: [Buf   ] 000/127 ([] reversed)
-	byte $20,$c2,$95,$86,$a0,$a0,$a0,$20,$30,$30
+		; row 19: [Buffer] 000/127 ([] reversed; "Buf" until 12/09/2026)
+	byte $20,$c2,$95,$86,$86,$85,$92,$20,$30,$30
 	byte $30,$2f,$31,$32,$37,$20,$20,$20,$20,$20
 	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
 	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
