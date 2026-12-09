@@ -364,5 +364,5 @@ lp=1:&"{f6:2}{cyan}Indian peace offering! You receive{white} ":x=ar:gosub {$33}0
 	tt$="{lt. blue}"+na$+"{white} claims an uncharted island!":gosub {$33}090:return
 
 {number:4199}
-	REM +.emp6.colony
+	rem i/emp.colony
 
