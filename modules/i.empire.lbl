@@ -35,15 +35,17 @@
 
 {nice:5}
 {:sub.comma_value}
-' this is pinacolada's sorcery, blame him :/
-' uses z$ a j l x y
-' 128: prints a - for a negative x (1.2 dropped it)
-	z$=mid$(str$(x),2,9):l=len(z$):a=l:if j then:& left$("           ",9-l+abs(l<4)+abs(l<7))
-	&left$("-",-(x<.)):if l<4 then:&"{pound}$z":return
-{:_2852}
-	a=a-3:if a>3 then {:_2852}
-	& left$(z$,a):for y=a+1 to l step 3:if a<>l then:&","
-	& mid$(z$,y,3):next:return
+' x with commas, left-aligned, or right-justified in 11 if j. Uses z$ l
+' 12/08/2026 (user): print using, caught by &,15,9 (PRINT_USING.md), not
+' pinacolada's str$ and mid$ sorcery with an & for each group: in x128
+' (tests/standin/commaval.bas, 80 calls) 734 jiffies against 900, 564
+' against 1,136 right-justified, in 106 bytes against 193; and a negative
+' number right-justified stays in the 11 (the - had gone in front of
+' them). Left-aligned, the field's spaces go: l the digits (str$ without
+' its sign's place), a comma for each 3 after the first, 1 for the -
+	&,15,9:print using "###,###,###";x;:&,15,9,1,z$
+	if j=. then l=len(str$(x))-1:z$=right$(z$,l+int((l-1)/3)-(x<.))
+	&z$:return
 
 {nice:5}
 {:sub.str_to_int}
@@ -360,7 +362,7 @@
 
 {number:3210}
 {:sub.count_noun}
-' prints the count x with commas ({:sub.comma_value}, so z$ a j l y as it)
+' prints the count x with commas ({:sub.comma_value}, so z$ l as it)
 ' and its noun: x=4:a$="foundry/foundries" prints "4 foundries", and sets
 ' a$ vb$ vs$ hv$ as {:sub.plural}; pz is x
 	pz=x:gosub {:sub.plural}:gosub {:sub.comma_value}:&" "+a$:return

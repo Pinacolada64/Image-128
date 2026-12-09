@@ -104,3 +104,4 @@ x128 -80col -drive8type 1581 -userportdevice 2 -rsuserdev 0 -rsuserbaud 1200 \
 The listener should accept more than one connection: VICE reconnects
 when the driver drops and raises DTR at setup. Run at normal speed:
 in warp mode the SwiftLink lost the odd incoming byte.
+| `commaval.bas` | i.empire's `{:sub.comma_value}` as it was (str$, mid$ and an `&` for each group) against PRINT USING caught by `&,15,9`: 80 calls each, left-aligned and right-justified in 11, timed in jiffies, then both printed for eight values ([old] [new]). 12/09/2026: 900 against 734 jiffies, 1,136 against 564 right-justified; the same text but for a negative number right-justified, which the old one put a column outside the 11. 193 bytes against 106. Prints "done" |

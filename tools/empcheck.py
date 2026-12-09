@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """empcheck.py: check modules/emp6-includes.lbl's {assign:name=line} against
 where i.empire's labels landed in the build (build/i.empire.prg, listed with
-VICE's petcat): each label's next code line must be at the line the table
+VICE's petcat as BASIC 7.0, -70: -2 left 3010's print using unread): each label's next code line must be at the line the table
 says, as the i/emp.* modules jump there by number ({$33}nnn). Run after
 asm/build.sh whenever i.empire changes (11/24/2026, from the session that
 kept the lines fixed). Exit 1 if any moved."""
 import os, re, subprocess, sys
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 src = open(W + 'modules/i.empire.lbl', encoding='latin-1').read().split('\n')
-lst = subprocess.run(['petcat', '-2', '--', W + 'build/i.empire.prg'], capture_output=True,
+lst = subprocess.run(['petcat', '-70', '--', W + 'build/i.empire.prg'], capture_output=True,
                      text=True, encoding='latin-1').stdout.split('\n')
 lines = {}
 for l in lst:

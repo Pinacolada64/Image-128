@@ -214,7 +214,7 @@ number plus 3000); C64List 4.04 can't name a line in another file, so the
 modules write the number with its first digit as a raw byte, `{$33}010`
 for 3010. After changing `i.empire`, build and run
 `tools/empcheck.py`: it checks each named line is still where the table
-says (44 of them), and exits 1 if one moved. Room to grow is between
+says (43 of them), and exits 1 if one moved. Room to grow is between
 them (Your Status has 3071-3089). After changing any module,
 `tools/empvars.py --write` brings "Variables by module and routine"
 (below) up to date.
@@ -232,7 +232,7 @@ module to 4.06 for good: `tools/to406.py`.
 | Line | Name | Does |
 |---|---|---|
 | 3005 | `sub.load_lmp` | load and run `i/emp.<a$>` |
-| 3010 | `sub.comma_value` | print `x` with commas (`z$`; `j` right-justifies) |
+| 3010 | `sub.comma_value` | print `x` with commas, through PRINT USING (`z$ l`; `j` right-justifies in 11) |
 | 3015 | `sub.str_to_int` | `an`, `an$` as a whole number without its sign |
 | 3020 | `sub.any_key` | "(Press any key)" |
 | 3025 | `sub.open_playerlog` | open `e.empire6` |
@@ -314,14 +314,13 @@ to see what a routine leaves changed for its caller.
 
 #### `i.empire`
 
-55 routines, 110 variables.
+54 routines, 109 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
 | `sub.load_lmp` | `n8$` `x9` | `a$` `g3` `lk%` |
 | `lmp_load` | `a$` | `n8$` |
-| `sub.comma_value` | `a` `l` `z$` | `j` `x` |
-| `_2852` | `a` `y` | `l` `z$` |
+| `sub.comma_value` | `l` `z$` | `j` `x` |
 | `sub.str_to_int` | `an` | `an$` |
 | `sub.any_key` | - | `tr%` |
 | `sub.open_playerlog` | `a$` `dr` | - |
@@ -732,7 +731,7 @@ x=gr:a$="bushel":gosub {$33}210:&"!"             : 12,345 bushels!
 
 It sets `pz` to `x`, and leaves `a$`, `vb$`, `vs$` and `hv$` as
 `{:sub.plural}` does, so the rest of the sentence can agree. It uses
-`{:sub.comma_value}`'s variables (`z$ a j l y`), so don't keep anything
+`{:sub.comma_value}`'s variables (`z$ l`), so don't keep anything
 in those; `j=1` right-justifies the number.
 
 **Just the words.** When the count is printed some other way (`{pound}%a`
