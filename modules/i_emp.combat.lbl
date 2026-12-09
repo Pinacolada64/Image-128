@@ -228,7 +228,9 @@
 	tt$="{green}"+na$+" donated {lt. green}$"+an$+"{green} to "+en$+"!":gosub {$33}090
 	goto {:combat_164}
 {:_610}
-	&"{clear}{f6}{white}  Naval Battle{f6:2}     Your Navy    Opponent Navy{f6:2}"
+' 12/08/2026 (user): the heading only when both sides have ships (with none
+' on a side there's no naval battle: _612 goes straight to _622)
+	if yc>=1 and e7>=1 then:&"{clear}{f6}{white}  Naval Battle{f6:2}     Your Navy    Opponent Navy{f6:2}"
 {:_612}
 ' NEW: add "/" retreat option:
 	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then {:retreat}
@@ -245,7 +247,10 @@
 '{:_624}
 '	wa=wa-(e7*fn r(7)):return
 ' 11/25/2026: down to 0 at most (up to 7 a ship: past what there was)
-	if yc>1 then wa=wa-(e7*fn r(7)):wa=wa*-(wa>.):return
+' 12/08/2026: yc<1, as the original above (on -(yc<1)): with no ships of
+' your own, their ships cost you soldiers; else yours cost them. 1.2 had
+' yc>1: two ships or more cost you, and none was safe
+	if yc<1 then wa=wa-(e7*fn r(7)):wa=wa*-(wa>.):return
 	ew=ew-(yc*fn r(7)):ew=ew*-(ew>.):return
 {:_625}
 	lp=1:&"{clear}{purple}{f6:2}Lord Randall is furious at you! Watch out!{f6}"
