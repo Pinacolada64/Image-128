@@ -532,6 +532,10 @@
 {number:3360}
 {:sub.who_plays}
 ' the other rulers at play: "At play: NAME, NAME"
+' 12/08/2026 (user): and any dispatch first, applied and shown (only at a
+' module's load, it waited while the ruler stayed at i/emp.startturn's
+' "Your command" prompt, the only caller)
+	x9=.:gosub {:sub.dispatch}
 	z8$="":gosub {:sub.open_playerlog}:for j8=1 to 24:x=48+j8:gosub {$31}:&,2,2:n9$=a$:&,2,2:ap=val(a$)
 	if ap and j8<>g3 and n9$<>"" and n9$<>"empty" then z8$=z8$+", "+n9$
 	next:close 2:if z8$>"" then:lp=1:&"{f6}{yellow}At play{colon} {white}"+mid$(z8$,3)+"{f6}"

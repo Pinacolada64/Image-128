@@ -155,7 +155,7 @@
 	dq=pq:if gr<dq then dq=gr:gosub {:sub.so_many_bushels}
 ' 128: {pound}i1, the input (1.2 asked, but went on with an$ as it was: the
 ' menu's "C", 0 bushels; the army's prompt has it)
-lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){lt. blue}: ":&"{pound}i1":if tr%<1 then {$33}030
+poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){lt. blue}: ":&"{pound}i1":if tr%<1 then {$33}030
 ' theoretically, return sets this value:
 	if an$="" then an$=mid$(str$(dq),2):x=dq:&"{f6}(Giving ":a$="bushel":gosub {$33}210:&".){f6}"
 	gp=int(val(an$)):if gp<. then {:_220}
@@ -174,7 +174,7 @@ lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){
 ' wish: buy option here?
 ' 128: dq, as for the people: ar stays what the army needs (report: ga/ar)
 	dq=ar:if gr<dq then dq=gr:gosub {:sub.so_many_bushels}
-lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){lt. blue}: ":&"{pound}i1"
+poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){lt. blue}: ":&"{pound}i1"
 	if tr%<1 then {$33}030
 ' theoretically, return sets this value:
 	if an$="" then an$=mid$(str$(dq),2):x=dq:&"{f6}(Giving ":a$="bushel":gosub {$33}210:&".){f6}"
@@ -222,13 +222,15 @@ lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){
 	goto {:_280}
 {:_272}
 '	&"{f6:2}{cyan}Buy how many? {lt. blue}":gosub 1006:on tr%+1 goto {:save_stats_quit}:return
-	&"{f6:2}{cyan}Buy how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030:return
+	poke 53252,10:&"{f6:2}{cyan}Buy how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030:return
 {:_274}
-	&"{f6:2}{cyan}Sell how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030:return
+	poke 53252,10:&"{f6:2}{cyan}Sell how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030:return
 {:_276}
 ' B)uy  Y)our Stats  S)ell  C)ontinue
 ' >> 
-	lp=1:&"{f6}{cyan} B)uy   Y)our Stats  S)ell  C)ontinue {lt. green}>>{lt. blue} ":&"{pound}i1":return
+' 12/08/2026 (user): each input's length set (53252), as an input takes the
+' last one's: 10 for a number of bushels, acres or items, 2 for a menu
+	poke 53252,2:lp=1:&"{f6}{cyan} B)uy   Y)our Stats  S)ell  C)ontinue {lt. green}>>{lt. blue} ":&"{pound}i1":return
 {:_278}
 	a=a-int(rnd(0)*a):return
 {:_280}
@@ -243,7 +245,7 @@ lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){
 	in$(1)="Soldier":in$(2)="Market":in$(3)="Mill":in$(4)="Palace":in$(5)="Foundry":in$(6)="Shipyard":in$(7)="Noble":in$(8)="Diplomat"
 	in$(9)="Ship":in(1)=10:in(2)=1000:in(3)=2000:gosub {:sub.price_adjust}:in(5)=7000:in(6)=8000:in(7)=25000:in(8)=50000:in(9)=5000
 {:_296}
-	lp=1:&"{f6:2}{cyan}Which investment? (0=None  ?=List  Y=Your Stats){f6}{lt. green}>>{lt. blue} ":&"{pound}i1":if tr%<1 then {$33}030
+	poke 53252,2:lp=1:&"{f6:2}{cyan}Which investment? (0=None  ?=List  Y=Your Stats){f6}{lt. green}>>{lt. blue} ":&"{pound}i1":if tr%<1 then {$33}030
 ' 128: in=an, the investment chosen (1.2 never set in: 0, so in$(0) "",
 ' in(0) $0, and on in goto fell through to soldiers: anything bought free soldiers)
 	gosub {$33}015:in=an:gosub {$33}070:if an$="{f2}" then gosub {:sub.invest_menu}
@@ -255,7 +257,7 @@ lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){
 	if an<1 or an>9 then {:_296}
 
 {:_306}
-	&"{f6:2}{lt. blue}Investment: {red}"+in$(in)+".{f6}{lt. blue}Buy how many? {lt. green}{pound}i1":if tr%<1 then {$33}030
+	poke 53252,10:&"{f6:2}{lt. blue}Investment: {red}"+in$(in)+".{f6}{lt. blue}Buy how many? {lt. green}{pound}i1":if tr%<1 then {$33}030
 	bn=int(val(an$)):if bn<1 then {:_296}
 	tc=bn*in(in):if tc>pn then:&"{red}":gosub {:sub.you_only_have}:&" ":x=pn:gosub {$33}010:& " dollars!":goto {:_306}
 	on in goto {:_316},{:_324},{:_326},{:_328},{:_334},{:_336},{:_338},{:_342},{:_345}
