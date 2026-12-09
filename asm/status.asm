@@ -306,6 +306,14 @@ r80r2:
 	lda r80_rev,x
 r80r4:
 	and #$0f
+; 11/25/2026: row 22's columns 64-79 (cells 24-39), &,9's window, in
+; r80_pagec: the chat page's flash (irqhn.asm's irq1), else white
+	ldx r80_i
+	bne r80r5
+	cpy #24
+	bcc r80r5
+	lda r80_pagec
+r80r5:
 	tax
 	lda vdccolor,x
 	ora #VDC_ATTR_ALT
@@ -526,6 +534,67 @@ r80_mid:	byte 1,12,3	; 41-78, plain cells: values (the window's cyan)
 r80_rev:	byte 1,15,3	; 41-78, reversed: row 22's white bar, the box's
 			; light gray labels, the window
 r80_dirty:	byte 1,1,1
+r80_pagec:	byte 1	; row 22's window's color (irq1: the chat page's flash)
+
+; from irq1 (irqhn.asm), 80 columns: .a the window's color now; row 22 drawn
+; again when it changes
+r80_pageset:
+	cmp r80_pagec
+	beq r80ps9
+	sta r80_pagec
+	lda #1
+	sta r80_dirty	; row 22
+r80ps9:
+	rts
+
+; 11/25/2026 (the user's): the pause indicator (Pau; 40 columns' P) for both
+; pauses. In 80 columns stat_vdc only draws it from vdcstat on the main line,
+; and both pauses held the main line, so it never showed: pauseon and
+; pauseoff draw it at once.
+; pausewt, from out (shdlr.asm) before the screen's character: NO SCROLL
+; (pause, $0a21) on: Pau, and wait here until it's off (the 128's print
+; would wait for it itself, with nothing showing).
+; 11/25/2026: the wait does getchr's idle work, as Ctrl-S's does: vdcstat
+; (80 columns: the status lines, the clock with them; in 40 the IRQ draws
+; them), and carchk: a caller gone (carrier, or time up) ends the pause, as
+; the KERNAL's key would (pause cleared, so its print won't wait either).
+; No getkbd: the key that ends it stays in the buffer.
+pausewt:
+	lda pause
+	beq pausew9
+	jsr pauseon
+pausew1:
+	jsr vdcstat
+	jsr carchk
+	bne pausew2
+	lda pause
+	bne pausew1
+	jmp pauseoff
+pausew2:
+	lda #0
+	sta pause
+	jmp pauseoff
+pausew9:
+	rts
+; pausecs, from output2 (chrio.asm): the caller's Ctrl-S: Pau until the
+; next key
+pausecs:
+	jsr pauseon
+	jsr xgetchr0
+pauseoff:
+	lda #stat_pau
+	ldx #0
+	jsr draw_status_line
+	jmp pausedrw
+pauseon:
+	lda #stat_pau
+	ldx #1
+	jsr draw_status_line
+; 80 columns: drawn now (vdcstat only looks once in 8 jiffies; keeps .x .y)
+pausedrw:
+	lda #$ff
+	sta vdcst_jif
+	jmp vdcstat
 r80_text:	; row 22: "L=00000 M=" name(16) " Image BBS 128", all reversed
 	byte $cc,$bd,$b0,$b0,$b0,$b0,$b0,$a0,$cd,$bd
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0

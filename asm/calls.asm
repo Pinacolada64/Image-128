@@ -118,12 +118,19 @@ callswap:
 	bcs callswp1
 
 	ldx #gc_pages
+	cmp #>gc_swap_address
+	bcs callswp1
+	ldx #editor_pages	; 11/29/2026: the editor is a swapped module too
 
 ; swap the module to the execution address
+; 11/29/2026: from bank 1's hidden top, park_offset above its name
+; (hiswap.asm), not from the name's own address in bank 1
 
 callswp1:
+	clc
+	adc #>park_offset
 	ldy #>protostart
-	jsr swapper
+	jsr hiswap
 
 ; restore all registers
 

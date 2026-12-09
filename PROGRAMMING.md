@@ -147,6 +147,85 @@ trap logs and recovers from. Frames from further out (a check run from
 inside a module's own FOR loop) look the same as garbage: they're listed,
 and cleared too.
 
+## `IF ... THEN BEGIN ... BEND` on one line
+
+**Don't put a `BEGIN` block and its `BEND` on the same line as the `IF`.**
+When the condition is true, the block runs and the line goes on after
+`BEND`, as you'd expect. When it's false, BASIC 7.0 doesn't go on after
+the `BEND`: it goes on at the **next line**, skipping everything after
+the `BEND` too. Tried in x128 (11/25/2026):
+
+```
+10 a=0:gosub 24
+15 print "back":end
+24 if a then begin:print "block":bend:return
+28 print "reached 28":end
+```
+
+prints `reached 28`, not `back`: the `return` after `bend` never ran, and
+the program fell into the next line. In `im 128` that next line was the
+overlay loader: line 24 (the border color, `gosub 24`) ran on into line
+28 whenever the lightbar's check 57 was off, and loaded an overlay named
+whatever `a$` held, so every new user's login stopped with "?load error
+in 29" (`++ 0`).
+
+Put the block on a line of its own instead, and go to it:
+
+```
+24 &,52,57,3:on -(a%<>.) goto 25:return
+25 color 4,a+1:return
+```
+
+(`on -(`*condition*`) goto` *line* goes there when the condition is
+true, and on to the next statement when it's false.) A `BEGIN` whose
+`BEND` is on a later line isn't affected: there, the next line after
+`BEND` is where it should go on anyway.
+
+## Memory: banks 0 and 1
+
+Image runs the 128's MMU with 16K of common RAM at the bottom *and* the
+top (`rcr_shared`, `$d506` = `$0f`): whichever bank is selected,
+`$0000`-`$3fff` and `$c000`-`$ffff` are bank 0's RAM. That keeps the
+screens, Image's tables, its low ML and its resident ML at `$c000` in
+sight while BASIC's variables, in bank 1, are switched in (`cfg_ml`).
+BASIC gets the middle 32K of each bank, and the ML modules wait in bank 1's
+own top, which the common RAM hides:
+
+![Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top](docs/images/memory-map.svg)
+
+| Bank | Addresses | Size | What's there | Set by |
+|---|---|---|---|---|
+| 0 (common) | `$0000`-`$3fff` | 16K | zero page, stack, screens, Image's tables and low ML (`$1900`-`$3fff`, with `hiswap` in glue's area) | |
+| 0 | `$4001`-`$bfff` | 32K | the program: `im` and the module loaded (`txttab` to `txtend`), then free up to `maxmem0` | intro: `prgstart`, `textop` |
+| 0 (common) | `$c000`-`$feff` | 16K | the resident ML (`ml.res1`, `ml.res2`; `$d000`-`$dfff`, under the I/O chips, `ml.io`) | |
+| 1 | `$0000`-`$3fff` | 16K | hidden: the common bottom is seen here | |
+| 1 | `$4000`-`$bfff` | 32K | variables (`vartab`), arrays (`arytab` to `strend`), free, strings (`fretop` to `memsiz`) | intro: `varstart`, `vartop` |
+| 1 (hidden) | `$c000`-`$efff` | 12K | the ML modules waiting swapped out (`ml.mod`: editor, gc, ecs, struct, swap1-3) | boot (`ml.mod`'s load address) |
+| 1 (hidden) | `$f000`-`$ffff` | 4K | unused (`$ff00`-`$ff04`: the MMU's registers, in every bank) | |
+
+**The modules in the hidden top** (11/30/2026; before, they took bank 1's
+`$9000`-`$bfff` and BASIC's variables had 20K). Each keeps the address
+that names it, `*_swap_address` (`$9000`-`$bfff`), for the `&` table and
+`caller`, and waits `park_offset` (`$3000`) above it. To swap one in at
+`$1c00`, `calls.asm`'s `callswap` adds `park_offset` and calls `hiswap`
+(`asm/hiswap.asm`, in the bottom common RAM), which turns the shared top
+off (`$d506` bit 3) and selects bank 1 with RAM, not I/O, at `$d000`
+(`cfg_io`) around the copy, with interrupts and RS-232 off, and bank 1's
+NMI and IRQ vectors pointed at an `rti`. The editor is swapped in like the
+others, through `&,74`-`&,77` (`swap1`'s `useeditr`). Boot loads `ml.mod`
+there with the KERNAL, the shared top turned off first (`boot.asm`).
+
+**The readouts.** The status line's `P=` is bank 0's free room,
+`maxmem0` - `txtend` (`$1212` - `$1210`), and `V=` bank 1's, `fretop` -
+`strend`: between the arrays and the strings, before a garbage collection
+(strings nothing uses any more still count as strings). `i.MM` shows
+each bank's parts, which add up to its whole room: 32,767 bytes in bank 0
+(`$c000` - `$4001`) and 32,768 in bank 1 (`$c000` - `$4000`). A reading
+at `i.main` (11/30/2026): program 8,494 and free 24,273; variables 1,715,
+arrays 1,330, free 27,452 and strings 2,271. Image's module loader
+(`wedge.asm`) keeps `txtend` right: after each load it sets `$1210` to the
+end the KERNAL gives and relinks the program.
+
 ## Reading the variables: `bank`
 
 BASIC 7.0 keeps its variables, arrays and strings in bank 1; here they
@@ -248,6 +327,71 @@ makes all the variables it uses (`w=.:e=.:...`) before it reads `arytab`.
 A pointer into the arrays is only good until the next new variable.
 
 The abort key (`rc`) stops it between characters, elements and arrays.
+
+## A variable in the window: `&,9`
+
+`&,9,`*n* shows ML variable *n* (`asm/equates.asm`'s `var_*`: 0 `an$`,
+17 `rc`, 18 `sh`, 36 `co$`, 38 `kp%`...) centered in the 16-character
+window at the right of row 22 (STATUS_LINE.md), while the screen mask is
+on: with it off (`scnmode`, 2787, 1) it draws nothing. A string shows as
+it is; a number as text, without `str$`'s leading space (11/27/2026,
+Image 3.0's fix: it came out as garbage, its five bytes taken for a
+string's length and pointer).
+
+`btmvar` (`asm/swap2.asm`) gets the variable through `&,73`, `usevarn`
+(`asm/usevarn.asm`, resident in `ml.res2`): `usevar` (`&,29`), then, for a
+number, BASIC's FOUT to text at `$0100` and `varbuf` made a descriptor
+for it. The variable's type is in its two name bytes, just before its
+value in bank 1: bit 7 set in both, an integer (through GIVAYF); in the
+second only, a string (left alone); in neither, floating point (unpacked
+in FAC1, `$63`, its sign to `facsgn`, `$68`). `tests/standin/btmvar.bas`
+tries integers, floating point and a string.
+
+## Saving and restoring the variable pointers: `&,27` and `&,28`
+
+`&,27[,level]` saves where BASIC's arrays start and end as a numbered
+level (0-7; left out, 0; only `level AND 7` counts). `&,28[,level]` puts
+them back, which drops every simple variable and array made since: a
+module DIMs its arrays after an `&,27` and gets their memory back with the
+`&,28`. Same routine as Image 3.0's (`asm/wedge.asm` `arraysv0`, and
+`asm/arrays.asm` for `&,28`), and the same addresses.
+
+A level is two numbers, not a copy of the arrays: `a`, `arytab` -
+`vartab`, and `s`, `strend` - `vartab`, 4 bytes at `$13d0` + 4 × level
+(bank 0). Offsets, not addresses, so a level still fits when a module of
+another length loads and the variables move.
+
+![BASIC's pointers, the offsets a and s, and the 8 levels from $13d0](docs/images/amp27-save-table.svg)
+
+`&,28` sets `strend` = `vartab` + `s` and `arytab` = `vartab` + `a`, then
+moves the saved arrays down to the new `arytab`, over the simple variables
+made since (each one moved the arrays up 7 bytes). On the 128 it also
+marks the dropped variables' and dropped string arrays' strings as
+garbage and re-links the moved string arrays' strings (BASIC 7's
+back-links; `arrmark`, `arrmarka`, `arrlink`): see `tests/standin/arrayrs.bas`.
+
+- **Levels 4-6 write over `daysofm`** (`$13e0`-`$13eb`, the days in each
+  month, used by the time zone date change): only `$13d0`-`$13df` is set
+  aside (`arryptrs`, 16 bytes, levels 0-3). Level 7 lands on `emptym2`,
+  4 spare bytes. Image uses 0 (`im` 304), 1 (boot; the main prompt and the
+  error trap restore it), 2 (`i/MM.load`), 3 (idle screen, `i/IM.modem`)
+  and 7 (`sub.menus`): use 2 and 3 in modules.
+- Make every simple variable you still need after the `&,28` before the
+  `&,27`: one first used in between is dropped (using it again makes a
+  new one, 0 or `""`).
+- A level hides nothing: BASIC finds an array anywhere from `arytab` to
+  `strend`. So `&,27,3:dim tt$(10):&,27,4:dim tt$(10)` does **not** give
+  two `tt$()` arrays: the second DIM is `?redim'd array`, and after
+  `&,28,4` both levels see the one `tt$()` (and in `im`, `tt$()` is
+  already DIMmed: any `dim tt$()` is that error).
+- Levels nest: `&,27,3`, DIMs, `&,27,4`, DIMs, `&,28,4` drops the second
+  set, `&,28,3` the first.
+
+![&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step](docs/images/amp27-levels-example.svg)
+
+`tests/standin/arrays27.bas` runs those steps and checks each, and which
+levels change `daysofm` (Image 3.0's `i.test arrays` does the same as a
+module). The diagrams come from Image 3.0's `tools/amp27-diagrams.py`.
 
 ## GOSUB and GOTO from the ML: `&,66`
 
@@ -613,6 +757,69 @@ onto the fact before them, and prints each fact word-wrapped with
 `lp=1:&`; the maker's own lists on the screen do the same (4084-4096).
 A fact stays in pieces in the file, since `&,2,2` reads at most 80
 characters and a joined fact can run to about 215.
+
+## The clock in BASIC: `d1$`, `mn%`, `lt$`, `lt%`, `ls`
+
+Image's clock is CIA 1's time of day (`$dc08`-`$dc0b`, 56328-56331:
+tenths, seconds, minutes, hours), kept in BCD, 12-hour, with the PM bit
+in bit 7 of the hours. The IRQ turns it into `d1$` and `mn%` each minute
+(`asm/irqhn.asm`: `makdate`, `alarm`).
+
+| Variable | What it holds | Set by |
+|---|---|---|
+| `d1$` | now, 11 digits: weekday (1 Sunday ... 7 Saturday), `yymmdd`, `hhmm` | the IRQ, when the minute changes (`d1str`, in the buffer page at `$0e00`) |
+| `mn%` | now, the minute of the day: 0-1439, 24-hour | the IRQ (`alarm`, `var_mn_integer`) |
+| `lt$` | logon time: `d1$` at connect | `i/lo.idle` 4008 (a modem call), 4760 (a local login); `im` 3162 at boot (`am$`); `i/lo.automaint` 4066 when the weekly log restarts |
+| `lt%` | `mn%` at connect | `i/lo.idle` 4008 only |
+| `ls` | the TOD clock's seconds at connect, BCD (`d1$` has none) | `i/lo.idle` 4008 and 4760 (11/27/2026) |
+
+**`d1$`'s hour isn't 24-hour.** Its two digits are the TOD hours
+register's two nibbles, the PM bit included, so a PM hour's first digit is
+8 or 9: `"81"` is 1 PM, `"91"` 11 PM, `"92"` noon, `"12"` midnight.
+Decode it as `i/lo.off` 4177 and `i/lo-online` 4502 do:
+
+```
+x=val(mid$(lt$,8,2)):p=-(x>79):h=x-80*p:h=h+12*(h=12)+12*p
+```
+
+`h` is then 0-23, and `h*60+val(mid$(lt$,10,2))` the minute of the day,
+as `mn%` has it.
+
+**Copy `d1$` with `+""`** (`lt$=d1$+""`): a plain `lt$=d1$` keeps a
+pointer to the IRQ's own string, which changes under it (PORTING_NOTES.md).
+
+**`lt%` is only right for a modem call.** A local login (4760) doesn't set
+it, so it still holds the last call's minute. Its one reader, `i/lo.on`
+4132, puts it in `e.last` (`l%(7,.)`), and `i/lo.off` 4104 overwrites that
+at logoff with the call's length in minutes, worked out from `lt$` and
+`d1$`. For a call's length, use `lt$` (and `ls`), not `lt%`.
+
+`lt$`'s readers: `left$(lt$,1)`, the weekday, picks the day's call log
+`e.log`*n* (`im` 34, 3300) and `sub.comm1` 60102's day; the
+scan date `ld$` is set from it (`im` 236, `i.UD` 3448, `i.UX` 3370,
+`sub.comm2`); a new user's or local login's last call `d5$` (`i/lo.new`
+4034, `i/lo.idle` 4767); `e.last` (`i/lo.on` 4132); the call's minutes
+(`i/lo.off` 4104); "Logon:" in `sub.misc` 60062; `ct$` in `i.NM_auto`
+3276; and `i/lo-online`.
+
+**The time connected, to the second** (`i/lo-online`): `lt$`'s hour and
+minute and `ls`'s seconds at connect, the TOD clock now, the difference
+plus 86400 if it's negative (a call over midnight). Read the TOD clock
+hours first, which latches all four registers, and tenths last, which
+frees them:
+
+```
+x=peek(56331):m=peek(56330):s=peek(56329):a=peek(56328)
+```
+
+**Writing hour 12 flips the PM bit** (the CIA does; VICE too): to set 12
+AM, write `$92`, which becomes `$12`; for noon, `$12`. `tests/standin/online.bas`
+sets the clock this way. But only when the byte written differs from the
+register's (VICE's `ciacore.c`: "on the rising edge of the comparator"):
+`$12` written over a `$12` already there stays 12 AM. Write another hour
+first, as `settim` (`&,62`) does since 11/30/2026: a noon boot of the Lt.
+Kernal BBS, whose own boot sets the clock first, showed 12:52 AM before.
+`tests/standin/settim.bas` sets hour 12 twice in a row, both ways.
 
 ## Time zones and daylight saving time
 

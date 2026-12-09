@@ -35,6 +35,12 @@ copy:
 ; relative branches, and addresses written as loader_run+(label-loader)
 
 loader:
+; 11/29/2026: the shared top off ($d506 bit 3), as after a reset: ml.mod
+; loads into bank 1's own $c000-$efff, which a shared top left on by an
+; earlier run (intro's rcr_shared) would send into bank 0's ML instead
+	lda mmurcr
+	and #%11110111
+	sta mmurcr
 	lda #0
 	jsr setmsg		; no "LOADING" messages over the screen
 	ldx #0

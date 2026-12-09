@@ -623,13 +623,14 @@ password:
 	sta passmode
 	rts
 
+; 11/29/2026: .x (0-3) picks the entry: &,74-77, through caller, which
+; swaps this module out, the editor in at protostart, and back after
+; (the editor waits in bank 1's hidden top: hiswap.asm)
 useeditr:
-	lda edittbl,x
-	sta editjmp+1
-	jsr editswap
-editjmp:
-; target of self-modifying code
-	jsr editor_exec_address
+	txa
+	clc
+	adc #74
+	jmp usetbl1
 editswap:
 ; 10/30/2026: nothing to swap on the 128: the editor runs in its bank 1 slot
 ; (editor_exec_address = editor_load_address, equates.asm). Swapping it in at

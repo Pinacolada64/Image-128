@@ -11,10 +11,21 @@
 '   s.  1 System           nm.  2 E-Mail     e.  3 Etcetera
 '   d.  4 Directory        u.   6 User
 '   i. i/ sub. ++ ml. "im 128"  5 Module
-' Anything else (bd.data, boot 128) stays on the boot disk. A REL file
-' can't be copied as a stream: counted as not copied (the build's disk has
-' none; setup makes its own, sub.su.write). A file not closed (*) is
-' passed over.
+' Anything else (bd.data, boot 128) stays on the boot disk. A file not
+' closed (*) is passed over.
+'
+' 11/24/2026: REL files too ({:rels}: the user's request), after the rest,
+' as Copier 3.0 copies them (modules/i.CP.v3.1.lbl 3220-3258, tried in x128
+' first: Empire's e.empire6, 200-byte records, copied byte for byte): the
+' record length found by positioning in record 1 a bit at a time (the drive
+' refuses an offset past the record's end), the number of records the same
+' way; the copy made with that length, its last record written ($ff) so the
+' drive makes them all, both at record 1; then "++ 2" (asm/2.asm, Copier
+' 3.0's copier, loaded over ++ copier) copies a record a call: sys
+' protostart+28, from record 1 (the first through +0 when there are more,
+' as Copier does). Checked by finding the copy's record length and count
+' the same way: &,16,3 can't compare, as it's ++ copier's and ++ 2 is in
+' its place. A REL file can't be copied as a stream, as the rest are.
 '
 ' Esc Q (clear to the end of the line) written in the strings ({$1b}), not
 ' es$: in the first try es$ came out empty here, and each "q" showed.
@@ -26,6 +37,7 @@
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 {include:..\quoters.lbl}
+{include:"..\asm\equates.asm"}
 {include:su_helpers.lbl}
 {assign:3400	=3400	} ' im: draw the boot frame (z1$, z2$ "")
 {assign:3405	=3405	} ' im: the frame's two lines, z1$ and z2$, in color c
@@ -53,7 +65,8 @@
 	if t$="r" then y=y+1:goto {:next}
 	gosub {:one}
 {:next}
-	next:gosub {:counts}:&,70,0,11:&"{$1b}q":&,70,0,12:&"{$1b}q"
+	next:if y then gosub {:rels}
+	gosub {:counts}:&,70,0,11:&"{$1b}q":&,70,0,12:&"{$1b}q"
 	y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
 	for i=6 to 8:&,70,0,i:&"{$1b}q":next
 	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
@@ -90,8 +103,54 @@
 	w=w+1
 {:counts}
 	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+"{$1b}q"
-	if y then:&,70,0,14:&"{lt. blue}REL files not copied{colon} {white}{pound}!y"+"{$1b}q"
+	if y then:&,70,0,14:&"{lt. blue}REL files to copy{colon} {white}{pound}!y"+"{$1b}q"
 	return
+
+' 11/24/2026: the REL files (y of them), each to its drive, with ++ 2 (the
+' comment at the top). ++ 2 keeps its buffer in the VIC screen's rows 7-13:
+' cleared after, and the heading put back
+{:rels}
+	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):if t$<>"r" then {:rels1}
+	gosub {:drive}:if k=. then {:rels1}
+	if su%(10+k)=bv and su%(20+k)=su%(20) then {:rels1}
+	gosub {:rel}
+{:rels1}
+	next:for i=7 to 14:&,70,0,i:&"{$1b}q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
+
+' one REL file, n$, to drive k. h: the target's command channel, 15 when
+' it's the boot disk's device (two lfns on one device's command channel
+' would close each other's files), else 14; neither closed before #2 and #3.
+' rl the record length, rn the records; l, u, v scratch
+{:rel}
+	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y=y-1
+	&,70,0,11:&"{white}"+n$+" (REL)"+"{$1b}q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+"{$1b}q"
+	close 2:close 3:close 14:close 15:open 15,bv,15:h=15:if d<>bv then open 14,d,15:h=14
+	print#h,"s"+g$+n$:input#h,e,e$
+	open 3,bv,3,b0$+n$:input#15,e,e$:if e>=20 then l$=n$+" on the boot disk:"+str$(e)+" "+e$:goto {:rel_fail}
+	c=3:a=15:gosub {:rel_size}:rl=l:rn=v
+	if rl<1 or rn<1 then l$=n$+": no records found":goto {:rel_fail}
+	open 2,d,2,g$+n$+",l,"+chr$(rl):input#h,e,e$:if e>=20 then l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:goto {:rel_fail}
+	v=int(rn/256):print#h,"p"+chr$(2)+chr$(rn-v*256)+chr$(v)+chr$(0):print#2,chr$(255)
+	print#15,"p"+chr$(3)+chr$(1)+chr$(0)+chr$(0):print#h,"p"+chr$(2)+chr$(1)+chr$(0)+chr$(0)
+' 12/01/2026: X 0 for the sys (the 128's sys loads X from sxreg, 7): ++ 2
+' takes X and Y both 254 as &,16,254, its build date (asm/ovlver.asm)
+	on -(rn=1) goto {:rel2}:poke {sym:sxreg},.:sys {sym:protostart}
+{:rel2}
+	for u=2 to rn:sys {sym:protostart}+28:next:close 2:close 3:q=q+1
+' checked: the copy's record length and count, found the same way
+	open 2,d,2,g$+n$:input#h,e,e$:c=2:a=h:gosub {:rel_size}:close 2:close 14:close 15
+	if l=rl and v=rn then w=w+1:goto {:counts}
+	x=x+1:l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:counts}
+{:rel_fail}
+	close 2:close 3:close 14:close 15:x=x+1:gosub {:log}:goto {:counts}
+
+' a REL file's size, file c on the drive whose command channel is a: l its
+' record length (the last offset in record 1 the drive takes), v its
+' records (the last record it finds), each a bit at a time, as Copier 3.0
+{:rel_size}
+	l=.:for u=7 to 0 step -1:l=l+2^u:print#a,"p"+chr$(c)+chr$(1)+chr$(0)+chr$(l):input#a,e,e$:if e then l=l-2^u
+	next:v=.:for u=15 to 0 step -1:v=v+2^u:i=int(v/256):print#a,"p"+chr$(c)+chr$(v-i*256)+chr$(i)+chr$(0):input#a,e,e$:if e then v=v-2^u
+	next:return
 
 ' a line (l$) added to setup.log on the boot disk (each failure: no file
 ' of the copy is open then)
