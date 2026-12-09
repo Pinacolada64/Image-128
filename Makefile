@@ -15,6 +15,11 @@
 #                               (SYSOP_DOCS and PROGRAMMER_DOCS, below: the
 #                               working notes, TODO, the PR catalog and the
 #                               loop report left out)
+#   make empire-manual          EMPIRE.md as a book of its own (11/24/2026, the
+#                               user's choice: Empire 6's manual, not a chapter
+#                               of Image's), build/docs/Empire6-Manual.pdf: its
+#                               "## " sections the chapters. Markdown still
+#                               (pandoc reads it directly, not by DocBook)
 #   make clean-docs
 #
 # Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
@@ -91,7 +96,26 @@ define book_adoc
 	  for d in $^; do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
 endef
 
-.PHONY: docs manual clean-docs
+# 11/24/2026: Empire 6's manual, from EMPIRE.md alone: its headings one
+# level up ("## Playing" a chapter), its "# Empire 6" giving way to the
+# title. Markdown, so pandoc reads it itself ($ literal: BASIC's a$)
+EMPIRE_MANUAL := $(OUT)/Empire6-Manual.pdf
+EMPIRE_FLAGS := -f markdown-tex_math_dollars -t pdf --pdf-engine=lualatex \
+	-V geometry:margin=1in -V colorlinks=true --toc -H $(PREAMBLE) \
+	--lua-filter=$(FILTER) --lua-filter=$(QUOTES) \
+	-V documentclass=report --top-level-division=chapter \
+	--shift-heading-level-by=-1 \
+	-M title="Empire 6" -M subtitle="for Image BBS 128" \
+	-M date="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
+
+.PHONY: docs manual empire-manual clean-docs
+
+empire-manual: $(EMPIRE_MANUAL)
+
+$(EMPIRE_MANUAL): EMPIRE.md $(PREAMBLE) $(FILTER) $(QUOTES)
+	@mkdir -p $(dir $@)
+	@echo "Rendering Empire 6's manual -> $@"
+	$(PANDOC) EMPIRE.md $(EMPIRE_FLAGS) -o $@
 
 manual: $(MANUALS)
 

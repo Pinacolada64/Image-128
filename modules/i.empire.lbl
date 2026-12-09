@@ -1,0 +1,580 @@
+' i.empire: Empire 6.0, the resident part (lines 3000-3999); its
+' modules are i/emp.<name> (4000 on), loaded and run by {:sub.load_lmp}.
+' Ported from the Image 1.2 version (games/empire6/Empire6.lbl, "+.empire
+' 6"): see games/empire6/README.md and modules/TODO.md.
+{alpha:alt}
+{include:..\Basic70.bas}
+{include:..\quoters.lbl}
+{renumber}
+{number:3000}
+' core routines needed here:
+'	* displaying stats
+'	* load stats
+'	* save stats (especially during carrier drop)
+'	* displaying other players
+'	* press a key
+{:_1}
+	rem "i.empire" {usedef:__BuildDate} {usedef:__BuildTime}
+	goto {:init}
+	
+{nice:5}
+{:sub.load_lmp}
+' 11/25/2026: first, any dispatch for this ruler (online play: {:sub.dispatch})
+' run the module i/emp.<a$> as a subroutine: im's line 72 loads it from the
+' Plus-File drive (unless it's in memory: p1$), shows its name on the status
+' line, and goes to 4000; the module ends with RETURN.
+' 1.2: "+.emp6."+a$, loaded with &,7,dv%,1 and run with gosub 801
+' 12/08/2026 (user): with a Lt. Kernal (lk%, im's e.data 38), the player's
+' stats saved first ({:sub.save_your_stats}, which applies any dispatch):
+' the others' attacks read the record, which was written only at the end of
+' a turn and at quit (so they fought the last turn's army). g3>0: a player
+	n8$=a$:if lk%<>. and g3>. then gosub {:sub.save_your_stats}:goto {:lmp_load}
+	x9=.:gosub {:sub.dispatch}
+{:lmp_load}
+	a$="emp."+n8$:gosub {$37}2:return
+
+{nice:5}
+{:sub.comma_value}
+' x with commas, left-aligned, or right-justified in 11 if j. Uses z$ l
+' 12/08/2026 (user): print using, caught by &,15,9 (PRINT_USING.md), not
+' pinacolada's str$ and mid$ sorcery with an & for each group: in x128
+' (tests/standin/commaval.bas, 80 calls) 734 jiffies against 900, 564
+' against 1,136 right-justified, in 106 bytes against 193; and a negative
+' number right-justified stays in the 11 (the - had gone in front of
+' them). Left-aligned, the field's spaces go: l the digits (str$ without
+' its sign's place), a comma for each 3 after the first, 1 for the -
+	&,15,9:print using "###,###,###";x;:&,15,9,1,z$
+	if j=. then l=len(str$(x))-1:z$=right$(z$,l+int((l-1)/3)-(x<.))
+	&z$:return
+
+{nice:5}
+{:sub.str_to_int}
+	an=abs(int(val(an$))):return
+
+{nice:5}
+{:sub.any_key}
+	&"{f6:2}{white}{rvrs on} (Press any key) {rvrs off} {pound}g1{f6}":on tr%+1 goto {:save_stats_quit}:return
+
+{nice:5}
+{:sub.open_playerlog}
+' 128: 200 a record: a name and 21 numbers (1.2: 100, for 16 numbers, which
+' big values already overran)
+	a$="e.empire6,l,"+chr$(200):dr=3:goto {$34}
+
+{nice:5}
+{:save_stats_quit}
+' call with goto
+	gosub {:sub.save_your_stats}:goto {:quit_game}
+
+{nice:5}
+{:sub.save_your_stats}
+' call with gosub; 11/25/2026: any dispatch applied first (online play)
+	x9=.:gosub {:sub.dispatch}:w$=na$+r$+str$(la)+r$+str$(wa)+r$+str$(sf)+r$+str$(nb)
+	w$=w$+r$+str$(gr)+r$+str$(tr)+r$+str$(pn)+r$+str$(f%(1))+r$+str$(f%(2))
+	w$=w$+r$+str$(f%(3))+r$+str$(f%(4))+r$+str$(f%(5))+r$+str$(f%(6))
+' 128: + Empire II's horses, timber, spices, cannons, forts (fields 17-21);
+' 12/08/2026 (user): + field 22, the islands (ix)
+	w$=w$+r$+str$(yc)+r$+str$(i8)+r$+str$(z9)+r$+str$(hs)+r$+str$(tb)+r$+str$(sp)+r$+str$(cn)+r$+str$(fo)+r$+str$(ix)
+' 12/08/2026 (user): under &,13's lock 1, as the other writes of the player
+' log (another station's {:sub.ruler_change} reads this record under it)
+	&,13,1,1:gosub {:sub.open_playerlog}:x=g3:gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
+
+{:sub.load_your_stats}
+' 128: the name first (z$), as {:sub.save_your_stats} writes it (1.2 read la
+' from it: ?file data error; nothing called this there)
+	g3=x:gosub {$31}:input# 2,z$,la,wa,sf,nb,gr,tr,pn,f%(1),f%(2),f%(3),f%(4),f%(5),f%(6),yc,i8,z9,hs,tb,sp,cn,fo
+' 12/08/2026 (user): field 22, the islands (ix), if the record has it: a
+' number as str$ writes it, a space first (past an older record's end: its
+' padding, or a 1541's next record); else 1 if the ruler's island record
+' (g3+24) is theirs, else 0. Not st: whether the end of a relative record
+' sets it can differ by drive
+	&,2,2:ix=val(a$):if left$(a$,1)=" " then close 2:goto {:load_checks}
+	x=g3+24:gosub {$31}:&,2,2:ix=-(a$=z$):close 2
+{:load_checks}
+' 11/25/2026: none of them below 0 (the -1 markets, mills and palaces, the
+' -20 soldiers that combat, the earthquake and the town's penalty left in
+' records, before they were fixed); the tax rate and training as they are
+' and any dispatch applied (online play)
+	gosub {:sub.no_negatives}:x9=.:goto {:sub.dispatch}
+
+{nice:5}
+{:quit_game}
+' quit game:
+	ap=.:gosub {:sub.at_play}:gosub {:sub.rank}:lp=1:&"{f6}{lt. green}Goodbye, {pound}v8{pound}v2... {cyan}Play again soon! "
+{:quit_game_2}
+	close 2:close 15:goto {$33}00
+
+{nice:5}
+{:sub.other_rulers}
+	sh=.:&"{f6}{red}{pound}{back arrow}13(Space aborts){f6:2}"
+	&" {cyan}Other rulers:{white}{f6}"
+	&" ##  Name{pound}{back arrow}27Acres{f6}"
+' ##  Name                  Acres
+'  1. PINACOLADA............xxx,xxx,xxx
+ 
+' j is for justifying acres value with {:sub.comma_value}
+	gosub {:sub.open_playerlog}:x=1:j=1
+{:_58}
+' get player name (n$), acres (b$):
+' can't use z$ a j l x y since the REL pointer sub uses 'em
+	x%=x:gosub {$31}:input# 2,n$,b$:if n$="empty" or n$=na$ or left$(n$,1)="0" then {:_64}
+	&"{f6}{lt. blue}{pound}# {pound}#2{pound}%x. {lt. green}"+left$(n$+"......................",22)+"{cyan}"
+' sub uses x:
+' - use temp "an" to hold REL record #, restore afterwards:
+	an=x:x=val(b$):gosub {:sub.comma_value}:x=an:gosub {:court_mark}
+{:_64}
+' sh=47: asc("/")=47
+' rc is asc() of abort character
+	if rc or sh=47 then:&"{f6}{red}(Aborted.){f6}":x=25
+	x=x+1:on -(x<25) goto {:_58}:close 2:return
+
+{nice:5}
+{:sub.rank}
+' d2$ can be printed with {pound}v8
+	d2$="LORD ":if tz=1 then d2$="PRINCE "
+	if tz=2 then d2$="KING "
+	if tz=3 then d2$="EMPEROR "
+	return
+{:sub.rank_2}
+	' TODO: tz=1: goto {:sub.rank}
+	d2$="PRINCE ":tz=1:return
+{:_484}
+	' TODO: tz=2: goto {:sub.rank}
+	d2$="KING ":tz=2:return
+{:_486}
+' 128: or ln=. (no land target: e.emp6 config not written yet), else every
+' ruler with land was an Emperor
+	if la<ln or ln=. then return
+	' TODO: tz=3: goto {:sub.rank}
+	d2$="EMPEROR ":tz=3:return
+
+{nice:5}
+{:sub.request_your_status}
+' check for "your status" request:
+	if an$<>"Y" then return
+
+{:sub.your_status}
+' 11/24/2026 (the user's design): each stat formatted with PRINT USING, caught
+' by &,15,9, into tt$(1)-tt$(22): its color, label (9 wide, from l9$), value
+' (###,###,### right-aligned; money $##,###,###, its $ at the field's left
+' as in a ledger) and unit. &,15,8 gives the widest item (colors count
+' nothing; peek(6), sareg); two columns when two of them fit in ll% (80
+' columns: down the first, then the second, from column ll%/2), else one.
+' Lines 3071-3084: 3090 (sub.log_event) is fixed (emp6-includes.lbl).
+' Uses i9, k9, r9, w9, c9, x, c9$, f9$, h9$, l9$, u9$, v9$, tt$(1)-tt$(21)
+	a%=g3:&"{f6:2}{cyan}{pound}v2 (#{pound}%a){f6:2}":k9=.:c9$="{lt. green}":f9$="###,###,###":u9$=""
+	l9$="Land     Money    Grain    Tax rate Soldiers Serfs    Nobles   Palaces  Markets  Mills    FoundriesShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    Islands  "
+	x=la:u9$=" acres":gosub {:sub.status_item}:x=pn:f9$="$##,###,###":gosub {:sub.status_item}
+	x=gr:u9$=" bushels":gosub {:sub.status_item}:x=tr:u9$="%":gosub {:sub.status_item}
+	x=wa:gosub {:sub.status_item}:x=sf:gosub {:sub.status_item}:x=nb:gosub {:sub.status_item}
+	c9$="{cyan}":for i9=1 to 6:x=f%(i9):gosub {:sub.status_item}:next
+	x=yc:gosub {:sub.status_item}:x=i8:gosub {:sub.status_item}:x=z9:gosub {:sub.status_item}
+	x=hs:gosub {:sub.status_item}:x=tb:gosub {:sub.status_item}:x=sp:gosub {:sub.status_item}
+	x=cn:gosub {:sub.status_item}:x=fo:gosub {:sub.status_item}:x=ix:gosub {:sub.status_item}
+	&,15,8,0,k9:w9=peek(6):c9=1:if ll%>=2*w9+2 then c9=2
+	r9=int((k9+c9-1)/c9):h9$="{pound}{back arrow}"+mid$(str$(int(ll%/2)),2)
+	for i9=1 to r9:&tt$(i9):if c9=2 then if i9+r9<=k9 then:&h9$+tt$(i9+r9)
+	&"{f6}":next:goto {:sub.any_key}
+{:sub.status_item}
+' the next item, tt$(k9): x with f9$, then f9$ and u9$ back to the usual
+	k9=k9+1:&,15,9:print using f9$;x;:&,15,9,1,v9$
+	tt$(k9)=c9$+mid$(l9$,k9*9-8,9)+":"+v9$+u9$:f9$="###,###,###":u9$="":return
+{:sub.tourney}
+' 11/24/2026: a tournament (i/emp.tourney), asked for with H on the turn's
+' menu (tw=5: {:start_turn}), before the year, as Empire II holds it. 3086:
+' the room before 3090 (sub.log_event, fixed)
+	a$="tourney":gosub {:sub.load_lmp}:tw=.:return
+{:sub.royal}
+' 11/24/2026: the royal tournament (i/emp.royal: the interactive joust), H
+' then R on the turn's menu (tw=6). 3087
+	a$="royal":gosub {:sub.load_lmp}:tw=.:return
+
+{nice:5}
+{:sub.log_event}
+' write to "e.empnews6", which the modules read and add to (1.2: "e.empire 6
+' news", so news logged here was never shown)
+	&,13,1,1:b$="empnews6":a$="a":gosub {$33}6:if e% then a$="w":gosub {$33}6
+	print# 2,"{lt. green} As of {$04}"d1$:print#2,tt$:print#2,"{pound}vj":close 2:&,13,2,1:return
+' {:_442}
+'	b$="empnews6":a$="w":dr=3:gosub 1027:
+'	print# 2,"{lt. green} As Of: {$04}"+d1$+"{f6}{pound}vj":close 2:goto {:_185}
+'	return
+
+'{number:1027}
+'	dr=3:a$="e."+b$+",s,"+a$:goto {:im.file_open}
+
+{:sub.read_config}
+' {:_555}
+' ln=auto-reset land requirement
+' mp=auto-reset emperor status
+' en=bbs credit/money exchange active
+' nn=bbs credit/money exchange rate
+	a$="e.emp6 config,s,r":dr=3:gosub {$34}:&,2,2:ln=val(a$)
+	&,2,2:mp=val(a$):&,2,2:en=val(a$):&,2,2:nn=val(a$):close 2:close 15:return
+	
+{nice:100}
+{:init}
+' NEW: f1 controls whether to skip to line 100 (start of module):
+' may not be needed since LMP modules end in RETURN now
+'	if f1 then {:_100}
+	cm$="Empire 128 Alpha":gosub {$39}
+' check for local maint flag + local mode for sysop options
+	a=3:gosub {$31}1:e9=a+zz
+
+' enable error trapping: &,37:
+' dim xd$(21): i/emp.maint's xd$(1)-xd$(21) (16 in 1.2; 17-21: horses,
+' timber, spices, cannons, forts): 1.2's im DIMmed dt$(61); 3.0's
+' doesn't (the 1.2 arrays come only with its 1.x emulation). Dropped with
+' the module's other arrays at the main prompt (&,28,1), so DIMmed again next
+' time. On this line, not one of its own: the lines after keep their numbers
+' (emp6-includes.lbl)
+' 12/08/2026: xd$, not 1.2's dt$: GF runs a game after im's 304, whose 306
+' DIMs dt$(61) (the message base's), so dim dt$(21) was ?redim'd array there
+' (the user, adding i.empire to GF). From R, 3034's path doesn't go by 304
+' 128: db, debug mode: the lightbar's left Dbg (check 56) checked. In Image
+' that checkmark means "disable troubleshooting mode" (reversed), so for now
+' turning Empire's debugging on turns Image's troubleshooting display off
+' 12/08/2026: g3=. (no player yet), so {:sub.load_lmp} doesn't save a
+' previous game's stats (Empire again in the same call) over the record
+	&"{clear}":bn=.:ty=.:z9=.:g3=.:ix=.:def fn r(x)=int(rnd(1)*x)+1:dim xd$(22),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
+	k$="Return":if co%>2 then k$="Enter"
+
+' this will format things roughly for 40/80 columns, just &"{pound}$l"
+' at the end of every 2nd line of text you think will spill over into
+' 80 columns
+' 128: nothing prints l$ ({pound}$l) now: the text word-wraps (lp=1:&) to the
+' caller's width. The line stays, so the lines after keep their numbers
+' (emp6-includes.lbl)
+	l$=mid$("{f6} ",ll%/40)
+
+' wall-writer and new player creation moved to +.emp6.startup
+{:_startup}
+' 128: tw from i/emp.startup: 3 maintenance (the sysop, no player yet),
+' 4 quit (all Empires ruled), 5 quit, no goodbye (not set up)
+	a$="startup":gosub {:sub.load_lmp}:on -(tr%<1)-2*(tw=3)-3*(tw=4)-4*(tw=5) goto {:save_stats_quit},{:_422},{:quit_game},{:quit_game_2}
+	
+{:start_turn}
+' 128: tw=3 from i/emp.startturn's menu (M): maintenance from here, and tw=4
+' (hogging the game) quit with a goodbye, as Q below.
+' 128: tw=2 from i/emp.startturn's menu (Q): quit from here, its gosub
+' returned (from the module, goto 3030 left it on the stack: 4 bytes a game)
+' tw=1 from i/emp.startturn's menu (T): the town, loaded from here, then
+' the menu again (1.2 loaded the town from inside startturn, which it
+' replaced, so its return had nowhere to go)
+' 128: j=. too ({:sub.comma_value}'s right-justify, which the player list can
+' leave on: "Rats eat       4,230 bushels")
+	tw=.:j=.:a$="startturn":gosub {:sub.load_lmp}:on -(tr%<1 or tw=2)-2*(tw=3)-3*(tw=4) goto {:save_stats_quit},{:_420},{:quit_game}:if tw=1 then a$="town":gosub {:sub.load_lmp}:goto {:start_turn}
+
+' 11/24/2026: tw=5 (H, W) the wager joust, tw=6 (H, R) the royal tournament,
+' first ({:sub.tourney}, {:sub.royal}), on this line:
+' the next is _351, fixed (3108)
+	on -(tw=5)-2*(tw=6) gosub {:sub.tourney},{:sub.royal}:a$="trading":gosub {:sub.load_lmp}:if tr%<1 then {:save_stats_quit}	
+
+{:_351}
+'	&"{f6:2}{cyan}Colony Trip? (Y/N) >>{white}":gosub 1902:on a goto {:_352}:goto {:_353}
+' New: check for ships first
+' 128: no ships, no colony trip (1.2's "if yc then" covered the question
+' only, so with none it went on to the shipyards). On this one line: the
+' lines after keep their numbers (emp6-includes.lbl)
+	on -(yc=.) goto {:_353}:&"{f6:2}{cyan}Colony trip? (Y/N) >> {white}":gosub {$39}4:if a=. then {:_353}
+{:_352}
+	&"{f6:2}{lt. red}Heading down to the Shipyards...{f6:2}"
+	a$="colony":gosub {:sub.load_lmp}:if tr%<1 then {:save_stats_quit}
+{:_353}
+' 11/24/2026: the island trip first (i/emp.island), on this line so the
+' lines after keep their numbers
+	gosub {:sub.island_trip}:&"{f6}{red}Heading to the Battlegrounds..."
+' 128: the quests (i/emp.quests, Empire II's) after the battle, on the same
+' line, so the lines after keep their numbers
+	a$="combat":gosub {:sub.load_lmp}:on -(tr%<1) goto {:save_stats_quit}:a$="quests":gosub {:sub.load_lmp}:if tr%<1 then {:save_stats_quit}
+
+' 128: tw=2 from i/emp.endturn: not playing again
+	a$="endturn":gosub {:sub.load_lmp}:on -(tr%<1 or tw=2) goto {:save_stats_quit}
+
+	goto {:start_turn}
+
+' these two areas need to be unified somehow:
+{:sub.title}
+'  calculate title:
+	d2$="LORD ":if tz=1 then d2$="PRINCE "
+	if tz=2 then d2$="KING "
+	if tz=3 then d2$="EMPEROR "
+	return
+
+{:_412}
+	d2$="PRINCE ":tz=1:return
+{:_414}
+	d2$="KING ":tz=2:return
+{:_416}
+' 128: or ln=. (no land target: e.emp6 config not written yet), else every
+' ruler with land was an Emperor
+	if la<ln or ln=. then return
+	d2$="EMPEROR ":tz=3:return
+
+{:_420}
+' load maintenance module:
+	&"{f6:2}{cyan}Saving your stats...":gosub {:sub.save_your_stats}
+{:_422}
+' 128: after maintenance, the player's stats from his record again (it may
+' have changed them: Edit Profile, Reset; 1.2 went on with the old ones and
+' saved them over it), or with no player yet (g3 0: startup sent the sysop
+' here) startup again, to find or make one (1.2 started a turn without).
+' gm keeps g3, the player, which i/emp.maint uses for the one it edits
+	&"{f6}{white}Loading Empire Maintenance...":a$="maint":gm=g3:gosub {:sub.load_lmp}:g3=gm:on -(g3=.) goto {:_startup}:gosub {:sub.open_playerlog}:x=g3:gosub {:sub.load_your_stats}:goto {:start_turn}
+
+
+{:_700}
+	if ln=. and mp=. then bn=.:return
+	bn=1:&"{f6:2}{white}You are a true EMPEROR!{f6:2}"
+' append or write:
+	dr=1:b$="s.Honour,s,":a$=b$+"a":gosub {$34}:if e% then a$=b$+"w":gosub {$34}
+' {pound}v0 will just print current time, not time of winning:
+'	print# 2,"Emperor "+na$+"  - {pound}v0":print# 2,str$(la)+" Acres."
+	print# 2,"Emperor "+na$+"  - {$04}"d1$:print# 2,str$(la)+" Acres."
+	close 2:close 15:return
+
+{number:3200}
+' 128 (11/22/2026): plurals, for the modules ({$33}200, {$33}210; here, past
+' every line they jump to, so adding these moved nothing)
+{:sub.plural}
+' the noun and verbs for a count.
+'
+' In:
+' pz=the item count
+' a$=the noun, as "singular/plural" ("foundry/foundries"),
+'    or the singular alone when the plural is it + s ("mill").
+'
+' Out:
+' a$=the string to output
+' vb$="is" or "are"
+' vs$="s" or "" for verb-subject agreement ("flee"+vs$: 1 serf flees, 2 serfs flee)
+' hv$="has" or "have".
+'
+' Uses: pw (where the / is).
+' BASIC 7.0's instr: i.empire is built
+' with C64List 4.06 and Basic70.bas (tools/to406.py; 4.04 left instr as
+' variables: ?type mismatch)
+	vb$="are":vs$="":hv$="have":pw=instr(a$,"/"):if pz=1 then vb$="is":vs$="s":hv$="has"
+	if pz=1 then:if pw then a$=left$(a$,pw-1)
+	if pz=1 then return
+	if pw then a$=mid$(a$,pw+1):return
+	a$=a$+"s":return
+
+{number:3210}
+{:sub.count_noun}
+' prints the count x with commas ({:sub.comma_value}, so z$ l as it)
+' and its noun: x=4:a$="foundry/foundries" prints "4 foundries", and sets
+' a$ vb$ vs$ hv$ as {:sub.plural}; pz is x
+	pz=x:gosub {:sub.plural}:gosub {:sub.comma_value}:&" "+a$:return
+
+{number:3220}
+{:sub.island_load}
+' 11/24/2026: the ruler's island (the user's: Empire II's island, beside the
+' colony), a second record in e.empire6 laid out as the ruler's own: record
+' g3+24 (the rulers are 1-24, so none of theirs moves), the name, then the
+' same 21 fields into il(1)-il(21): 1 land, 2 soldiers, 3 serfs, 4 nobles,
+' 5 grain, 6 tax rate, 7 gold, 8-13 the buildings (palaces, markets, mills,
+' foundries, shipyards, diplomats), 14 ships, 15 exports (the island has no
+' colonies: their place), 16 training, 17 horses, 18 timber, 19 spices, 20
+' cannons, 21 forts. Read a line at a time (&,2,2): a record not written
+' yet (an older game's) can't stall a read of 22 values. Not the ruler's
+' (empty, or none yet): a new island, as Empire II starts one (delx1
+' 50355-50370: 5,000 bushels, 500-800 serfs, 50 horses). il$ the name; uses
+' a$, i9
+	gosub {:sub.open_playerlog}:x=g3+24:gosub {$31}:&,2,2:il$=a$:if il$<>na$ then {:island_new}
+	for i9=1 to 21:&,2,2:il(i9)=val(a$):next:close 2:x9=1:goto {:sub.dispatch}
+{:island_new}
+	close 2:il$=na$:for i9=1 to 21:il(i9)=.:next:il(3)=500+fn r(300):il(5)=5000:il(17)=50:x9=1:goto {:sub.dispatch}
+{:sub.island_save}
+' the island's record (g3+24), as {:sub.save_your_stats} writes the ruler's
+	x9=1:gosub {:sub.dispatch}:w$=il$:for i9=1 to 21:w$=w$+r$+str$(il(i9)):next
+	gosub {:sub.open_playerlog}:x=g3+24:gosub {$31}:print# 2,w$:close 2:return
+{:sub.island_trip}
+' after the colony trip (line 3111): ships needed, then i/emp.island.
+' 12/08/2026 (user): and an island (ix): found on a colony voyage
+	if yc<1 or ix<1 then return
+	&"{f6:2}{cyan}Sail to your island? (Y/N) >> {white}":gosub {$39}4:if a=. then return
+	a$="island":gosub {:sub.load_lmp}:if tr%<1 then {:save_stats_quit}
+	return
+
+{number:3230}
+{:sub.island_raid}
+' 11/25/2026: another ruler's island sighted (Empire II 50304-50373), for
+' i/emp.island on a voyage with no other find. Up to 10 tries at a ruler
+' (1-24, not this one, not empty) whose island (record +24, named theirs)
+' has a fort and 3 cannons; attack, or sail on. Strength: yours 6 a ship, 2
+' a noble, 1 a soldier aboard (c7()); theirs 20 a fort, 5 a cannon, 1 a
+' soldier of the garrison (ei()). Round by round, "+" they lose, "-" you
+' do, z7 a round, until one side has none left. Won: one of their forts
+' destroyed, half their garrison, some of your soldiers, and a share (one
+' fort's) of their serfs, grain, horses, spices and exports aboard, and of
+' their cannons yours. Lost (h7=2): their fort batters your fleet
+' (i/emp.island's {:damage}), and a tenth of their garrison falls. Their
+' island saved, and the news. Dbg picks the ruler (any island: one not
+' made yet is made, as {:island_new}) and the battle. h7: 0 none or sailed
+' on, 1 won, 2 lost. Uses ei$, ei(), j7, l7, v7, w7, z7, o7, i9, x, a$
+' No ruler's island to raid (one ruler on the BBS, or no forts yet): 1 in
+' 4, Lord Randall's (j7 0), as combat has him for a stand-in: the same
+' each time, not saved (Dbg: L)
+	h7=.:if db=. then {:raid_try}
+	&"{f6}{yellow}Dbg{white}: a raid{comma} 0 none{comma} 1-24 a ruler's island{comma} L Lord Randall's {pound}i1":if an$="0" then return
+	if an$="L" then gosub {:randall_isle}:goto {:raid_found}
+	j7=val(an$):if j7 then gosub {:raid_read}:h7=-(ei$>""):goto {:raid_found}
+{:raid_try}
+	for l7=1 to 10:j7=fn r(24):gosub {:raid_read}:if ei$>"" then if ei(21)>=1 and ei(20)>=3 then h7=1:l7=10
+	next:if h7=. and fn r(4)=1 then gosub {:randall_isle}
+{:raid_found}
+	if h7=. then return
+	h7=.:&"{f6:2}{lt. green}The first mate reports "+ei$+"'s island on the horizon!{f6}[A] Attack the island{f6}[C] Continue your voyage{f6}Your command{comma} Cap'n? {pound}i1"
+	if tr%<1 then {:save_stats_quit}
+	if an$<>"A" then:&"{f6}{white}You change course...":return
+	v7=c7(0)*6+c7(3)*2+c7(6):w7=ei(21)*20+ei(20)*5+ei(2):z7=int((v7+w7)/60)+1
+	&"{f6}The first mate maneuvers your ships into position...{f6:2}{white}[+] their loss  [-] yours{f6}"
+	if db then:&"{yellow}Dbg{white}: the battle{comma} 1 won{comma} 2 lost {pound}i1{f6}":h7=val(an$):if h7<. or h7>2 then h7=.
+{:raid_round}
+	if h7 then {:raid_end}
+	o7=rnd(1)*50+c7(0)*.5+c7(3)*.2-rnd(1)*50-ei(21)*.5-ei(20)*.2
+	if o7>. then:&"{lt. red}+":w7=w7-z7:if w7<1 then h7=1
+	if o7<=. then:&"{white}-":v7=v7-z7:if v7<1 then h7=2
+	goto {:raid_round}
+{:raid_end}
+	if h7=2 then:&"{f6:2}{lt. red}"+ei$+"'s mighty fort blasts your flotilla!":tt$="'s ships were battered at "+ei$+"'s island!":ei(2)=int(ei(2)*.9):goto {:raid_save}
+	&"{f6:2}{lt. green}Your forces destroy one of "+ei$+"'s forts!{f6}Your crew returns with:{white}"
+	o7=ei(21)+1:ei(21)=ei(21)+(ei(21)>.):ei(2)=int(ei(2)/2):x=int(rnd(1)*c7(6)/2):c7(6)=c7(6)-x
+	for i9=1 to 6:j9=val(mid$("030517191520",i9*2-1,2)):x=int(ei(j9)/o7):ei(j9)=ei(j9)-x:l7=val(mid$("217850",i9,1))
+	if l7 then c7(l7)=c7(l7)+x:a$=n7$(l7)
+	if l7=. then cn=cn+x:a$="cannon"
+	&"{f6}  ":gosub {:sub.count_noun}:next:tt$=" plundered "+ei$+"'s island!"
+{:raid_save}
+' online play: the changes to their island sent ({:sub.ruler_change}): to
+' their dispatch if they're at play
+	tt$="{lt. blue}"+na$+tt$:if j7=. then {:sub.log_event}
+	for i9=1 to 21:dl(i9)=ei(i9)-e0(i9):next:nm$=ei$:x9=1:gosub {:sub.ruler_change}:goto {:sub.log_event}
+{:randall_isle}
+' Lord Randall's island: 3 forts, 12 cannons, 200 soldiers, 800 serfs,
+' 8,000 bushels, 60 horses, 30 tons of spices, 10 of exports
+	ei$="LORD RANDALL":j7=.:h7=1:for i9=1 to 21:ei(i9)=.:next:ei(2)=200:ei(3)=800:ei(5)=8000
+	ei(15)=10:ei(17)=60:ei(19)=30:ei(20)=12:ei(21)=3:return
+{:raid_read}
+' ruler j7's name and island into ei$, ei(); ei$ "" if there's no such
+' ruler (or it's this one). An island not made yet: a new one, as
+' {:island_new} (no forts, so only Dbg's raid finds it)
+	ei$="":if j7<1 or j7>24 or j7=g3 then return
+	gosub {:sub.open_playerlog}:x=j7:gosub {$31}:&,2,2:if a$="empty" or a$="" then close 2:return
+	ei$=a$:x=j7+24:gosub {$31}:&,2,2:if a$<>ei$ then close 2:for i9=1 to 21:ei(i9)=.:next:ei(3)=500+fn r(300):ei(5)=5000:ei(17)=50:for i9=1 to 21:e0(i9)=ei(i9):next:return
+	for i9=1 to 21:&,2,2:ei(i9)=val(a$):next:close 2:for i9=1 to 21:e0(i9)=ei(i9):next:return
+
+{number:3300}
+' ---------------------------------------------------------------------
+' 11/25/2026: online play (the user's: Empire 128, rulers at different
+' Lt. Kernal stations at once). e.empire6 has, past the rulers (1-24) and
+' their islands (25-48):
+'   49-72  each ruler's court (48+n): the name; ap, 1 at play, 0 not
+'          (a station number later: ltkport is glue.asm's, not in
+'          equates.asm for {sym:}); when; who has sent dispatches since
+'   73-96  the ruler's dispatch (72+n): the name, then 21 changes to the
+'          ruler's stats, in their record's order, still to be applied
+'   97-120 the island's dispatch (96+n): the same, for the island
+' A ruler at play has their stats in memory, saved at the end of the turn,
+' so another station's attack on them (combat, a raid) would be written
+' over: it goes to their dispatch instead ({:sub.ruler_change}), which
+' their game applies at its next module ({:sub.load_lmp}), at loading and
+' saving their stats, and their island's. Every write to Empire's records,
+' and the reads that decide one, under &,13's lock 1 (PROGRAMMING.md):
+' without a Lt. Kernal it does nothing.
+{:sub.ruler_change}
+' ruler j7 (1-24, nm$ the name) changed by dl(1)-dl(21): x9 0 the ruler,
+' 1 the island (e0(), the values read before the change, for an island
+' not made yet). At play: added to the dispatch, nm$ to the court's
+' senders. Else the record read fresh, changed (none below 0 but the tax
+' rate, 6, and training, 16), written. Uses i9, x, a$, w$, ap, k9$, j8
+	if j7<1 or j7>24 then return
+	&,13,1,1:j8=j7:gosub {:court_read}:gosub {:sub.open_playerlog}:if ap then {:change_dispatch}
+	x8$="":x=j7+24*x9:gosub {$31}:&,2,2:w$=a$:if a$<>nm$ then for i9=1 to 21:dl(i9)=dl(i9)+e0(i9):next:goto {:change_write}
+	for i9=1 to 21:&,2,2:dl(i9)=dl(i9)+val(a$):if dl(i9)<. and i9<>6 and i9<>16 then dl(i9)=.
+' 12/08/2026: a ruler's field 22 (the islands) kept as it is, x8$ (an attack
+' doesn't change it; written without it, the ruler's islands were lost), if
+' the record has it (as {:sub.load_your_stats} tells)
+	next:&,2,2:if left$(a$,1)=" " then x8$=a$
+{:change_write}
+	w$=nm$:for i9=1 to 21:w$=w$+r$+str$(dl(i9)):next:if x8$>"" then w$=w$+r$+x8$
+	gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
+{:change_dispatch}
+	x=72+j7+24*x9:gosub {$31}:&,2,2:if a$=nm$ then for i9=1 to 21:&,2,2:dl(i9)=dl(i9)+val(a$):next
+	x=72+j7+24*x9:w$=nm$:for i9=1 to 21:w$=w$+r$+str$(dl(i9)):next:gosub {$31}:print# 2,w$
+	if right$(k9$,len(na$))<>na$ then k9$=k9$+", "+na$
+	x=48+j7:w$=nm$+r$+str$(ap)+r$+a9$+r$+k9$:gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
+{:court_read}
+' ruler j8's court: ap (0 if the court isn't theirs), a9$ when, k9$ the
+' senders. Uses a$, x
+	ap=.:a9$="":k9$="":gosub {:sub.open_playerlog}:x=48+j8:gosub {$31}:&,2,2:n9$=a$:if n9$="" or n9$="empty" then close 2:return
+	&,2,2:ap=val(a$):&,2,2:a9$=a$:&,2,2:k9$=a$:close 2:return
+{number:3320}
+{:sub.at_play}
+' this ruler's court: at play (ap 1) or not (ap 0), d1$
+' when; the senders kept. Uses a8
+	if g3<1 then return
+	&,13,1,1:j8=g3:a8=ap:gosub {:court_read}:ap=a8:if n9$<>na$ then k9$=""
+	w$=na$+r$+str$(ap)+r$+d1$+r$+k9$:gosub {:sub.open_playerlog}:x=48+g3:gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
+{:sub.dispatch}
+' this ruler's dispatch (x9 0) or island's (x9 1) applied, cleared, and
+' shown ("News from the front!", and who sent them): the ruler's to the
+' stats in memory, the island's to il(). Uses dl(), d9, i9, j8, a$, w$
+	if g3<1 then return
+	&,13,1,1:d9=.:gosub {:sub.open_playerlog}:x=72+g3+24*x9:gosub {$31}:&,2,2:if a$<>na$ then close 2:&,13,2,1:return
+	for i9=1 to 21:&,2,2:dl(i9)=val(a$):d9=d9-(dl(i9)<>.):next:if d9=. then close 2:&,13,2,1:return
+	w$=na$:for i9=1 to 21:w$=w$+r$+"0":next:gosub {$31}:print# 2,w$:close 2:j8=g3:gosub {:court_read}
+	w$=na$+r$+str$(ap)+r$+a9$+r$:gosub {:sub.open_playerlog}:x=48+g3:gosub {$31}:print# 2,w$:close 2:&,13,2,1
+	if x9 then for i9=1 to 21:il(i9)=il(i9)+dl(i9):next:goto {:dispatch_show}
+	la=la+dl(1):wa=wa+dl(2):sf=sf+dl(3):nb=nb+dl(4):gr=gr+dl(5):pn=pn+dl(7):for i9=1 to 6:f%(i9)=f%(i9)+dl(i9+7):next
+	yc=yc+dl(14):i8=i8+dl(15):hs=hs+dl(17):tb=tb+dl(18):sp=sp+dl(19):cn=cn+dl(20):fo=fo+dl(21):gosub {:sub.no_negatives}
+{:dispatch_show}
+	&"{f6:2}{yellow}{rvrs on} News from the front! {rvrs off}{white}"+mid$(" Your island:",1,13*x9)+" (from "+mid$(k9$,3)+")"
+	for i9=1 to 21:if dl(i9) then gosub {:stat_noun}:x=abs(dl(i9)):&"{f6}  "+mid$("+-",1-(dl(i9)<.),1):gosub {:sub.count_noun}
+	next:&"{f6}":return
+{:stat_noun}
+' a$ the noun of field i9 (as {:sub.count_noun} takes it)
+	a$="||acre|soldier|serf|noble|bushel|percent tax|dollar|palace|market|mill|foundry|shipyard|diplomat|ship|colony/colonies|training|horse|ton of timber/tons of timber|ton of spices/tons of spices|cannon|fort|"
+' 12/08/2026 (user): instr (this file is built with 4.06), not a mid$ a
+' character: the noun is after bar i9+1. A character at a time took
+' seconds a line of the news. c8$ the list, c8 the bar, j8 the bars passed
+	c8$=a$:c8=.:for j8=1 to i9+1:c8=instr(c8$,"|",c8+1):next
+	a$=mid$(c8$,c8+1,instr(c8$,"|",c8+1)-c8-1):return
+{:sub.no_negatives}
+' none of the stats below 0 (the tax rate and training as they are)
+	la=la*-(la>.):wa=wa*-(wa>.):sf=sf*-(sf>.):nb=nb*-(nb>.):gr=gr*-(gr>.):pn=pn*-(pn>.):yc=yc*-(yc>.):i8=i8*-(i8>.)
+	hs=hs*-(hs>.):tb=tb*-(tb>.):sp=sp*-(sp>.):cn=cn*-(cn>.):fo=fo*-(fo>.):for i9=1 to 6:f%(i9)=f%(i9)*-(f%(i9)>.):next:return
+{number:3360}
+{:sub.who_plays}
+' the other rulers at play: "At play: NAME, NAME"
+' 12/08/2026 (user): and any dispatch first, applied and shown (only at a
+' module's load, it waited while the ruler stayed at i/emp.startturn's
+' "Your command" prompt, the only caller)
+	x9=.:gosub {:sub.dispatch}
+	z8$="":gosub {:sub.open_playerlog}:for j8=1 to 24:x=48+j8:gosub {$31}:&,2,2:n9$=a$:&,2,2:ap=val(a$)
+	if ap and j8<>g3 and n9$<>"" and n9$<>"empty" then z8$=z8$+", "+n9$
+	next:close 2:if z8$>"" then:lp=1:&"{f6}{yellow}At play{colon} {white}"+mid$(z8$,3)+"{f6}"
+	return
+{:court_mark}
+' Other Rulers: " (at play)" after ruler x's acres; x and file 2 kept
+	j8=x:x=48+j8:gosub {$31}:&,2,2:&,2,2:x=j8:if val(a$) then:&" {yellow}(at play)"
+	return
+
+{number:3380}
+{:sub.show_text}
+' 12/08/2026 (user): a text (a$, on the s. drive) a line at a time, each
+' with word wrap (lp=1), not &,3 (as it is): the files' lines are up to 80
+' columns, and one ending in a space runs on into the next, so a paragraph
+' flows at the caller's width (tools/centseq.py --width 79 --run-on). A
+' blank line is a return; the abort key (rc) stops it. Uses l9
+	dr=1:a$=a$+",s,r":gosub {$34}:if e% then close 2:return
+{:show_line}
+	&,2,2:l9=st:if a$="" then:&"{f6}":goto {:show_next}
+	lp=1:&
+{:show_next}
+	if l9=. and rc=. and tr%>. then {:show_line}
+	close 2:return
+
+{number:3996}
+	rem empire iv converted to image by utopia bbs 702-735-6787 24 hours
+	rem hacked mercilessly, lmp-ed, &c. by pinacolada for image 128, nov 2012 - oct 2014, nov 2026

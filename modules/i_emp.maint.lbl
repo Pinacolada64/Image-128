@@ -1,0 +1,218 @@
+' i/emp.maint: a module of Empire 6.0 (i.empire), from the Image 1.2
+' version's +.emp6.maint (games/empire6/plus_emp6_maint.lbl)
+' Jumps to i.empire's lines are written {$33}nnn (the line 3nnn, its first
+' digit a raw byte), which C64List 4.04 leaves as it is: it can't name a line
+' outside the file, as 3.03 could (1.2's {uses:includes.lbl}). Their names:
+' emp6-includes.lbl
+{alpha:alt}
+{uses:..\3_0-preface.lbl}
+{number:4000}
+{step:1}
+	rem "i/emp.maint" {usedef:__BuildDate} {usedef:__BuildTime}
+	goto {:start}
+
+{step:2}
+{:sub.check_for_duplicate}
+' FIXME
+' returns ok=id# if duplicate name [xd$(1)] found in playerlog, 0=no duplicate
+	&"Checking for duplicate profile {f5}"+nn$+"{f5}...":ok=.
+' skip player's profile (g3) so false match not triggered:
+	for x=1 to 24:&".":if x=g3 then {:cfd}
+	gosub 1:&,2,2:if a$=xd$(1) then ok=x:&"{f6}Duplicate at #"+str(x):x=24
+{:cfd}
+	next:return
+
+{:sub.empty_record}
+' create empty player record
+	w$="empty"+r$:for x=1 to 20:w$=w$+"0"+r$:next:return
+
+{nice:10}
+{:start}
+	&"{clear}{cyan} Empire 128 Maintenance{f6}{pound}vj"
+'	&" {pound}k1Call Utopia ][ 702-735-6787 24 Hours{pound}k0"
+	&"{purple}Options:{white}{f6:2}"
+	&"(C)onfig Auto-Reset & Credit/Money Exchange{f6}"
+	&"(E)dit Player's Profile{f6}"
+	&"(L)ist Players{f6}"
+'	&"(P)lay Empire{f6}"
+	&"(R)eset Empire{f6}"
+	&"(S)cratch News{f6:2}"
+	&"(Q)uit to Empire{f6:2}"
+{:prompt}
+	&"{lt. red}Choice? {pound}i1":if tr%<1 then 300
+	on-(an$="E")-2*(an$="R")-3*(an$="S")-4*(an$="C") goto {:edit_profile}, {:reset_empire}, {:scratch_news}, {:config}
+	if an$="Q" then return ' returns back to main module
+	if an$="L" then gosub {$33}050
+	goto {:prompt}
+
+{:edit_profile}
+' edit profile
+	x=.:kk=.:gosub {$33}025:gosub 5
+
+{:_532}
+' ----+----+----+----+----+----+----+----+
+' "^" adds player.
+' Handle or ID# searches for that player.
+	&"{f6}{f5}{^}{f5} adds player.{f6}Handle or ID# searches for that player.{f6:2}"
+	&"Player's name/ID? {pound}i0":if tr%<1 then 300
+' 128: ifs, not on -(a)-2*(b): with both true it's 3, and on...goto falls through
+	if an$="" then {:start}
+	gosub {$33}015:if an then {:edit_by_number}
+' TODO: search for empty slot: should g3=0, nn$="^"?
+{:_536}
+' search for nn$ in player log:
+	nn$=an$:&"Searching...":ok=.
+	for x=1 to 24:gosub 1:&".":&,2,2:if a$=nn$ then ok=x:x=24
+' 128: x=ok, its record again, and past the name (the loop left x 25 and the
+' file at record 24)
+	next:if ok then x=ok:gosub 1:&,2,2:goto {:_550}
+
+	&"{f6}Player not found.{pound}w2":goto {:start}
+
+{:edit_by_number}
+' search by player number
+' 128: x=an, its record, and its name in nn$ (1.2 read the next line of
+' whatever record the file was at, x stayed 0 and nn$ the last name searched
+' for, so the save went to record 0 under that name); an>24 (1.2: an<1 and
+' an>24, never true; an is at least 1 here)
+	if an>24 then:&"Out of range.{pound}w2":goto {:_532}
+	x=an:gosub 1:&,2,2:if a$="empty" then:&"This player has been deleted.{pound}w2":goto {:edit_profile}
+	nn$=a$
+
+{:_550}
+' g3=player #
+	g3=x:for j=1 to 21:input# 2,xd$(j):next
+' 12/08/2026 (user): 22, the islands; a record from before it, as i.empire's
+' {:sub.load_your_stats} tells (a space first, or not): 1 if the ruler's
+' island record is theirs
+	&,2,2:xd$(22)=a$:if left$(a$,1)=" " then {:profile}
+	x=g3+24:gosub 1:&,2,2:xd$(22)=mid$("01",1-(a$=nn$),1)
+
+{:profile}
+	a%=g3:n$=nn$:if n$="empty" then n$="(Deleted)"
+	&"{clear} Profile of #{pound}%a":if kk then:&" (Modified)"
+	&"{f6:2} 0) Name     : {pound}$n{f6}"
+' 12/08/2026 (user): 1-22 through sub.columns (im 432): each label padded
+' to 9, ":", the value; numbered (x=1). 17-21 had been printed in pairs.
+' 12/09/2026 (user): each value with commas, right-aligned in 11 (print
+' using, caught by &,15,9 into z$, as i.empire's Your Status does); as
+' it's stored in the record when edited (Value prompt)
+	l9$="Land     Soldiers Serfs    Nobles   Grain    Tax Rate Dollars  Palaces  Markets  Mills    Foundries"
+	l9$=l9$+"ShipyardsDiplomatsShips    Colonies Training Horses   Timber   Spices   Cannons  Forts    Islands  "
+	for i=1 to 22:&,15,9:print using "###,###,###";val(xd$(i));:&,15,9,1,z$
+	tt$(i)=mid$(l9$,i*9-8,9)+":"+z$:next:n=22:x=1:s=.:im=1:gosub 432
+{:_585}
+' kk=modified flag
+' 12/08/2026 (user): each input's length set (53252): 2 here, 20 for the
+' name, 11 for a value (an input takes the last one's, if not set)
+	poke 53252,2:&"{f6:2}Edit which #? {pound}i1":gosub {$33}015:if tr%<1 then 300
+' 128: no range check here: 0 is the name ({:change_name} below) and above 21
+' has its own line ({:_585}); 1.2's on -(tr%<1)-2*(an<1 and an>16) only
+' ever went on time-out
+	if an$="" and kk=0 then {:start}
+' improving editor a bit:
+' 128: Save changes? only for an$="" (all on its if's line), and on a+1 for
+' 1.2's on -(tr%<1)-2*(a=.)-3*(a=1), which time-out made 3 or 4
+	if an$="" then:&"{f6}Save changes? ":gosub 94:on -(tr%<1) goto 300:on a+1 goto {:start}, {:_716}
+	if an>22 then {:_585}
+' edit name:
+	if an=. then {:change_name}
+'	kk=1:&"{f6}Enter new value for "+an$+":":gosub 1006:on tr%<1 goto 1811:xd$(r)=an$:goto {:profile}
+' new: see previous value
+' new: only set kk if value actually changed:
+
+' w$=na$:p$="handle":&,1,32:if an$<>"" then na$=an$
+
+' 128: xd$(an), the field chosen (1.2: xd$(r), r never set: xd$(0), so
+' no edit was kept)
+	poke 53252,11:w$=xd$(an):p$="Value":&,1,32:on tr%+1 goto 300:if an$<>"" then xd$(an)=an$:kk=1
+	goto {:profile}
+
+{:change_name}
+' fix modification status, check for duplicate player name:
+' ----+----+----+----+----+----+----+----+
+' "^" deletes player.
+' Player ID# or name is accepted.
+	&"{f6}{f5}{up arrow}{f5} deletes player.{f6}Player ID# or name is accepted.{f6:2}"
+	poke 53252,20:w$=nn$:p$="Name":&,1,32:on tr%+1 goto 300
+	if an$<>"{up arrow}" then {:edit_name}
+	&"Delete this player? ":a=.:gosub 94
+' 11/25/2026: the ruler's court and dispatches (49-120) too
+	if a then gosub {:sub.empty_record}:for x=g3 to g3+96 step 24:gosub 1:print# 2,w$:next:close 2
+	goto {:profile}
+
+{:edit_name}
+	if an$<>w$ then gosub {:sub.check_for_duplicate}:if ok=. then nn$=an$:kk=1
+	goto {:profile}
+
+{:config}
+	&"{clear}{f6:2}Set both to {f5}No{f5} to disable auto-reset."
+' new: change to yes/no
+	&"{f6:2}Reset on Emperor status? ":gosub 94:if tr%<1 then 300
+	mp$=str$(a):if a=. then ln$="0":goto {:config_2}
+	&"{f6}How many acres? {pound}i1":gosub {$33}015:if tr%<1 then 300
+' TODO: range checking: if an=0...?
+	ln$=str$(an)
+
+{:config_2}
+' new: change inputting "0" or "1" to "yes/no" prompts
+	&"{f6:2}Allow BBS credit/money exchange? ":gosub 94:if tr%<1 then 300
+	en$=str$(a):if a=. then nn$="0":goto {:config_4}
+{:config_3}
+	&"{f6}How much money per BBS credit (1-100)? {pound}i1":gosub {$33}015:on -(an<1 or an>100) goto {:config_3}:nn$=an$
+{:config_4}
+' ln$ - auto-reset acres requirement:
+'	0=disabled
+'	x=# of acres
+' mp$ - auto-reset if emperor:
+'	0=no, 1=yes
+' en$ - credit/money exchange enabled:
+'	0=no, 1=yes
+' nn$ - if credit/money exchange enabled:
+'	1-100: credits per dollar
+
+	a$="e.emp6 config":dr=3:gosub 18
+	print# 2,ln$+r$+mp$+r$+en$+r$+nn$
+	close 2:close 15:goto {:start}
+
+{:_716}
+' write player account:
+' g3=player number
+'	c$=chr$(13): r$ is defined in IM already
+	w$=nn$+r$+xd$(1)+r$+xd$(2)+r$+xd$(3)+r$+xd$(4)
+	w$=w$+r$+xd$(5)+r$+xd$(6)+r$+xd$(7)+r$+xd$(8)+r$+xd$(9)
+	w$=w$+r$+xd$(10)+r$+xd$(11)+r$+xd$(12)+r$+xd$(13)+r$+xd$(14)+r$+xd$(15)
+	w$=w$+r$+xd$(16)+r$+xd$(17)+r$+xd$(18)+r$+xd$(19)+r$+xd$(20)+r$+xd$(21)+r$+xd$(22)
+	x=1:gosub {$33}025:x=g3:gosub 1:print# 2,w$:close 2:goto {:start}
+
+' List Players is now in +.Empire6
+'{:_724}
+'	&"{clear}(Space=abort){f6}Players/Acres{f6:2}":x=1:gosub {:sub.open_playerlog}:x=1
+'{:_725}
+'	gosub 1001:input# 2,c$,b$:if c$="empty"then {:_727}
+'	&"{f6}#"+right$(" "+str$(x),2)+" "+c$+"/"+b$+"{f6}"
+'{:_727}
+'	mw=1:a$="":&:if rc then&"{f6}(Aborted.){f6}":x=25
+'	x=x+1:on-(x<24)goto {:_725}:close 2:&"{f6}Hit a Key.{pound}g1":goto {:start}
+
+{:reset_empire}
+	&"{f6:2}{yellow}Reset Empire, ":gosub 93:if tr%<1 then 300
+' 128: ifs, not on -(a)-2*(b): with both true it's 3, and on...goto falls through
+	if a=. then {:start}
+' FIXME: if e%=62 (file not found) then offer to start new game, don't just quit
+	gosub {$33}025:if e% then:&:goto {:start}
+' 128: record 24 first, so the drive makes the whole file at once (grown a
+' record at a time, the 1581 lost the last few records when the file grew
+' past about 20 records of 200: the list then hung reading them)
+' 11/24/2026: 48 records: the rulers' (1-24) and their islands' (25-48,
+' i.empire's {:sub.island_load})
+' 11/25/2026: 120: and the courts (49-72) and dispatches (73-120) of online
+' play
+	&"Resetting Empire... ":gosub {:sub.empty_record}:x=120:gosub 1:print# 2,w$
+	for x=1 to 120:x%=x:&"{pound}#3{pound}%x":gosub 1
+	print# 2,w$:&"{pound}h3":next:close 2:&"Done.":goto {:start}
+{:scratch_news}
+	dr=3:a$="e.empnews6":gosub 18:close 2:goto {:start}
+
+{number:4199}
+	rem empire 6 maintenance module - mercilessly hacked by pinacolada
