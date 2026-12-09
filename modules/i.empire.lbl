@@ -212,18 +212,21 @@
 	a=3:gosub {$31}1:e9=a+zz
 
 ' enable error trapping: &,37:
-' dim dt$(21): i/emp.maint's dt$(1)-dt$(21) (16 in 1.2; 17-21: horses,
+' dim xd$(21): i/emp.maint's xd$(1)-xd$(21) (16 in 1.2; 17-21: horses,
 ' timber, spices, cannons, forts): 1.2's im DIMmed dt$(61); 3.0's
 ' doesn't (the 1.2 arrays come only with its 1.x emulation). Dropped with
 ' the module's other arrays at the main prompt (&,28,1), so DIMmed again next
 ' time. On this line, not one of its own: the lines after keep their numbers
 ' (emp6-includes.lbl)
+' 12/08/2026: xd$, not 1.2's dt$: GF runs a game after im's 304, whose 306
+' DIMs dt$(61) (the message base's), so dim dt$(21) was ?redim'd array there
+' (the user, adding i.empire to GF). From R, 3034's path doesn't go by 304
 ' 128: db, debug mode: the lightbar's left Dbg (check 56) checked. In Image
 ' that checkmark means "disable troubleshooting mode" (reversed), so for now
 ' turning Empire's debugging on turns Image's troubleshooting display off
 ' 12/08/2026: g3=. (no player yet), so {:sub.load_lmp} doesn't save a
 ' previous game's stats (Empire again in the same call) over the record
-	&"{clear}":bn=.:ty=.:z9=.:g3=.:def fn r(x)=int(rnd(1)*x)+1:dim dt$(21),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
+	&"{clear}":bn=.:ty=.:z9=.:g3=.:def fn r(x)=int(rnd(1)*x)+1:dim xd$(21),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
 	k$="Return":if co%>2 then k$="Enter"
 
 ' this will format things roughly for 40/80 columns, just &"{pound}$l"

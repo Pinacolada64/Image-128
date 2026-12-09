@@ -14,11 +14,11 @@
 {step:2}
 {:sub.check_for_duplicate}
 ' FIXME
-' returns ok=id# if duplicate name [dt$(1)] found in playerlog, 0=no duplicate
+' returns ok=id# if duplicate name [xd$(1)] found in playerlog, 0=no duplicate
 	&"Checking for duplicate profile {f5}"+nn$+"{f5}...":ok=.
 ' skip player's profile (g3) so false match not triggered:
 	for x=1 to 24:&".":if x=g3 then {:cfd}
-	gosub 1:&,2,2:if a$=dt$(1) then ok=x:&"{f6}Duplicate at #"+str(x):x=24
+	gosub 1:&,2,2:if a$=xd$(1) then ok=x:&"{f6}Duplicate at #"+str(x):x=24
 {:cfd}
 	next:return
 
@@ -81,31 +81,31 @@
 
 {:_550}
 ' g3=player #
-	g3=x:for j=1 to 21:input# 2,dt$(j):next
+	g3=x:for j=1 to 21:input# 2,xd$(j):next
 
 {:profile}
 	a%=g3:n$=nn$:if n$="empty" then n$="(Deleted)"
 	&"{clear} Profile of #{pound}%a":if kk then:&" (Modified)"
 	&"{f6:2} 0) Name     : {pound}$n"
-	&"{f6} 1) Land     : "+dt$(1)
-	&"{f6} 2) Soldiers : "+dt$(2)
-	&"{f6} 3) Serfs    : "+dt$(3)
-	&"{f6} 4) Nobles   : "+dt$(4)
-	&"{f6} 5) Grain    : "+dt$(5)
-	&"{f6} 6) Tax Rate : "+dt$(6)
-	&"{f6} 7) Dollars  : "+dt$(7)
-	&"{f6} 8) Palace   : "+dt$(8)
-	&"{f6} 9) Markets  : "+dt$(9)
-	&"{f6}10) Mills    : "+dt$(10)
-	&"{f6}11) Foundries: "+dt$(11)
-	&"{f6}12) Shipyards: "+dt$(12)
-	&"{f6}13) Diplomats: "+dt$(13)
-	&"{f6}14) Ships    : "+dt$(14)
-	&"{f6}15) Colonies : "+dt$(15)
-	&"{f6}16) Training : "+dt$(16)
-	&"{f6}17) Horses   : "+dt$(17)+"{pound}{back arrow}2018) Timber : "+dt$(18)
-	&"{f6}19) Spices   : "+dt$(19)+"{pound}{back arrow}2020) Cannons: "+dt$(20)
-	&"{f6}21) Forts    : "+dt$(21)
+	&"{f6} 1) Land     : "+xd$(1)
+	&"{f6} 2) Soldiers : "+xd$(2)
+	&"{f6} 3) Serfs    : "+xd$(3)
+	&"{f6} 4) Nobles   : "+xd$(4)
+	&"{f6} 5) Grain    : "+xd$(5)
+	&"{f6} 6) Tax Rate : "+xd$(6)
+	&"{f6} 7) Dollars  : "+xd$(7)
+	&"{f6} 8) Palace   : "+xd$(8)
+	&"{f6} 9) Markets  : "+xd$(9)
+	&"{f6}10) Mills    : "+xd$(10)
+	&"{f6}11) Foundries: "+xd$(11)
+	&"{f6}12) Shipyards: "+xd$(12)
+	&"{f6}13) Diplomats: "+xd$(13)
+	&"{f6}14) Ships    : "+xd$(14)
+	&"{f6}15) Colonies : "+xd$(15)
+	&"{f6}16) Training : "+xd$(16)
+	&"{f6}17) Horses   : "+xd$(17)+"{pound}{back arrow}2018) Timber : "+xd$(18)
+	&"{f6}19) Spices   : "+xd$(19)+"{pound}{back arrow}2020) Cannons: "+xd$(20)
+	&"{f6}21) Forts    : "+xd$(21)
 {:_585}
 ' kk=modified flag
 	&"{f6:2}Edit which #? {pound}i1":gosub {$33}015:if tr%<1 then 300
@@ -120,15 +120,15 @@
 	if an>21 then {:_585}
 ' edit name:
 	if an=. then {:change_name}
-'	kk=1:&"{f6}Enter new value for "+an$+":":gosub 1006:on tr%<1 goto 1811:dt$(r)=an$:goto {:profile}
+'	kk=1:&"{f6}Enter new value for "+an$+":":gosub 1006:on tr%<1 goto 1811:xd$(r)=an$:goto {:profile}
 ' new: see previous value
 ' new: only set kk if value actually changed:
 
 ' w$=na$:p$="handle":&,1,32:if an$<>"" then na$=an$
 
-' 128: dt$(an), the field chosen (1.2: dt$(r), r never set: dt$(0), so
+' 128: xd$(an), the field chosen (1.2: xd$(r), r never set: xd$(0), so
 ' no edit was kept)
-	w$=dt$(an):p$="Value":&,1,32:on tr%+1 goto 300:if an$<>"" then dt$(an)=an$:kk=1
+	w$=xd$(an):p$="Value":&,1,32:on tr%+1 goto 300:if an$<>"" then xd$(an)=an$:kk=1
 	goto {:profile}
 
 {:change_name}
@@ -182,10 +182,10 @@
 ' write player account:
 ' g3=player number
 '	c$=chr$(13): r$ is defined in IM already
-	w$=nn$+r$+dt$(1)+r$+dt$(2)+r$+dt$(3)+r$+dt$(4)
-	w$=w$+r$+dt$(5)+r$+dt$(6)+r$+dt$(7)+r$+dt$(8)+r$+dt$(9)
-	w$=w$+r$+dt$(10)+r$+dt$(11)+r$+dt$(12)+r$+dt$(13)+r$+dt$(14)+r$+dt$(15)
-	w$=w$+r$+dt$(16)+r$+dt$(17)+r$+dt$(18)+r$+dt$(19)+r$+dt$(20)+r$+dt$(21)
+	w$=nn$+r$+xd$(1)+r$+xd$(2)+r$+xd$(3)+r$+xd$(4)
+	w$=w$+r$+xd$(5)+r$+xd$(6)+r$+xd$(7)+r$+xd$(8)+r$+xd$(9)
+	w$=w$+r$+xd$(10)+r$+xd$(11)+r$+xd$(12)+r$+xd$(13)+r$+xd$(14)+r$+xd$(15)
+	w$=w$+r$+xd$(16)+r$+xd$(17)+r$+xd$(18)+r$+xd$(19)+r$+xd$(20)+r$+xd$(21)
 	x=1:gosub {$33}025:x=g3:gosub 1:print# 2,w$:close 2:goto {:start}
 
 ' List Players is now in +.Empire6
