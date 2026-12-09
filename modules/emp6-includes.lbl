@@ -15,6 +15,7 @@
 {assign:sub.ruler_change=3300}
 {assign:sub.at_play=3320}
 {assign:sub.who_plays=3360}
+{assign:sub.show_text=3380}
 {assign:_2852=3012}
 {assign:sub.str_to_int=3015}
 {assign:sub.any_key=3020}

@@ -33,7 +33,7 @@
 	if hs<1 then:lp=1:&"{f6:2}{lt. blue}You haven't a horse for your champion!{f6}":return
 	if sf<900 then:lp=1:&"{f6:2}{lt. blue}Not enough serfs attend. The joust is cancelled!{f6}":return
 	lp=1:&"{f6:2}{lt. blue}Your champion mounts a mighty steed and lowers the lance...{f6}"
-	x=fn r(12):dr=1:a$="s.emp6.tourney"+mid$(str$(x),2):gosub 14:if tr%<1 then return
+	x=fn r(12):a$="s.emp6.tourney"+mid$(str$(x),2):gosub {$33}380:if tr%<1 then return
 	on x goto {:t1},{:t2},{:t3},{:t4},{:t5},{:t6},{:t7},{:t8},{:t9},{:t10},{:t11},{:t12}
 
 {:t1}

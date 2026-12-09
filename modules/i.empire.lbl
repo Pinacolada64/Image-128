@@ -545,6 +545,21 @@
 	j8=x:x=48+j8:gosub {$31}:&,2,2:&,2,2:x=j8:if val(a$) then:&" {yellow}(at play)"
 	return
 
+{number:3380}
+{:sub.show_text}
+' 12/08/2026 (user): a text (a$, on the s. drive) a line at a time, each
+' with word wrap (lp=1), not &,3 (as it is): the files' lines are up to 80
+' columns, and one ending in a space runs on into the next, so a paragraph
+' flows at the caller's width (tools/centseq.py --width 79 --run-on). A
+' blank line is a return; the abort key (rc) stops it. Uses l9
+	dr=1:a$=a$+",s,r":gosub {$34}:if e% then close 2:return
+{:show_line}
+	&,2,2:l9=st:if a$="" then:&"{f6}":goto {:show_next}
+	lp=1:&
+{:show_next}
+	if l9=. and rc=. and tr%>. then {:show_line}
+	close 2:return
+
 {number:3996}
 	rem empire iv converted to image by utopia bbs 702-735-6787 24 hours
 	rem hacked mercilessly, lmp-ed, &c. by pinacolada for image 128, nov 2012 - oct 2014, nov 2026

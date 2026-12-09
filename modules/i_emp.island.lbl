@@ -109,13 +109,13 @@
 	il(15)=il(15)-q7:return
 
 ' the help: s.emp6.island1 (the docks), island2 (the island, the market);
-' games/empire6/"island N.txt" made into them by tools/centseq.py --text
+' games/empire6/"island N.txt" made into them by tools/centseq.py --width 79 --run-on --text
 {:help1}
 	a$="s.emp6.island1":goto {:help}
 {:help2}
 	a$="s.emp6.island2"
 {:help}
-	dr=1:gosub 14:return
+	gosub {$33}380:return
 
 {:sail_out}
 	&"{f6:2}{cyan}You set sail for your island...":gosub {:hazard}:gosub {:discover}
@@ -264,7 +264,7 @@
 ' event both ways: 1 in 6 an island, else 1 in 6 wreckage. Explored, 1 in
 ' 20 nothing; else one of six (island) or seven (wreckage) finds, its
 ' story s.emp6.isle1-6, wreck1-7 (games/empire6/isleN.txt, wreckN.txt, by
-' tools/centseq.py --text), and the news. The finds go where Empire II
+' tools/centseq.py --width 79 --run-on --text), and the news. The finds go where Empire II
 ' put them: gold, nobles, soldiers, serfs, cannons, horses the realm's;
 ' timber and spices the island's; exports the dry dock's. The bad ones
 ' (eruption, pirates, cannibals, sea serpent, waterspout, fog) cost ships
@@ -287,7 +287,7 @@
 	h7=fn r(6-(b7=2)):if fn r(20)=20 then h7=.
 	if db then:&"{f6}{yellow}Dbg{white}: what it is{comma} 0 nothing{comma} ":on b7 gosub {:dbg_isle},{:dbg_wreck}:if an$>"" then h7=val(an$)
 	if h7<1 or h7>6-(b7=2) then:&"{f6}{white}You find nothing of interest...":return
-	a$="s.emp6."+mid$("islewreck",b7*4-3,4+b7-1)+mid$(str$(h7),2):dr=1:gosub 14
+	a$="s.emp6."+mid$("islewreck",b7*4-3,4+b7-1)+mid$(str$(h7),2):gosub {$33}380
 	on h7+6*(b7-1) gosub {:isle1},{:damage},{:isle3},{:damage},{:isle5},{:damage},{:wreck1},{:damage},{:wreck3},{:damage},{:wreck5},{:wreck6},{:damage}
 	tt$="{lt. blue}"+na$+tt$:goto {$33}090
 {:dbg_isle}
