@@ -37,7 +37,7 @@
 	if qx=9 then {:zircon}
 ' quests 1-8 fail 3 times in 4 (Empire II: int(rnd(1)*20)+1>5)
 	if fn r(20)>5 and db=. then:&"{f6:2}{orange}Your quest fails{white}!{f6}":return
-	dr=1:a$="s.emp6.win"+mid$(str$(qx),2):gosub 14:if tr%<1 then return
+	a$="s.emp6.win"+mid$(str$(qx),2):gosub {:show_text}:if tr%<1 then return
 	on qx goto {:q1},{:q2},{:q3},{:q4},{:q5},{:q6},{:q7},{:q8}
 {:q1}
 	pn=pn+30000:goto {:won}
@@ -62,7 +62,7 @@
 ' 1 and 2 the fifth is nothing), then three chances at more; otherwise 4
 ' times in 30 he's enraged, and the rest he can't see you
 {:zircon}
-	dr=1:a$="s.emp6.zircon":gosub 14:if tr%<1 then return
+	a$="s.emp6.zircon":gosub {:show_text}:if tr%<1 then return
 	zr=fn r(40):if db then:&"{f6}{yellow}Dbg{white}: Zircon's roll, 1-40 (19-40: no gifts) {pound}i1":if an$>"" then zr=val(an$)
 	if zr>=19 then {:angry}
 	&"{f6}{purple}   Zircon says he must consult the bones{white}...{f6}"
@@ -108,12 +108,25 @@
 	zr=fn r(30):if db then:&"{f6}{yellow}Dbg{white}: his rage roll, 1-30 (5-30: can't see you) {pound}i1":if an$>"" then zr=val(an$)
 	if zr>4 then:&"{f6:2}{yellow}Zircon{purple} can't see you now{white}!{f6}":return
 	lp=1:&"{f6}{purple}Your brash and superior attitude has enraged {yellow}Zircon{purple}! He demands restitution for your insults{white}!!!"
-	dr=1:a$="s.emp6.rage":gosub 14:if tr%<1 then return
+	a$="s.emp6.rage":gosub {:show_text}:if tr%<1 then return
 ' as Empire II: what's left under the amount (not under nothing) is set to it
 	la=la-2000:if la<2001 then la=100
 	pn=pn-9000:if pn<9001 then pn=1000
 	nb=nb-4:if nb<5 then nb=1
 	sf=sf-600:if sf<601 then sf=100
 	&"{f6:2}{white}(Press any key) {pound}g1{f6}":tt$="{lt. blue}"+na$+"{white} enrages Zircon!":gosub {$33}090:return
+{:show_text}
+' 12/08/2026 (user): a text (a$, on the s. drive) a line at a time, each
+' with word wrap (lp=1), not &,3 (as it is): the files' lines are up to 80
+' columns, and one ending in a space runs on into the next, so a paragraph
+' flows at the caller's width (tools/centseq.py --width 79 --run-on). A
+' blank line is a return; the abort key (rc) stops it
+	dr=1:a$=a$+",s,r":gosub 4:if e% then close 2:return
+{:show_line}
+	&,2,2:s=st:if a$="" then:&"{f6}":goto {:show_next}
+	lp=1:&
+{:show_next}
+	if s=. and rc=. and tr%>. then {:show_line}
+	close 2:return
 {number:4199}
 	rem +.emp6.quests

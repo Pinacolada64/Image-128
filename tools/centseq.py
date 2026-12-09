@@ -19,10 +19,20 @@ were made by on 11/22, which this reproduces byte for byte):
 The bytes stay PETSCII throughout; only spaces and returns move.
 
     centseq.py --text TXT OUT: from a plain text file instead, coloured as
-    the Centipede texts are (below)"""
+    the Centipede texts are (below)
+
+    --width N (before the files): wrap at N visible characters, not 39.
+    --run-on: each line of a paragraph but its last ends with a space, which
+    tells `lp=1:&` (word wrap) to go on to the next line without ending this
+    one: printed a line at a time that way, a paragraph flows at the
+    caller's width, 40 or 80 (12/08/2026: the quests', at --width 79, shown
+    by i/emp.quests' {:show_text}). An Image SEQ file is accepted as IN too,
+    so the 40-column files can be reflowed:
+    centseq.py --width 79 --run-on s.emp6.win1.seq s.emp6.win1.seq"""
 import sys
 
 WIDTH = 39
+RUN_ON = False
 
 
 def visible(b):
@@ -76,7 +86,10 @@ def convert(data):
         while b'  ' in text:
             text = text.replace(b'  ', b' ')
         words = [w for w in text.split(b' ') if w]
-        out.extend(wrap(words, indent))
+        lines = wrap(words, indent)
+        if RUN_ON:
+            lines = [l + b' ' for l in lines[:-1]] + lines[-1:]
+        out.extend(lines)
         para = None
 
     for line in src:
@@ -167,6 +180,13 @@ def from_text(text):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
+    while a and a[0] in ('--width', '--run-on'):
+        if a[0] == '--width':
+            WIDTH = int(a[1])
+            a = a[2:]
+        else:
+            RUN_ON = True
+            a = a[1:]
     if len(a) == 3 and a[0] == '--text':
         text = open(a[1], encoding='latin-1').read()
         open(a[2], 'wb').write(from_text(text))
