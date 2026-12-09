@@ -24,7 +24,14 @@
 ' Plus-File drive (unless it's in memory: p1$), shows its name on the status
 ' line, and goes to 4000; the module ends with RETURN.
 ' 1.2: "+.emp6."+a$, loaded with &,7,dv%,1 and run with gosub 801
-	n8$=a$:x9=.:gosub {:sub.dispatch}:a$="emp."+n8$:gosub {$37}2:return
+' 12/08/2026 (user): with a Lt. Kernal (lk%, im's e.data 38), the player's
+' stats saved first ({:sub.save_your_stats}, which applies any dispatch):
+' the others' attacks read the record, which was written only at the end of
+' a turn and at quit (so they fought the last turn's army). g3>0: a player
+	n8$=a$:if lk%<>. and g3>. then gosub {:sub.save_your_stats}:goto {:lmp_load}
+	x9=.:gosub {:sub.dispatch}
+{:lmp_load}
+	a$="emp."+n8$:gosub {$37}2:return
 
 {nice:5}
 {:sub.comma_value}
@@ -65,7 +72,9 @@
 	w$=w$+r$+str$(f%(3))+r$+str$(f%(4))+r$+str$(f%(5))+r$+str$(f%(6))
 ' 128: + Empire II's horses, timber, spices, cannons, forts (fields 17-21)
 	w$=w$+r$+str$(yc)+r$+str$(i8)+r$+str$(z9)+r$+str$(hs)+r$+str$(tb)+r$+str$(sp)+r$+str$(cn)+r$+str$(fo)
-	gosub {:sub.open_playerlog}:x=g3:gosub {$31}:print# 2,w$:close 2:return
+' 12/08/2026 (user): under &,13's lock 1, as the other writes of the player
+' log (another station's {:sub.ruler_change} reads this record under it)
+	&,13,1,1:gosub {:sub.open_playerlog}:x=g3:gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
 
 {:sub.load_your_stats}
 ' 128: the name first (z$), as {:sub.save_your_stats} writes it (1.2 read la
@@ -212,7 +221,9 @@
 ' 128: db, debug mode: the lightbar's left Dbg (check 56) checked. In Image
 ' that checkmark means "disable troubleshooting mode" (reversed), so for now
 ' turning Empire's debugging on turns Image's troubleshooting display off
-	&"{clear}":bn=.:ty=.:z9=.:def fn r(x)=int(rnd(1)*x)+1:dim dt$(21),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
+' 12/08/2026: g3=. (no player yet), so {:sub.load_lmp} doesn't save a
+' previous game's stats (Empire again in the same call) over the record
+	&"{clear}":bn=.:ty=.:z9=.:g3=.:def fn r(x)=int(rnd(1)*x)+1:dim dt$(21),il(21),ei(21),e0(21),dl(21):&,52,56,3:db=a%
 	k$="Return":if co%>2 then k$="Enter"
 
 ' this will format things roughly for 40/80 columns, just &"{pound}$l"
