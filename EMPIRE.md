@@ -347,7 +347,7 @@ lost steps, and nearly every battle ended in a rout. In a simulation
 Outcomes stay about the same; routs come somewhat less often in mid-size
 battles, since there are fewer steps to lose 20 of in a row.
 
-**Retreat.** Pressing `/` (or the abort key) during the battle asks
+**Retreat.** A key that stops output (`sh` or `rc`, as Space does in the rulers list) during the battle asks
 "Retreat from battle?"; yes logs "FLED" to the news and ends the attack
 (`{:retreat}`, not finished: TODO).
 
