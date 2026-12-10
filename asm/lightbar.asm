@@ -54,6 +54,7 @@ VIC_LIGHT_GRAY	= 15
 ; screen code values:
 checkmark	= 186	; $7a / %01111010
 checkmark_rvs	= 250	; $fa / %11111010
+colon		= 58
 
 ; TODO: Add VDC colors
 
@@ -64,7 +65,6 @@ SHIFT_KEY	= %00000001
 COMMODORE_KEY	= %00000010
 CONTROL_KEY	= %00000100
 ALT_KEY		= %00001000
-
 
 lstx		= $d5	; c64: 197 / $c5. last key pressed
 
@@ -79,8 +79,9 @@ HELP_KEY	= 64
 NO_KEY_PRESSED	= %01011000 ; +88
 
 ; ROM routines:
-strout		= $ab1e
+; strout		= $ab1e
 chrout		= $ffd2
+getin		= $ffe4	; .a: the next key in the keyboard buffer, 0 if none
 check_stop_key	= $ffe1	; .z=1 if stop hit
 
 text_ram	= $0400
@@ -101,7 +102,7 @@ tod_tenths	= $dc08	; tenths of a second
 tod_secs	= $dc09	; seconds
 tod_min		= $dc0a	; minutes
 tod_hrs		= $dc0b	; hours
-ciacrb		= $dc0f	; cia control register b
+cia_crb		= $dc0f	; cia #1 control register b
 
 setup:
 	lda #'{clear}'
@@ -162,7 +163,6 @@ setup:
 
 ; copy 1st half of screen mask:
 ; text data:
-breakpoint:
 	lda #<screen_mask_text_1_4
 	sta source+1
 	lda #>screen_mask_text_1_4
@@ -175,18 +175,6 @@ breakpoint:
 	sec	; copy text reversed
 	jsr copy_init
 
-; color data (with theme colors applied):
-	lda #<screen_mask_color_1_4
-	sta source+1
-	lda #>screen_mask_color_1_4
-	sta source+2
-
-	lda #<screen_mask_color_addr
-	sta dest+1
-	lda #>screen_mask_color_addr
-	sta dest+2
-	clc	; copy color un-reversed
-	jsr theme_apply
 
 ; copy 2nd half of screen mask
 ; text data:
@@ -201,7 +189,27 @@ breakpoint:
 	sta dest+2
 	sec	; copy text reversed
 	jsr copy_init
-; color data
+; colors (the theme's), and the theme's name under the instructions:
+	jsr mask_colors
+	jsr theme_name
+
+	jmp main_loop
+
+mask_colors:
+; the screen mask's colors, in the current theme's (theme_current) colors,
+; and the lightbar's (theme_apply). At setup, and when T changes the theme
+; 1st half:
+	lda #<screen_mask_color_1_4
+	sta source+1
+	lda #>screen_mask_color_1_4
+	sta source+2
+
+	lda #<screen_mask_color_addr
+	sta dest+1
+	lda #>screen_mask_color_addr
+	sta dest+2
+	jsr theme_apply
+; 2nd half:
 	lda #<screen_mask_color_5_8
 	sta source+1
 	lda #>screen_mask_color_5_8
@@ -211,10 +219,53 @@ breakpoint:
 	sta dest+1
 	lda #>(screen_mask_color_addr + VIC_SCREEN_WIDTH * 4)
 	sta dest+2
-	clc	; copy color data un-reversed
-	jsr theme_apply
+	jmp theme_apply
 
-	jmp main_loop
+theme_name:
+; the current theme's name (theme_string_table: 12 characters, then 0)
+; after "t: next theme:" under the f7/f8 line (row 9, column 15)
+	lda theme_current
+	asl
+	tay
+	lda theme_string_table,y
+	sta theme_name1+1
+	lda theme_string_table+1,y
+	sta theme_name1+2
+	ldy #0
+theme_name1:
+; target of self-modifying code:
+	lda $ffff,y
+	beq theme_name9
+	jsr petscii_to_screencode
+	sta text_ram + (VIC_SCREEN_WIDTH * 9) + 15,y
+	iny
+	bne theme_name1
+theme_name9:
+	rts
+
+theme_key:
+; T (or Shift+T): the next theme (after the last, the first again): the
+; mask and lightbar in its colors, and its name. Other keys: nothing
+; (irq4 reads the f-keys from lstx, not the keyboard buffer)
+	jsr getin
+	cmp #$54	; t
+	beq theme_key1
+	cmp #$d4	; T
+	bne theme_key9
+theme_key1:
+	ldx theme_current
+	inx
+	cpx theme_count
+	bcc theme_key2
+	ldx #0
+theme_key2:
+	stx theme_current
+	jsr mask_colors
+	lda #1
+	sta irq7+1	; redraw the lightbar in the theme's colors
+	jmp theme_name
+theme_key9:
+	rts
 
 copy_init:
 ; copy 4 lines of screen mask data/color to screen
@@ -233,11 +284,14 @@ store_reverse:
 copy_loop:
 source:
 ; copy 4 lines from source to dest
+; target of self-modifying code:
 	lda $ffff,y
-	jsr ascii_to_screencode
+	jsr petscii_to_screencode
 reverse:
+; target of self-modifying code:
 	eor #$ff
 dest:
+; target of self-modifying code:
 	sta $ffff,y
 	iny
 	cpy #VIC_SCREEN_WIDTH * 4
@@ -255,7 +309,7 @@ theme_apply:
 	lda dest+2
 	sta mod_theme_dest+2
 
-!breakpoint_2:
+!breakpoint:
 ; save zp values on stack to restore at quit
 	lda $fd
 	pha
@@ -300,17 +354,21 @@ theme_loop:
 ; where to copy theme color data from:
 mod_theme_source:
 ; get color index:
+; target of self-modifying code:
 	lda $ffff,x
 	tay
 ; now .y is index into theme_color_table
 ; get colors from theme table:
 !theme_color_addr:
-; get color index from screen mask color table:
-	lda $ffff,y
+; the theme's color for that index: $fd/$fe point to the theme (above)
+	lda ($fd),y
 mod_theme_dest:
+; target of self-modifying code:
 	sta $ffff,x
 	inx
-	cpx VIC_SCREEN_WIDTH * 4
+; #: the number, 160 (without it, zero page $a0: the loop ran on past
+; color RAM into CIA #1 at $dc00 and stopped the TOD clock)
+	cpx #VIC_SCREEN_WIDTH * 4
 	bne theme_loop
 !theme_done:
 	pla
@@ -319,7 +377,7 @@ mod_theme_dest:
 	sta $fd
 	rts
 
-ascii_to_screencode:
+petscii_to_screencode:
 	; by Mace on CSDB
 	; convert ASCII/PetSCII to screen code
 	; enter with .a: value
@@ -374,6 +432,7 @@ main_loop:
 	jsr irq4	; handle lightbar f-keys
 	jsr clock	; display clock
 {endif}
+	jsr theme_key	; T: the next color theme
 	jsr check_stop_key
 	bne main_loop
 basic:
@@ -479,7 +538,6 @@ keyboard_handler:
 ; save arrray pointers (use level 5, or the highest value).
 ; load tt$() from s.lightbar.
 ; display help text in screen mask area somehow. two lines at least, 1 for each checkmark option.
-
 ; [here, "/" on lightbar line means "checked"]
 
 ;    **    *   *         Feedback     0
@@ -633,7 +691,6 @@ page1:
 ;          [Al doesn't like this idea]
 ; x Dbg  : Display debug info in modules enabled
 ;   Dbg x: Change border colors on error condition
-
 ;   Idl    was "Alt"
 ; x Idl  : use color scheme 1 for last ten callers
 ;[ ]Idl  : use color scheme 2 for last ten callers
@@ -698,8 +755,8 @@ page4:
 ; x RAM  :
 ; x Scn  : Screen blanking enabled
 ;   Scn  : 40 columns?
-;   Scn x: 80 columns? maybe 40/80 key instead
-; x Prt  : Print all text to printer
+;   Scn x: 80 columns? maybe read 40/80 key instead
+; x Prt  : Print all text output to printer
 ;   Prt x: Print log entries to printer
 ; x RTC  : RTC present
 ;   RTC x: Sync RTC with BBS clock periodically
@@ -874,8 +931,8 @@ theme_current:
 	byte 0
 theme_count:
 ; since each entry takes 2 bytes, halve the value
-; FIXME
-	byte <(>@ - theme_color_table) / 2
+; currently should be 5
+	byte (>@ - theme_color_table) / 2
 !theme_color_table:
 	word theme_color_grays, theme_color_blues, theme_color_monochrome, theme_color_high_contrast, theme_color_user_defined
 @:
@@ -899,7 +956,9 @@ theme_color_blues:
 ; 6 chat page colors (highlight, labels, values, background, values, labels):
 	byte VIC_ORANGE,VIC_ORANGE,VIC_LIGHT_BLUE,VIC_LIGHT_BLUE,VIC_LIGHT_BLUE,VIC_ORANGE
 !theme_color_user_defined:
-	area VIC_BLACK,10
+; area <size>, <fill>: 10 colors, black until they're defined (was
+; "area VIC_BLACK,10": 0 bytes, so this theme read the next table's)
+	area 10,VIC_BLACK
 !theme_string_table:
 	word theme_string_grays, theme_string_blues, theme_string_monochrome, theme_string_high_contrast, theme_string_user_defined
 !theme_string_grays:
@@ -966,6 +1025,7 @@ irq4:
 	cmp oldkey
 	beq irq4c
 	sta oldkey
+; new for lightbar help:
 	cmp #HELP_KEY
 	beq helpkey
 	cmp #F7_KEY	; 3
@@ -1096,9 +1156,7 @@ t2init:
 t3init:
 fkey:
 setmode1:
-	jmp main_loop
 scrnoff:
-	jmp main_loop
 scrnon:
 	jmp main_loop
 
@@ -1307,8 +1365,7 @@ chkflag5:
 
 ; display time
 clock:
-	ldy #$00 ; index
-	sty clock_display+1
+	ldy #$00 ; index into the clock's line (clock_display steps it)
 
 	lda tod_hrs	; tens digit
 	pha
@@ -1317,7 +1374,7 @@ clock:
 	pla
 	jsr bcd_to_ascii_ones_digit
 
-	lda #$ba	; reversed ':'
+	lda #colon
 	jsr clock_display
 
 	lda tod_min	; tens digit
@@ -1326,7 +1383,7 @@ clock:
 	pla
 	jsr bcd_to_ascii_ones_digit
 
-	lda #$ba	; reversed ':'
+	lda #colon
 	jsr clock_display
 
 	lda tod_secs	; tens digit
@@ -1336,19 +1393,20 @@ clock:
 	jsr bcd_to_ascii_ones_digit
 
 	lda #' '
-	jsr ascii_to_screencode
 	jsr clock_display
 
-	bit tod_hrs
-	bne >@
+	; get am/pm flag:
+	bit tod_hrs	; $dc0b
+	bmi time_pm	; bit 7: 1=pm
 	lda #'A'
 	byte $2c
-@:
+time_pm:
 	lda #'P'
-	jsr ascii_to_screencode
+	jsr clock_display
+	lda #'M'
 	jsr clock_display
 
-	lda tod_tenths	; read to keep clock running
+	lda tod_tenths	; read to un-latch clock
 	rts
 
 bcd_to_ascii_tens_digit:
@@ -1363,10 +1421,18 @@ bcd_to_ascii_ones_digit:
 	and #$0f
 
 clock_display:
-	ldy #$ff
-	ora #$b0	; %1011 0000
+; .a: 0-9, a digit; anything else, a PETSCII character (colon, space, A,
+; P, M). Drawn reversed at column 18+.y of the bottom line
+	cmp #10
+	bcs clock_display1
+	ora #$b0	; the digit's screen code ($30-$39), reversed
+	bne clock_display2
+clock_display1:
+	jsr petscii_to_screencode
+	ora #$80	; reversed
+clock_display2:
 	sta $0400+(40*24)+18,y
-	inc clock_display+1
+	iny
 	rts
 
 settim:
@@ -1377,7 +1443,7 @@ settim:
 	byte $2c
 setalm:
 	lda #$81
-	sta ciacrb
+	sta cia_crb
 	cmp #$81
 	beq settim2
 	lda #1
@@ -1401,7 +1467,7 @@ settim2:
 	sta tod_secs
 	sta tod_tenths
 	lda #$01
-	sta ciacrb
+	sta cia_crb
 	rts
 settim3:
 	ldx #0
@@ -1412,6 +1478,7 @@ settim4:
 	inx
 	bne settim4
 settim5:
+; .a to bcd
 	sta $ff
 	txa
 	asl
@@ -1442,7 +1509,7 @@ lightbar_label_index:
 ; screen stuff:
 scnmode:
 ; $01: don't display screen mask
-; $00: display
+; $00: display screen mask
 	byte $00
 
 scnlock:
@@ -1474,7 +1541,7 @@ instructions_5_8:
 
 instructions_9_12:
 	ascii "f7: toggle left {186}   f8: toggle right {186}  "
-	ascii "                                        "
+	ascii "t: next theme:                          "
 	ascii "This build is dated ",{usedef:__BuildDate}," ",{usedef:__BuildTime}
 	ascii "Build ID: ",{usedef:__BuildRID64},"   Stop exits."
 
