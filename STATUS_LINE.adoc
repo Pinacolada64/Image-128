@@ -80,6 +80,33 @@ The idle screen's mask and the caller-online mask draw different fields in
 row 22's columns 14-23: `+U=+`/`+I=+` (system used and idle) at the idle
 screen, `+I=+`/`+A=+` (the caller's idle time and access) while a caller is on.
 
+=== Colors: the color theme
+
+The status area's colors come from the color theme (12/10/2026), which
+the sysop sets in `+IM+` H, Color Theme (SYSOP_COMMANDS.md), and `+im 128+`
+reads from `+e.data+` record 22 at boot. A theme is four colors:
+
+[width="100%",cols="25%,25%,50%",options="header",]
+|===
+|Color |Image's own |Where
+|Mask values |medium gray (12) |``+&,69+``{apos}s color 12 on rows 16-24: the caller information's fields
+|Mask labels |light gray (15) |``+&,69+``{apos}s color 15 on rows 16-24: `+User+`, `+Last+`, `+Name+`...
+|Lightbar |light gray (15) |row 16, every label but the highlighted one (`+irq7h+`)
+|Highlight |white (1) |row 16, the highlighted label
+|===
+
+The chat page window's flash (row 22, columns 24-39; 64-79 in 80
+columns) cycles through them: highlight, labels, values, background,
+values, labels. Without a theme it is Image's own white and grays.
+
+The ML keeps them at `+thmtbl+` ($1bf6-$1bf9, `+asm/equates.asm+`) and the
+flash's six colors at `+pagecol+` ($1bfa-$1bff), in the low memory every
+configuration sees. `+&,69+` (`+thmmap+`, `+asm/ml.asm+`) swaps colors 15 and 12
+for the theme's on rows 16-24 only, keeping bit 7 (reverse), so a module
+that draws in the mask needs no change. Other colors are drawn as given:
+row 22's and 23's white bars, the windows' cyan, PRIME's yellow. In 80
+columns the VDC copies the VIC's colors, so both screens show the theme.
+
 === The 16-character window
 
 `+&,9+` prints a variable, centered, in a 16-character window at the

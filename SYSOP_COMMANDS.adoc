@@ -606,7 +606,7 @@ press Return. Every submenu's last item goes back to the main menu.
 |`+E+` |Access Groups |the access groups' names and what each may do |`+i/IM.access+`
 |`+F+` |File Lists |the lists of files the BBS shows |`+i/IM.filelist+`
 |`+G+` |Function Keys |what the function keys type (`+e.fkeys+`) |`+i/IM.macros+`
-|`+H+` |Lightbar/Alarms |the lightbar's checkmarks, labels and alarms: below |`+i/IM.lightbar+`
+|`+H+` |Lightbar/Alarms |the lightbar's checkmarks, labels, alarms and color theme: below |`+i/IM.lightbar+`
 |`+I+` |Misc. Features |the settings below |`+i/IM.misc+`
 |`+J+` |Modem Config |the modem's profile (`+nimodem.dat+`) |`+i/IM.modem+`
 |`+K+` |Set Time |sets the clock: from the clock source chosen (CMD, Lt. Kernal, DS12C887, Ultimate, TeensyROM, or the last AutoMaint date), by hand, or chooses another source |`+sub.clocks+`
@@ -923,6 +923,20 @@ User Pinacolada
 |`+S+` |save to `+e.data+` record 22 (then "Activate Saved Theme?")
 |`+Q+`, Return |back to the menu ("Save Changes?" if there are any)
 |===
+
+The four themes to start from (5-8):
+
+[width="100%",cols="28%,18%,18%,18%,18%",options="header",]
+|===
+|Theme |Mask values |Mask labels |Lightbar |Highlight
+|5 Gray & White |gray |light gray |light gray |white
+|6 The Blues |blue |light blue |cyan |white
+|7 Monochrome |green |light green |green |light green
+|8 High Contrast |light blue |orange |light blue |orange
+|===
+
+Picking one only fills in 1-4: change any of them after, then `+A+` to try
+it and `+S+` to keep it.
 
 High Contrast is orange and light blue, which colorblind callers can tell
 apart: orange labels and highlight, light blue values and lightbar. `+im
