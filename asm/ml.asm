@@ -78,6 +78,19 @@ hcd24:
 {include:"jmptb.asm"}
 ; 11/07/2026: after it, the 80-column lightbar's second page
 {include:"lbar2.asm"}
+; 12/10/2026: the color theme (thmtbl, pagecol: equates.asm), at a fixed
+; address for im and i/IM.lightbar's {sym:}s. As ml.low loads it, Image's
+; own grays
+	addrcheck thmtbl
+	orig thmtbl
+	byte 12		; +0: the mask's values (&,69's color 12, rows 16-24)
+	byte 15		; +1: the mask's labels (&,69's color 15, rows 16-24)
+	byte 15		; +2: the lightbar's background (irq7h)
+	byte 1		; +3: the lightbar's highlight (irq7h)
+; +4 (pagecol): the chat page window's flash, a color each 1/10 second
+; (irq1c). A theme sets it to its highlight, labels, values, background,
+; values, labels
+	byte 1,15,12,11,12,15
 	addrcheck protostart
 
 ;;;
@@ -589,6 +602,32 @@ newirq0:
 	lda irqcount
 	sta irqt+1
 newirq1:
+	rts
+
+; 12/10/2026: &,69's color (evalbyt, into .x) through the color theme
+; (thmtbl, lbar2.asm), for the status area's rows (16-24): 15, the
+; mask's labels, and 12, its values, become the theme's; reverse (bit 7)
+; and the other bits kept. Other colors, and rows 0-15, as they are. Here,
+; not in dispstr: $e000-$fbff had 36 bytes left
+thmmap:
+	jsr evalbyt
+	lda dispstr6+1	; the row
+	cmp #16
+	bcc thmmap9
+	txa
+	and #$0f
+	ldy #1
+	cmp #15
+	beq thmmap1
+	dey
+	cmp #12
+	bne thmmap9
+thmmap1:
+	txa
+	and #$f0
+	ora thmtbl,y
+	tax
+thmmap9:
 	rts
 
 ; far call to the error handler

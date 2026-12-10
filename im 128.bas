@@ -516,6 +516,12 @@
 ' 10/20/2026: the password mask character is mask ($0ae2); 17136 ($42f0) is
 ' in im's program text (the C64 3.0's mask is $12f2; 17136 was 1.2's)
 3144 x=42:gosub 1:&,2,2:a=val(a$):if a then poke {sym:mask},a
+' 12/10/2026: the color theme, e.data record 22: four colors, two digits
+' each: the mask's values and labels, the lightbar's background and its
+' highlight (thmtbl, lbar2.asm; "^" or anything else, Image's own grays).
+' The chat page's flash from them: highlight, labels, values, background,
+' values, labels (pagecol). i/IM.lightbar 4600 edits it
+3145 x=22:gosub 1:&,2,2:if len(a$)=8 then for i=0 to 3:poke {sym:thmtbl}+i,val(mid$(a$,i*2+1,2))and 15:next:for i=0 to 5:poke {sym:pagecol}+i,peek({sym:thmtbl}+val(mid$("310201",i+1,1))):next
 ' system time zone string
 3146 x=45:gosub 1:&,2,2:tz$=a$
 ' BBS name

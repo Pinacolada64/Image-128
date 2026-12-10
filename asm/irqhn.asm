@@ -103,8 +103,8 @@ irq1f:
 	bpl irq1f
 	rts
 
-pagecol:
-	byte 1,15,12,11,12,15
+; pagecol, the flash's colors, is in lbar2.asm (12/10/2026: the color
+; theme sets them)
 
 ;* update time on screen
 
@@ -739,12 +739,13 @@ irq7g1:
 irq7h:
 	pha
 
-; set the highlight color for this lightbar position
+; set the highlight color for this lightbar position: the color theme's
+; (thmtbl, lbar2.asm; 12/10/2026)
 
-	lda #15
+	lda thmtbl+2	; background
 	cpx tmpbar
 	bne irq7i
-	lda #1
+	lda thmtbl+3	; highlight
 irq7i:
 	sta irq7g+1
 

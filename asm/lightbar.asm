@@ -877,7 +877,7 @@ theme_count:
 ; FIXME
 	byte <(>@ - theme_color_table) / 2
 !theme_color_table:
-	word theme_color_grays, theme_color_blues, theme_color_monochrome, theme_color_user_defined
+	word theme_color_grays, theme_color_blues, theme_color_monochrome, theme_color_high_contrast, theme_color_user_defined
 @:
 theme_color_grays:
 ; format: mask_dark, mask_light, lightbar_background, lightbar_highlight:
@@ -892,16 +892,24 @@ theme_color_blues:
 	byte VIC_GREEN,VIC_LIGHT_GREEN,VIC_GREEN,VIC_LIGHT_GREEN
 ; 6 chat page colors:
 	byte VIC_WHITE,VIC_LIGHT_GREEN,VIC_GREEN,VIC_GREEN,VIC_LIGHT_GREEN,VIC_WHITE
+!theme_color_high_contrast:
+; 12/10/2026: orange and light blue, which colorblind callers can tell apart
+; (Wordle's high contrast mode). The BBS's i/IM.lightbar has it as theme 8
+	byte VIC_LIGHT_BLUE,VIC_ORANGE,VIC_LIGHT_BLUE,VIC_ORANGE
+; 6 chat page colors (highlight, labels, values, background, values, labels):
+	byte VIC_ORANGE,VIC_ORANGE,VIC_LIGHT_BLUE,VIC_LIGHT_BLUE,VIC_LIGHT_BLUE,VIC_ORANGE
 !theme_color_user_defined:
 	area VIC_BLACK,10
 !theme_string_table:
-	word theme_string_grays, theme_string_blues, theme_string_monochrome, theme_string_user_defined
+	word theme_string_grays, theme_string_blues, theme_string_monochrome, theme_string_high_contrast, theme_string_user_defined
 !theme_string_grays:
 	ascii "Gray & White{0}"
 theme_string_blues:
 	ascii "The Blues   {0}"
 !theme_string_monochrome:
 	ascii "Monochrome  {0}"
+!theme_string_high_contrast:
+	ascii "Hi Contrast {0}"
 !theme_string_user_defined:
 	ascii "User-Defined{0}"
 
