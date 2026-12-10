@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:"equates.asm"}
 
 orig rs232_exec_address ; "rs232_swift.bin"
@@ -7,12 +8,8 @@ orig rs232_exec_address ; "rs232_swift.bin"
 ; ridbe = $29b
 ; ridbs = $29c
 
-rstkey = $fe56
-norest = $fe72
-nmiexit = $febc
-findfn = $f30f
-devnum = $f31f
-nofile = $f701
+; c64: rstkey, nmiexit, findfn, devnum and nofile were C64 KERNAL
+; addresses; see nmi64 and equates.asm (nmiexit, k_findfn, k_devnum, k_nofile)
 
 io1=$de00
 io2=$df00
@@ -75,10 +72,9 @@ upper_flow_control_threshold = 120
 ; when there are less than this many bytes in the input buffer, enable rx
 lower_flow_control_threshold = 100
 
-overrun_indicator = tdisp + 29
-loading_indicator = tdisp + 30
-flow_control_indicator = tdisp + 32
-interrupt_disabled_indicator = tdisp + 33
+; the status line's indicators: draw_status_line (status.asm), with
+; stat_ovr, stat_dsk, stat_flo and stat_int (11/16/2026; they were stores
+; to tdisp+29, 30, 32 and 33)
 
 first:
 
@@ -248,12 +244,10 @@ setcarr1:
 
 ; interrupt routine
 
+; 128: the KERNAL's NMI entry ($ff05) has saved .a .x .y and $ff00
+; already and switched to cfg_rom; nmiexit puts them back (c64: this
+; pushed .a .x .y itself and returned with rti)
 nmi64:
-	pha
-	txa
-	pha
-	tya
-	pha
 	cld
 
 ; disable further interrupts
@@ -277,18 +271,12 @@ nmi64:
 
 	lda shcomm
 	sta m6551_command
+	jmp nmiexit
 
-	pla
-	tay
-	pla
-	tax
-	pla
-	rti
-
-; the interrupt wasn't from the ACIA, so it must have come from the "restore" key
+; the interrupt wasn't from the ACIA: the KERNAL's own NMI handler
+; (RESTORE, CIA #2), which ends at nmiexit too (c64: jmp $fe56)
 notacia:
-	ldy #0
-	jmp rstkey
+	jmp oldnmi
 
 ; check for character
 ; expected to only use A and Y
@@ -302,11 +290,11 @@ rxint:
 
 	lda m6551_port
 	ldy ridbe
-	sta ribuf,y
+	sta rsibuf,y
 	iny
 	tya
 	and #127
-	cmp #ridbs
+	cmp ridbs	; caught up with the start: full (c64: cmp #ridbs)
 	beq rxint_buffer_overrun
 	sta ridbe
 	jmp rxint_no_receive
@@ -315,8 +303,8 @@ rxint_buffer_overrun:
 
 	lda #comrts0
 	sta shcomm
-	lda #$cf ; reverse uppercase O
-	sta overrun_indicator
+	lda #stat_ovr	; (on until logoff)
+	jsr ind_on
 
 	rts
 
@@ -333,8 +321,8 @@ rxint_no_receive:
 rsint_stop_flow:
 	lda #comrts0
 	sta shcomm
-	lda #$c6 ; reverse capital F
-	sta flow_control_indicator
+	lda #stat_flo
+	jsr ind_on
 
 rxint_done:
 	rts
@@ -344,8 +332,8 @@ rxint_done:
 disabl:
 	php
 	pha
-	lda #$c9 ; reverse capital I
-	sta interrupt_disabled_indicator
+	lda #stat_int
+	jsr ind_on
 	lda #comint_none
 	sta m6551_command
 	pla
@@ -357,8 +345,8 @@ disabl:
 inable:
 	php
 	pha
-	lda #$a0 ; reverse space
-	sta interrupt_disabled_indicator
+	lda #stat_int
+	jsr ind_off
 	lda shcomm
 	sta m6551_command
 	pla
@@ -371,29 +359,11 @@ rsout_entry:
 
 ; stash for later
 
-	sta $9e
+	sta ptr1	; c64: $9e
 	sty $97
 
-; update on-screen buffers
+	jsr rs_txwin	; row 23's transmit window (status.asm)
 
-	ldy scnmode
-	bne rsout_skip_screen
-
-	lda flag_dsr_addr
-	and #flag_dsr_r_mask
-	beq rsout_skip_screen
-
-	ldy #0
-outdisp:
-	lda sdisp+30,y
-	sta sdisp+29,y
-	iny
-	cpy #9
-	bcc outdisp
-	lda $9e
-	sta sdisp+38
-
-rsout_skip_screen:
 	lda #comint_none
 	sta m6551_command
 
@@ -408,7 +378,7 @@ rsout_blocking:
 	and #m6551_stat_tdr_empty
 	beq rsout_blocking
 
-	lda $9e
+	lda ptr1	; c64: $9e
 	sta m6551_port
 
 	lda shcomm
@@ -422,13 +392,13 @@ xtmp:
 	byte 0
 
 nosuch:
-	jmp nofile
+	jmp k_nofile
 
 nchkin:
 	stx xtmp
-	jsr findfn
+	jsr k_findfn
 	bne nosuch
-	jsr devnum
+	jsr k_devnum
 	ldx xtmp
 	lda $ba
 	cmp #2
@@ -444,9 +414,9 @@ nchkin1:
 
 nchkout:
 	stx xtmp
-	jsr findfn
+	jsr k_findfn
 	bne nosuch
-	jsr devnum
+	jsr k_devnum
 	ldx xtmp
 	lda $ba
 	cmp #2
@@ -462,10 +432,16 @@ nchkout1:
 
 ngetin:
 	pha
-	lda $9a
-	cmp #2
+	lda dfltn	; input from device 2? (c64: lda $9a, the output device;
+	cmp #2		; there the KERNAL's GETIN read the shared buffer itself)
 	bne notget
 	pla
+	jsr rsget_entry	; 128: BASIC 7's GET# takes carry set from GETIN as an
+	bcc ngetin1	; error (?BREAK ERROR, from whatever was in .a); rsget's
+	lda #0		; carry set means only "nothing waiting", which GET#
+	clc		; should see as "" (the ML's getmdm still wants the carry,
+ngetin1:		; to tell a received 0 from none)
+	rts
 
 ; ** rs232 getin
 
@@ -473,7 +449,7 @@ rsget_entry:
 
 ; stash for later
 
-	sta $9e
+	sta ptr1	; c64: $9e
 	sty $97
 
 ; if buffer is empty, then we're done
@@ -482,34 +458,16 @@ rsget_entry:
 	cpy ridbe
 	beq rsget_no_char
 
-	lda ribuf,y
-	sta $9e
+	lda rsibuf,y
+	sta ptr1	; c64: $9e
 	iny
 	bpl rsget_no_wrap
 	ldy #0
 rsget_no_wrap:
 	sty ridbs
 
-; update on screen buffers
+	jsr rs_rxwin	; row 23's receive window (status.asm)
 
-	ldy scnmode
-	bne rsget_skip_screen
-
-	lda flag_dsr_addr
-	and #flag_dsr_r_mask
-	beq rsget_skip_screen
-
-	ldy #0
-inpdisp:
-	lda sdisp+2,y
-	sta sdisp+1,y
-	iny
-	cpy #9
-	bcc inpdisp
-	lda $9e
-	sta sdisp+10
-
-rsget_skip_screen:
 	lda ridbe
 	sec
 	sbc ridbs
@@ -521,8 +479,8 @@ rsget_enable_rx_int:
 	lda #comint_rx
 	sta shcomm
 	sta m6551_command
-	lda #$a0 ; reverse space
-	sta flow_control_indicator
+	lda #stat_flo
+	jsr ind_off
 
 rsget_got_char:
 	clc
@@ -534,7 +492,7 @@ rsget_no_char:
 rsget_done:
 
 	ldy $97
-	lda $9e
+	lda ptr1	; c64: $9e
 	rts
 
 notget:
@@ -589,27 +547,54 @@ nchrin:
 nload:
 	jsr disabl
 	pha
-	lda #$cc ; reverse uppercase L
-	sta loading_indicator
+	lda #stat_dsk
+	jsr ind_on
 	pla
 	jsr oldload
 	pha
-	lda #$a0 ; reverse space
-	sta loading_indicator
+	lda #stat_dsk
+	jsr ind_off
 	pla
 	jmp inable
 
 nsave:
 	jsr disabl
 	pha
-	lda #$cc ; reverse uppercase L
-	sta loading_indicator
+	lda #stat_dsk
+	jsr ind_on
 	pla
 	jsr oldsave
 	pha
-	lda #$a0 ; reverse space
-	sta loading_indicator
+	lda #stat_dsk
+	jsr ind_off
 	pla
 	jmp inable
 
+; the status line's indicator .a on or off (draw_status_line), keeping
+; .x; .a is lost. Only the stack, as the NMI calls them too.
+ind_on:
+	pha
+	txa
+	pha
+	tsx
+	lda $0102,x	; the indicator
+	ldx #1
+	bne ind1
+ind_off:
+	pha
+	txa
+	pha
+	tsx
+	lda $0102,x
+	ldx #0
+ind1:
+	jsr draw_status_line
+	pla
+	tax
+	pla
+	rts
+
 last:
+
+; the driver runs at $2c00-$2eff: rs232.asm copies three pages there
+	addrcheck rs232_exec_address+$300

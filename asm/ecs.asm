@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:equates.asm}
 orig protostart
 ; ; .namespace ecsml {
@@ -81,17 +82,11 @@ ecsgoto:
 	ldx #var_a_integer
 	jsr usevar
 	lda varbuf+1
-	sta $14
+	sta linnum	; c64: $14
 	lda varbuf
-	sta $15
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
-	jsr goto+3	; c64: $a8a3
-	pla
-	sta r6510
-	rts
+	sta linnum+1	; c64: $15
+	jmp gotol	; c64: jsr $a8a3 (goto+3), in BASIC's configuration
+
 
 ecschk:
 	ldx #var_an_string
@@ -458,6 +453,12 @@ usevar:
 ecsload:
 	ldx #var_a_string
 	jsr usevar
+; 128: a$ is in bank 1, and the KERNAL reads the filename from setbnk's
+; bank; the definitions are in the shared RAM below $4000. Without this
+; the bank was whatever the last setbnk left (prgfile's 1 so far, by luck)
+	lda #0
+	ldx #1
+	jsr setbnk
 	lda varbuf
 	ldx varbuf+1
 	ldy varbuf+2
@@ -477,6 +478,12 @@ ecssave:
 ; TODO combine with common code from ecsload
 	ldx #var_a_string
 	jsr usevar
+; 128: a$ is in bank 1, and the KERNAL reads the filename from setbnk's
+; bank; the definitions are in the shared RAM below $4000. Without this
+; the bank was whatever the last setbnk left (prgfile's 1 so far, by luck)
+	lda #0
+	ldx #1
+	jsr setbnk
 	lda varbuf
 	ldx varbuf+1
 	ldy varbuf+2

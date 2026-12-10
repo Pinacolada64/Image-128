@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:equates.asm}
 orig protostart
 ; .pseudopc protostart {
@@ -269,15 +270,25 @@ ctrli3:
 ctrlm:
 	lda #13
 	jsr xchrout0
+; 11/06/2026: memory (the status line's free memory: usetbl1 #44, trace0)
+; first, then anfix. In the other order trace0 saw anfix and copied an$
+; out of the buffer then and there (strfix, makeroom), in the middle of
+; the & output that MCI's input (\i, comi) runs in: on the 128 that
+; output reads its literal from a temporary copy BASIC 7 has already
+; released (getstr, frestr), and the new an$ landed on it, so the rest of
+; the string printed wrong (setup's "Your choice: \i1{f6}" printed the
+; answer again where the {f6} was). Now trace0 copies it at the next
+; statement, after the & is done
+	jsr memory
 	lda index
 	sta varbuf
 	lda #<buffer
 	sta varbuf+1
 	lda #>buffer
 	sta varbuf+2
+	sta anfix	; 128: trace0 copies an$ out of the buffer (not 0: .a)
 	ldx #var_an_string
-	jsr putvar
-	jmp memory
+	jmp putvar
 
 ctrlt:
 	cpy #0
@@ -612,29 +623,23 @@ password:
 	sta passmode
 	rts
 
+; 11/29/2026: .x (0-3) picks the entry: &,74-77, through caller, which
+; swaps this module out, the editor in at protostart, and back after
+; (the editor waits in bank 1's hidden top: hiswap.asm)
 useeditr:
-	lda edittbl,x
-	sta editjmp+1
-	jsr editswap
-editjmp:
-; target of self-modifying code
-	jsr editor_exec_address
-editswap:
-	pha
 	txa
-	pha
-	tya
-	pha
-	lda #>editor_exec_address
-	ldy #>editor_swap_address
-	ldx #>8		; FIXME: '8' was 'editor_module_size'; 4K = 8 pages
-	jsr swapper
-	pla
-	tay
-	pla
-	tax
-	pla
+	clc
+	adc #74
+	jmp usetbl1
+editswap:
+; 10/30/2026: nothing to swap on the 128: the editor runs in its bank 1 slot
+; (editor_exec_address = editor_load_address, equates.asm). Swapping it in at
+; protostart put it over this module, which runs there and was calling it;
+; and the page count was #>8, which is 0, which the swapper takes as 256
+; pages: it swapped all 64K, e.g. the ECS definitions over glue at $3600.
+; c64: lda #>editor_exec_address, ldy #>editor_swap_address,
+; ldx #>editor_module_size, jsr swapper, the registers kept around it
 	rts
 
 edittbl:
-	byte 0,3,6
+	byte 0,3,6,9	; 11/08/2026: 9, entry4 (a command from ++ visual)

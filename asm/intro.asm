@@ -1,81 +1,91 @@
+; intro.asm -- runs at protostart, included in ml.asm. The boot loader
+; (boot.asm) jumps to intro in cfg_rom once every part of the ML is in
+; place; "sys 7171" in im (c64: sys 49155) calls setup.
+
 devnum = 186
-{include:equates.asm}
-{undef:use_ltk}	; Lt. Kernal emulation is not ready for VICE 128
+{def:use_ltk}	; the Lt. Kernal's locks (lockinit, &,13); VICE 3.8 emulates it on
+		; the 128 (11/12/2026)
 
 ; intro is a proto
 	jmp intro
-	jmp setup
+	jmp setup_far
 	byte $ff ;intro
 
 ;* intro program
 
 intro:
 
-; fake rs232 driver filled with "RTS" instructions
-; (avoids crashing when rs232 enable/disable is called from swapper)
+; share the bottom and top 16K of RAM between the banks (see cfg_ml in
+; equates.asm), keeping the VIC's bank bits
 
-	lda #$60
-	ldy #0
-rs232_loop:
-	sta rs232,y
-	dey
-	bne rs232_loop
+	sei
+	lda mmurcr
+	and #$c0
+	ora #rcr_shared
+	sta mmurcr
+	cli
 
-; move editor code to its "swapped out" location
-; also moves other modules after the editor
-; TODO split this out to swap each module individually
+; BASIC's memory for im: program text in bank 0 from prgstart up to
+; textop, variables and strings in bank 1 from varstart up to vartop
+; (the swapped-out modules are above it). Still in cfg_rom: stores to
+; $4000 and up go to bank 0's RAM under the ROMs.
 
-	lda #>editor_load_address
-	ldy #>editor_swap_address
-	ldx #48
-	jsr swapper
-
-;move wedge to its execution location
-
-	lda #>wedge_load_address
-	ldy #>wedge_exec_address
-	ldx #>wedge_module_size
-	jsr swapper
-
-;load "im 128" basic program
-
-	ldx #<prgstart
-	ldy #>prgstart
-	stx txttab	; c64: $2b
-	sty txttab+1	; c64: $2c
-	ldx #<(prgstart+2)
-	ldy #>(prgstart+2)
-	stx vartab	; c64: $2d
-	sty vartab+1	; c64: $2e
-	stx arytab	; c64: $2f
-	sty arytab+1	; c64: $30
-	stx strend	; c64: $31
-	sty strend+1	; c64: $32
+	lda #<prgstart
+	ldx #>prgstart
+	sta txttab	; c64: $2b
+	stx txttab+1	; c64: $2c
 	lda #0
 	sta prgstart-1
 	sta prgstart
 	sta prgstart+1
+	lda #<(prgstart-1)
+	sta $0a05	; bottom of BASIC text (c64: $0281)
+	stx $0a06
+	lda #<textop
+	ldx #>textop
+	sta $1212	; top of BASIC text
+	stx $1213
+	lda #<varstart
+	ldx #>varstart
+	sta vartab	; c64: $2d
+	stx vartab+1
+	lda #<vartop
+	ldx #>vartop
+	sta $39		; top of string space (c64: $37)
+	stx $3a
+	sta $0a07	; top of variables (c64: $0283)
+	stx $0a08
+
+;load "im 128" basic program into bank 0
+
+	lda #0
+	tax
+	jsr k_setbnk	; data and filename in bank 0
 	lda #1
 	ldx devnum
 	ldy #0
-	jsr setlfs	; $ffba
+	jsr k_setlfs	; $ffba
 	lda im_filename
 	ldx #<(im_filename+1)
 	ldy #>(im_filename+1)
-	jsr setnam	; $ffbd
-	jsr loadprg
+	jsr k_setnam	; $ffbd
+	lda #0
+	ldx #<prgstart
+	ldy #>prgstart
+	jsr k_loadf
+	stx $1210	; end of BASIC text
+	sty $1211
+	jsr k_linkprg
 	lda #1
-	sta loadflag
+	sta loadflag	; im: "on peek(linflg) goto 3000,4000"
+
 ;restore screen
-	lda #11
-	sta $d011
-	lda #$17
-	sta $d018
+
 	lda #clear_screen
-	jsr prtscn	; c64: $e716
-	lda #27
-	sta $d011
+	jsr k_prtscn	; c64: $e716
+
 ;fake lightbar table
+
 	lda #0
 	ldy #0
 chktbl_loop:
@@ -90,15 +100,42 @@ bartbl_loop:
 	iny
 	cpy #192
 	bne bartbl_loop
-; run program
+
+; 10/20/2026: the KERNAL's function key definitions (KEY): zero their ten
+; lengths, so an f-key types nothing (the editor's $cf00 copies that many
+; characters into the input) and Image's IRQ (irq4) reads the keys
+; itself, as on the C64; then f1 no longer typed "graphic" into Image's
+; input. fkeybuf, Image's macro buffer, starts where their text did
+; ($100a): zero its index too, or getkbd takes the leftover "g" for a
+; macro being typed and feeds the KERNAL's text into the first input.
+
 	lda #0
-	jsr run		; c64: $A871. RUN:    Perform RUN. c128: $5a9b
-	jmp newstt	; c64: $A7AE. NEWSTT: Set Up Next Statement for Execution
+	ldy #pkybuf_lens	; $1000-$1009, and fkeybuf's index at $100a
+pkybuf_loop:
+	sta pkybuf,y
+	dey
+	bpl pkybuf_loop
+
+; the wedge: &, $hex and the rest in BASIC (wedge.asm's install)
+
+	jsr wedge_exec_address
+
+; run program
+
+	jmp farjmp_run	; c64: lda #0 / jsr $a871 (RUN) / jmp $a7ae (NEWSTT)
 
 ;* filenames
+
 im_filename:
-	byte setup-im_filename
+	byte setup_far-im_filename-1
 	ascii "im 128"
+
+; im's "sys 7171" (protostart+3): setup in cfg_ml
+setup_far:
+	jsr farcall
+	byte cfg_ml
+	word setup
+	rts
 
 ;* setup routines *
 
@@ -109,7 +146,7 @@ setup:
 zero_cassbuff:
 	sta cassbuff,y
 	iny
-	cpy #1024-cassbuff
+	cpy #mleft-cassbuff+1	; c64: 1024-cassbuff (828-1023)
 	bne zero_cassbuff
 	ldy #0
 copy_date:
@@ -210,11 +247,10 @@ screen_addresses_loop:
 	cpx #25
 	bne screen_addresses_loop
 
-	lda chrout	; $ffd2
-	cmp #$20
-	bne setup1
+; the Lt. Kernal: lockinit looks for it itself (c64: "lda $ffd2 / cmp #$20"
+; here; on the 128 chrout is a romtab stub, which starts with a jsr too)
 {ifdef:use_ltk}
-	jsr lockinit	; TODO: once LtK emulation comes out for vice 128...
+	jsr lockinit
 {endif}
 
 setup1:
@@ -232,53 +268,96 @@ setup1:
 	sta inchat
 	jsr iosetup
 	jsr setptrs
+	jsr stat_init	; the status line's indicators off, cells blank
 	jsr setirq
 	jsr trapoff
-	lda #$36
-	sta $01
 	jsr setscrn
+; 80 columns: the status line (row 24) on to column 79 -- vdcrinit makes
+; that part of vdcright reverse spaces, vdcrcopy puts it on the screen
+	bit mode
+	bpl setup2
+	lda #24
+	sta vdcm_row
+	jsr vdcrcopy
+setup2:
 	ldx #3
 	jsr comq	; set mci color default?
 	jsr startmsg
-	lda #r6510_normal ; $37
-	sta r6510	; $01
 	rts
 
 ;* setup i/o windows
 
 iosetup:
 	lda ICHROUT	; $0326
-	sta oldout+1
+	sta oldout_vec
 	lda ICHROUT+1	; $0327
-	sta oldout+2
-	lda #<newout
+	sta oldout_vec+1
+	lda #<newout_far
 	sta ICHROUT	; $0326
-	lda #>newout
+	lda #>newout_far
 	sta ICHROUT+1	; $0327
 	rts
 
 ;* setup irq vector
 
+; Image's IRQ work runs ahead of the KERNAL's handler (glue.asm's
+; irq_far), which also splits the screen at the mask: graphm $ff keeps the
+; editor's IRQ off $d018 and $d012. c64: this took the raster interrupt
+; over.
 setirq:
+	lda #$ff
+	sta graphm
 	lda #$1f
-	sta d1icr
+	sta d1icr	; CIA #1 interrupts off (the 128 uses none)
 	lda #$ff
 	sta timblo
 	sta timbhi
 	lda #$11
-	sta ciacrb
-	lda #<raster
-	sta 788
-	lda #>raster
-	sta 789
-	lda #$81
-	sta $d01a
-	lda #$00
-	sta $d012
-	lda #$1b
-	sta $d011
+	sta ciacrb	; timer B free-running, for Image's own timing
 	lda #0
 	sta irqcount
+	sei
+; BASIC 7's own IRQ ($a84d, for SPRITE/MOVSPR, SOUND and PLAY) copies its
+; sprite table into $d000-$d010 every frame, over Image's BBS flags there
+; (local, case, carrier, mupcase...). Image does its own sound, so turn
+; it off: the KERNAL's IRQ only calls it with initstat bit 0 set.
+	lda initstat
+	and #$fe
+	sta initstat
+	lda 788		; CINV
+	ldx 789
+	cmp #<irq_far	; setup runs again when im restarts: don't
+	bne setirq1	; chain irq_far to itself
+	cpx #>irq_far
+	beq setirq2
+setirq1:
+	sta oldirq_vec
+	stx oldirq_vec+1
+	lda #<irq_far
+	sta 788
+	lda #>irq_far
+	sta 789
+setirq2:
+; 10/27/2026: KEYCHK to keychk_far (glue.asm), which keeps the first key in
+; idlekey for i/lo.idle; not chained to itself when im restarts either
+	lda keychk
+	ldx keychk+1
+	cmp #<keychk_far
+	bne setirq3
+	cpx #>keychk_far
+	beq setirq4
+setirq3:
+	sta oldkeychk_vec
+	stx oldkeychk_vec+1
+	lda #<keychk_far
+	sta keychk
+	lda #>keychk_far
+	sta keychk+1
+setirq4:
+	lda #0
+	sta idlekey
+	sta anfix
+	cli
 	rts
 
 ;* initial setup of screen
@@ -290,7 +369,7 @@ setscrn:
 	sta $d021
 	lda #'{lowercase}'	; $0e
 	jsr chrout
-	lda #'{switchdisable}'	; $08
+	lda #$0b	; 128: disable shift+C= (the C64 code sent $08)
 	jsr chrout
 	lda #'{white}'	; $05
 	jsr chrout
@@ -299,7 +378,6 @@ setscrn:
 
 ;* find BASIC variable
 getvarp:
-	jsr bank_vars_in
 	txa
 	asl
 	tay
@@ -387,6 +465,20 @@ setp1:
 	sta vars+1,y
 	dec tmp1
 	bpl setp1
+; 11/19/2026: and ll%'s place, for trace.asm's akfix (ak$ kept ll% wide).
+; Not in vars: varbl.asm's $c000-$cfff is full. im DIMs ll% before this
+; (line 3028) and before its &,27,1 mark, so its place doesn't move
+	lda #$cc	; "ll%": L and L, both with bit 7 set (an integer)
+	sta varnam
+	sta varnam+1
+	jsr findvar1
+	sec
+	lda varpnt
+	sbc vartab
+	sta lloff
+	lda varpnt+1
+	sbc vartab+1
+	sta lloff+1
 	rts
 
 date2:
@@ -455,7 +547,7 @@ tr2:
 	ascii "-ABCDEFGHIJKLMNOPQRSTUVWXYZ*!!**"
 	ascii " !---!*!-*!****-"
 	ascii "****!!!---******"
-{alpha:normal}	; .encoding "petscii_mixed"
+{alpha:alt}	; .encoding "petscii_mixed"
 
 ; tblcta1
 tr3:
@@ -535,7 +627,9 @@ startmsg:
 	jmp prtvar0
 
 bootvers:
-	ascii "{clear} Image BBS 128 v"
+; 11/09/2026: from column 0. With &,5's a$ (the ML's build date and time,
+; 20 characters) the line is 40, so the leading space it had made it wrap
+	ascii "{clear}Image BBS 128 v"
 	ascii {usedef:version_number}
 	ascii " {pound}$a{f6}"
 bootvers_end:
@@ -569,42 +663,143 @@ screentb:
 	word $400+960,$d800+960
 
 {ifdef:use_ltk}
+; 11/12/2026, 128: the Lt. Kernal hard drive, for &,13's locks between the
+; stations of a multiplexed one (miscl.asm's arbit). Called from setup, in
+; cfg_ml; it runs here, at protostart (the shared 16K), so it can switch to
+; cfg_rom for the Lt. Kernal's calls, which are in its KERNAL ROM (and
+; DRIVER, through glue.asm's ltkblock).
+; - Is there one: its KERNAL has a jsr at $ffd2 (CHROUT's entry; the 128's
+;   own has jmp ($0326)), read with the ROMs in
+; - this station's port (GETPRT, the host adapter's DIP switches) + $80:
+;   ltkport, a lock's owner byte; ltkon 1 and the LU logged in (Image
+;   booted from it, if it booted from the Lt. Kernal): ltklu (11/13/2026).
+;   Its device number isn't kept: hdrnum ($802c, ltk_dos_addresses.asm)
+;   held $92 here; im 3077 asks the boot device instead
+; - "lockfile" on LU 10, user 0 (every port's), found, or made: lk_locks
+;   blocks and its header, contiguous (type 5), catalogued, then found
+;   again (as LK Mini-Mon does; PSV1N5A.TXT, ~/Documents/c64/ltkernal); its
+;   header block to ltkbase, ltkflag 1. c64: only found (nothing made it)
+; - its locks: all free if it's new (its blocks held whatever was on the
+;   disk); else the ones this station held, from before a crash or a reset
 lockinit:
+	jsr rsdisab
+	lda #cfg_rom
+	sta mmucr
+	lda #0
+	sta ltkflag
+	sta lknew
+	sta ltkon
+	sta ltklu
+	lda $ffd2
+	cmp #$20
+; 11/13/2026: beq/jmp, not "bne lockin9": lockin9 is more than 127 bytes on,
+; and C64List 4.04 assembled the bne without an error as $d0 $ff (into its
+; own operand), so a 128 without a Lt. Kernal ran on into the Lt. Kernal's
+; calls as if it had one
+	beq lockin1
+	jmp lockin9
+lockin1:
 	jsr ltk_bnkout
-	lda ltk_activu
+	jsr ltk_getprt
+	and #$0f
+	sta ltkprt	; 11/25/2026: the port, for BASIC (equates.asm)
+	ora #$80
+	sta ltkport
+	inc ltkon	; there's one; and the LU logged in now, at boot:
+	lda ltk_activl	; Image's boot disk if it booted from the Lt. Kernal
+	sta ltklu	; (im 3077: bd$, dr$)
+	lda ltk_activu	; the logged LU and user, put back after
 	pha
 	lda ltk_activl
 	pha
 	lda #10
 	jsr ltk_setlun
+	bcs lockin8
 	lda #0
 	sta ltk_activu
+	jsr lkfind
+	bcc lockin5
+	sta lkidx	; not there: make it
+	stx lkidx+1
+	sty lkidx+2
 	jsr ltk_clrhdr
-	ldy #0
-lockinit_loop1:
-	lda lockname,y
-	beq lockint1
-	sta filnam,y
-	iny
-	bne lockinit_loop1
-lockint1:
-	jsr ltk_fnfile
-	bcs lkerror
-	lda blmilo+1
-	sta blkl_load+1
+	jsr lkname
+	lda #5		; contiguous sequential data
+	sta filtyp
+	lda #0		; its blocks, high byte first: the header and
+	sta nbinfl	; the locks
+	lda #lk_locks+1
+	sta nbinfl+1
+	jsr ltk_alcont
+	bcs lockin8
+	lda lkidx	; into the catalog (the mini-sub takes the first
+	pha		; value from the stack)
+	lda #$24
+	ldx lkidx+1
+	ldy lkidx+2
+	jsr ltk_mnsext
+	jsr lkfind
+	bcs lockin8
+	inc lknew
+lockin5:
+	lda blmilo+1	; its header block (high byte first)
+	sta ltkbase
 	lda blmilo+0
-	sta blkh_load+1
-	jsr ltk_getprt
-	ora #$80
-	sta port_load+1
-lkerror:
+	sta ltkbase+1
+	inc ltkflag
+lockin8:
 	pla
 	jsr ltk_setlun
 	pla
 	sta ltk_activu
 	jsr ltk_bankin
+lockin9:
+	lda #cfg_ml
+	sta mmucr
 	cli
+	jsr rsinabl
+	lda ltkflag
+	beq lockin12
+	ldy #lk_locks-1	; the locks: free
+lockin10:
+	sty ltklock
+	clc
+	jsr ltklkblk
+	ldy lknew
+	bne lockin11
+	cmp ltkport	; this station's (from before)?
+	bne lockin12a
+lockin11:
+	lda #0
+	tax
+	sec
+	jsr ltklkblk
+lockin12a:
+	ldy ltklock
+	dey
+	bpl lockin10
+lockin12:
 	rts
+
+; (banked out) find the lockfile: carry clear if it's there
+lkfind:
+	jsr ltk_clrhdr
+	jsr lkname
+	jmp ltk_fnfile
+lkname:
+	ldy #0
+lkname1:
+	lda lockname,y
+	beq lkname2
+	sta filnam,y
+	iny
+	bne lkname1
+lkname2:
+	rts
+lknew:
+	byte 0
+lkidx:
+	byte 0,0,0
 
 lockname:
 	ascii "lockfile"

@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:equates.asm}
 orig protostart
 ; .pseudopc protostart {
@@ -68,20 +69,20 @@ opbcc	= $90	; 144
 opbeq	= $f0	; 240
 opbcs	= $b0	; 176
 
-makerm	= $b475
-getnxt	= $e206
+makerm	= makerm1	; c64: $b475 (equates.asm's romtab stub)
+;getnxt	= $e206		; c64 only; unused
 
 defbase	= $c600
 
 @entry1:
-	jmp clrarr
+	jmp strucrts	; 128: &,11 (clrarr) is resident now: miscl.asm's arrclr
 @entry2:
 	sty count
 	stx func
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
+; c64: saved $01 and switched BASIC in around the call. On the 128 this
+; runs in cfg_ml and reaches ROM through romtab's stubs; writing the C64's
+; $37 to $01 here set bit 2, which shows the VIC RAM in place of the
+; character ROM -- garbage on the screen until something put it back.
 	txa
 	sec
 	sbc #4
@@ -93,8 +94,6 @@ defbase	= $c600
 	sta strucjmp+2
 strucjmp:
 	jsr strucrts
-	pla
-	sta r6510
 strucrts:
 	rts
 
@@ -192,7 +191,7 @@ putdate:
 	ldy #0
 putd1:
 	lda scanfor,y
-	sta ($14),y
+	sta (linnum),y
 	iny
 	cpy #6
 	bcc putd1
@@ -202,7 +201,7 @@ getdate:
 	jsr fnvar1
 	ldy #5
 getd1:
-	lda ($14),y
+	lda (linnum),y
 	sta scanfor,y
 	dey
 	bpl getd1
@@ -222,7 +221,8 @@ getd0:
 	lda scanfor+5
 	ldx #0
 	ldy #0
-	sta ($62),y
+	sta (var+1),y	; c64: ($62),y. makerm leaves the new string's address
+			; in var+1 ($64/$65 on the 128)
 	iny
 getd2:
 	lda scanfor,x
@@ -233,23 +233,20 @@ getd2:
 	lsr
 	lsr
 	ora #$30
-	sta ($62),y
+	sta (var+1),y	; c64: ($62),y
 	iny
 	pla
 	and #15
 	ora #$30
-	sta ($62),y
+	sta (var+1),y	; c64: ($62),y
 	iny
 	cpx #5
 	bcc getd2
 getd3:
-	ldy #4
-getd4:
-	lda var,y	; $61,y
-	sta (varpnt),y	; ($47),y
-	dey
-	bpl getd4
-	rts
+; 128: putvar2 (&,71) writes the descriptor and gives the new string its
+; back-link (c64: the copy loop here; see varbl.asm's strold/strnew)
+	lda #71
+	jmp usetbl1
 
 opc1:
 	byte opandy,opcmpy
@@ -772,92 +769,6 @@ scanstr5:
 	ldx #var_a_integer
 	jmp <@putvar
 
-arrays1:
-; 0: tt$()	6: c%()
-; 1: bb$()	7: d%()
-; 2: dt$()	8: e%()
-; 3: ed$()	9: f%()
-; 4: nn$()	10: ac%()
-; 5: a%()	11: so%()
-	ascii "tbdenACDEFAS"
-arrays2:
-	ascii "TBTDN"
-	byte $80, $80, $80, $80, $80
-	ascii "CO"
-
-; clear an array
-clrarr:
-	cpx #12
-	bcs clrar7
-	lda arytab	; 47
-	sta varpnt	; 71
-	lda arytab+1	; 48
-	sta varpnt+1	; 72
-clrar0:
-	ldy #3
-	lda (varpnt),y	; (71),y
-	sta 21
-	dey
-	lda (varpnt),y	; (71),y
-	sta 20
-	dey
-	lda (varpnt),y	; (71),y
-	cmp arrays2,x
-	bne clrar1
-	dey
-	lda (varpnt),y	; (71),y
-	cmp arrays1,x
-	beq clrar3
-clrar1:
-	clc
-	lda 20
-	adc varpnt	; 71
-	sta varpnt	; 71
-	lda 21
-	adc varpnt+1	; 72
-	sta varpnt+1	; 72
-	lda varpnt	; 71
-	cmp strend	; 49
-	bne clrar2
-	lda varpnt+1	; 72
-	cmp strend+1	; 50
-	beq clrar7
-clrar2:
-	jmp clrar0
-clrar3:
-	clc
-	lda varpnt	; 71
-	adc #7
-	sta varpnt	; 71
-	lda varpnt+1	; 72
-	adc #0
-	sta varpnt+1	; 72
-	sec
-	lda 20
-	sbc #7
-	sta 20
-	lda 21
-	sbc #0
-	sta 21
-clrar4:
-	ldy #0
-	tya
-	sta (varpnt),y	; (71),y
-	inc varpnt	; 71
-	bne clrar5
-	inc varpnt+1	; 72
-clrar5:
-	lda 20
-	bne clrar6
-	dec 21
-clrar6:
-	dec 20
-	bne clrar4
-	lda 21
-	bne clrar4
-clrar7:
-	rts
-
 ; game scan
 ; &,60,12,count,size,a$,a%(a,b),b$
 
@@ -878,7 +789,7 @@ gamescan:
 	sty index
 game1:
 	ldy #1
-	lda ($14),y
+	lda (linnum),y
 	asl
 	tax
 	ldy index
@@ -886,20 +797,17 @@ game1:
 	jsr game2
 	sty index
 	clc
-	lda $14
+	lda linnum	; c64: $14
 	adc <@size
-	sta $14
-	lda $15
+	sta linnum
+	lda linnum+1
 	adc #0
-	sta $15
+	sta linnum+1
 	dec count
 	bne game1
-	ldy #4
-game3:
-	lda var,y	; $61,y
-	sta (varpnt),y	; ($47),y
-	dey
-	bpl game3
+; 128: putvar2 (&,71), as getd3
+	lda #71
+	jmp usetbl1
 	rts
 
 game2:

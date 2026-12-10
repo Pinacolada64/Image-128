@@ -9,7 +9,7 @@ getarr:
 	jmp usevar1
 
 ;* get and copy memory to buffer
-@getln:
+getln:
 	jsr getarr
 	ldy var
 	sty index
@@ -26,7 +26,7 @@ getln1:
 	rts
 
 ;* print tt$(.a)
-@prtln:
+prtln:
 	jsr getarr
 	jmp outstr
 
@@ -34,11 +34,18 @@ getln1:
 ;* store buffer in memory
 putarr:
 	jsr findarr
+	lda free_fb	; 128: strold/strnew use these (see strold)
+	pha
+	lda free_fc
+	pha
+	jsr stroldx	; 128: see strold (an array element: no name)
 	ldy #2
-	jmp putvar1
+	jsr putvar1
+	jsr strnewx
+	jmp fbpull
 
 ;* put and store string
-@putln:
+putln:
 	txa
 	pha
 	lda index
@@ -118,23 +125,23 @@ findvar:
 	jmp findvar1
 
 ;* print string variable
-@prtvar:
-	jsr >@usevar
+prtvar:
+	jsr usevar
 	jmp outstr
 
 ;* print string variable w/mci
-@prtvar0:
+prtvar0:
 	lda mci
 	pha
 	lda #0
 	sta mci
-	jsr <@prtvar
+	jsr prtvar
 	pla
 	sta mci
 	rts
 
 ;* get variable descriptor
-@usevar:
+usevar:
 	jsr varname
 	jmp usevar2
 usevar0:
@@ -149,13 +156,21 @@ usevar1:
 	rts
 
 ;* put variable descriptor
-@putvar:
+putvar:
 	jsr varname
 	jmp putvar2
 putvar0:
 	jsr findvar
 putvar2:
+	lda free_fb	; 128: strold/strnew use these (see strold)
+	pha
+	lda free_fc
+	pha
+	jsr strold	; 128: the string it held is garbage now
 	ldy #4
+	jsr putvar1
+	jsr strnew	; 128: and its new one points back to it
+	jmp fbpull
 putvar1:
 	lda var,y
 	sta (varpnt),y	; c64: $47
@@ -163,7 +178,125 @@ putvar1:
 	bpl putvar1
 	rts
 
-@zero:
+; 128: BASIC 7 keeps a back-link after each string in its string area
+; (bank 1, fretop up to memsiz) to the descriptor holding it, marks a
+; string nothing holds with its length and $ff, and its garbage collection
+; goes by those; makeroom's new string comes marked garbage until it's
+; assigned. Writing a descriptor straight in, as the C64 could, left the
+; new string garbage (the next collection gave its room away) and the old
+; one linked to a descriptor holding something else. So, around writing
+; the descriptor at varpnt, as BASIC 7's own assignment does:
+; strold: if it's a string variable whose string is in the string area
+;	and points back to it, mark that string garbage;
+; strnew: if its new string is in the string area, point it back.
+; The -x entries skip the check that it's a string variable (an array
+; element has no name in front). Uses free_fb/fc.
+; 11/02/2026: putvar and putarr put the caller's free_fb/fc back after
+; (fbpull): farcall puts them back only on the way in, and C64 code holds
+; a pointer there across these calls (++ post's postload: it copied the
+; response index to wherever putvar for dskin's a$ left $fb/$fc, and the
+; response count read 0)
+strold:
+	jsr strvar
+	bcs strnw9
+stroldx:
+	jsr strpas
+	bcs strnw9
+	ldy #0		; its link has to be ours
+	lda (free_fb),y
+	cmp varpnt
+	bne strnw9
+	iny
+	lda (free_fb),y
+	cmp varpnt+1
+	bne strnw9
+	lda #$ff	; the length, $ff
+	sta (free_fb),y
+	dey
+	txa
+	sta (free_fb),y
+	rts
+strnew:
+	jsr strvar
+	bcs strnw9
+strnewx:
+	jsr strpas
+	bcs strnw9
+	ldy #0
+	lda varpnt
+	sta (free_fb),y
+	iny
+	lda varpnt+1
+	sta (free_fb),y
+strnw9:
+	rts
+
+; the end of putvar and putarr (jmp, not jsr): pull the caller's
+; free_fb/fc, which they pushed, and return to the caller (.a and the
+; flags not kept)
+fbpull:
+	pla
+	sta free_fc
+	pla
+	sta free_fb
+	rts
+
+; carry clear if the variable at varpnt is a string: its name, just
+; before, has bit 7 clear in the first byte and set in the second
+strvar:
+	sec
+	lda varpnt
+	sbc #2
+	sta free_fb
+	lda varpnt+1
+	sbc #0
+	sta free_fc
+	ldy #0
+	lda (free_fb),y
+	bmi strpas9
+	iny
+	lda (free_fb),y
+	bpl strpas9
+	clc
+	rts
+
+; the descriptor at varpnt: if its string is in the string area, free_fb
+; points just past it (its link), .x is its length and carry is clear
+strpas:
+	ldy #0
+	lda (varpnt),y
+	beq strpas9	; empty
+	tax
+	iny
+	lda (varpnt),y
+	sta free_fb
+	iny
+	lda (varpnt),y
+	sta free_fc
+	lda free_fb	; below fretop?
+	cmp fretop
+	lda free_fc
+	sbc fretop+1
+	bcc strpas9
+	lda free_fb	; at or past memsiz?
+	cmp memsiz
+	lda free_fc
+	sbc memsiz+1
+	bcs strpas9
+	txa
+	clc
+	adc free_fb
+	sta free_fb
+	bcc strpas1
+	inc free_fc
+strpas1:
+	clc
+	rts
+strpas9:
+	sec
+	rts
+
+zero:
 	lda #0
 	ldy #4
 zero1:
@@ -171,8 +304,8 @@ zero1:
 	dey
 	bpl zero1
 	rts
-@minusone:
-	jsr <@zero
+minusone:
+	jsr zero
 	lda #$81
 	sta var
 	rts

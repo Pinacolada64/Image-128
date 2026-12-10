@@ -1,26 +1,32 @@
-d1str:
-	area $20, 11
-spchars:
+; the buffer page, at bufpage ($0e00). The fixed buffers' addresses are
+; in equates.asm (the wedge and the modules use them too); each orig
+; here puts the next one there, and stops the build if the one before
+; ran into it.
+
+	orig d1str
+	area 11, $20
+	orig spchars
 	ascii comma,colon,34,"*?=",13,"^"
-fbuf:
-	area $20, 20
-buf2:
-	area $20, 80
-buffer:
-	area $20, 80
+	orig fbuf
+	area 20, $20
+	orig buf2
+	area 80, $20
+	orig buffer
+	area 80, $20
 
-; date in 6 byte bcd format
+; date in 6 byte bcd format (at bootdate_at, where sub.clocks pokes it)
 
+	orig bootdate_at
 bootdate:
 
 dateday:
-	byte $01
+	byte $04		; Wednesday (daytbl: 1 = Sunday), 9 Dec 2026
 datemon:
 	byte $12
 datedate:
 	byte $09
 dateyear:
-	byte $90
+	byte $26		; 2026 (with the $20 below: century); was $90
 	byte $20,$00
 
 ; storage for conversion routines

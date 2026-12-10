@@ -2,9 +2,9 @@
 
 ; * output character in .a
 ; * preserve registers
-@xchrout:
+xchrout:
 	sta $fe
-@xchrout1:
+xchrout1:
 	tya
 	pha
 	txa
@@ -20,16 +20,16 @@ xchrout2:
 
 ; * output character, and
 ; * get response character
-@output:
+output:
 	jsr outchr
 	jsr getchr
-	ldx #$a0
+	ldx #0		; Abt off
 	lda $fe
 	beq output1a
 	cmp #cursor_home ;  control-s for flow control
 	beq output2
 output0:
-	ldx #$a0
+	ldx #0		; Abt off
 	cmp #'/'
 	beq output1
 	cmp #' '
@@ -38,17 +38,16 @@ output0:
 	bne output1a
 output1:
 	sta chat
-	ldx #$c1 ;  reverse capital "A"
+	ldx #1		; Abt on
 output1a:
-	stx tdisp+30
+	pha
+	lda #stat_abt
+	jsr draw_status_line
+	pla
 	rts
 output2:
-	lda #$d0 ;  reverse capital "P"
-	sta tdisp+30
-	jsr xgetchr0
-	lda #$a0
-	sta tdisp+30
-	lda $fe
+	jsr pausecs	; Pau until the next key (status.asm: drawn at once in 80
+	lda $fe		; columns, 11/25/2026)
 	jmp output0
 
 setoutmd:
@@ -143,11 +142,12 @@ outchr6:
 	lda wrapind
 	adc scnpos
 	adc mright
-	cmp #41
+	sbc rmargin	; carry clear: - (last column + 1); c64: cmp #41
+	beq outchr6a	; the word fits on this line
 	bcc outchr6a
 	jsr outscn
-	clc
 outchr6a:
+	clc
 	lda wrapind
 	adc ptrclm
 	adc mright
@@ -286,13 +286,13 @@ outptr4:
 	rts
 
 ; * output carriage return
-@prcr:
+prcr:
 	lda #$0d
-	jmp <@xchrout
+	jmp xchrout
 ; * output delete character
-@prdel:
+prdel:
 	lda #$14
-	jmp <@xchrout
+	jmp xchrout
 
 ; * character input routines *
 
@@ -322,7 +322,7 @@ xgetchr0:
 	jsr getchr
 	jsr carchk
 	bne xgetchr1
-	jsr <@chatchk
+	jsr chatchk
 	bne xgetchr1
 	lda $fe
 	beq xgetchr0
@@ -339,6 +339,7 @@ inchr:
 	sta buffer
 	lda #1
 	sta varbuf
+	sta anfix	; 128: trace0 copies an$ out of the buffer
 	lda #<buffer
 	sta varbuf+1
 	lda #>buffer
@@ -349,7 +350,8 @@ inchr:
 ; * get character
 ; * with case setting
 getchr:
-	jsr >@getkbd
+	jsr vdcstat	; 80 columns: the status lines to the VDC
+	jsr getkbd
 	bne getchr1
 	jsr carchk4
 	bne getchr7
@@ -447,7 +449,7 @@ getchr14:
 	sta $fe
 	rts
 
-@getkbd:
+getkbd:
 	jsr crsron
 getkbd0:
 	ldx fkeybuf
@@ -462,7 +464,7 @@ getkbd2:
 	bne getkbd3
 	rts
 getkbd3:
-	jsr $f142	; FIXME
+	jsr kbdget	; c64: jsr $f142
 	cmp #$85
 	bcc getkbd1
 	cmp #$8d
@@ -504,7 +506,7 @@ getmdm6:
 ;    A = 1, if not local and carrier dropped (writes 0 to time remaining)
 ;    A = 2, if not local and time expired
 
-@carchk:
+carchk:
 	lda local
 	bne carchk_is_local_or_has_carrier
 
@@ -562,7 +564,7 @@ carchk5:
 	rts
 
 ;  TODO probably doesn't need to be in jmptbl any more
-@chatchk:
+chatchk:
 	lda flag_cht_addr
 	and #flag_cht_l_mask
 	rts

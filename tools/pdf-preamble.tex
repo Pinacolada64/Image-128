@@ -1,0 +1,13 @@
+% pdf-preamble.tex: pandoc's -H for the Makefile's docs, as TADA's
+% md_to_pdf.sh: Latin Modern with Symbola for what it lacks, striped tables
+\usepackage{fontspec}
+\directlua{
+  luaotfload.add_fallback("emojifallback", {"Symbola:mode=harf;"})
+}
+\setmainfont{latinmodern-math.otf}[RawFeature={fallback=emojifallback}]
+% code blocks too (STATUS_LINE.md's screens have a check mark, 11/16/2026)
+\setmonofont{lmmono10-regular.otf}[RawFeature={fallback=emojifallback}]
+\usepackage[table]{xcolor}
+% 11/30/2026: the sidebars' boxes (tools/sidebar.lua)
+\usepackage{tcolorbox}
+\rowcolors{2}{black!5}{white}

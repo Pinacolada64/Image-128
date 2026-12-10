@@ -126,16 +126,18 @@ convtbl:
 	byte <convan0,<convstr
 	byte <convstr,<convstr
 	byte <convstr,<newdate
-	byte <strscan
+	byte <strscan,<center	; 11/20/2026: 7, center.asm
+	byte <widest,<using	; 8, widest.asm; 11/24/2026: 9, using.asm
 convtbh:
 	byte >convan0,>convstr
 	byte >convstr,>convstr
 	byte >convstr,>newdate
-	byte >strscan
+	byte >strscan,>center
+	byte >widest,>using
 
 ;  manipluate an$
 convan:
-	cpx #7
+	cpx #10
 	bcs cjmp
 	lda convtbl,x
 	sta cjmp+1
@@ -173,50 +175,50 @@ ctrlchk0:
 	rts
 
 ;  carry clear if control char
-@ctrlchk:
+ctrlchk:
 	pha
 	lda editor
 	and #1
-	beq >@ctrlch0
+	beq ctrlch0
 	pla
-@ctrlchk1:
-	jsr >@colorchk
-	bcc >@ctrlch2
+ctrlchk1:
+	jsr colorchk
+	bcc ctrlch2
 	jsr ctrlchk2
-	bcc >@ctrlch2
+	bcc ctrlch2
 	pha
-@ctrlch0:
+ctrlch0:
 	pla
 	cmp #32
-	bcc >@ctrlch1
+	bcc ctrlch1
 	cmp #128
-	bcc >@ctrlch2
+	bcc ctrlch2
 	cmp #160
-	bcs >@ctrlch2
+	bcs ctrlch2
 	cmp #133
-	bcc >@ctrlch1
+	bcc ctrlch1
 	cmp #141
-	bcs >@ctrlch1
-@ctrlch2:
+	bcs ctrlch1
+ctrlch2:
 	sec
 	rts
-@ctrlch1:
+ctrlch1:
 	clc
 	rts
 
 ;  carry clear if color chr
-@colorchk:
+colorchk:
 	sty cytmp
 	ldy #15
-@colrch0:
+colrch0:
 	cmp colors,y
-	beq >@colrch1
+	beq colrch1
 	dey
-	bne <@colrch0
+	bne colrch0
 	ldy cytmp
 	sec
 	rts
-@colrch1:
+colrch1:
 	ldy cytmp
 	clc
 	rts
@@ -319,13 +321,8 @@ newdate:
 	and #'8'	;  check if AM/PM?
 	sta (varbuf+1),y
 newd2:
-	dec varbuf
-	inc varbuf+1
-	bne newd1
-	inc varbuf+2
-newd1:
-	ldx #var_an_string
-	jsr putvar
+	lda #1		; 128: an$ less its first character (strrest).
+	jmp strrest	; c64: moved an$'s pointer past it
 newd0:
 	rts
 
@@ -333,6 +330,8 @@ strscan:
 	sty strsc2+1
 	ldx #var_an_string
 	jsr usevar
+	lda varbuf	; 128: its length, for strrest
+	sta strr_len
 	ldy #0
 	ldx #0
 	lda varbuf
@@ -352,8 +351,10 @@ strsc2:
 	bne strsc1
 strsc3:
 	stx index
-	ldx #var_an_string
-	jsr putvar
+	sec		; 128: an$ less what was scanned (strrest).
+	lda strr_len	; c64: an$ was left pointing past it
+	sbc varbuf
+	jsr strrest
 	lda index
 	sta varbuf
 	lda #<buf2

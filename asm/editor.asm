@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:equates.asm}
 
 orig editor_exec_address
@@ -16,6 +17,7 @@ numy	= poker + 1	; c64: $15. 128: $17
 	jmp entry1 ;no text
 	jmp entry2 ;re-enter main
 	jmp entry3 ;re-enter not command
+	jmp entry4 ;128: run the dot command ++ visual left in viscmd
 
 ;exits:
 
@@ -23,11 +25,14 @@ numy	= poker + 1	; c64: $15. 128: $17
 ; .x=1 - save .a=lines
 ; .x=2 - command typed .a=char
 ; .x=3 - help command
+; .x=4 - 128: back to ++ visual (after entry4's command)
 
 done:
 	sta sareg	; c64:780
 	stx sxreg	; c64:781
 	sty syreg	; c64:782
+	lda #0		; 128: any exit ends a command from ++ visual
+	sta fromvis
 	ldx stack
 	txs
 	ldy #0
@@ -38,6 +43,27 @@ done:
 	rts
 
 passflag:
+	byte 0
+
+; 128, 11/08/2026: a dot command typed in ++ visual (asm/visual.asm), which
+; stores its text in tt$() as this editor does and leaves with .x=4, the
+; letter in viscmd: run as if ".letter" had been typed here (getcom0:
+; comlist; a letter not in it goes back to BASIC, .x=2, as always). When
+; the command is done and this editor would carry on taking lines (main),
+; it leaves instead with .x=4, back to ++ visual (sub.editor re-enters it);
+; abort, save and help leave as they always do
+entry4:
+	tsx
+	stx stack
+	lda case
+	sta case1
+	lda #0
+	sta passflag
+	lda #1
+	sta fromvis
+	lda viscmd
+	jmp getcom0
+fromvis:
 	byte 0
 
 entry2:
@@ -62,6 +88,11 @@ main0:
 	jsr prcr
 
 main:
+	lda fromvis	; 128: after a command from ++ visual: back to it
+	beq main1
+	ldx #4
+	jmp done
+main1:
 	tsx
 	stx stack
 	lda #0
@@ -889,9 +920,15 @@ scale:
 	jmp prmsg0
 scalemsg:
 	ascii "{f6}"
-	ascii "{pound}{backarrow}101"
-	ascii "{pound}{backarrow}202"
-	ascii "{pound}{backarrow}303"
+	ascii "{pound}"
+	byte $5f	; back arrow (C64List has no "backarrow" token)
+	ascii "101"
+	ascii "{pound}"
+	byte $5f	; back arrow (C64List has no "backarrow" token)
+	ascii "202"
+	ascii "{pound}"
+	byte $5f	; back arrow (C64List has no "backarrow" token)
+	ascii "303"
 	ascii "{f6}"
 	ascii "0123456789012345678901234567890123456789"
 	ascii "{f6}"
@@ -1920,22 +1957,23 @@ quad:
 	clc
 	adc #>$d800
 	sta quad1+2
-	jsr rsdisab
-	php
-	lda r6510
-	pha
-	sei
-	lda #r6510_char_rom
-	sta r6510
-	ldy #7
+	jmp quad1_go
 quad1:
-	lda $ffff,y
+	byte $ad,$ff,$ff	; the char ROM address, at quad1+1/+2 (was the lda's operand)
+quad1_go:
+	jsr rsdisab
+; 10/30/2026: the character ROM through glue's charrom8: this code runs in
+; bank 1 ($9000), which cfg_charrom covers with BASIC ROM (c64: r6510_char_rom
+; in $01, and the loop here)
+	lda quad1+1
+	ldx quad1+2
+	jsr charrom8
+	ldy #7
+quad1c:
+	lda charbuf8,y
 	sta bitbuf,y
 	dey
-	bpl quad1
-	pla
-	sta r6510
-	plp
+	bpl quad1c
 	jsr rsinabl
 	ldy #3
 quad2:
@@ -1988,9 +2026,4 @@ conver1a:
 	and #127
 	rts
 
-spchars:
-	ascii ",:"
-	byte 34
-	ascii "*?="
-	byte 13
-	ascii "^"
+; spchars: the buffer page's (equates.asm), the same 8 bytes

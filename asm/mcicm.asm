@@ -11,19 +11,19 @@ domci:
 	bne domci0
 	inc $96
 	ldy $96
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	cmp #'{pound}'
 	beq domci0
 	and #63
 	sta mcom
 	inc $96
 	iny
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	sta mchr
 	and #$0f
 	sta mnum
 	iny
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	sta mchr2
 	and #$0f
 	sta mnum2
@@ -37,7 +37,7 @@ domci:
 	adc mnum2
 	sta mval
 	iny
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	sta mchr3
 ;* actual mci routines *
 	lda mcom
@@ -98,7 +98,7 @@ mcivar:
 	lda mcivars,y
 	jmp usevar0
 
-@colors:
+colors:
 	byte cursor_cyan ; (default color)
 	byte cursor_white
 	byte cursor_red
@@ -127,7 +127,7 @@ coma:
 coma1:
 	inc $96
 	ldy $96
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	cmp #'{pound}'
 	beq coma3
 coma2:
@@ -147,7 +147,7 @@ coma5:
 	ldy $96
 	cpy #80
 	beq coma6
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	cmp #'{pound}'
 	bne coma5
 coma6:
@@ -176,7 +176,7 @@ comqc = *+1
 	beq comc2
 comc1:
 	tay
-	lda <@colors,y
+	lda colors,y
 	sta $fe
 	jmp output
 comc2:
@@ -240,9 +240,9 @@ comi:
 	jsr putvar
 	lda $96
 	pha
-	lda $71
+	lda fbufpt	; c64: $71
 	pha
-	lda $72
+	lda fbufpt+1	; c64: $72
 	pha
 	lda len1
 	pha
@@ -250,9 +250,9 @@ comi:
 	pla
 	sta len1
 	pla
-	sta $72
+	sta fbufpt+1	; c64: $72
 	pla
-	sta $71
+	sta fbufpt	; c64: $71
 	pla
 	sta $96
 	rts
@@ -472,18 +472,20 @@ comy2:
 cvar:
 	lda $96
 	pha
-	lda $71
+	lda fbufpt	; c64: $71
 	pha
-	lda $72
+	lda fbufpt+1	; c64: $72
 	pha
 	lda mchr
 	and #$7f
 	ldx #0
 	jsr usevar0
-	lda $62
-	sta $66
+; unpack the variable into FAC1: the sign from the top bit of the first
+; mantissa byte, which is really always 1 (c64: $62 and $66)
+	lda var+1
+	sta var+5
 	ora #$80
-	sta $62
+	sta var+1
 	jsr fpout
 	lda #0
 	sta cvar1+1
@@ -500,9 +502,9 @@ cvar2:
 	bne cvar1
 cvar3:
 	pla
-	sta $72
+	sta fbufpt+1	; c64: $72
 	pla
-	sta $71
+	sta fbufpt	; c64: $71
 	pla
 	sta $96
 	rts
@@ -585,23 +587,13 @@ cnumc:
 	ascii "0"
 
 ;\_ - mci tab
+; 11/20/2026: mtab (center.asm) pads to the caller's column (modclm, up to
+; modclmn-1) when the modem gets output, the screen's otherwise; it was
+; always the screen's (scnpos, rmargin), so a 40-column console stopped an
+; 80-column caller's tab at column 39
 ctab:
 	inc $96
-	lda mval
-	cmp scnpos
-	bcc ctab0
-	beq ctab0
-	cmp #40
-	bcs ctab0
-ctab1:
-	lda #' '
-	sta $fe
-	jsr output
-	lda mval
-	cmp scnpos
-	bne ctab1
-ctab0:
-	rts
+	jmp mtab
 
 ;* repeat a character(\b,\h,\n,\o)
 repchr:
@@ -632,7 +624,7 @@ notc1:
 dodate:
 	inc $96
 	ldy $96
-	lda ($71),y
+	lda (fbufpt),y	; c64: ($71),y
 	sta datebuf,x
 	inx
 	cpx #11

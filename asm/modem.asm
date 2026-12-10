@@ -29,7 +29,7 @@ outmodh1:
 	lda #dish
 	jmp outm
 
-@outmod:
+outmod:
 	lda flag_asc_addr
 	and #flag_asc_l_mask
 	bne outmod0
@@ -76,6 +76,7 @@ outmod1:
 	cmp #32
 	pla
 	bcc outmod1a
+outmod1j:
 	jmp outm
 outmod1a:
 	pha
@@ -91,6 +92,13 @@ outmod1a:
 	beq outmodl
 	cpx #0
 	beq outmod3
+; 11/15/2026: Esc goes out as it is in ANSI, so BASIC and the ML can send
+; ANSI sequences outmod doesn't make itself (Esc [ L, Esc [ M, Esc [ K...):
+; the "[", digits and capitals after it translate to themselves (capitals
+; as shifted PETSCII, $c1-$da). Without ANSI (plain ASCII) it's still
+; dropped, as are the other control codes not handled below
+	cmp #ascii_escape
+	beq outmod1j
 	cmp #cursor_up
 	beq outmodup
 	cmp #cursor_down
@@ -172,7 +180,7 @@ outmodl1:
 	jsr ansicom
 	{alpha:ascii}		; .encoding "ascii"
 	lda #'J'
-	{alpha:normal}		; .encoding "petscii_mixed"
+	{alpha:alt}		; .encoding "petscii_mixed"
 	jmp outm
 
 outmodhm:
@@ -184,7 +192,7 @@ outmodhm:
 	jsr outm
 	{alpha:ascii}	; .encoding "ascii"
 	lda #'H'
-	{alpha:normal}	; .encoding "petscii_mixed"
+	{alpha:alt}	; .encoding "petscii_mixed"
 	jmp outm
 
 outmodc:
@@ -204,7 +212,7 @@ ansi:
 ansi1:
 	tya
 	pha
-	lda >@ansibuf,y
+	lda ansibuf,y
 	beq ansi2
 	jsr outm
 	pla
@@ -219,7 +227,7 @@ ansiclrs:
 	ascii "7716524333107247"
 ansiints:
 	ascii "0100000100110110"
-@ansibuf:
+ansibuf:
 	byte 27
 	ascii "[0;"
 ansiint:

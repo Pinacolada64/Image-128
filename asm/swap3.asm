@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:equates.asm}
 orig protostart
 ; .pseudopc protostart {
@@ -23,7 +24,7 @@ orig protostart
 @outastr:
 	lda #0
 	byte $2c
-@dskin:
+dskin:
 	lda #2
 	byte $2c
 @usevar:
@@ -168,7 +169,9 @@ movdly:
 copymsg:
 ; "----+----+----+----+----+----+----+----+"
 ; "       Image BBS 128 v1.0"
-	ascii "{f6}{pound}{backarrow}07Image BBS 128 v"
+	ascii "{f6}{pound}"
+	byte $5f	; back arrow (MCI tab): C64List knows no "backarrow" token, and
+	ascii "07Image BBS 128 v"	; dropped the text after it
 	ascii {usedef:version_number}
 	ascii "{f6}"
 copymsg_end:
@@ -459,11 +462,16 @@ tz11:
 	jsr btoa
 	rts
 
+; 11/20/2026: x doubled for the table's words (the asl's result was
+; dropped), and x past the table out of range (bcc: x 0 and 1 were, and 2
+; and up read the bytes after the table as an address); a% from varbuf, which
+; putvar stores (tay put the byte nowhere)
 read_interface_byte:
 	txa
 	asl
+	tax
 	cpx #interface_byte_table_end - interface_byte_table
-	bcc interface_byte_out_of_range
+	bcs interface_byte_out_of_range
 
 	lda interface_byte_table,x
 	sta read_interface_byte_load+1
@@ -473,7 +481,10 @@ read_interface_byte_load:
 	lda $ffff
 	cpy #0
 	bne read_interface_byte_done
-	tay
+	pha
+	jsr <@zero
+	pla
+	sta varbuf+1
 	ldx #var_a_integer
 	jsr <@putvar
 read_interface_byte_done:
@@ -486,8 +497,9 @@ interface_byte_out_of_range:
 write_interface_byte:
 	txa
 	asl
+	tax
 	cpx #interface_byte_table_end - interface_byte_table
-	bcc interface_byte_out_of_range
+	bcs interface_byte_out_of_range
 
 	lda interface_byte_table,x
 	sta write_interface_byte_load+1

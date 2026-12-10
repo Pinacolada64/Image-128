@@ -7,7 +7,13 @@ irq:
 	jsr irq9	; cursor stuff
 	jsr irq10
 	inc idlejif
+; caseflag: $7f strips the date's capitals for the uppercase/graphics set
+; (mupcase 1). With the mask on, the status line is in the mask's rows,
+; which irq_far (glue.asm) keeps in the lowercase set: keep them then.
+	lda scnmode	; c64: lda mupcase only (its split put the status
+	beq irqcase	; line in the lowercase set too, with the mask on)
 	lda mupcase
+irqcase:
 	lsr
 	ror
 	eor #$ff
@@ -36,7 +42,7 @@ irqtbl:
 	word irq2 ;time
 	word irq3 ;blanker
 	word irq4 ;handle lightbar f-keys?
-	word irq5 ;carrier
+	word irq5_128 ;carrier (128: and the speed first: setup.asm)
 	word irq6 ;flag
 	word irq7 ;display lightbar checkmarks
 	word irq4 ;handle lightbar f-keys?
@@ -73,11 +79,21 @@ irq1b:
 	ldx #0
 irq1c:
 	lda pagecol,x
+; 11/25/2026: in 80 columns the window is row 22's columns 64-79 on the VDC,
+; drawn by status.asm's r80_row in r80_pagec (the main line draws it: the
+; VDC can't be written from an interrupt). The VIC's cells 24-39 here were
+; copied to the VDC's columns 24-39, under P= and V=, so the flash showed
+; there (the user's)
+	bit mode
+	bmi irq1p
 	ldx #15
 irq1d:
 	sta acolr+24,x
 	dex
 	bpl irq1d
+	bmi irq1e	; (x is $ff)
+irq1p:
+	jsr r80_pageset	; (status.asm, in the glue: the resident area is full)
 irq1e:
 	lda #1
 	ldy #39
@@ -257,12 +273,12 @@ mkdate1:
 	iny
 	rts
 
-@mult3:
+mult3:
 	tya
-	sta >@mult3a+1
+	sta mult3a+1
 	asl
 	clc
-@mult3a:
+mult3a:
 	adc #$00
 	tay
 	rts
@@ -283,7 +299,7 @@ makdate:
 	jsr mkdate
 dispdate:
 	ldy bootdate
-	jsr <@mult3
+	jsr mult3
 	ldx #0
 dispd1:
 	lda daytbl,y
@@ -300,7 +316,7 @@ dispd1:
 dispd1a:
 	tay
 	dey
-	jsr <@mult3
+	jsr mult3
 dispd2:
 	lda montbl,y
 	jsr dispdt
@@ -411,8 +427,8 @@ bcdtoa:
 ;* display time remaining
 
 disptime:
-	ldx #32
-	lda #' '
+	ldx #32		; a space at column 33 (dispdt: tdisp+1+x), before
+	lda #' '	; time left (no indicator there since I went to 32)
 	jsr dispdt
 	jsr gettsr
 	beq dt0
@@ -480,7 +496,13 @@ mxor_compat:
 
 mxor_shadow:
 	cmp #0 ; target of self-modifying code
-	bne mxor_unchanged
+; 10/28/2026: beq, not bne (as in the C64 source): bne went on to "changed"
+; when mxor hadn't changed, and so set the DCD-invert flag (58, $3a) from
+; mxor on every pass, clearing it while mxor was 0 (as it nearly always
+; is), whatever the lightbar or &,52 had set; and when mxor had changed it
+; did nothing. Now a new mxor value is applied once, and the flag is
+; otherwise left alone
+	beq mxor_unchanged
 
 mxor_changed:
 	sta mxor_shadow+1
@@ -519,8 +541,9 @@ carrier_update_not_present:
 	lda #1
 	sta carrst
 
-	lda #$a0 ; reverse space
-	sta tdisp+39
+	lda #stat_car
+	ldx #0
+	jsr draw_status_line
 
 	lda flag_dcd_addr
 	and #~flag_dcd_r_mask
@@ -538,8 +561,9 @@ carrier_update_present:
 	ora #128
 	sta carrst
 
-	lda #$fa ; reverse checkmark
-	sta tdisp+39
+	lda #stat_car
+	ldx #1
+	jsr draw_status_line
 
 	lda flag_dcd_addr
 	ora #flag_dcd_r_mask
@@ -669,6 +693,9 @@ irq7c:
 	jsr irq7h
 	cpx #40
 	bcc irq7c
+; 11/07/2026: on the 80-column screen, the other page of the pair too (irq7n,
+; lbar2.asm, which looks at the mode itself: $e000-$fbff has no room)
+	jsr irq7n
 	pla
 	sta tmpbar
 irq7z:
@@ -695,12 +722,16 @@ irq7j:
 
 irq7f:
 	ora #$80
+irq7f1:
+; self-modifying code changes this (irq7n: lbar2)
 	sta ldisp,x
 irq7g:
 
 ; self-modifying code changes this
 
 	lda #15
+irq7g1:
+; self-modifying code changes this (irq7n: lbar2c)
 	sta lcolr,x
 	inx
 	rts
@@ -830,22 +861,32 @@ fkey:
 	bne fkey1
 	inx
 fkey1:
-	txa
-	clc
-	adc #40
-	asl
-	tay
+; 10/20/2026: Image BBS 3.1's fix (ImageBBS3 7b580bc): Ctrl/C= + f1-f8
+; could lock up the BBS. vars holds each ML variable's offset from the
+; start of BASIC's variables, and this used it as an address, so it read
+; a "length" and pointer from near $0000 and copied up to 255 bytes into
+; fkeybuf. Now gvarptr finds the variable, as everywhere else, and the
+; length is cut to 75, the most i/IM.macros' Function Key Editor takes
+; (fkeybuf: index, 75 characters, 0; there's room for 245 at $100a).
+; The variables and strings are in bank 1, which cfg_ml maps in.
 	lda 3
 	pha
 	lda 4
 	pha
-	lda vars,y
-	sta 3
-	lda vars+1,y
-	sta 4
+	txa
+	clc
+	adc #40		; f1$-f8$ are ML variables 40-47
+	tax
+	jsr gvarptr	; x/y: the string's descriptor (length, pointer)
+	stx 3
+	sty 4
 	ldy #0
 	lda (3),y
-	sta fkeybuf
+	cmp #76
+	bcc fkey1a
+	lda #75
+fkey1a:
+	pha
 	iny
 	lda (3),y
 	tax
@@ -853,9 +894,10 @@ fkey1:
 	lda (3),y
 	sta 4
 	stx 3
-	ldy #0
-	ldx fkeybuf
+	pla
+	tax
 	beq fkey3
+	ldy #0
 fkey2:
 	lda (3),y
 	sta fkeybuf+1,y
@@ -874,32 +916,12 @@ fkey3:
 fkey4:
 	rts
 
+; c64: Image replaced the KERNAL's IRQ, so irq9 did its jobs: update the
+; jiffy clock ($ffea), blink the cursor (the screen editor's $ea24/$ea1c)
+; and scan the keyboard ($ea87). On the 128 the KERNAL's handler still
+; runs after newirq (glue.asm's irq_far) and does all three.
 irq9:
-; cursor stuff
-	jsr $ffea
-	lda crsrmode	; c64: $cc
-	bne irq9f
-	dec blnct	; c64: $cd
-	bne irq9f
-	lda #$14
-	sta blnct	; c64: $cd
-	ldy pntr	; c64: $d3
-	lsr crsrmode	; c64: $cf
-	ldx gdcol	; c64: $0287
-	lda (pnt),y	; c64: ($d1),y
-	bcs irq9e
-	inc crsrmode	; c64: $cf
-	sta undchr	; c64: $ce
-	jsr $ea24
-	lda (colptr),y	; c64: ($f3),y
-	sta gdcol	; c64: $287
-	ldx color	; c64: $0286
-	lda undchr	; c64: $ce
-irq9e:
-	eor #$80
-	jsr $ea1c
-irq9f:
-	jmp $ea87
+	rts
 
 irq10:
 	lda sndtim1
@@ -965,6 +987,16 @@ settim1:
 settim2:
 	txa
 	jsr settim3
+; 11/30/2026: the CIA flips the PM bit when hour 12 is written, which the
+; 12/92 swap above counts on; but (VICE, as the 6526's comparator) only
+; when the byte written differs from the register's: writing $12 over a
+; $12 already there (the Lt. Kernal's boot sets the clock first) left
+; 12 PM as 12 AM, and $92 over $92 12 AM as 12 PM. Write another hour
+; first, so the hour always changes (a real 6526 flips on any write of 12)
+	pha
+	lda #1
+	sta hrs
+	pla
 	sta hrs
 	tya
 	jsr settim3
@@ -1343,6 +1375,17 @@ alarm3:
 	lda alarmtb+3,x
 	cmp minlo
 	bne alarm4
+; 11/02/2026: the on time acts only on the alarm's days: alarmtb+6 (the
+; checkmark's high byte, unused before) is a mask, bit 0 Sunday ... bit 6
+; Saturday; 0 is every day, as every e.alarms had it. The off time acts on
+; any day, so an alarm on late one day and off early the next still clears
+; its checkmark
+	lda alarmtb+6,x
+	beq alarm3a
+	ldy bootdate	; today, 1 (Sunday) to 7
+	and daybits-1,y
+	beq alarm6	; not one of its days
+alarm3a:
 	ldy #1
 	bne alarm5
 alarm4:
@@ -1386,6 +1429,10 @@ alarm9:
 	ora #flag_net_r_mask
 	sta flag_net_addr
 	rts
+
+; an alarm's day bits, by weekday (alarm3)
+daybits:
+	byte 1,2,4,8,16,32,64
 
 	ldx bootdate+5 ; minute
 	ldy bootdate+4 ; hours

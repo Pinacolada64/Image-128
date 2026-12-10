@@ -1,140 +1,212 @@
 {def:revision = {buildrev:.\revision}}
 {'info:Code revision {usedef:revision}.}
 
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:"equates.asm"}
 
 ;;;
-;;; rs232: swap to $0c00
+;;; Everything is assembled where it runs (or, for the modules, where it
+;;; waits swapped out), in address order: orig only moves forward, so a
+;;; part that outgrows its space stops the build. tools/split-ml.py cuts
+;;; the result into the files the boot loads. Addresses: equates.asm.
 ;;;
 
-rs232_load_address = *
-{include:rs232.bin}
-align $100,$00
-rs232_pages = (* - rs232_load_address) / 256 ; should be 2
-
 ;;;
-;;; buffer page: swap to $0e00
+;;; buffer page: $0e00
 ;;;
 
-buffer_page_start = *
+	orig bufpage
 {include:buffer-page.asm}
-align $100,$00
-buffer_pages = (* - buffer_page_start) / 256
 
 ;;;
-;;; wedge: swap to $2f00
+;;; wedge jump table ($1900), RS-232 jump table ($1912) and interface jump
+;;; table ($1927). The RS-232 entries are rts until a driver is loaded
+;;; (&,16); the wedge's entries go through glue.asm into cfg_rom.
 ;;;
 
-wedge_load_address = *
-wedge_swap_address = $2f00
+	orig wedgemem
+	jmp wedge_far+0		; trapoff
+	jmp wedge_far+7		; trapon
+	jmp wedge_far+14	; loadprg
+	jmp wedge_far+21	; arraysav
+	jmp wedge_far+28	; arrayres
+	jmp wedge_far+35	; forcegc
 
-{include:"wedge.bin"}
+	orig rs232
+	area 21, $60		; rts
 
-align $0100,$00
-wedge_pages = (* - wedge_load_address) / 256
+	orig outastr
+hcd00:
+	jmp outastr_ml
+hcd03:
+	jmp usetbl_far	; the wedge calls this in cfg_rom
+hcd06:
+	jmp swapper0
+hcd09:
+	jmp swapagn0
+hcd0c:
+	jmp trace_far	; the wedge calls this in cfg_rom
+hcd0f:
+	jmp chkspcl0
+hcd12:
+	jmp convchr0
+hcd15:
+	jmp fnvar0
+hcd18:
+	jmp fnvar2
+hcd1b:
+	jmp evalstr0
+hcd1e:
+	jmp evalbyt0
+hcd21:
+	jmp evalint0
+hcd24:
+	jmp evalfil0
+
+; 11/16/2026: the status line's indicators (status.asm)
+	orig draw_status_line
+	jmp draw_status_line0
+	jmp rs_txwin0	; rs_txwin, $19a2
+	jmp rs_rxwin0	; rs_rxwin, $19a5
+
 
 ;;;
-;;; & jump table: swap $1a00
-;;; just addresses, no need for a .bin file
+;;; & jump table: $1a00
 ;;;
 
-wedge_load_address = *
-wedge_swap_address = $1a00
+	orig jmptbl
 {include:"jmptb.asm"}
-; pad to the start of the next module
-	align $100,0
-wedge_pages = (* - wedge_load_address) / 256
+; 11/07/2026: after it, the 80-column lightbar's second page
+{include:"lbar2.asm"}
+	addrcheck protostart
 
 ;;;
-;;; intro "protocol": swap to $1c00
-;;; this should come after all the .bin files are included
-;;; since all the module sizes and load addresses have been
-;;; defined. the *_page_size label is used by the swapper to
-;;; move blocks of code to their *_load_address location.
+;;; intro "protocol": runs at protostart, once, at boot (and setup again
+;;; from im's "sys 7171")
 ;;;
 
-intro_load_address = *
-intro_swap_address = protostart
+	orig protostart
+{include:"intro.asm"}
 
-{include:"intro.bin"}
-align $100,$00
-intro_pages = (* - intro_load_address) / 256
+;;;
+;;; wedge: $2f00
+;;;
+
+	orig wedge_exec_address
+	embed "wedge.bin"
+	addrcheck tempscn	; 128: the screen save buffers start at $3300
+	align $100,$00
+wedge_pages = (* - wedge_exec_address) / 256
+
+;;;
+;;; $3581-$35ff: center_lo.asm (the MCI tab; &,15,7 and &,15,8's stubs)
+;;;
+
+	orig $3581
+{include:"center_lo.asm"}
+	addrcheck glue
+
+;;;
+;;; glue: $3600-$3fff
+;;;
+
+	orig glue
+{include:"glue.asm"}
+; the mask's numbers, from trace0 (shdlr.asm; $e000-$fbff has no room)
+{include:"trace.asm"}
+; the status line's indicators: shared, for the IRQ and the NMI
+{include:"status.asm"}
+; 11/24/2026: &,15,9, BASIC's PRINT (USING) into a string; its buffer is
+; $3f00-$3ffe
+{include:"using.asm"}
+; 11/29/2026: swaps with bank 1's hidden top, where the modules wait
+{include:"hiswap.asm"}
+
+	addrcheck usebuf
+
+;;;
+;;; modules: each starts at its *_load_address from equates.asm, the one
+;;; place module addresses are set (intro.asm and the swapper use them
+;;; too). orig only moves forward, so a module that outgrows its slot
+;;; stops the build instead of running into the next one. Where each one
+;;; runs (*_exec_address) and waits swapped out (*_swap_address) is in
+;;; equates.asm as well.
+;;;
 
 ;;;
 ;;; text editor: $7000
 ;;;
 
-editor_load_address = *
-embed "editor.bin"
-align $100,$00
+	orig editor_load_address
+	embed "editor.bin"
+	align $100,$00
 editor_pages = (* - editor_load_address) / 256
 
 ;;;
 ;;; garbage collection: $8000
 ;;;
 
-gc_load_address = *
-embed "gc.bin"
-; pad to the start of the next module:
-align $100,$00
+	orig gc_load_address
+	embed "gc.bin"
+	align $100,$00
 gc_pages = (* - gc_load_address) / 256
 
 ;;;
 ;;; extended command set: $8400
 ;;;
 
-ecs_load_address = *
-ecs_swap_address = $e400
-embed "ecs.bin"
-; pad to the start of the next module
-align $100,$00
-ecs_pages = (* - ecs_load_address) / 256
+	orig ecs_load_address
+	embed "ecs.bin"
+	align $100,$00
+; 128: the whole module, not just ecs.bin: ecs.bin ends at ecsdefs, and the
+; definitions after it run to ecs+ecsdefs_size ($a00, ecs.asm), up to the
+; struct module. Counted from ecs.bin (4 pages), the swapper exchanged only
+; the first 4; the rest stayed in the run area at protostart, where ++
+; overlays load over them: ECS commands defined there went "Unknown"
+ecs_pages = (struct_load_address - ecs_load_address) / 256
 
 ;;;
-;;; structures
+;;; structures: $8e00
 ;;;
 
-struct_load_address = *
-struct_swap_address = $ee00
-embed "struct.bin"
-; pad to the start of the next module
-	area $100,$0
+	orig struct_load_address
+	embed "struct.bin"
+	align $100,$00
 struct_pages = (* - struct_load_address) / 256
 
 ;;;
 ;;; swap1: $9400
 ;;;
 
-swap1_load_address = *
-swap1_swap_address = $f800
-embed "swap1.bin"
-; pad to the start of the next module
-	area $0f00, $00
+	orig swap1_load_address
+	embed "swap1.bin"
+	align $100,$00
 swap1_pages = (* - swap1_load_address) / 256
 
 ;;;
 ;;; swap2: $9800
 ;;;
 
-swap2_load_address = *
-swap2_swap_address = $f800
-embed "swap2.bin"
-; pad to the start of the next module:
-align $100,$00
+	orig swap2_load_address
+	embed "swap2.bin"
+	align $100,$00
 swap2_pages = (* - swap2_load_address) / 256
 
 ;;;
 ;;; swap3: $9c00
 ;;;
 
-swap3_load_address = *
-swap3_swap_address = $fc00
-embed "swap3.bin"
-; pad to the start of the next module:
-align $100,$00
-; pad to the start of the next module
+	orig swap3_load_address
+	embed "swap3.bin"
 	align $100,$00
-swap3_pages = >(* - swap3_load_address) / 256
+swap3_pages = (* - swap3_load_address) / 256
+
+;;;
+;;; resident ML: $c000-$cfff, then $e000-$feff
+;;;
+
+	orig romtab
+{include:"romtab.asm"}
 
 {include:"strio.asm"}
 
@@ -144,69 +216,41 @@ swap3_pages = >(* - swap3_load_address) / 256
 
 {include:"dskio.asm"}
 
-{include:"irqhn.asm"}
-
 {include:"setup.asm"}
 
 {include:"varbl.asm"}
+
+
+	addrcheck resident_lo_end
+
+;;;
+;;; $d000-$dfff: bank 0's RAM under I/O (11/20/2026), run through farcall
+;;; in cfg_io: &,15,7, &,15,8 and their counting. Nothing there may touch
+;;; I/O (output, local). ml.io loads it (boot.asm; split-ml.py)
+;;;
+
+	orig $d000
+{include:"center.asm"}
+{include:"widest.asm"}
+{include:"widest2.asm"}
+	addrcheck $e000
+
+	orig resident_hi
+
+{include:"irqhn.asm"}
 
 {include:"miscl.asm"}
 
 {include:"shdlr.asm"}
 
+{include:"vdc.asm"}
+
 {include:"modem.asm"}
 
 {include:"calls.asm"}
 
-align $100,$00
-
-addrcheck $ca00
-
-swapper0:
-	sta swappg1	; source page
-	sty swappg2	; destination page
-	stx swapsiz	; how many pages to swap
-swapagn0:
-	lda #$d3	; reverse capital "S"
-	sta tdisp+31
-	jsr rsdisab
-	sei
-	lda r6510
-	pha
-	lda #r6510_all_ram
-	sta r6510
-swappg1 = *+1
-	lda #$00
-	sta fac2+1	; c64: $6a
-swappg2 = *+1
-	lda #$00
-	sta fac2+3	; c64: $6c
-swapsiz = *+1
-	lda #$00
-	sta fac2+4	; c64: $6d
-	ldy #0
-	sty fac2	; c64: $69
-	sty fac2+2	; c64: $6b
-swapr1:
-	lda (fac2),y	; c64: ($69)
-	tax
-	lda (fac2+1),y	; c64: ($6b)
-	sta (fac2),y	; c64: ($69)
-	txa
-	sta (fac2+1),y	; c64: ($6b)
-	iny
-	bne swapr1
-	inc fac2+1	; c64: $6a
-	inc fac2+3	; c64: $6c
-	dec fac2+4	; c64: $6d
-	bne swapr1
-	pla
-	sta r6510
-	cli
-	jsr rsinabl
-	lda #$a0	; reverse space
-	sta tdisp+31
-	rts
+; 11/29/2026: swapper0 and swapagn0 are in hiswap.asm (glue's area),
+; sharing its loop
 
 getversn:
 	lda #version_length
@@ -215,7 +259,7 @@ getversn:
 	sta var+1
 	lda #>version
 	sta var+2
-	ldx #a_string ;a$
+	ldx #var_a_string ;a$
 	jsr putvar
 
 	ldy #4
@@ -236,83 +280,74 @@ scrnset:
 ; find a BASIC variable
 
 findvar1:
-; TODO: jsr bank_in_vars
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
-	jsr ptrget1
-	jmp >@exitint
+	jmp ptrget1
 
 ; relink BASIC program lines
 
 relink:
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
-	jsr linkprg
-	jmp >@exitint
+	jmp linkprg
 
+; FAC1 to text at $0100 (c64: jsr $bddd, FOUT): mcicm.asm's cvar prints it
 fpout:
-; FIXME: output floating point value in .a
-;	lda r6510
-;	pha
-;	lda #r6510_normal
-;	sta r6510
-	tax
-	lda #$00
-;	jsr bank_in_vars
-	jsr jfout	; c128: $8e32. print 16-bit digit, > .a, < .x
-;	jsr fout	;  c64: $bddd. convert contents of fac1 to string, pointed to by > .a < .y
-;	jsr bank_in_prg
-	jmp >@exitint
+	jmp fout
 
 ; make a dynamic string
 
 makeroom:
-	tax
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
-	txa
-	jsr makerm1
-@exitint:
-; local label; the global label is $ff37
-	pla
-	sta r6510
-	rts
+	jmp makerm1
 
+; a GOSUB frame on BASIC 7's run-time stack (bstkptr), where its RETURN
+; looks: the c64 pushed it onto the CPU's, which on the 128 left 5 bytes
+; there and made the RETURN a ?return without gosub. Below $0800 the
+; stack is full: ?out of memory, as BASIC's GOSUB says. Keeps .x .y (the
+; line, for mlgoto).
 mlgosub:
-	lda txtptr+1	; c64: $7b
+	txa
 	pha
-	lda txtptr	; c64: $7a
+	tya
 	pha
-	lda curlin+1	; c64: $3a
-	pha
-	lda curlin	; c64: $39
-	pha
+	sec
+	lda bstkptr
+	sbc #5
+	tax
+	lda bstkptr+1
+	sbc #0
+	cmp #$08
+	bcs mlgosub1
+	ldx #16		; out of memory
+	jmp farjmp_error
+mlgosub1:
+	stx bstkptr
+	sta bstkptr+1
+	ldy #0
 	lda #$8d	; 'gosub' token
-	pha
+	sta (bstkptr),y
+	iny
+	lda curlin	; c64: $39
+	sta (bstkptr),y
+	iny
+	lda curlin+1	; c64: $3a
+	sta (bstkptr),y
+	iny
+	lda txtptr	; c64: $7a
+	sta (bstkptr),y
+	iny
+	lda txtptr+1	; c64: $7b
+	sta (bstkptr),y
+	pla
+	tay
+	pla
+	tax
 mlresume:
-	lda #r6510_normal
-	sta r6510
 mljump:
 	jsr mlgoto
-	jmp newstt	; c64: $a7ae
+	jmp farjmp_newstt	; c64: $a7ae
 
+; set txtptr to line .x (lo) .y (hi): GOTO past its linget
 mlgoto:
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
 	stx linnum	; c64: $14
 	sty linnum+1	; c64: $15
-	jsr goto+3	; c64: $a8a3, 3 bytes past GOTO
-	pla
-	sta r6510
-	rts
+	jmp gotol	; c64: jsr $a8a3 (goto+3)
 
 ;* output a$
 outspace:
@@ -320,7 +355,7 @@ outspace:
 	beq outspac2
 outspac1:
 ; .x: number of spaces to output
-	lda #" "
+	lda #$20	; " "
 	jsr xchrout
 	dex
 	bne outspac1
@@ -343,7 +378,7 @@ outastr0:
 	jsr chrget
 	beq outastr2
 outastr1:
-	cmp #";"
+	cmp #$3b	; semicolon
 	beq outastr0
 	cmp #comma	; ","
 	beq outcomma
@@ -351,23 +386,19 @@ outastr1:
 	stx var+1
 	sty var+2
 	sta var
-	jsr >@outstr
+	jsr outstr
 	jsr chrgot
 	bne outastr1
 outastr2:
 	rts
-@outastr:
+outastr_ml:
 	jsr chrgot
 	bne outastr1
 	ldx #1
 	jmp prtvar
 
 getstr:
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
-	jsr frmeval	; c64: $ad9e
+	jsr frmevl	; c64: $ad9e
 	bit valtyp	; c64: $0d, $80=numeric
 	bpl getval
 	jsr frestr	; c64: $b6a3: frestr
@@ -386,82 +417,53 @@ getval1:
 	inx
 	bne getval1
 getstr1:
-	pla
-	sta r6510
 	txa
 	ldx index_24	; c64: $22
 	ldy index_24+1	; c64: $23
 	rts
 
 fnvar0:
-	lda r6510
-	pha
-	lda #r6510_normal
-	sta r6510
 	jsr chkcom
 	jsr ptrget	; c64: $b08b
 	ldx varpnt	; c64: $47
 	ldy varpnt+1	; c64: $48
-	pla
-	sta r6510
 	rts
+; fnvar1 (&,60's array element): its address in linnum, where the
+; struct code reads it (c64: $14/$15, its linnum). This stored it in
+; curlin ($3b, BASIC's line number) and the readers went through $14/$15,
+; whatever that held: struct puts wrote their bytes to a random address
+; (strings, the screen) and the line number became the element's address
 fnvar2:
 	jsr fnvar
-	stx curlin	; c64: $14
-	sty curlin+1	; c64: $15
+	stx linnum	; c64: $14
+	sty linnum+1	; c64: $15
 	rts
 
 evalstr0:
-	lda r6510
-	sta rom0
-	lda #r6510_normal
-	sta r6510
 	jsr chkcom	; c64: $aefd
-	jsr frmeval	; c64: $ad9e
+	jsr frmevl	; c64: $ad9e
 	jsr frestr	; c64: $b6a3
-	pha
-	lda rom0
-	sta r6510
-	pla
 	ldx index_24	; c64: $22
 	ldy index_24+1	; c64: $23
 	rts
 
 evalbyt0:
-	lda r6510
-	sta rom0
-	lda #r6510_normal
-	sta r6510
 	jsr chkcom
 	jsr chrgot	; c64: $0079
-	jsr getbytc+3	; c64: $b79e. FIXME: getbytc+3
-	lda rom0
-	sta r6510
+	jsr getbytc	; c64: $b79e (getbytc+3): the 128's has no chrget
 	rts
 
 evalint0:
-	lda r6510
-	sta rom0
-	lda #r6510_normal
-	sta r6510
 	jsr chkcom
 	jsr frmnum
 	jsr getadr
 	ldx linnum	; c64: $14
 	ldy linnum+1	; c64: $15
-	lda rom0
-	sta r6510
 	rts
 
 evalfil0:
-	lda r6510
-	sta rom0
-	lda #r6510_normal
-	sta r6510
 	jsr chkcom
 	jsr getfile
-	lda rom0
-	sta r6510
 	rts
 
 convchr0:
@@ -475,37 +477,6 @@ convchr1:
 	and #127
 	rts
 
-	align $100,$00
-
-; interface page jmp table: $1b00
-
-hcd00:
-	jmp outastr
-hcd03:
-	jmp usetbl0
-hcd06:
-	jmp swapper0
-hcd09:
-	jmp swapagn0
-hcd0c:
-	jmp trace0
-hcd0f:
-	jmp chkspcl0
-hcd12:
-	jmp convchr0
-hcd15:
-	jmp fnvar0
-hcd18:
-	jmp fnvar2
-hcd1b:
-	jmp evalstr0
-hcd1e:
-	jmp evalbyt0
-hcd21:
-	jmp evalint0
-hcd24:
-	jmp evalfil0
-
 chkspcl0:
 	cmp #$85
 	bcc chkspcl1
@@ -515,7 +486,7 @@ chkspcl0:
 	sec
 	sbc #$85
 	tax
-	lda >@spchars,x
+	lda spchars,x
 	ldx cxsav
 chkspcl1:
 	cmp #0
@@ -530,16 +501,6 @@ usetbl0:
 	asl
 	tax
 
-; preserve ROM selection state
-
-	lda r6510
-	pha
-
-; make sure we can access RAM under the BASIC ROM
-
-	lda #r6510_basic_ram
-	sta r6510
-
 ; get the address from the jump table with interrupts disabled
 ; to avoid race conditions where interrupt code changes addresses in the
 ; jump table
@@ -553,86 +514,71 @@ usetbl0:
 	tax
 	plp
 
-; if the target is under the kernel, call using "caller" swap code to visible memory
-; (calls.asm)
+; 11/02/2026: whether BASIC made this call (amp_basic, glue.asm), kept on
+; the stack: an ML call inside it, through usetbl1, sets amp_basic to 0
+
+	lda amp_basic
+	pha
+
+; if the target is in a swapped-out module (bank 1, gc_swap_address up to
+; the ML at romtab), call it through caller (calls.asm), which swaps it in;
+; anything else is visible as it is
 
 	lda #<caller
 	sta jump+1
 	lda #>caller
 	sta jump+2
-	cpx #>kernal_rom_start
-	bcs >@jump
-	sty >@jump+1
-	stx >@jump+2
+	cpx #>editor_swap_address	; 11/29/2026: the editor too (&,74-77)
+	bcc usetbl2
+	cpx #>romtab
+	bcc jump
+usetbl2:
+	sty jump+1
+	stx jump+2
 	ldx sxreg	; c64: 781
 	ldy syreg	; c64: 782
 
 ; jump to the target (self modifying code sets the address)
 
-@jump:
+jump:
 	jsr $ffff
+; the result in sareg, for BASIC's peek (sub.modem: &,4 then
+; peek({sym:sareg})), and the flags from it, as the c64 left them
 	sta sareg	; c64: 780
-	pla
-	sta r6510
+; 11/02/2026: a call from BASIC ends with strfixes (miscl.asm): the
+; strings it left in Image's buffers become strings of their own
+	pla		; amp_basic
+	beq usetbl9
+	jsr strfixes
+usetbl9:
 	lda sareg	; c64: 780
-@nothing:
-; no reference in this file
+nothing:
 	rts
 
 ; new system chrout routine
 
+; (reached through newout_far in glue.asm, in cfg_ml)
 newout:
-	sta ptr1	; same: $9e
-	lda r6510
-	pha
-	lda #r6510_basic_ram
-	sta r6510
-	lda ptr1	; same: $9e
-	jsr out
-	sta ptr1	; same: $9e
-	pla
-	sta r6510
-	lda ptr1	; same: $9e
-	rts
+	jmp out
+
+; the KERNAL's own CHROUT handler, which iosetup saves in oldout_vec
 oldout:
-	jmp $ffff
+	jsr farcall
+	byte cfg_rom
+oldout_vec:
+	word $ffff
+	rts
 
-; raster interrupt routine
-
-raster:
-	lda #$00
-	bne rast1
-	lda scnmode
-	bne rast0
-	lda #23
-	sta $d018
-rast0:
-	lda #106
-	sta $d012
-	lda #1
-	sta $d019
-	inc raster+1
-	jmp $ff37	; c64: $febc. pull registers from stack, RTI
-
-rast1:
-	nop
-	lda mupcase
-	and #1
-	asl
-	eor #23
-	sta $d018
-	lda #234
-	sta $d012
-	lda #1
-	sta $d019
-	dec raster+1
-	inc jiffy
+; Image's IRQ work, once a frame: reached through irq_far (glue.asm) in
+; cfg_ml on the VIC raster interrupt, before the KERNAL's own handler.
+;
+; c64: "raster" took over the VIC's raster interrupt and split the screen
+; at lines 106 and 234, switching $d018 between the user's case (mupcase)
+; and the lowercase set; its second half ran this. The 128's split is in
+; glue.asm's irq_far, at the mask's top row.
 
 newirq:
-	lda r6510
-	pha
-	lda #$36
-	sta r6510
+	inc jiffy	; c64: rast1, once a frame
 irqt:
 	lda #$00
 	beq newirq0
@@ -643,15 +589,19 @@ newirq0:
 	lda irqcount
 	sta irqt+1
 newirq1:
-	pla
-	sta r6510
-	jmp >@exitint	; c64: $ea81
+	rts
 
 ; far call to the error handler
 
 farerr:
-	lda #$37
-	sta r6510
-	jmp error
+	jmp farjmp_error
 
-	align $0100,$00	; pad to $ce00
+; &,28's array pointer restore, at a fixed address the wedge (assembled
+; before this) jumps to
+	addrcheck arrayres_hi
+	orig arrayres_hi
+{include:"arrays.asm"}
+{include:"ansicup.asm"}	; 11/15/2026: &,70's ANSI cursor position
+{include:"usevarn.asm"}	; 11/27/2026: &,73, for &,9's numbers
+
+	addrcheck resident_hi_end

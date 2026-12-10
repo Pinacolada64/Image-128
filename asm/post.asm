@@ -1,144 +1,132 @@
-{alpha:normal}	; .encoding "petscii_mixed"
+; post.asm -- "++ post": the message bases' index, for i.SB and
+; i/NM.netsub3 (a$="post":gosub 28, then &,16,x...): it loads a base's
+; index just past itself, saves it, and finds a message in it by binary
+; search, as ++ index does for u.index.
+;
+; Ported from the 3.0 release's "++ post" (MASTER D1 231231.d81, 6 blocks;
+; "01/08/91  1:39A"), not from source/post.s: that is an older version
+; ("03/22/90 01:08a", 1578 bytes against the release's 1472, with the
+; serial-number copy check the release doesn't have). The release was
+; disassembled by tools/ovl_dis.py (it reassembles at $c000 byte for
+; byte), then ported on 2026-10-29 as index.asm was (the C64's values are
+; in the comments):
+; - runs at protostart ($1c00), where &,7,dv%,2 loads it; the index it
+;   loads and saves starts at last, its last byte (#<last/#>last;
+;   c64 #$bf/#$c5)
+; - Image's variable buffer is varbuf ($63-$65; c64 $61-$63), its buffers
+;   buf2 and buffer ($0e27, $0e77; c64 $ce27, $ce77), its & dispatcher
+;   usetbl1 ($192a; c64 $cd03); index ($d00f) is the same on the 128
+; - the KERNAL through the ML's ROM stubs, the ROM being out in cfg_ml;
+;   setbnk before LOAD and SAVE: the index in bank 0, the filename (a$)
+;   in bank 1 (the TODO's warning: without it the KERNAL read the name
+;   from whatever bank the last setbnk left)
+; - $fb/$fc stay: farcall puts them back (glue.asm)
 
-version = "03/22/90 01:08a"
-
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:"equates.asm"}
 
-* = protostart "post.prg"
-
+	orig protostart	; c64: $c000
+proto4_entry:
 	jmp proto4
-	byte 255
+	byte $08	; the overlay's number (c64 source: 255)
 
-; proto 4 for posts (++ post)
-
-; variables used for the binary search
-
-; "high" index
+; the binary search's indices: high, low and current
 
 h_msb:
-	byte 0
+	byte $00
 h_lsb:
-	byte 0
-
-; "low" index
-
+	byte $00
 l_msb:
-	byte  0
+	byte $00
 l_lsb:
-	byte 0
-
-; current index
-
+	byte $00
 x_msb:
-	byte 0
+	byte $00
 x_lsb:
-	byte 0
+	byte $00
 
-; buffer for sending positioning commands for rel files
-
-; struct position_command {
-;     uint8 command; ; "p"
-;     uint8 channel; ; must match the secondary address used when opening the file
-;     uint8 recordNumberLoByte;
-;     uint8 recordNumberHiByte;
-;     uint8 positionWithinRecord;
-;     uint8 carriageReturn;
-; }
+; the command that positions the REL file to a record ("p", the channel,
+; the record low and high, the position in it, CR). The release keeps the
+; data file's number in the channel byte, ptrchan, and uses it for its
+; reads and writes too (setfile sets it; the 1990 source had 2 everywhere)
 
 ptrcom:
-	ascii "p"
-	byte 2
+	byte $50	; "p"
+ptrchan:
+	byte $02
 ptr_lsb:
-	byte 0
+	byte $00
 ptr_msb:
-	byte 0
+	byte $00
 ptrpos:
-	byte 1, 13
-
-; end of positioning command buffer
+	byte $01,$0d
 
 xx_lsb:
-	byte 0
+	byte $00
 xx_msb:
-	byte 0
+	byte $00
 ptr2_lsb:
-	byte 0
+	byte $00
 ptr2_msb:
-	byte 0
-copy0:
-	byte $ff
-	word $ffff
-copy1:
-	byte $ff
-	byte $ff
-fake:
-	word copy2
+	byte $00
 
-; FIND      &,16
-; Uses a binary search to find the string AN$ in the REL file.
-;   Entry: AN$=sting to find
-;          File 2 must be open to the REL file
-;          File 15 must be open to the command channel
-;   Exit:  if found then A%=value found, B%=position found
-;          if not found then A%=0, B%=position to insert
-;
-; SAVEINDX  &,16,2
-; Save an index to disk.
-;   Entry: A$=drive#+filename, DV%=device
-;
-; MAKEINDX  &,16,3
-; This will clear the index buffer.
-;
-; INSTINDX  &,16,4
-; This will insert a value into the index buffer.
-;   Entry: A%=value, B%=position
-;
-; DELTINDX  &,16,5
-; This will delete a value from the index buffer.
-;   Entry: B%=position
-;
-; NEXTINDX  &,16,6
-; This will return the next value from the index buffer.
-;   Entry: B%=current position
-;   Exit:  A%=value at new position, B%=new position
-;
-; SETCRSKP  &,16,7
-; This will set the # of Carriage Returns to skip when reading data. This
-; allows fields other than the first one to be indexed.
-;   Entry: A%=# of CRs
-;
-; FINDINDX  &,16,8 (from image 1.2, this is something else now)
-; This will find the first occurance of the value given.
-;   Entry: A%=value to find
-;   Exit:  B%=position found at, or 0 if not found.
+; the command channel's file number (15; setcmd sets it), in place of the
+; 1990 source's copy0, copy1 and fake (the serial-number copy check's)
+cmdchan:
+	byte $0f
 
+; FIND      &,16      binary search for an$ in the REL file (file ptrchan,
+;                     command channel cmdchan): if found a%=the value,
+;                     b%=its position; if not, a%=0, b%=where to insert
+; LOADINDX  &,16,1    load an index file (a$, dv%) to "last"
+; SAVEINDX  &,16,2    save it
+; MAKEINDX  &,16,3    clear the index
+; INSTINDX  &,16,4    insert a% at position b%
+; DELTINDX  &,16,5    delete position b%
+; NEXTINDX  &,16,6    the value after position b%: a%, and b% the new one
+; SETCRSKP  &,16,7    CRs to skip when reading a record (.y): to index a
+;                     field other than the first
+; LOADPOST  &,16,8    read a post's index from its REL file, from record b%
+;                     (a chain: next record, length, bytes); a% = its count
+; SAVEPOST  &,16,9    write it back, from record a%, b% = where it starts
+; NUMBINDX  &,16,10   a% = the index's count
+; READPOST  &,16,11   release: &,59 (farerr); post reading is swap3's
+;                     relread (&,57) now (1990 source: postread, here)
+; SETCMD    &,16,12   cmdchan = .y (new in the release)
+; SETFILE   &,16,13   ptrchan = .y (new in the release)
+; &,16,255            a% = 8, the overlay's number (new in the release)
 proto4:
+	cpx #$ff
+	beq identify
 	txa
-	beq find ;0
+	beq find
 	dex
-	beq loadindx ;1
+	beq loadindx
 	dex
-	beq saveindx ;2
+	beq saveindx
 	dex
-	beq makeindx ;3
+	beq makeindx
 	dex
-	beq instindx ;4
+	beq instindx
 	dex
-	beq deltindx ;5
+	beq deltindx
 	dex
-	beq nextindx ;6
+	beq nextindx
 	dex
-	beq setcrskp ;7
+	beq setcrskp
 	dex
-	beq loadpost ;8
+	beq loadpost
 	dex
-	beq savepost ;9
+	beq savepost
 	dex
-	beq numbindx ;10
+	beq numbindx
 	dex
-	beq readpost ;11
+	beq readpost
+	dex
+	beq setcmd
+	dex
+	beq setfile
 	rts
-
 loadindx:
 	jmp loadfile
 saveindx:
@@ -161,66 +149,41 @@ numbindx:
 	jmp indxcnt
 readpost:
 	jmp postread
-
-; proto 4 - relfile indexer
-
-; search for an$ in file
-
-; get handle to search for
-
+setcmd:
+	jmp setcmdch
+setfile:
+	jmp setfilech
+identify:
+	jmp ident
 find:
 	ldx #var_an_string
 	jsr usevar
-
-; copy variable to buffer
-
-	ldy #0
+	ldy #$00
 findloop:
-	lda (varbuf+1),y
-	sta buffer,y
+	lda (varbuf+1),y	; c64: $62
+	sta buffer,y	; c64: $ce77
 	iny
-	cpy varbuf
+	cpy varbuf	; c64: $61
 	bcc findloop
-
-; add zero byte termination
-
-	lda #0
-	sta buffer,y
+	lda #$00
+	sta buffer,y	; c64: $ce77
 	sty xlen1
-
-; setting up for binary search
-
-; high = # users?
-
 	lda last
 	ldx last+1
 	sta h_msb
 	stx h_lsb
-
-; low = 1
-
-	lda #0
-	ldx #1
+	lda #$00
+	ldx #$01
 	sta l_msb
 	stx l_lsb
-
-; check the first entry
-
 	lda l_msb
 	ldx l_lsb
 	sta x_msb
 	stx x_lsb
-
 	jsr check
 	beq found_it
 	bcs find1
-
-;entry goes before the first index
-
 	jmp xputavar
-
-; check the last entry
-
 find1:
 	lda h_msb
 	ldx h_lsb
@@ -229,26 +192,18 @@ find1:
 	jsr check
 	beq found_it
 	bcc find2
-
-; entry goes after the last index
-; increment high index
-
 	lda h_msb
 	ldx h_lsb
 	inx
 	bne find1a
 	clc
-	adc #1
+	adc #$01
 find1a:
 	sta x_msb
 	stx x_lsb
 	jmp xputavar
-
 found_it:
 	jmp putavar
-
-; get midpoint
-
 find2:
 	lda l_msb
 	cmp h_msb
@@ -256,107 +211,70 @@ find2:
 	lda l_lsb
 	cmp h_lsb
 	bne find3
-
-; low == high, so entry was not found
-
 	jmp xputavar
-
 find3:
 	clc
-
-; x = low + high
-
 	lda l_lsb
 	adc h_lsb
 	sta x_lsb
 	lda l_msb
 	adc h_msb
 	sta x_msb
-
-; x = x / 2
-
 	lsr x_msb
 	ror x_lsb
-
-; test (l != x)
-
 	lda x_msb
 	cmp l_msb
 	bne find4
 	lda x_lsb
 	cmp l_lsb
 	bne find4
-
-; l == x
-; force l = h, x = h
-
 	lda h_msb
 	ldx h_lsb
 	sta l_msb
 	stx l_lsb
 	sta x_msb
 	stx x_lsb
-
-; l != x
-; do pointer command, and input
-
 find4:
 	jsr check
 	beq found_it
-
 	lda x_msb
 	ldx x_lsb
 	bcc find11
 	sta l_msb
 	stx l_lsb
 	jmp find2
-
 find11:
 	sta h_msb
 	stx h_lsb
 	jmp find2
-
 check:
-
-; send the command to position to the target record
-
 	jsr sendptr
-
 	lda skip
 	sta skip2
 	beq check2
 check1:
 	dec skip2
 check2:
-	ldx #2
-	ldy #0
-	jsr >@dskin
-
+	ldx ptrchan
+	ldy #$00
+	jsr dskin
 	lda skip2
 	bne check1
 	jmp compare
-
 sendptr:
 	jsr calcptr
 sendcom:
-	ldx #15
-	jsr chkout
-	ldy #0
-	ldx #6
+	ldx cmdchan
+	jsr chkout	; c64: $ffc9 (the ROM is out in cfg_ml)
+	ldy #$00
+	ldx #$06
 sendloop:
 	lda ptrcom,y
-	jsr chrout
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
 	iny
 	dex
 	bne sendloop
-	jmp clrchn
-
-copy2:
-	byte $ff
-	word $ffff
-
-; ptr = memory(last + x * 2)
-
+	jmp clrchn	; c64: $ffcc (the ROM is out in cfg_ml)
 calcptr:
 	lda x_lsb
 	asl
@@ -366,120 +284,83 @@ calcptr:
 	tax
 	clc
 	tya
-	adc #<last
+	adc #<last	; c64: #$bf
 	sta $fb
 	txa
-	adc #>last
+	adc #>last	; c64: #$c5
 	sta $fc
-	ldy #0
+	ldy #$00
 	lda ($fb),y
 	sta ptr_msb
 	iny
 	lda ($fb),y
 	sta ptr_lsb
 	rts
-
 compare:
-	ldy #0
+	ldy #$00
 comploop:
-	lda buffer,y
-	cmp buf2,y
+	lda buffer,y	; c64: $ce77
+	cmp buf2,y	; c64: $ce27
 	bne compare1
 	iny
 	cpy xlen1
 	beq compare2
-	cpy index
+	cpy index	; c64: $d00f, the same on the 128
 	bne comploop
 compare2:
 	ldy xlen1
-	cpy index
+	cpy index	; c64: $d00f, the same on the 128
 compare1:
 	rts
-
-; length of the string in "buffer"
-
 xlen1:
-	byte 0
-
-;load index file to end of proto
-
+	byte $00
 loadfile:
-
-; get filename variable
-
 	ldx #var_a_string
 	jsr usevar
-
-; set filename for open
-
-	lda varbuf
-	ldx varbuf+1
-	ldy varbuf+2
-	jsr setnam
-
-; get device number variable
-
+	lda varbuf	; c64: $61
+	ldx varbuf+1	; c64: $62
+	ldy varbuf+2	; c64: $63
+	jsr setnam	; c64: $ffbd (the ROM is out in cfg_ml)
 	ldx #var_dv_integer
 	jsr usevar
-
-; set file number and secondary address
-
-	lda #8
-	ldx varbuf+1
-	ldy #0
-	jsr setlfs
-
-; load file to memory
-
-	lda #0
-	ldx #<last
-	ldy #>last
-	jsr loadf
-
+	lda #$08
+	ldx varbuf+1	; c64: $62
+	ldy #$00
+	jsr setlfs	; c64: $ffba (the ROM is out in cfg_ml)
+	lda #0		; 128: the data in bank 0 (just past this),
+	ldx #1		; the filename a BASIC string, in bank 1
+	jsr setbnk
+	lda #$00
+	ldx #<last	; c64: #$bf
+	ldy #>last	; c64: #$c5
+	jsr loadf	; c64: $ffd5 (the ROM is out in cfg_ml)
 indxcnt:
 	lda last
 	ldx last+1
-	sta varbuf
-	stx varbuf+1
+	sta varbuf	; c64: $61
+	stx varbuf+1	; c64: $62
 	ldx #var_a_integer
 	jmp putvar
-
-;save index file
-
 savefile:
-
-; get filename variable
-
 	ldx #var_a_string
 	jsr usevar
-
-; set filename for open
-
-	lda varbuf
-	ldx varbuf+1
-	ldy varbuf+2
-	jsr setnam
-
-; get device number variable
-
+	lda varbuf	; c64: $61
+	ldx varbuf+1	; c64: $62
+	ldy varbuf+2	; c64: $63
+	jsr setnam	; c64: $ffbd (the ROM is out in cfg_ml)
 	ldx #var_dv_integer
 	jsr usevar
-
-; set file number and secondary address
-
-	lda #8
-	ldx varbuf+1
-	ldy #0
-	jsr setlfs
-
-	lda #<last
-	ldx #>last
-	sta varbuf
-	stx varbuf+1
-
-; calculate address of the end of the index data
-; XY = &indexdata  + indexdata.count * 2
-
+	lda #$08
+	ldx varbuf+1	; c64: $62
+	ldy #$00
+	jsr setlfs	; c64: $ffba (the ROM is out in cfg_ml)
+	lda #0		; 128: the data in bank 0 (just past this),
+	ldx #1		; the filename a BASIC string, in bank 1
+	jsr setbnk
+	lda #<last	; c64: #$bf
+	ldx #>last	; c64: #$c5
+	sta varbuf	; c64: $61
+	stx varbuf+1	; c64: $62
 	lda last+1
 	asl
 	tax
@@ -488,123 +369,78 @@ savefile:
 	tay
 	clc
 	txa
-	adc #<last
+	adc #<last	; c64: #$bf
 	tax
 	tya
-	adc #>last
+	adc #>last	; c64: #$c5
 	tay
-
-; add the size of the count, plus one more byte (needed by ROM save routine)
-; XY += 3
-
 	clc
 	txa
-	adc #3
+	adc #$03
 	tax
 	tya
-	adc #0
+	adc #$00
 	tay
-
-; call ROM save routine
-; inputs:
-;  A = Address of zero page register holding start address of memory area to save
-;  X/Y = End address of memory area plus 1.
-
-	lda #varbuf
-	jmp savef
-
-;make an empty index
-
+	lda #varbuf	; the start pointer for SAVE (c64: #$61)
+	jmp savef	; c64: $ffd8 (the ROM is out in cfg_ml)
 makefile:
-	lda #0
+	lda #$00
 	sta last
 	sta last+2
-	lda #0
+	lda #$00
 	sta last+1
 	sta last+3
 	rts
-
 xputavar:
-
-; zero out record pointer
-	lda #0
+; enter with value in .x
+	lda #$00
 	sta ptr_lsb
 	sta ptr_msb
-
 putavar:
-
-; a% = record pointer (reverse order because of position command)
-
 	lda ptr_msb
 	ldx ptr_lsb
-	sta varbuf
-	stx varbuf+1
-
+	sta varbuf	; c64: $61
+	stx varbuf+1	; c64: $62
 	ldx #var_a_integer
 	jsr putvar
-
-; b% = x
-
 	lda x_msb
 	ldx x_lsb
-	sta varbuf
-	stx varbuf+1
+	sta varbuf	; c64: $61
+	stx varbuf+1	; c64: $62
 	ldx #var_b_integer
 	jsr putvar
 	lda ptr_lsb
 	ora ptr_msb
 	rts
-
-;insert into index
-; a%=id, b%=pos
-;x=pos
-
 insert:
 	ldx #var_b_integer
 	jsr usevar
-
-	lda varbuf
-	ldx varbuf+1
+	lda varbuf	; c64: $61
+	ldx varbuf+1	; c64: $62
 	sta x_msb
 	stx x_lsb
-
-;last++
-
 	inc last+1
 	bne insert1a
 	inc last
-
-;ptr=id
-
 insert1a:
 	ldx #var_a_integer
 	jsr usevar
-
-	lda varbuf
-	ldx varbuf+1
+	lda varbuf	; c64: $61
+	ldx varbuf+1	; c64: $62
 	sta ptr_msb
 	stx ptr_lsb
-
-;h=ptr
-
 insert2:
 	lda ptr_lsb
 	ldx ptr_msb
 	sta h_lsb
 	stx h_msb
 	jsr calcptr
-	ldy #0
-
-;*x=h
-
+	ldy #$00
 	lda h_msb
 	sta ($fb),y
 	iny
 	lda h_lsb
 	sta ($fb),y
-
-;if x=last then done
-
 	lda x_lsb
 	cmp last+1
 	bne insert3
@@ -612,30 +448,19 @@ insert2:
 	cmp last
 	bne insert3
 	rts
-
-;x++
-
 insert3:
 	inc x_lsb
 	bne insert3a
 	inc x_msb
 insert3a:
 	jmp insert2
-
-;delete from index
-; b%=pos
-
 delete:
 	ldx #var_b_integer
 	jsr usevar
-
-	lda varbuf
-	ldx varbuf+1
+	lda varbuf	; c64: $61
+	ldx varbuf+1	; c64: $62
 	sta x_msb
 	stx x_lsb
-
-;*x=*(x+1)
-
 delete1:
 	lda x_msb
 	cmp last
@@ -645,8 +470,7 @@ delete1:
 	beq delete3
 delete2:
 	jsr calcptr
-
-	ldy #3
+	ldy #$03
 	lda ($fb),y
 	pha
 	dey
@@ -658,101 +482,68 @@ delete2:
 	dey
 	txa
 	sta ($fb),y
-
-;x++
-
 	inc x_lsb
 	bne delete2a
 	inc x_msb
 delete2a:
 	jmp delete1
-
-;last--
-
 delete3:
 	lda last+1
 	bne delete3a
 	dec last
 delete3a:
 	dec last+1
-
-;done
-
 	rts
-
 getnext:
 	ldx #var_b_integer
 	jsr usevar
-
-	lda varbuf
-	ldx varbuf+1
+	lda varbuf	; c64: $61
+	ldx varbuf+1	; c64: $62
 	sta x_msb
 	stx x_lsb
-
 	inc x_lsb
 	bne getnext1
 	inc x_msb
 getnext1:
 	jsr calcptr
 	jmp putavar
-
 setskip:
 	sty skip
 	rts
-
-; requested number of lines to skip when reading a record
-
 skip:
-	byte 0
-
-; holds the counter used to skip lines while reading, decrements to zero
-
+	byte $00
 skip2:
-	byte 0
-
+	byte $00
 postload:
-	lda copy1
-	clc
-	adc postsave+1
-	eor 766
-	bne getnext-1
 	jsr makefile
-
 	ldx #var_b_integer
 	jsr usevar
-
-	lda varbuf+1
+	lda varbuf+1	; c64: $62
 	sta ptr_lsb
-	lda varbuf
+	lda varbuf	; c64: $61
 	sta ptr_msb
-
-	lda #<last
+	lda #<last	; c64: #$bf
 	sta $fb
-	lda #>last
+	lda #>last	; c64: #$c5
 	sta $fc
-
 postld1:
 	jsr sendcom
-
-	ldx #2
-	ldy #3
-	jsr >@dskin
-
-	lda buf2
+	ldx ptrchan
+	ldy #$03
+	jsr dskin
+	lda buf2	; c64: $ce27
 	sta ptr_lsb
-	lda buf2+1
+	lda buf2+1	; c64: $ce28
 	sta ptr_msb
-
-	ldy buf2+2
+	ldy buf2+2	; c64: $ce29
 	sty l_msb
-
-	ldx #2
-	cpy #0
+	ldx ptrchan
+	cpy #$00
 	beq postld3
-	jsr >@dskin
-	ldy #0
+	jsr dskin
+	ldy #$00
 postld2:
-	lda buf2,y
+	lda buf2,y	; c64: $ce27
 	sta ($fb),y
 	iny
 	cpy l_msb
@@ -765,65 +556,44 @@ postld2:
 	inc $fc
 postld3:
 	lda ptr_lsb
-	cmp #0
+	cmp #$00
 	bne postld1
 	lda ptr_msb
-	cmp #0
+	cmp #$00
 	bne postld1
 	jmp indxcnt
-
-; save pointers
-
 postsave:
-	lda copy0
-	clc
-	adc postread+1
-	eor 765
-	bne postsave-3
-
 	ldx #var_a_integer
 	jsr usevar
-
-	lda varbuf+1
+	lda varbuf+1	; c64: $62
 	sta xx_lsb
 	sta ptr_lsb
-	lda varbuf
+	lda varbuf	; c64: $61
 	sta xx_msb
 	sta ptr_msb
-
 	jsr sendcom
-
-	ldx #1
+	ldx #$01
 	jsr tenwait
-
 	jsr sendcom
-
-	ldx #2
-	jsr chkout
-
-	lda #0
-	jsr chrout
-	jsr chrout
-	jsr chrout
-
-	lda #13
-	jsr chrout
-
+	ldx ptrchan
+	jsr chkout	; c64: $ffc9 (the ROM is out in cfg_ml)
+	lda #$00
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	lda #$0d
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
 	jsr sendcom
-
 	ldx #var_b_integer
 	jsr usevar
-
-	lda varbuf+1
+	lda varbuf+1	; c64: $62
 	sta ptr_lsb
-	lda varbuf
+	lda varbuf	; c64: $61
 	sta ptr_msb
-
-	lda #<last
+	lda #<last	; c64: #$bf
 	sta postsv2+1
-	lda #>last
+	lda #>last	; c64: #$c5
 	sta postsv2+2
-
 	lda last+1
 	asl
 	tax
@@ -832,60 +602,50 @@ postsave:
 	tay
 	clc
 	txa
-	adc #<last
+	adc #<last	; c64: #$bf
 	tax
 	tya
-	adc #>last
+	adc #>last	; c64: #$c5
 	tay
 	clc
 	txa
-	adc #2
+	adc #$02
 	sta l_msb
 	tya
-	adc #0
+	adc #$00
 	sta l_lsb
 postsv0:
 	jsr sendcom
-
-	ldx #2
-	ldy #2
-	jsr >@dskin
-
+	ldx ptrchan
+	ldy #$02
+	jsr dskin
 	jsr sendcom
-
 	lda ptr_lsb
 	sta ptr2_lsb
 	lda ptr_msb
 	sta ptr2_msb
-
-	ldx #1
+	ldx #$01
 	jsr tenwait
-
 	jsr sendcom
-
 	lda ptr_lsb
-	sta varbuf+1
+	sta varbuf+1	; c64: $62
 	lda ptr_msb
-	sta varbuf
-
+	sta varbuf	; c64: $61
 	ldx #var_b_integer
 	jsr putvar
-
-	lda buf2
+	lda buf2	; c64: $ce27
 	sta ptr_lsb
-	lda buf2+1
+	lda buf2+1	; c64: $ce28
 	sta ptr_msb
-
-	cmp #0
+	cmp #$00
 	bne postsv1
 	lda ptr_lsb
-	cmp #0
+	cmp #$00
 	bne postsv1
-
 	lda xx_lsb
-	sta buf2
+	sta buf2	; c64: $ce27
 	lda xx_msb
-	sta buf2+1
+	sta buf2+1	; c64: $ce28
 	inc xx_lsb
 	bne postsv1a
 	inc xx_msb
@@ -894,43 +654,33 @@ postsv1a:
 	sta ptr_lsb
 	lda xx_msb
 	sta ptr_msb
-
 	jsr sendcom
-
-	ldx #2
-	jsr chkout
-
-	lda #0
-	jsr chrout
-	jsr chrout
-	jsr chrout
-
-	lda #13
-	jsr chrout
-
+	ldx ptrchan
+	jsr chkout	; c64: $ffc9 (the ROM is out in cfg_ml)
+	lda #$00
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	lda #$0d
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
 	jsr sendcom
-
 	lda ptr2_lsb
 	sta ptr_lsb
 	lda ptr2_msb
 	sta ptr_msb
-
 	jsr sendcom
-
-	ldx #1
+	ldx #$01
 	jsr tenwait
-
 	jsr sendcom
-
-	lda buf2
+	lda buf2	; c64: $ce27
 	sta ptr_lsb
-	lda buf2+1
+	lda buf2+1	; c64: $ce28
 	sta ptr_msb
 postsv1:
-	ldy #0
+	ldy #$00
 postsv2:
-	lda $ffff
-	sta buf2+3,y
+	lda $ffff	; the address is put here (postsv2+1/+2): self-modifying
+	sta buf2+3,y	; c64: $ce2a
 	iny
 	inc postsv2+1
 	bne postsv3
@@ -942,41 +692,33 @@ postsv3:
 	lda postsv2+2
 	cmp l_lsb
 	bne postsv4
-
-	lda #0
+	lda #$00
 	sta ptr_lsb
 	sta ptr_msb
-	sta buf2
-	sta buf2+1
-
+	sta buf2	; c64: $ce27
+	sta buf2+1	; c64: $ce28
 	jmp postsv5
-
 postsv4:
-	cpy #76
+	cpy #$4c
 	bne postsv2
 postsv5:
-	sty buf2+2
+	sty buf2+2	; c64: $ce29
 	iny
 	iny
 	iny
 	sty h_msb
-
-	ldy #0
-	ldx #2
-	jsr chkout
-
+	ldy #$00
+	ldx ptrchan
+	jsr chkout	; c64: $ffc9 (the ROM is out in cfg_ml)
 postsv6:
-	lda buf2,y
-	jsr chrout
+	lda buf2,y	; c64: $ce27
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
 	iny
 	cpy h_msb
 	bne postsv6
-
-	lda #13
-	jsr chrout
-
-	jsr clrchn
-
+	lda #$0d
+	jsr chrout	; c64: $ffd2 (the ROM is out in cfg_ml)
+	jsr clrchn	; c64: $ffcc (the ROM is out in cfg_ml)
 	lda ptr_lsb
 	bne postsv7
 	lda ptr_msb
@@ -984,111 +726,64 @@ postsv6:
 	rts
 postsv7:
 	jmp postsv0
-
 postread:
-	lda copy2
-	clc
-	adc postload+1
-	eor 767
-	bne postsv7-1
+	lda #$3b
+	ldx #$00
+	jmp usetbl1	; c64: $cd03
+setcmdch:
+	sty cmdchan
+	rts
+setfilech:
+	sty ptrchan
+	rts
+ident:
 	jsr zero
-	ldx #var_rc_float
-	jsr putvar
-	ldx #var_sh_float
-	jsr putvar
-	lda #0
-	sta 2038
-	sta 2024
-postrd0:
-	jsr minusone
-	ldx #var_lp_float
-	jsr putvar
-	ldx #2
-	ldy #0
-	jsr reader
-	lda buf2
-	cmp #'^'
-	bne postrd1
-	ldx #var_a_string
-	jsr usevar
-	lda varbuf
-	cmp #1
-	bne postrd1
-	jmp postrd2
-postrd1:
-	ldx #var_rc_float
-	jsr usevar
-	lda varbuf
-	bne postrd2
-	jmp postrd0
-postrd2:
-	jsr zero
-	ldx #var_lp_float
+	lda #$08
+	sta varbuf+1	; c64: $62
+	ldx #var_a_integer
 	jmp putvar
-
-; copy variable number X to the variable buffer (var)
-
 usevar:
-	lda #29
-	jmp usetbl1
-
+	lda #$1d
+	jmp usetbl1	; c64: $cd03
 tenwait:
-	lda #22
-	jmp usetbl1
-
-; input from disk (&,2,X,Y)
-; inputs:
-;  X = file number (0 for last value used)
-;  Y = bytes to read (0 means read up to carriage return, max 80)
-; data read will be in the a$ variable, and in buf2
-
-@dskin:
-	lda #2
-	jmp usetbl1
-
-; write the variable buffer (var) to variable number X
-
+	lda #$16
+	jmp usetbl1	; c64: $cd03
+dskin:
+	lda #$02
+	jmp usetbl1	; c64: $cd03
 putvar:
-	lda #30
-	jmp usetbl1
-
-outastr:
-	lda #0
-	jmp usetbl1
-
-; load "0" into the variable buffer
-
+	lda #$1e
+	jmp usetbl1	; c64: $cd03
 zero:
-	lda #31
-	jmp usetbl1
+	lda #$1f
+	jmp usetbl1	; c64: $cd03
 
-; load "-1" into the variable buffer
-
+; load "-1" into the variable buffer, and the file reader: no caller left in
+; the release (they were left as data by the disassembler, with the C64's
+; $cd03); usetbl1 here, so they'd work if one came back
 minusone:
 	lda #32
-	jmp usetbl1
-
+	jmp usetbl1	; c64: $cd03
 reader:
 	lda #3
-	jmp usetbl1
+	jmp usetbl1	; c64: $cd03
 
+; the version, and the release's message in place of the 1990 source's
+; "So long, and thanks for all the fish!"
 vers:
-	ascii version
-	byte 13
-	ascii "So long, and thanks for all the fish!"
-	byte 13
-	ascii "---------------------------------------"
-	byte 13
-	ascii "Copr.1990 New Image"
+	byte $30,$31,$2f,$30,$38,$2f,$39,$31	; "01/08/91  1:39A"
+	byte $20,$20,$31,$3a,$33,$39,$41,$0d
+	byte $d4,$c8,$c5,$d2,$c5,$27,$d3,$20	; "There's no need to fear..."
+	byte $ce,$cf,$20,$ce,$c5,$c5,$c4,$20
+	byte $d4,$cf,$20,$c6,$c5,$c1,$d2,$2e
+	byte $2e,$2e,$d5,$ce,$c4,$c5,$d2,$c4	; "Underdog"
+	byte $cf,$c7,$0d,$c9,$d3,$20,$c8,$c5	; "is here!"
+	byte $d2,$c5,$21,$0d,$c3,$4f,$50,$52	; "Copr.1990 New Image"
+	byte $2e,$31,$39,$39,$30,$20,$ce,$45
+	byte $57,$20,$c9,$4d,$41,$47,$45
 
-; index file is stored in memory here
-
+; the index is kept here, from the last byte on (the C64's "last"):
+; struct indexdata { uint16 count (high byte first); uint16 data() }
 last:
-
-; struct indexdata {
-;   uint16 count;
-;   uint16 data();
-; }
-
-
+	byte $00
 

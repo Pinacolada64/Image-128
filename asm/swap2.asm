@@ -1,3 +1,4 @@
+{alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
 {include:equates.asm}
 orig protostart
 ; .pseudopc protostart {
@@ -20,16 +21,19 @@ orig protostart
 	sta $fe
 	lda #24
 	jmp usetbl1
+; 11/27/2026: usevarn (&,73), not usevar (&,29): a number variable comes
+; back as text, which btmvar (&,9) shows (it was garbage); a string as
+; usevar gives it, for convert's an$
 @usevar:
-	lda #29
+	lda #73
 	jmp usetbl1
-@chatchk:
+chatchk:
 	lda #43
 	jmp usetbl1
 prtvar:
 	lda #45
 	jmp usetbl1
-@prtvar0:
+prtvar0:
 	lda #46
 	jmp usetbl1
 getkbd:
@@ -334,12 +338,34 @@ btmvar:
 	inc scnlock
 	lda scnmode
 	bne btm2
+; 11/23/2026: .x is the variable's number (usevar's), and the window's
+; address below goes through .x: keep it on the stack until usevar. Since
+; 11/16 usevar got the address's high byte instead, so &,9 showed another
+; variable (the caller's computer type, &,9,36 at logon, came out blank)
+	txa
+	pha
+; 80 columns (11/16/2026): the window is row 22's columns 64-79, past the
+; VIC's row: write btmwin instead, which status.asm's r80_btm copies there
+	lda #<(adisp+24)
+	ldx #>(adisp+24)
+	bit mode
+	bpl btmv1
+	lda #<btmwin
+	ldx #>btmwin
+	stx btmnew	; (non-zero)
+btmv1:
+	sta btm0+1
+	stx btm0+2
+	sta btm1b+1
+	stx btm1b+2
 	ldy #15
 	lda #$a0
 btm0:
 	sta adisp+24,y
 	dey
 	bpl btm0
+	pla		; the variable's number again
+	tax
 	jsr <@usevar
 	ldy #0
 	ldx #0
@@ -362,6 +388,7 @@ btm1:
 	eor #64
 btm1a:
 	ora #$80
+btm1b:
 	sta adisp+24,x
 	inx
 	cpx #16
