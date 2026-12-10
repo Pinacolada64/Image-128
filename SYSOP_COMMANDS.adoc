@@ -911,7 +911,7 @@ Preview:
 User Pinacolada
  Sys  Acs  Loc  Tsr  Cht
 
-#/Activate/Save/Quit:
+#/Activate/Chat/Save/Quit:
 ....
 
 [width="100%",cols="50%,50%",options="header",]
@@ -920,6 +920,7 @@ User Pinacolada
 |`+1+`-`+4+` |that color: a number 0-15, or `+?+` for the list of them
 |`+5+`-`+8+` |start from that theme's four colors
 |`+A+` |activate: the lightbar and the chat page flash change at once; the mask changes the next time it's drawn
+|`+C+` |the chat page window's flash, as when a caller pages you, in these colors: the screen mask shows while it flashes; any key stops it, and the mask and the colors go back as they were (activated only for the test)
 |`+S+` |save to `+e.data+` record 22 (then "Activate Saved Theme?")
 |`+Q+`, Return |back to the menu ("Save Changes?" if there are any)
 |===
