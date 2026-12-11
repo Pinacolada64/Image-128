@@ -119,8 +119,14 @@ A number goes back to that part; `C` (or Return) goes on:
    is the boot disk itself keeps its files where they are. Each file is
    copied with `++ copier`, then compared with the boot disk's; an old copy
    on the drive is scratched first. `bd.data` and `boot 128` stay on the
-   boot disk. A file that fails is written to `setup.log` on the boot disk
-   with the reason; you can go on or go back to the review.
+   boot disk. The boot disk's directory is read first, each name shown
+   as it's read, with a count; then the copy has the screen to itself:
+   each file, the device and drive it goes to, and the Good, Bad and
+   Bytes counts. A file that fails is written to `setup.log` on the boot
+   disk with the reason, and the copy asks: `R` copies the failed files
+   again, `V` shows `setup.log`, `G` goes on and `B` goes back to the
+   review (then "Keep setup.log?": No deletes it). The boot frame comes
+   back after the copy.
 2. **The configuration files** (`sub.su.write`): `bd.data` on the boot
    drive (where `e.data` is, and the main prompt), then `u.config` (the
    sysop's account), `u.index`, `e.stats`, `e.data` and `e.access` on the
