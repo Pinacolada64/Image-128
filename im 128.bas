@@ -187,7 +187,11 @@
 236 &"{f6}Update Message/File Scan Date{question}{colon} ":gosub 96:if a then ld$=lt$
 238 goto 302
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-240 &"{f6}Sorry{comma} Time Limit Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
+' 12/08/2026: an idle caller hears so (the user's): the ML's idle check
+' (chrio.asm getchr8) ends the call by setting the time left to 0, as the
+' time limit does, and sets idleout
+240 a$="Time Limit":if peek({sym:idleout}) then a$="Idle Time":poke {sym:idleout},0
+241 &"{f6}Sorry{comma} "+a$+" Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
 242 f1=.:&"{f6} Aborted!{f6}":goto 200
 250 im=1:goto 436
 260 if ec%>. and cr-ec%<. then:&"{red}Not Enough Credits!{f6}":return
