@@ -82,6 +82,9 @@ manual's chapters, and PULL_REQUESTS.md lists the change each came from.
 
 - **Image Terminal's phone book** keeps a graphics mode and speed for each
   entry, set when it's dialed (Sysop Commands, "Image Terminal").
+- **Image Terminal's phone book** is a two-column lightbar, as CCGMS's
+  dialing directory is: the cursor keys choose an entry, Return dials it
+  (Sysop Commands, "Image Terminal: the phone book").
 - **The modem's escape character** (S2) is a setting, `IM` J's flag 13
   (Sysop Commands).
 - **"Image BBS 128 v1.0"** in the menu headers, the macro editor,
