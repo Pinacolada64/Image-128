@@ -3192,9 +3192,9 @@ NOTE: Upper left of the screen starts at column 0, row 0.
 In 80 columns, text on a status row's left half (rows 16-24, columns 0-39) goes to the VIC screen and is copied to the VDC at once (11/30/2026); on other rows and the right half (columns 40-79) `&,69` draws straight on the VDC.
 STATUS_LINE.md has the rows and windows.
 
-On rows 16-24, colors 15 and 12 (reversed or not) are the color theme's (12/10/2026): 15, the screen mask's labels, and 12, its values, become the colors the sysop chose in `IM` H's Color Theme (`e.data` record 22).
+On rows 16-24, colors 15, 12 and 1 (reversed or not) are the color theme's (12/10/2026): 15, the screen mask's labels, 12, its values, and 1, the status line's white bars (rows 22-23, as `sub.display` draws them in `$81`), become the colors the sysop chose in `IM` H's Color Theme (`e.data` record 22); 1 becomes the highlight.
 Other colors, and colors on rows 0-15, are drawn as given.
-So a module draws the mask in `$8f` and `$8c`, as `sub.display` does, and it follows the theme.
+So a module draws the mask in `$8f`, `$8c` and `$81`, as `sub.display` does, and it follows the theme.
 ****
 
 

@@ -76,7 +76,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   by one routine, three-letter labels in 80 columns (The status area).
 - **`IM` H's Lightbar Labels editor** for the lightbar's 64 labels.
 - **Color themes** for the status area (`IM` H, Color Theme): the
-  lightbar's background and highlight and the screen mask's labels and
+  lightbar's background and highlight (which also colors the status
+  line's white bars, rows 22-24) and the screen mask's labels and
   values, from Image's own grays or High Contrast (orange and light blue,
   which colorblind callers can tell apart), saved in `e.data` record 22.
 - **The border color on events** (an error, a new user, feedback, a failed
