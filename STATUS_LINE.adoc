@@ -43,7 +43,7 @@ The system box's labels are reversed light gray and its values plain gray.
 On a Lt. Kernal, `+sub.display+` shows the station: the host adapter's port
 (0-15, `+ltkprt+`, which `+lockinit+` reads at boot), so each station's screen
 says which it is. In 80 columns it's the system box's row 20; in 40
-columns it takes `+Image BBS 128+`'s place on row 22, until `+&,9+` puts the
+columns it takes ``+Image BBS 128+``{apos}s place on row 22, until `+&,9+` puts the
 caller's computer type there.
 Row 22's right half carries on the reversed bar of its left half.
 
@@ -112,7 +112,7 @@ and 1 for the theme's on rows 16-24 only, keeping bit 7 (reverse), so a
 module that draws in the mask needs no change (all three through
 `+thmcol+`; `+irq1+` draws row 24 in the highlight). Other colors are drawn as
 given: the windows' cyan, PRIME's yellow. In 80 columns the VDC copies
-the VIC's colors, and `+status.asm+`'s right half (Buffer, row 22's bar,
+the VIC's colors, and ``+status.asm+``{apos}s right half (Buffer, row 22's bar,
 row 23's ends) goes through `+thmcol+` too, so both screens show the theme. The VDC
 has no orange: the 128's screen editor shows VIC orange (8) as dark
 purple (`+vdccolor+`, `+asm/vdc.asm+`), and so does Image.
