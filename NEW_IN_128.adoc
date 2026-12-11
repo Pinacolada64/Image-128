@@ -42,10 +42,16 @@ system, and any part can be gone back to and changed; a scan of the bus
 that names each drive, CMD partitions and Lt. Kernal LUs included; the
 files copied to the drives chosen with Image's own copier, each copy
 compared with the original (`+&,16,3+`), and any that fail listed in
-`+setup.log+`; REL files copied a record at a time, as Copier 3.0 copies
+`+setup.log+`, to be copied again at once, the log viewed, kept or deleted;
+REL files copied a record at a time, as Copier 3.0 copies
 them; conversion from Image 1.2 and 2.0, asking before 2.0's own files
 are scratched (Setting up a new system). The file copy doesn't copy
 System or Etcetera files yet, or ask for more distribution disks.
+* *The copy's own screen:* the boot disk's directory is shown as it's
+read, each name and a count, and the copy's progress (each file, the
+drive it goes to, Good, Bad and Bytes) has the screen to itself; the
+boot frame comes back after (Setting up a new system, "Review, copy,
+write").
 * *The blocks-free list,* at boot and on the idle screen (`+3+`), shows
 each drive's device, drive (the partition or Lt. Kernal LU) and kind
 (1581, CMD HD, Lt. Kernal...), one drive to a line (Sysop Commands,
@@ -87,6 +93,11 @@ output").
 columns too.
 * *The Area field names an overlay once* (``pass:c[++ punter]``), not its name and
 then ``pass:c[++ ]`` and its name.
+* *The Lt. Kernal station* in the status area, to tell several stations'
+screens apart: in 80 columns a row of the system box (`+LtK    station 1+`),
+in 40 the end of row 22, where `+Image BBS 128+` is (The status area).
+* *``+Buffer+``*, the 80-column system box's RS-232 buffer count, spelled out
+(it was `+Buf+`).
 * *``+DST+``, the lightbar's checkmark 64,* labeled: the daylight saving time
 alarm's trigger, which showed as `+$40+`.
 
@@ -102,8 +113,8 @@ cursor-position code where `+&,70+` sent many cursor moves.
 * *Lists in columns:* the time zone and protocol lists, and others that
 use `+sub.columns+`, in as many columns as the caller's screen has room for.
 * *Mail file names* keep 14 characters of the handle (3.0: 13; `+i.rename   mail+` renames older ones).
-* *The login banners* ("Good evening, ...", "Xpress Login Active!", and
-now "Welcome, New User!") are reversed bars across the caller's screen,
+* *The login banners* ("Good evening, ...", "Xpress Login Active!",
+"SysOp Instant Login", and now "Welcome, New User!") are reversed bars across the caller's screen,
 the text centered, in 40 and 80 columns.
 * *The new user's messages* are word-wrapped for any screen width, in
 sentence case, not laid out for 40 columns in Title Case.
@@ -155,6 +166,10 @@ an ANSI caller (one `+Esc[row;colH+`);
 the struct module;
 ** `+&,72+`: copies VIC screen cells to the 80-column screen;
 ** `+&,73+`: `+&,9+` for a number variable (below).
+* *``+im+`` line 1 leaves the drive's status:* after positioning a REL
+record it reads the error channel into `+e%+`, `+e$+`, `+t%+` and `+s%+`, so a
+module sees error 50 (record not present) without a `+gosub 5+` of its own
+(which would read 00, OK).
 * *``+&,9+`` shows a number variable* in its 16-character window, as text,
 as Image 3.0's fix does (Programming, "A variable in the window").
 * *``+&,69+``{apos}s text on a status row* reaches the 80-column screen at once.
@@ -194,3 +209,10 @@ Those marked 3.0 are in Image 3.0 on the C64 too.
 * *A boot at noon* showed 12:52 AM: writing hour 12 to the clock chip
 flips its PM bit only when the byte changes.
 * *The boot frame* after "Clock Set." is in its own colour again.
+* *The idle screen's Off time* is in the BBS's time zone; after a caller
+in another zone it was shown in theirs.
+* *``+IM+``{apos}s DST Rules:* `+C+` (check the clock by the rule) after Time
+Zone stopped with `+?illegal quantity+`: the rules' list is cleared before
+they're loaded, so the time zone list left in `+tt$()+` isn't read as rules.
+* *A DS12C887 at noon* (in VICE) read as 12 AM for the hour: `+sub.clocks+`
+writes register B back, so VICE reads the hour in the chip's own mode.
