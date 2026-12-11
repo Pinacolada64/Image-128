@@ -181,13 +181,25 @@ def main():
                   (os.path.basename(f), fmt(uses), fmt(acc)), file=sys.stderr)
             return 2
         lines = to406.preface_lines()
+        # 12/01/2026: a module's own numeric {assign:N=N} lines (the i/test
+        # calls sub-modules name i.test calls' lines so): 4.06 won't take
+        # them either. Blanked (the line count kept, for C64List's
+        # messages), and their numbers jumped to raw, as the preface's
+        own = re.compile(r'^\s*\{assign:\s*(\d+)\s*=\s*\d+\s*\}\s*$')
+        lines |= {int(m.group(1)) for m in map(own.match, src.split('\n')) if m}
         new = []
         for l in src.split('\n'):
+            if own.match(l):
+                new.append('')
+                continue
             if to406.USES.search(l):
                 # on the same line, so the copy's line numbers are the
                 # source's (C64List's messages)
                 l = to406.USES.sub(r'{include:..\\Basic70.bas}', l)
-                if '{number:' in src:
+                # 12/01/2026: or numbered by numeric labels alone ({:4000},
+                # which become {number:}s below: the i/test calls
+                # sub-modules), else 4.06 numbers it from 0
+                if '{number:' in src or re.search(r'(?m)^\s*\{:\d+\}', src):
                     l += '{renumber}'
             else:
                 l = to406.convert_line(l, lines)
