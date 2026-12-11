@@ -653,6 +653,13 @@
 	viscmd	= $199e	; 1 byte: ++ visual's dot command letter (11/08/2026):
 			; it exits with .x=4 and the letter here; the line
 			; editor's entry4 (&,54,3) runs it
+; 12/10/2026: the color theme, e.data record 22 (im 3145 sets it at boot;
+; i/IM.lightbar 4600 edits it): +0 the mask's values and +1 its labels
+; (&,69's colors 12 and 15 in rows 16-24: thmmap, ml.asm), +2 the
+; lightbar's background and +3 its highlight (irq7h). Then pagecol, the
+; chat page window's six flash colors (irq1c). $1bf6-$1bff, after lbar2.asm
+	thmtbl	= $1bf6
+	pagecol	= thmtbl + 4
 ; 11/16/2026: the status line's indicators (asm/status.asm): .a = index,
 ; .x = 0 off / non-zero on; keeps .a .x .y. Safe from the IRQ and NMI.
 	draw_status_line = $199f ; 3 bytes: jmp draw_status_line0

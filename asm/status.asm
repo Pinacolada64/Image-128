@@ -210,7 +210,8 @@ rswin_no:
 ;           columns 1-38, which vdcstat copies), then T
 ; Row 19 is the system box's third (sub.display draws 17-18 and blanks
 ; 20-21). A cell's color: columns 40 and 79 r80_edge's; the others
-; r80_rev's when reversed (labels), r80_mid's when not (values).
+; r80_rev's when reversed (labels), r80_mid's when not (values); each
+; through the color theme (thmcol: 1 the highlight, 12 values, 15 labels).
 
 r80_tx:		; rs_txwin in 80 columns: row 23, columns 41-78
 	ldy #0
@@ -305,7 +306,7 @@ r80r2:
 	bcc r80r4
 	lda r80_rev,x
 r80r4:
-	and #$0f
+	jsr thmcol	; 12/10/2026: the color theme's (1, 12, 15)
 ; 11/25/2026: row 22's columns 64-79 (cells 24-39), &,9's window, in
 ; r80_pagec: the chat page's flash (irqhn.asm's irq1), else white
 	ldx r80_i
@@ -410,8 +411,7 @@ r80bt1:
 	sta r80_text+24,y
 	dey
 	bpl r80bt1
-	lda #1
-	sta r80_dirty
+	sty r80_dirty	; ($ff: drawn again; a byte for r80r4's thmcol)
 r80bt9:
 	rts
 
