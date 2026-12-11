@@ -3191,6 +3191,10 @@ NOTE: Upper left of the screen starts at column 0, row 0.
 ****
 In 80 columns, text on a status row's left half (rows 16-24, columns 0-39) goes to the VIC screen and is copied to the VDC at once (11/30/2026); on other rows and the right half (columns 40-79) `&,69` draws straight on the VDC.
 STATUS_LINE.md has the rows and windows.
+
+On rows 16-24, colors 15 and 12 (reversed or not) are the color theme's (12/10/2026): 15, the screen mask's labels, and 12, its values, become the colors the sysop chose in `IM` H's Color Theme (`e.data` record 22).
+Other colors, and colors on rows 0-15, are drawn as given.
+So a module draws the mask in `$8f` and `$8c`, as `sub.display` does, and it follows the theme.
 ****
 
 
@@ -3217,7 +3221,7 @@ _Example:_
 . `left$(" "+cm$+"{21 spaces}",22)`: format the string, so it`'s left-justified in the 22-character `Area` window
 
 [start=3]
-. `,$8c`: draws the string in reverse (`$8`) in color `$c` (decimal `13`, light green)
+. `,$8c`: draws the string in reverse (`$8`) in color `$c` (decimal `12`, medium gray: the screen mask's values color, which the color theme can change)
 
 ====
 TIP: The module `sub.display` is a good example of using `&,69`.

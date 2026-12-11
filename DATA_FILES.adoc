@@ -228,7 +228,7 @@ chosen: its overlay isn't loaded yet.
 [width="100%",cols="25%,25%,25%,25%",options="header",]
 |===
 |File |Type |Holds |Written by
-|`+e.data+` |REL |the system's settings, a record each (45: the system time zone; 46: its daylight saving time state, PROGRAMMING.md) |`+i/su.config+`, `+IM+`, `+sub.clocks+`
+|`+e.data+` |REL |the system's settings, a record each (22: the color theme, IM H's Color Theme; 45: the system time zone; 46: its daylight saving time state, PROGRAMMING.md) |`+i/su.config+`, `+IM+`, `+sub.clocks+`, `+i/IM.lightbar+`
 |`+e.stats+` |REL |the statistics (`+st()+`) |`+im 128+`
 |`+e.daily stats+` |REL |each day's statistics |`+i/lo.automaint+`
 |`+e.access+` |REL |the access groups |`+IM+` Access Groups (`+i/IM.access+`)

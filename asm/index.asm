@@ -1,4 +1,7 @@
 ; index.asm -- "++ index" (the same file as "++ 4"): the user index
+; (12/01/2026: the modules all load it as "index" now, so im 28 doesn't load
+; it again for a module asking by the other name; "++ 4" stays on the disk,
+; build.sh's index:4, for modules from elsewhere that still ask for "4")
 ; (u.index) in memory, for sub.handles and the rest: it loads the index
 ; just past itself, saves it, and finds a handle in it by binary search
 ; (&,16,x: 0 put a$ in the search buffer, 1 load, 2 save, 3 clear, 4-8

@@ -568,7 +568,7 @@ dispstr:
 	sta dispstr4+1
 	stx dispstr1+1
 	sty dispstr1+2
-	jsr evalbyt
+	jsr thmmap	; the color, through the theme (ml.asm, 12/10/2026)
 	stx dispstr5+1
 	txa
 	and #$80

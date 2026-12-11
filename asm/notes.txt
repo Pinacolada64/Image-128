@@ -6,3 +6,36 @@ e8da 90 05 1c 9f  9c 1e 1f 9e  81 95 96 97  98 99 9a 9b
 c128:
 0a80
 1 c=59610:forx=0to15:y=peek(c+x):printchr$(y)"color"x:next
+
+Use CIA #2 TOD clock for connection timer (time connected to BBS in terminal, etc.)
+
+sub.clocks:
+- read/set RTC methods
+
+sub.feedback [new]:
+- read/write "e.feedback" ("e.fback" on the '64) file
+- used in:
+i/MM.subop:     b$="e.fback" :a$=b$+",s,a" :gosub [4] :if e% then a$=b$+",s,w" :gosub [4]
+i/SM.fixer:     &"{f6}Feedback: ":dr=3:a$="e.fback,s,r" :gosub {:4078}:st(23)=n
+i.VF:		"e.fback" filename in DATA statement
+
+[Also, want to reinstate the "append/fall back to write" SEQ file routine, not just for "e.*" files;
+that is repeated far too often]
+
+F: ECS command in IM
+
+Flag 18 (daily time limit):
+im:
+' return 1-digit value from fl$ unless position 18/19 [two-digit time-per-day allowed]
+' 11	a=val(mid$(fl$,a,1)):return
+  11	a=val(mid$(fl$,a,1-(a=18))):return
+
+(i/lo.idle displays "Calls/Log" count, and i/lo.idle2 displays "New Messages" count on idle screen.
+ This is ideal for the new, unused "Idl right" lightbar checkmark option in "asm/lightbar.asm".)
+
+i/lo.idle2:     b%=val(mid$(fl$,18,2)) :b%=b%-101*(b%=.) :on pt%+1 goto {:4050}
+i/lo.idle:      b%=val(mid$(fl$,18,2)) :b%=b%-101*(b%=.) :on pt%+1 goto {:4050}
+i/lo.on:        b%=val(mid$(fl$,18,2)) :b%=b%-101*(b%=.) :on pt%+1 goto {:4172}
+sub.display:    b%=val(mid$(fl$,18,2)) :b%=b%-101*(b%=.) :on pt%+1 goto {:60320}
+sub.info:       o%=val(mid$(fl$,18,2))-tr%:st(10)=o%:st(21)=st(21)+o%:st(11)=0
+

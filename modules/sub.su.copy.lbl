@@ -49,29 +49,93 @@
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
 	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
+	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at{$1b}q"
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
-	open 15,bv,15,"s"+b0$+"setup.log":close 15:l$="Image BBS 128 setup: files that didn't copy":gosub {:log}
+' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
+' that isn't there is 62 FILE NOT FOUND, so until now setup.log was never
+' made and the failures went nowhere
+	open 15,bv,15,"s"+b0$+"setup.log":close 15
+	open 5,bv,5,b0$+"setup.log,s,w":print#5,"Image BBS 128 setup: files that didn't copy":close 5
 	a$=b0$+"++ copier":&,7,bv,2
 ' the screen: the file, where it goes, the counts, and the copier's own
 ' counter line on row 15 (it counts there: ++ copier's pbuf0). 11/08/2026:
-' from row 9: ++ copier shows each block on rows 2-8 as it goes (the frame
-' and the window's top), which are drawn again after (3400, 3405)
-	gosub 3414:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
+' from row 9: ++ copier shows each block on rows 2-8 as it goes (in 80
+' columns copied to the VDC, &,72), and ++ 2 its REL records on rows 7-13.
+' 12/01/2026 (the user's): those drew over the boot frame (rows 2-5), so it
+' goes first, the screen cleared from row 2 (rows 0-1, the boot's version
+' lines, stay), and it's put back when the copies are done
+	&,70,0,2:&"{$1b}@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
-	q=.:w=.:x=.:y=.:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}
-	if k=. or t$="d" then {:next}
-	if su%(10+k)=bv and su%(20+k)=su%(20) then {:next}
-	if t$="r" then y=y+1:goto {:next}
-	gosub {:one}
-{:next}
+' 12/01/2026: no gotos (BASIC 7.0, the user's): {:mine} says if a file is
+' copied; REL files are counted (y) and copied after, with ++ 2
+	q=.:w=.:x=.:y=.:xf$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}:gosub {:mine}
+	if a and t$="r" then y=y+1
+	if a and t$<>"r" then gosub {:one}
 	next:if y then gosub {:rels}
-	gosub {:counts}:&,70,0,11:&"{$1b}q":&,70,0,12:&"{$1b}q"
-	y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
-	for i=6 to 8:&,70,0,i:&"{$1b}q":next
+	gosub {:screen}
 	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
-	&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{f6}Go on anyway{question} "
-	gosub 94:su%(8)=1-a:return
+
+' 12/01/2026 (the user's): files failed (x of them, xf$): R)e-copy them,
+' V)iew setup.log, G)o on, or B)ack to the review (su%(8) 1, as "No" to the
+' old "Go on anyway?"); keep or delete setup.log before going on or back.
+' BASIC 7.0 (instr, do...loop: the user's), so the build makes this module
+' with C64List 4.06 (tools/basic7.py)
+' the menu until G or B (or a re-copy that worked: a 3); R and V come back
+' to it (each sets a again: what they call uses a)
+{:failed}
+	do
+	&,70,0,17:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{$1b}q{f6}"
+	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}{$1b}q"
+	do:gosub 7:a=instr("RVGB",a$):loop until a
+	&a$+"{f6}":if a=1 then gosub {:recopy}
+	if a=2 then gosub {:viewlog}
+	loop until a>2
+	goto {:keeplog}
+
+' the files in xf$ again: the others first with ++ copier, then the REL ones
+' with ++ 2 (each loaded over the other); the counts from 0. A file that
+' fails again goes in xf$ (and setup.log) again
+{:recopy}
+	xo$=xf$:xf$="":q=.:w=.:x=.:y=.:&,70,0,2:&"{$1b}@"
+	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
+	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
+	a$=b0$+"++ copier":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
+	if t$="r" then y=y+1:else gosub {:drive}:gosub {:one}
+	next:if y then gosub {:recrels}
+' a 1: back to the menu; all copied: a 3, "Done!", and on as G
+	gosub {:screen}:a=1:if x=. then a=3:a$="G":&,70,0,17:&"{white}Done!{$1b}q{f6}"
+	return
+{:recrels}
+	a$=b0$+"++ 2":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
+	if t$="r" then gosub {:drive}:gosub {:rel}
+	next:return
+
+' setup.log, a line at a time (&,2 reads up to 80), then back to the menu (a 2)
+{:viewlog}
+	&,70,0,2:&"{$1b}@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
+	do:&,2,5:s=st:&"{white}"+a$+"{f6}":loop until s
+	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:a=2:return
+
+' go on (G, or once a re-copy worked) or back to the review (B): setup.log
+' kept, or scratched
+{:keeplog}
+	su%(8)=-(a$="B"):&,70,0,19:&"{lt. blue}Keep setup.log{question} {$1b}q":gosub 96
+	if a=. then open 15,bv,15,"s"+b0$+"setup.log":close 15
+	return
+
+' the copies done (or the log seen): what the blocks drew cleared (row 2
+' on), and the screen put back: the boot frame and its two lines (3400,
+' 3405), the device line, the counts
+{:screen}
+	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
+	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":goto {:counts}
+
+' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
+' drive, isn't a d. file, and that drive isn't the boot disk's own
+{:mine}
+	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
+	return
 
 ' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
 {:drive}
@@ -96,10 +160,10 @@
 ' reading the status) shut #2 before the copy, and nothing was written
 	close 15:close 3:close 2:open 15,d,15,"s"+g$+n$
 	open 3,bv,3,b0$+n$+y$+",r":open 2,d,2,g$+n$+y$+",w":input#15,e,e$
-	if e>=20 then close 2:close 3:close 15:x=x+1:l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:log}:goto {:counts}
+	if e>=20 then close 2:close 3:close 15:x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:log}:goto {:counts}
 	&,16,0:close 2:close 3:close 15:q=q+1
 	open 3,bv,3,b0$+n$+y$+",r":open 2,d,2,g$+n$+y$+",r":a%=9:&,16,3:close 2:close 3
-	if a% then x=x+1:l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:counts}
+	if a% then x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:counts}
 	w=w+1
 {:counts}
 	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+"{$1b}q"
@@ -110,11 +174,8 @@
 ' comment at the top). ++ 2 keeps its buffer in the VIC screen's rows 7-13:
 ' cleared after, and the heading put back
 {:rels}
-	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):if t$<>"r" then {:rels1}
-	gosub {:drive}:if k=. then {:rels1}
-	if su%(10+k)=bv and su%(20+k)=su%(20) then {:rels1}
-	gosub {:rel}
-{:rels1}
+	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
+	if t$="r" then gosub {:drive}:gosub {:mine}:if a then gosub {:rel}
 	next:for i=7 to 14:&,70,0,i:&"{$1b}q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
 
 ' one REL file, n$, to drive k. h: the target's command channel, 15 when
@@ -134,15 +195,15 @@
 	print#15,"p"+chr$(3)+chr$(1)+chr$(0)+chr$(0):print#h,"p"+chr$(2)+chr$(1)+chr$(0)+chr$(0)
 ' 12/01/2026: X 0 for the sys (the 128's sys loads X from sxreg, 7): ++ 2
 ' takes X and Y both 254 as &,16,254, its build date (asm/ovlver.asm)
-	on -(rn=1) goto {:rel2}:poke {sym:sxreg},.:sys {sym:protostart}
-{:rel2}
+' (rn 1: only the +28 call, as Copier 3.0 did: for 2 to 1 runs once)
+	if rn>1 then poke {sym:sxreg},.:sys {sym:protostart}
 	for u=2 to rn:sys {sym:protostart}+28:next:close 2:close 3:q=q+1
 ' checked: the copy's record length and count, found the same way
 	open 2,d,2,g$+n$:input#h,e,e$:c=2:a=h:gosub {:rel_size}:close 2:close 14:close 15
 	if l=rl and v=rn then w=w+1:goto {:counts}
-	x=x+1:l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:counts}
+	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:counts}
 {:rel_fail}
-	close 2:close 3:close 14:close 15:x=x+1:gosub {:log}:goto {:counts}
+	close 2:close 3:close 14:close 15:x=x+1:xf$=xf$+chr$(f):gosub {:log}:goto {:counts}
 
 ' a REL file's size, file c on the drive whose command channel is a: l its
 ' record length (the last offset in record 1 the drive takes), v its
@@ -165,18 +226,23 @@
 ' 7; the header and the "blocks" lines don't, and are skipped. The end: st,
 ' or the "blocks free" line. &,15,6 takes the name from between the quotes,
 ' then the type (prg, seq, usr, rel; * before it: not closed)
+' 12/01/2026 (the user's TODO, 11/13): each entry is shown as it's read,
+' on row 8 (under "Reading the boot disk...", row 7), with the count so
+' far, so a long listing (a Lt. Kernal LU's 217 files) shows progress; for
+' the distribution disks later too. BASIC 7.0: do...loop, exit
 {:dir}
 	nf=.:close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:s=st
-{:dir1}
-	if s then {:dir9}
-	&,8,2,1:s=st:if mid$(a$,7,1)="b" then {:dir9}
-	if mid$(a$,7,1)<>chr$(34) then {:dir1}
-	an$=mid$(a$,8):&,15,6,34:n$=a$
-{:dir2}
-	&,15,6,32:if a$="" and an$<>"" then {:dir2}
-	if a$="" or left$(a$,1)="*" or nf>253 then {:dir1}
-	nf=nf+1:tt$(nf)=left$(a$,1)+n$:goto {:dir1}
-{:dir9}
+	do until s
+	&,8,2,1:s=st:if mid$(a$,7,1)="b" then exit
+	if mid$(a$,7,1)=chr$(34) then gosub {:dir1}
+	loop
 	close 2:return
+' one entry (a$): shown, then its name and type taken
+{:dir1}
+	&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+"){$1b}q"
+	an$=mid$(a$,8):&,15,6,34:n$=a$
+	do:&,15,6,32:loop while a$="" and an$<>""
+	if a$="" or left$(a$,1)="*" or nf>253 then return
+	nf=nf+1:tt$(nf)=left$(a$,1)+n$:return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"

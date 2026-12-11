@@ -181,13 +181,54 @@ def main():
                   (os.path.basename(f), fmt(uses), fmt(acc)), file=sys.stderr)
             return 2
         lines = to406.preface_lines()
+        # 12/01/2026: a module's own numeric {assign:N=N} lines (the i/test
+        # calls sub-modules name i.test calls' lines so): 4.06 won't take
+        # them either. Blanked (the line count kept, for C64List's
+        # messages), and their numbers jumped to raw, as the preface's
+        # (sub.su.copy's have a comment after them: ' im: ...)
+        own = re.compile(r"^\s*\{assign:\s*(\d+)\s*=\s*\d+\s*\}\s*('.*)?$")
+        lines |= {int(m.group(1)) for m in map(own.match, src.split('\n')) if m}
+        # 12/01/2026: and the .lbl files it includes (sub.su.copy: su_helpers.lbl,
+        # with nine): their assigns count too, and each one this conversion
+        # changes is written converted, as .406.<name> beside the module's
+        # own copy (modules/, where .406.* isn't in git), the include pointed
+        # at it
+        here = os.path.dirname(os.path.abspath(f))
+        incs = {}
+        for l in src.split('\n'):
+            m = INCLUDE.search(l)
+            if m:
+                p = os.path.normpath(os.path.join(here, m.group(1).replace('\\', '/')))
+                if os.path.exists(p):
+                    incs[m.group(1)] = p
+                    t = open(p, encoding='latin-1').read()
+                    lines |= {int(m2.group(1)) for m2 in map(own.match, t.split('\n')) if m2}
+        renamed = {}
+        outdir = os.path.dirname(os.path.abspath(out))
+        for name, p in incs.items():
+            t = open(p, encoding='latin-1').read().split('\n')
+            conv = ['' if own.match(l) else to406.convert_line(l, lines) for l in t]
+            if conv != t:
+                copy = '.406.' + os.path.basename(p)
+                open(os.path.join(outdir, copy), 'w', encoding='latin-1').write('\n'.join(conv))
+                renamed[name] = copy
         new = []
         for l in src.split('\n'):
+            if own.match(l):
+                new.append('')
+                continue
+            m = INCLUDE.search(l)
+            if m and m.group(1) in renamed:
+                new.append(l.replace(m.group(1), renamed[m.group(1)]))
+                continue
             if to406.USES.search(l):
                 # on the same line, so the copy's line numbers are the
                 # source's (C64List's messages)
                 l = to406.USES.sub(r'{include:..\\Basic70.bas}', l)
-                if '{number:' in src:
+                # 12/01/2026: or numbered by numeric labels alone ({:4000},
+                # which become {number:}s below: the i/test calls
+                # sub-modules), else 4.06 numbers it from 0
+                if '{number:' in src or re.search(r'(?m)^\s*\{:\d+\}', src):
                     l += '{renumber}'
             else:
                 l = to406.convert_line(l, lines)

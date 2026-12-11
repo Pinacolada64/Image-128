@@ -200,9 +200,11 @@ rswin_no:
 ; vdcstat on the main line, when a row changed (r80_dirty) or the mask
 ; came on (vdcst_force): the VIC screen has no columns past 39, and the
 ; VDC can't be written from an interrupt. 11/16/2026 (user's layout):
-;   row 22  the C= N= bar on to column 79: L= the BASIC line (trace), M=
-;           the last module loaded (the wedge's openroom: modname, up to
-;           16 characters), and "Image BBS 128" at 67-79; P= program space and V= variable
+;   row 22  the C= N= bar on to column 79: L= the BASIC line (trace), the
+;           last module loaded at 48-63 (the wedge's openroom: modname, up
+;           to 16 characters; no "M=" since 12/08/2026, so a 16-character
+;           name stops short of &,9's window), and &,9's window at 64-79
+;           ("   Image BBS 128"); P= program space and V= variable
 ;           space are at 24-39, on the VIC's half (sub.display draws
 ;           "P=----- V=----- " there; trace80 the digits)
 ;   row 19  Buf: bytes waiting in the RS-232 receive buffer
@@ -210,7 +212,8 @@ rswin_no:
 ;           columns 1-38, which vdcstat copies), then T
 ; Row 19 is the system box's third (sub.display draws 17-18 and blanks
 ; 20-21). A cell's color: columns 40 and 79 r80_edge's; the others
-; r80_rev's when reversed (labels), r80_mid's when not (values).
+; r80_rev's when reversed (labels), r80_mid's when not (values); each
+; through the color theme (thmcol: 1 the highlight, 12 values, 15 labels).
 
 r80_tx:		; rs_txwin in 80 columns: row 23, columns 41-78
 	ldy #0
@@ -305,7 +308,7 @@ r80r2:
 	bcc r80r4
 	lda r80_rev,x
 r80r4:
-	and #$0f
+	jsr thmcol	; 12/10/2026: the color theme's (1, 12, 15)
 ; 11/25/2026: row 22's columns 64-79 (cells 24-39), &,9's window, in
 ; r80_pagec: the chat page's flash (irqhn.asm's irq1), else white
 	ldx r80_i
@@ -345,8 +348,8 @@ r80b1:
 r80b9:
 	rts
 
-; M=: when the wedge loaded one (modnew), its name (modname, modlen
-; characters, up to 16) at row 22, columns 50-65, reversed
+; the module: when the wedge loaded one (modnew), its name (modname, modlen
+; characters, up to 16) at row 22, columns 48-63, reversed
 r80_mod:
 	lda modnew
 	beq r80m9
@@ -389,7 +392,7 @@ r80m2:
 r80m2a:
 	ora #$80
 r80m3:
-	sta r80_text+10,y
+	sta r80_text+8,y
 	iny
 	cpy #16
 	bcc r80m1
@@ -410,8 +413,7 @@ r80bt1:
 	sta r80_text+24,y
 	dey
 	bpl r80bt1
-	lda #1
-	sta r80_dirty
+	sty r80_dirty	; ($ff: drawn again; a byte for r80r4's thmcol)
 r80bt9:
 	rts
 
@@ -595,8 +597,8 @@ pausedrw:
 	lda #$ff
 	sta vdcst_jif
 	jmp vdcstat
-r80_text:	; row 22: "L=00000 M=" name(16) " Image BBS 128", all reversed
-	byte $cc,$bd,$b0,$b0,$b0,$b0,$b0,$a0,$cd,$bd
+r80_text:	; row 22: "L=00000 " name(16) "   Image BBS 128", all reversed
+	byte $cc,$bd,$b0,$b0,$b0,$b0,$b0,$a0,$a0,$a0
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$c9,$8d,$81
 	byte $87,$85,$a0,$c2,$c2,$d3,$a0,$b1,$b2,$b8
