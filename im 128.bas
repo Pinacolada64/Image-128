@@ -132,7 +132,9 @@
 ' start runs past midnight (11/17/2026: 10P-2A, or 12P-12A, never came on)
 84 a=int(mn%/60):pt%=-((a>=p2% and a<p3%) or ((a>=p2% or a<p3%) and p3%<p2%))*sgn(p1%):return
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
+' 12/04/2026: [Yes] (96), as 3.0's im; it was 93, which asked "Are You Sure"
+' too, on the next line
+85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 96:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
 ' FIXME: building the string like this is terribly inefficient
 90 q$="":if ll%>42 then q$=left$("{space:42}",(ll%-42)/2)
