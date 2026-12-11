@@ -21,7 +21,7 @@ rows and the right half `&,69` draws straight on the VDC.
 ## 40 columns
 
 ```
-row 22   C=00000 N=000 I=000 A=0    Image BBS 128
+row 22   C=00000 N=000 I=000 A=0    Image BBS 128   (on a Lt. Kernal: LtK station 1)
 row 23   R           V=00000  L=00000           T
 row 24    Sun Nov 15, 2026 12:51:39 PMOAGF 00:00✓
 ```
@@ -29,16 +29,22 @@ row 24    Sun Nov 15, 2026 12:51:39 PMOAGF 00:00✓
 ## 80 columns
 
 ```
-rows 17-19, right half (the system box):
+rows 17-20, right half (the system box):
          Errors 22/22
          Stack  219
-         Buf    000/127
+         Buffer 000/127
+         LtK    station 1   (on a Lt. Kernal only)
 row 22   C=00000 N=000 U=21 I=79 P=10924 V=07229 L=04232 sub.modem          Image BBS 128
 row 23   R<--------- receive, 38 ---------->  <--------- transmit, 38 --------->T
 row 24    Sun Nov 15, 2026 12:51:39 PM     00:00  Abt Pau Dsk GC  Swp Lck Ovr Flo Int Car
 ```
 
 The system box's labels are reversed light gray and its values plain gray.
+On a Lt. Kernal, `sub.display` shows the station: the host adapter's port
+(0-15, `ltkprt`, which `lockinit` reads at boot), so each station's screen
+says which it is. In 80 columns it's the system box's row 20; in 40
+columns it takes `Image BBS 128`'s place on row 22, until `&,9` puts the
+caller's computer type there.
 Row 22's right half carries on the reversed bar of its left half.
 
 ## The `=` fields
@@ -55,7 +61,7 @@ Row 22's right half carries on the reversed bar of its left half.
 | `V=` | 40: 23, 12-18 (Prg right off) or 21-27 (on); 80: 22, 32-38 | Variable space: bank 1's free room between the arrays and the strings, `fretop - strend`. (Image 1.2's `M=`, all of free memory on the C64) | same |
 | `L=` | 40: 23, 21-27 (Prg right off); 80: 22, 40-46 | The BASIC line running (`curlin`), while the lightbar's left Trc (check 24) is on; Ctrl pauses it | same |
 | (module) | 80: 22, 48-63 | The last module loaded, without its drive prefix (up to 16 characters, unlabeled: ending at 63, a 16-character name doesn't run into &,9's window at 64-79; the wedge's `openroom` keeps it in `modname`) | `r80_mod` (`asm/status.asm`) |
-| `Buf` | 80: 19, 41-54 | Bytes waiting in the RS-232 receive buffer, out of 127 | `r80_buf` |
+| `Buffer` | 80: 19, 41-54 | Bytes waiting in the RS-232 receive buffer, out of 127 | `r80_buf` |
 
 In 40 columns, row 23 has room for two numbers only. The lightbar's
 `Prg` right checkmark (page 4, check 49) picks which:
@@ -102,7 +108,7 @@ and 1 for the theme's on rows 16-24 only, keeping bit 7 (reverse), so a
 module that draws in the mask needs no change (all three through
 `thmcol`; `irq1` draws row 24 in the highlight). Other colors are drawn as
 given: the windows' cyan, PRIME's yellow. In 80 columns the VDC copies
-the VIC's colors, and `status.asm`'s right half (Buf, row 22's bar,
+the VIC's colors, and `status.asm`'s right half (Buffer, row 22's bar,
 row 23's ends) goes through `thmcol` too, so both screens show the theme. The VDC
 has no orange: the 128's screen editor shows VIC orange (8) as dark
 purple (`vdccolor`, `asm/vdc.asm`), and so does Image.
