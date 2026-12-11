@@ -16,7 +16,7 @@
 
 ' 0 on peek(829) goto 3000,4000:goto 300
 0 on peek({sym:linflg}) goto 3000,4000:goto 300
-1 gosub 10:&,22,1:goto 10
+1 gosub 10:&,22,1:gosub 10:input#15,e%,e$,t%,s%:return
 2 dv%(.)=d1%:dr%(.)=d2%:dv%=dv%(dr):dr$=mid$(str$(dr%(dr)),2)+":":d3%=dr%(dr):return
 3 close 15:gosub 2:open 15,dv%,15:return
 4 close 2:gosub 3:open 2,dv%,2,dr$+a$
