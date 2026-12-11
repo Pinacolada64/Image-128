@@ -12,7 +12,7 @@ the 80-column screen (VDC), whichever the 128 is in at boot (Setting up,
 "Booting Image 128"). Switching while the BBS runs is planned.
 * *An 80-column sysop screen.* In 80 columns the screen mask uses the
 whole width: a system box, and on row 22 the program and variable space
-(`+P=+`, `+V=+`), the BASIC line (`+L=+`) and the last module loaded (`+M=+`)
+(`+P=+`, `+V=+`), the BASIC line (`+L=+`) and the last module loaded
 (The status area).
 * *2 MHz:* ``pass:c[++ net]`` runs at 2 MHz in 80 columns; ``pass:c[++ net]``, ``pass:c[++ copier]``
 and ``pass:c[++ 2]`` show their counters on the VDC; the lightbar's `+mHz+`
