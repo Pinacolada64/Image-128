@@ -214,7 +214,7 @@
 3388 a$=f$+",p,r":dr=.:gosub 4:on-(e%=.) goto 3358:gosub 3428:a=3:gosub 3278
 3390 rc=.:&"{f6}Record (A=All): ":gosub 3284:gosub 3442:x=y:on-(an$="")-(an$="A")*2 goto 3368,3414
 3392 if x=.then:&"{f6}":goto 3368
-3394 gosub 1:d=.:gosub 5:if e%=50 then:&"{f6}{pound}$e{f6}":goto 3390
+3394 gosub 1:d=.:if e%=50 then:&"{f6}{pound}$e{f6}":goto 3390
 3396 &"{clear}{f6}{rvrs on}{lt. blue}    Record #"+str$(x)+"{rvrs on}    {rvrs off}{f6:2}":e=1
 3398 d=d+1:&,2,2:tt$(d)=a$
 3400 &"{lt. red}Field #{white}"+str$(d)+"{cyan}{f6:2}"+tt$(d)+"{f6}":if st=.then 3398
@@ -229,7 +229,7 @@
 3418 d=.:&"{f6}{rvrs on}{lt. blue}    Record #"+str$(x)+"{rvrs on}    {rvrs off}{f6:2}"
 3420 d=d+1:&,2,2:tt$(d)=a$
 3422 &"{lt. red}Field #{white}"+str$(d)+"{cyan}{f6}"+tt$(d)+"{f6}":if rcthen 3368
-3424 on-(st=.) goto 3420:x=x+1:gosub 1:gosub 5:if e%=50 then close 2:goto 3368
+3424 on-(st=.) goto 3420:x=x+1:gosub 1:if e%=50 then close 2:goto 3368
 3426 goto 3418
 3428 a$=f$:dr=.:gosub 4:if e%then 3368
 3430 return

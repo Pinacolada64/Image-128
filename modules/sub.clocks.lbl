@@ -235,7 +235,12 @@
 ' write a register number to base+0, then read its value from base+1.
 ' Register 11 (B): bit 2 set = binary values (else BCD), bit 1 set = 24-hour
 ' time (else 12-hour, with bit 7 of the hour = PM)
-	poke cp,11:f=peek(cp+1)
+' 12/08/2026: B written back as read. VICE's chip starts in 24-hour mode
+' with B saying 12-hour (0), so noon came back as $12, 12 AM: the clock read
+' 12:xx AM all that hour (1-11 PM, as 13-23, came out right). Writing B puts
+' VICE in B's mode; a real chip, already in it, doesn't change
+' (tests/standin/dsnoon.bas)
+	poke cp,11:f=peek(cp+1):poke cp+1,f
 	a=9:gosub {:sub.ds_read}:y=b
 	a=8:gosub {:sub.ds_read}:n=b
 	a=7:gosub {:sub.ds_read}:d=b

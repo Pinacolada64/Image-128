@@ -75,7 +75,7 @@
 3128 close 15:open 15,a%,15:close 2:open 2,a%,2,fr$+a$
 3130 close 16:open 16,dv%,16:close 3:open 3,dv%,3,dr$+b$+",l,"+chr$(81)
 3132 &,18,0:&"{clear}Copying...   ":x=1
-3134 b%=x:&"{pound}h3{pound}#3{pound}%b":gosub 1:gosub 5:gosub 3006:if e%=0 then:&,16:x=x+1:goto 3134
+3134 b%=x:&"{pound}h3{pound}#3{pound}%b":gosub 1:gosub 3006:if e%=0 then:&,16:x=x+1:goto 3134
 3136 close 2:close 3::print# 15,"s" fr$a$
 3138 dr=4:a$="d.sub"+str$(sb):gosub 4:goto 3100
 3140 lp=1:&"At this prompt you may select a sub to grab messages from, or to "

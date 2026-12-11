@@ -78,6 +78,19 @@ hcd24:
 {include:"jmptb.asm"}
 ; 11/07/2026: after it, the 80-column lightbar's second page
 {include:"lbar2.asm"}
+; 12/10/2026: the color theme (thmtbl, pagecol: equates.asm), at a fixed
+; address for im and i/IM.lightbar's {sym:}s. As ml.low loads it, Image's
+; own grays
+	addrcheck thmtbl
+	orig thmtbl
+	byte 12		; +0: the mask's values (&,69's color 12, rows 16-24)
+	byte 15		; +1: the mask's labels (&,69's color 15, rows 16-24)
+	byte 15		; +2: the lightbar's background (irq7h)
+	byte 1		; +3: the lightbar's highlight (irq7h)
+; +4 (pagecol): the chat page window's flash, a color each 1/10 second
+; (irq1c). A theme sets it to its highlight, labels, values, background,
+; values, labels
+	byte 1,15,12,11,12,15
 	addrcheck protostart
 
 ;;;
@@ -104,6 +117,27 @@ wedge_pages = (* - wedge_exec_address) / 256
 
 	orig $3581
 {include:"center_lo.asm"}
+
+; 12/10/2026: thmcol: .a, a VIC color (0-15), through the color theme
+; (thmtbl): 12 (the mask's values), 15 (its labels) and 1 (the white bars:
+; rows 22-24) become the theme's values, labels and highlight; other colors
+; as they are. .x changed; .y kept. For thmmap (&,69), irq1 (row 24) and
+; status.asm's r80_row (80 columns' right half). Here: $e000-$fbff and the
+; glue are full
+thmcol:
+	ldx #0
+	cmp #12
+	beq thmcol1
+	inx
+	cmp #15
+	beq thmcol1
+	ldx #3
+	cmp #1
+	bne thmcol9
+thmcol1:
+	lda thmtbl,x
+thmcol9:
+	rts
 	addrcheck glue
 
 ;;;
@@ -589,6 +623,29 @@ newirq0:
 	lda irqcount
 	sta irqt+1
 newirq1:
+	rts
+
+; 12/10/2026: &,69's color (evalbyt, into .x) through the color theme
+; (thmcol), for the status area's rows (16-24): 15, the mask's labels, 12,
+; its values, and 1, rows 22-23's white bars, become the theme's; reverse
+; (bit 7) and the other bits kept. Rows 0-15 as they are. Here, not in
+; dispstr: $e000-$fbff had 36 bytes left
+thmmap:
+	jsr evalbyt
+	lda dispstr6+1	; the row
+	cmp #16
+	bcc thmmap9
+	txa
+	tay
+	and #$0f
+	jsr thmcol
+	sta thmmap1+1
+	tya
+	and #$f0
+thmmap1:
+	ora #0		; (the theme's color)
+	tax
+thmmap9:
 	rts
 
 ; far call to the error handler

@@ -12,7 +12,7 @@ the 80-column screen (VDC), whichever the 128 is in at boot (Setting up,
 "Booting Image 128"). Switching while the BBS runs is planned.
 * *An 80-column sysop screen.* In 80 columns the screen mask uses the
 whole width: a system box, and on row 22 the program and variable space
-(`+P=+`, `+V=+`), the BASIC line (`+L=+`) and the last module loaded (`+M=+`)
+(`+P=+`, `+V=+`), the BASIC line (`+L=+`) and the last module loaded
 (The status area).
 * *2 MHz:* ``pass:c[++ net]`` runs at 2 MHz in 80 columns; ``pass:c[++ net]``, ``pass:c[++ copier]``
 and ``pass:c[++ 2]`` show their counters on the VDC; the lightbar's `+mHz+`
@@ -71,6 +71,10 @@ edge while it's on.
 drawn by one routine, three-letter labels in 80 columns (The status
 area).
 * *``+IM+`` H's Lightbar Labels editor* for the lightbar's 64 labels.
+* *Color themes* for the status area (`+IM+` H, Color Theme): the lightbar's
+background and highlight and the screen mask's labels and values, from
+Image's own grays or High Contrast (orange and light blue, which
+colorblind callers can tell apart), saved in `+e.data+` record 22.
 * *The border color on events* (an error, a new user, feedback, a failed
 login), while the lightbar's right `+Dbg+` is on.
 * *The separator line ``+ak$+``* always as wide as the caller's screen.
@@ -103,6 +107,9 @@ now "Welcome, New User!") are reversed bars across the caller's screen,
 the text centered, in 40 and 80 columns.
 * *The new user's messages* are word-wrapped for any screen width, in
 sentence case, not laid out for 40 columns in Title Case.
+* *An idle caller* is told "Sorry, Idle Time Exceeded." when the idle
+time (IM, flag 16) ends the call; "Time Limit Exceeded." is for the
+session's time running out (3.0 said that for both).
 
 === The sysop
 

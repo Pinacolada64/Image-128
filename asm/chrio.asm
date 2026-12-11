@@ -419,6 +419,8 @@ getchr8:
 	pha
 	lda #0
 	jsr settsr
+	lda #1		; the idle time ended the call (im 240)
+	sta idleout
 	pla
 getchr8a:
 	jsr dspidle
