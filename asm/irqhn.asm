@@ -95,7 +95,12 @@ irq1d:
 irq1p:
 	jsr r80_pageset	; (status.asm, in the glue: the resident area is full)
 irq1e:
-	lda #1
+	lda #1		; 1, or 11 while flashing (timeset 0)
+; 12/10/2026: row 24's white is the color theme's highlight (thmtbl+3)
+	cmp #11
+	beq irq1h
+	lda thmtbl+3
+irq1h:
 	ldy #39
 irq1f:
 	sta tcolr,y

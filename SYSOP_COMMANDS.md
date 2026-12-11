@@ -846,8 +846,9 @@ uses the checkmarks.
 ### `E`: Color Theme
 
 The status area's colors: the screen mask's values and its labels, and
-the lightbar's background and highlight. The chat page window's flash
-cycles through the same four. It shows each color, four themes to start
+the lightbar's background and highlight, which also colors the status
+line's white bars (rows 22-24). The chat page window's flash cycles
+through the same four. It shows each color, four themes to start
 from and a preview:
 
 ```
@@ -893,8 +894,12 @@ High Contrast is orange and light blue, which colorblind callers can tell
 apart: orange labels and highlight, light blue values and lightbar. `im
 128` reads record 22 at boot; without one (as setup leaves it, `^`) the
 colors are Image's own grays. The theme changes `&,69`'s colors 15 (the
-labels) and 12 (the values) in rows 16-24, so modules that draw in the
-mask (`i/lo.idle`, `sub.display`...) need no change.
+labels), 12 (the values) and 1 (the white bars) in rows 16-24, so
+modules that draw in the mask (`i/lo.idle`, `sub.display`...) need no change.
+
+In 80 columns the VDC shows each VIC color as the 128's screen editor
+does, and it has no orange: orange (8) is the VDC's dark purple. So
+High Contrast is purple and light blue there.
 
 ## The border color on events: `Dbg`
 

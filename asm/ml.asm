@@ -117,6 +117,27 @@ wedge_pages = (* - wedge_exec_address) / 256
 
 	orig $3581
 {include:"center_lo.asm"}
+
+; 12/10/2026: thmcol: .a, a VIC color (0-15), through the color theme
+; (thmtbl): 12 (the mask's values), 15 (its labels) and 1 (the white bars:
+; rows 22-24) become the theme's values, labels and highlight; other colors
+; as they are. .x changed; .y kept. For thmmap (&,69), irq1 (row 24) and
+; status.asm's r80_row (80 columns' right half). Here: $e000-$fbff and the
+; glue are full
+thmcol:
+	ldx #0
+	cmp #12
+	beq thmcol1
+	inx
+	cmp #15
+	beq thmcol1
+	ldx #3
+	cmp #1
+	bne thmcol9
+thmcol1:
+	lda thmtbl,x
+thmcol9:
+	rts
 	addrcheck glue
 
 ;;;
@@ -605,27 +626,24 @@ newirq1:
 	rts
 
 ; 12/10/2026: &,69's color (evalbyt, into .x) through the color theme
-; (thmtbl, lbar2.asm), for the status area's rows (16-24): 15, the
-; mask's labels, and 12, its values, become the theme's; reverse (bit 7)
-; and the other bits kept. Other colors, and rows 0-15, as they are. Here,
-; not in dispstr: $e000-$fbff had 36 bytes left
+; (thmcol), for the status area's rows (16-24): 15, the mask's labels, 12,
+; its values, and 1, rows 22-23's white bars, become the theme's; reverse
+; (bit 7) and the other bits kept. Rows 0-15 as they are. Here, not in
+; dispstr: $e000-$fbff had 36 bytes left
 thmmap:
 	jsr evalbyt
 	lda dispstr6+1	; the row
 	cmp #16
 	bcc thmmap9
 	txa
+	tay
 	and #$0f
-	ldy #1
-	cmp #15
-	beq thmmap1
-	dey
-	cmp #12
-	bne thmmap9
-thmmap1:
-	txa
+	jsr thmcol
+	sta thmmap1+1
+	tya
 	and #$f0
-	ora thmtbl,y
+thmmap1:
+	ora #0		; (the theme's color)
 	tax
 thmmap9:
 	rts
