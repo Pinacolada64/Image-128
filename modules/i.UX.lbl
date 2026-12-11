@@ -118,9 +118,9 @@
 3204 close 1:open 1,dv%,0,"$"+dr$+an$:return
 3206 get#1,a$,a$:&,8,1,1:&a$+"{f6}":rc=.:sh=.
 3208 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=str$(int((val(a$)*254)/1024)):&"{f6:2}  {pound}$bk Free{f6}":goto 3216
-3210 b%=val(a$):b%=(b%*254)/1024:f$=mid$(a$,8):t$=mid$(a$,26,3):g$=t$:if b%<1 then b%=1
-3212 for i=2 to 17:if mid$(f$,i,1)=qt$then f$=left$(f$,i-1)
-3214 next:&"{f6}{pound}#4{pound}# {pound}%bk {f5}{pound}$f{f5}{pound}{back arrow}30{pound}$g":s=s+rc+sh:on s+1 goto 3208
+3210 b%=val(a$):b%=(b%*254)/1024:an$=mid$(a$,8):t$=mid$(a$,26,3):g$=t$:if b%<1 then b%=1
+3212 &,15,6,34:f$=a$
+3214 &"{f6}{pound}#4{pound}# {pound}%bk {f5}{pound}$f{f5}{pound}{back arrow}30{pound}$g":s=s+rc+sh:on s+1 goto 3208
 3216 &"{f6:2}":close 1:goto 3154
 3218 gosub 3010:if a<1 or a>bzthen a=bn
 3220 a%=a:&"{f6}{pound}$h #{pound}%a ":a$=bb$(a):gosub 3006:lp=1:&
@@ -173,9 +173,9 @@
 3312 gosub 3196:get#1,a$,a$
 3314 gosub 3056:bb=.:dl%=.:bl=.:&,8,1,1:lp=1:&a$+"{f6}"
 3316 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{pound}$b{f6}":goto 3332
-3318 y%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:b%=y%:if co%>2 then y%=(f%*254)/1024:if y%<1 then y%=1
-3320 for i=2 to 17:if mid$(f$,i,1)=qt$then f$=left$(f$,i-1)
-3322 next:&" {pound}#4{pound}# {pound}%y: {f5}{pound}$f,{pound}$g{f5}":on blgoto 3328:&"{pound}{back arrow}30?: {pound}g1":a$=an$
+3318 y%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:b%=y%:if co%>2 then y%=(f%*254)/1024:if y%<1 then y%=1
+3320 &,15,6,34:f$=a$
+3322 &" {pound}#4{pound}# {pound}%y: {f5}{pound}$f,{pound}$g{f5}":on blgoto 3328:&"{pound}{back arrow}30?: {pound}g1":a$=an$
 3324 x=-(a$="Y")-2*(a$="S")-3*(a$="A")-4*(a$="E"):&mid$("No   Yes  StartAbortEvery",x*5+1,5)+"{f6}"
 3326 bl=-(a$="E"):on x+1 goto 3334,3328,3332,3332,3328
 3328 &mid$(" {f6}",bl+1,1):d%=b%:b%=dl%+b%:gosub 3092:b%=d%:on flgoto 3332:dl%=dl%+d%

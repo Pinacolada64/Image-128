@@ -174,9 +174,8 @@
 3510 close1:open1,dv%,0,"$"+dr$+an$:s=.:bl=.:f%=1:c%=.:sh=.:rc=.
 3512 &"{f6:2} [Y]es [N]o [E]very [S]tart [A]bort{f6}{pound}vj{f6}":get#1,a$,a$:&,8,1,1:lp=1:&"{pound}$a{f6}"
 3514 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3528
-3516 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$
-3518 fori=2to17:ifmid$(f$,i,1)=qt$thenf$=left$(f$,i-1)
-3520 next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":onblgoto3526:&"{pound}{back arrow}32?: {pound}g1":a$=an$
+3516 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
+3520 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":onblgoto3526:&"{pound}{back arrow}32?: {pound}g1":a$=an$
 3522 x=-(a$="Y")-2*(a$="S")-3*(a$="A")-4*(a$="E"):&mid$("No   Yes  StartAbortEvery",x*5+1,5)
 3524 bl=-(a$="E"):onx+1goto3530,3526,3528,3528,3526
 3526 b$=f$+","+t$:tt$(f%)=b$:c%=c%+b%:f%=f%+1:goto3530
