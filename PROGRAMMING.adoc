@@ -506,6 +506,8 @@ the next section.
 `+im 128+` has two ways to center a layout for the caller's width
 (12/07/2026):
 
+(<<IM_ROUTINES.adoc#,The `+im+` subroutines>> lists every line a module can call.)
+
 [cols=",,",options="header",]
 |===
 |Line |Does |Reads

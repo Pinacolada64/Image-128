@@ -42,7 +42,7 @@ DOCS := PORTING_NOTES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc DEBUG_TECHNIQUE
 	BASIC_VARIABLES.adoc SYSOP_COMMANDS.adoc STATUS_LINE.adoc editor.adoc \
 	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc KNOWN_ISSUES.adoc PRINT_USING.adoc \
 	modules/TODO.adoc \
-	docs/loop-report.adoc IMAGE_3_1.adoc
+	docs/loop-report.adoc IMAGE_3_1.adoc IM_ROUTINES.adoc
 OUT := build/docs
 XML := $(OUT)/xml
 # PULL_REQUESTS.adoc: the catalog of PRs and feature branches
@@ -74,7 +74,7 @@ FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/
 # build/docs/<book>.adoc includes a book's chapters.
 SYSOP_DOCS := NEW_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
 	VISUAL_EDITOR.adoc STATUS_LINE.adoc
-PROGRAMMER_DOCS := DATA_FILES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc PRINT_USING.adoc \
+PROGRAMMER_DOCS := DATA_FILES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc IM_ROUTINES.adoc PRINT_USING.adoc \
 	BASIC_VARIABLES.adoc DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
 SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
 PROGRAMMER_MANUAL := $(OUT)/Image128-Programmer-Manual.pdf
