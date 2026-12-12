@@ -7,7 +7,7 @@
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 
-3000 a$="4":gosub28:dr=6:gosub3:a$=dr$+"u.index":&,16,1:uh=a%:goto3008
+3000 a$="index":gosub28:dr=6:gosub3:a$=dr$+"u.index":&,16,1:uh=a%:goto3008
 3002 forx=1tokk:a%=x:b$=nn$(x):d$=dt$(x):ifx=2thend$=co$(val(dt$(x)))
 3004 &"{white}{pound}%a> {lt. red}{pound}$b{pound}{back arrow}17: {lt. green}{pound}$d{f6}":next:return
 3006 a%=ur:&"{f6:2}{yellow}Out Of {pound}%a Users, Where Should{f6}The List Begin? (1){f6:2}{lt. blue}":return
