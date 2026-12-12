@@ -52,7 +52,7 @@
 3076 a$=f$:gosub4:ife%then:&:goto3066
 3078 rc=.:&"{f6}Record (A=All): {pound}i1{f6}":x=val(an$):on-(an$="")-2*(an$="A")goto3066,3104
 3080 ifx<1thenclose2:&"{f6}":goto3066
-3082 r%=x:gosub1:gosub5:ife%=50then:&"{f6}{pound}$e{f6}":goto3078
+3082 r%=x:gosub1:ife%=50then:&"{f6}{pound}$e{f6}":goto3078
 3084 f%=0:&"{clear}{f6}{rvrs on}{lt. blue}    Record #{pound}%r{rvrs on}    {rvrs off}{f6}"
 3086 f%=f%+1:&,2,2:tt$(f%)=a$
 3088 &"{lt. red}Field #{white}{pound}%f{cyan}{f6}"+tt$(f%)+"{f6}":ifst=.then3086
@@ -63,11 +63,11 @@
 3098 gosub1:w$=tt$(1):iff%>1thenfora=2tof%:w$=w$+r$+tt$(a):next
 3100 print#2,w$:gosub5:ife%then:&
 3102 goto3078
-3104 r%=0:f%=0:x=1:gosub1:gosub5:ife%then:&:goto3066
+3104 r%=0:f%=0:x=1:gosub1:ife%then:&"{f6}{pound}$e{f6}":goto3066
 3106 r%=r%+1:&"{f6}{rvrs on}{lt. blue}    Record #{pound}%r{rvrs on}    {rvrs off}{f6:2}"
 3108 f%=f%+1:&,2,2:tt$(f%)=a$
 3110 &"{lt. red}Field #{white}{pound}%f{cyan}{f6}"+tt$(f%)+"{f6}":ifrcthen3066
-3112 on-(st=.)goto3108:x=x+1:gosub1:gosub5:ife%=50thenclose2:goto3066
+3112 on-(st=.)goto3108:x=x+1:gosub1:ife%=50thenclose2:goto3066
 3114 f%=0:goto3106
 3116 rem directory reader
 3118 &"{clear}{f6:2}{pound}{back arrow}11{rvrs on}{lt. red}Quik Directory{rvrs off}{f6:3}{yellow}"

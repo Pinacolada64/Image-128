@@ -16,7 +16,7 @@
 
 ' 0 on peek(829) goto 3000,4000:goto 300
 0 on peek({sym:linflg}) goto 3000,4000:goto 300
-1 gosub 10:&,22,1:goto 10
+1 gosub 10:&,22,1:gosub 10:input#15,e%,e$,t%,s%:return
 2 dv%(.)=d1%:dr%(.)=d2%:dv%=dv%(dr):dr$=mid$(str$(dr%(dr)),2)+":":d3%=dr%(dr):return
 3 close 15:gosub 2:open 15,dv%,15:return
 4 close 2:gosub 3:open 2,dv%,2,dr$+a$
@@ -187,7 +187,11 @@
 236 &"{f6}Update Message/File Scan Date{question}{colon} ":gosub 96:if a then ld$=lt$
 238 goto 302
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-240 &"{f6}Sorry{comma} Time Limit Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
+' 12/08/2026: an idle caller hears so (the user's): the ML's idle check
+' (chrio.asm getchr8) ends the call by setting the time left to 0, as the
+' time limit does, and sets idleout
+240 a$="Time Limit":if peek({sym:idleout}) then a$="Idle Time":poke {sym:idleout},0
+241 &"{f6}Sorry{comma} "+a$+" Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
 242 f1=.:&"{f6} Aborted!{f6}":goto 200
 250 im=1:goto 436
 260 if ec%>. and cr-ec%<. then:&"{red}Not Enough Credits!{f6}":return
@@ -516,6 +520,12 @@
 ' 10/20/2026: the password mask character is mask ($0ae2); 17136 ($42f0) is
 ' in im's program text (the C64 3.0's mask is $12f2; 17136 was 1.2's)
 3144 x=42:gosub 1:&,2,2:a=val(a$):if a then poke {sym:mask},a
+' 12/10/2026: the color theme, e.data record 22: four colors, two digits
+' each: the mask's values and labels, the lightbar's background and its
+' highlight (thmtbl, lbar2.asm; "^" or anything else, Image's own grays).
+' The chat page's flash from them: highlight, labels, values, background,
+' values, labels (pagecol). i/IM.lightbar 4600 edits it
+3145 x=22:gosub 1:&,2,2:if len(a$)=8 then for i=0 to 3:poke {sym:thmtbl}+i,val(mid$(a$,i*2+1,2))and 15:next:for i=0 to 5:poke {sym:pagecol}+i,peek({sym:thmtbl}+val(mid$("310201",i+1,1))):next
 ' system time zone string
 3146 x=45:gosub 1:&,2,2:tz$=a$
 ' BBS name

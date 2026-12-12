@@ -95,7 +95,12 @@ irq1d:
 irq1p:
 	jsr r80_pageset	; (status.asm, in the glue: the resident area is full)
 irq1e:
-	lda #1
+	lda #1		; 1, or 11 while flashing (timeset 0)
+; 12/10/2026: row 24's white is the color theme's highlight (thmtbl+3)
+	cmp #11
+	beq irq1h
+	lda thmtbl+3
+irq1h:
 	ldy #39
 irq1f:
 	sta tcolr,y
@@ -103,8 +108,8 @@ irq1f:
 	bpl irq1f
 	rts
 
-pagecol:
-	byte 1,15,12,11,12,15
+; pagecol, the flash's colors, is in lbar2.asm (12/10/2026: the color
+; theme sets them)
 
 ;* update time on screen
 
@@ -739,12 +744,13 @@ irq7g1:
 irq7h:
 	pha
 
-; set the highlight color for this lightbar position
+; set the highlight color for this lightbar position: the color theme's
+; (thmtbl, lbar2.asm; 12/10/2026)
 
-	lda #15
+	lda thmtbl+2	; background
 	cpx tmpbar
 	bne irq7i
-	lda #1
+	lda thmtbl+3	; highlight
 irq7i:
 	sta irq7g+1
 
