@@ -13,6 +13,8 @@
 
 4000 rem" 'i.lo.instant'  10Apr95  JLF           Instant Login Module         "
 4002 &,27,2:dim fb%(29,15),ff%(15):dr=3:gosub 3
+' 12/12/2026: the bar from im line 90 (12/07/2026), as every module's header;
+' #96's own bar (4054-4058) went with it
 4004 q$="SysOp Instant Login":gosub 90:&" {f6:2}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
 4005 &,60,2,.,fb%(.,.),dr$+"e.sysoplist",dv%:gosub 5:if e%then 4028
 4006 &,52,4,3:&,60,8,fb%(.,.),60,2^(a%+3),fb%(11,1),ff%(1),1:if a%=.then 4028
@@ -33,4 +35,6 @@
 4044 x%=1:mm=10:goto 3000
 4050 &"{f6}{lt. red}Login is not valid.{f6}":goto 4022
 4052 lp=1:&"{f6}{lt. red}That account has been deleted or is not active.{f6}":goto 4022
+' the bar for b$ in c$: reversed from column 1 to ll%-2 ({pound}{back arrow}nn pads with
+' spaces to column nn), the text centered; 40 columns if ll% isn't set
 4062 rem "i/lo.instant (c)nissa 201007 lh-ad"

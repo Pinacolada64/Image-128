@@ -47,6 +47,10 @@ USAGE = """usage: tools/setup_test.py [disk.d81] [options]
   --ltk-drives LIST:LU  with --ltk: which of Image's drives (1-6) to put on
                     another LU of the Lt. Kernal (their LU question gets
                     it), so sub.su.copy copies to it: default 1,3:6
+  --copy-keys KEYS  when files fail to copy: the keys for the copy's menu,
+                    one each time it waits (R re-copy, V view setup.log, G go
+                    on, B back to the review): default G
+  --keep-log Y|N    the answer to "Keep setup.log?" after it: default Y
   --vice ARG        one more argument for x128 (repeat it for more)
   --keep            leave x128 running at the end (on its monitor port)
   --port N          the x128's remote monitor port: default 6537 (another
@@ -85,6 +89,16 @@ vice = []
 while '--vice' in args:
     i = args.index('--vice'); vice.append(args[i + 1]); del args[i:i + 2]
 keep = '--keep' in args
+# 12/01/2026: when files fail to copy, sub.su.copy's menu (R)e-copy, V)iew
+# setup.log, G)o on, B)ack to the review) and then "Keep setup.log?":
+# --copy-keys RVG presses R, then V, then G, one each time the menu waits;
+# --keep-log N answers N. Default: G, and the log kept (Return)
+copy_keys = ['G']
+if '--copy-keys' in args:
+    i = args.index('--copy-keys'); copy_keys = list(args[i + 1].upper()); del args[i:i + 2]
+keep_log = None
+if '--keep-log' in args:
+    i = args.index('--keep-log'); keep_log = args[i + 1].upper()[:1]; del args[i:i + 2]
 args = [a for a in args if a != '--keep']
 bad = [a for a in args if a.startswith('-')]
 if bad or len(args) > 1:
@@ -279,6 +293,14 @@ while time.time() < deadline:
         if cur in toltk:
             toltk.remove(cur); type_line(str(ltkto)); print(ts(), cur, 'typing', ltkto)
             time.sleep(0.5); continue
+        # the copy's failures menu: a key each time it waits (the line ends
+        # at the prompt, nothing typed after it yet)
+        if copy_keys and cur.rstrip().endswith('ack to the review:'):
+            k = copy_keys.pop(0); press(k); print(ts(), 'copy failures menu:', k)
+            time.sleep(2); continue
+        if keep_log and 'keep setup.log?' in screen.lower() and 'yes' in screen.lower().split('keep setup.log?')[1][:8]:
+            press(keep_log); print(ts(), 'keep setup.log?', keep_log); keep_log = None
+            time.sleep(2); continue
         if pw and cur.startswith(pw[0][0]) and 'they don' not in cur:
             text, keys, note = pw.pop(0); type_line(keys); print(ts(), note)
             time.sleep(0.5); continue
