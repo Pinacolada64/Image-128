@@ -3068,9 +3068,9 @@ The same thing can be written like so (which uses 19 bytes):
 .&,66: Calculated goto
 [source,imagebasic]
 3000 a%=4000+a%*100:&,66
-4000 &"£!a{f6}":goto 300:rem print "1"
-4100 &"£!a{f6}":goto 300:rem print "2"
-4200 &"£!a{f6}":goto 300:rem print "3"
+4000 &"£%a{f6}":goto 300:rem print "1"
+4100 &"£%a{f6}":goto 300:rem print "2"
+4200 &"£%a{f6}":goto 300:rem print "3"
 ...
 
 Based on the initial value of `a%` (including `0`), `&,66` will `goto` successive lines starting at `4000` in increments of `100` (`a%=0`: `4000`, `a%=1`: `4100`, `a%=2`: `4200`, `a%=3`: `4300`, etc.)
