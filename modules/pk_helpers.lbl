@@ -8,6 +8,7 @@
 '   jn$ jt$ js$   the add-on's id, title and version as shown; jv its release
 '   jf            its files; ji$ the answer for each: c copy, r rename the old
 '                 one first (to jb$(n)), d delete it first, s skip
+'   ja$           y or n for each hook (the "r" lines, in order)
 '   jo            0: the part did its work; 1: stopped (it has said why)
 '   jl$           a line of the package; jy$ jd jg$ jz jc$ jx$ an f line's
 '                 type, drive, flag, length, CRC and name
@@ -21,3 +22,5 @@
 {assign:3860	=3860	} ' pk.frame: the copy's screen: the copier's rows, and a window
 {assign:3870	=3870	} ' pk.unframe: the whole screen again
 {assign:3880	=3880	} ' pk.drive: a$ = drive jd's name
+{assign:3885	=3885	} ' pk.word: w$ = the next word of t$, t$ the rest
+{assign:3890	=3890	} ' pk.hook: jp$ = what the hook t$ adds, in words

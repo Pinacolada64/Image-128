@@ -64,6 +64,6 @@
 {:makes}
 	n$=mid$(t$,5):gosub {:name}:&"{lt. blue}Makes{colon} "+n$+"{f6}":return
 {:hook}
-	&"{yellow}Adds{colon} {white}"+t$+"{f6}":return
+	gosub 3890:lp=1:&"{yellow}Adds{colon} {white}"+jp$+"{f6}":return
 
 	rem "i/PK.check 2026-12-14 rs"

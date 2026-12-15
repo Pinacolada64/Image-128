@@ -19,32 +19,30 @@
 	jh=.:k$=mid$("r h ",jm*2-1,2):a$="e.pk."+jn$+",s,r":dr=3:gosub 4:if e%>=20 then close 2:return
 	do:&,2,2:s=st:if left$(a$,2)=k$ and jh<99 then jh=jh+1:jb$(jh)=mid$(a$,3)
 	loop until s:close 2
-	jw=.:do while jw<jh:jw=jw+1:t$=jb$(jw):gosub {:word}:k$=w$:a=instr("ecs   login logoffmaint ",k$+" "):if k$="logoff" then a=13
-	on int((a+5)/6)+1 gosub {:by_hand},{:ecs},{:login},{:login},{:maint}:loop:gosub 3820:if jm=2 then return
+	jw=.:do while jw<jh:jw=jw+1:t$=jb$(jw):gosub 3885:k$=w$:a=instr("ecs   login logoffmaint ",k$+" "):if k$="logoff" then a=13
+	if jm=1 and mid$(ja$,jw,1)="n" then t$="n "+jb$(jw):gosub 3840:gosub 3820:a=25
+	on int((a+5)/6)+1 gosub {:by_hand},{:ecs},{:login},{:login},{:maint},{:declined}:loop:gosub 3820:if jm=2 then return
 	t$="ok":gosub 3840:gosub 3820:&"{f6}{lt. green}"+jt$+" is installed.{f6}"
 	a$="e.pk."+jn$+",s,r":dr=3:gosub 4:do:&,2,2:s=st:t$=a$+"":if left$(t$,2)="m " then lp=1:&"{yellow}"+mid$(t$,3)+"{f6}"
 	loop until s or t$="^":close 2:return
 
-' w$: the next word of t$, and t$ what's after it
-{:word}
-	a=instr(t$," "):if a=. then w$=t$+"":t$="":return
-	w$=left$(t$,a-1):t$=mid$(t$,a+1):return
-
 {:by_hand}
-	if jm=1 then lp=1:&"{f6}{yellow}To do by hand{colon} {white}"+jb$(jw)+"{f6}"
+	if jm=1 then t$=jb$(jw):gosub 3890:lp=1:&"{f6}{yellow}To do by hand{colon} add {white}"+jp$+"{f6}"
+' one the sysop didn't want (i/PK.plan asked)
+{:declined}
 	return
 
 ' added: the receipt says so (t$)
 {:added}
-	t$="h "+t$:gosub 3840:gosub 3820:&"{f6}{cyan}Added{colon} {white}"+mid$(t$,3)+"{f6}":return
+	j4$=t$+"":t$="h "+t$:gosub 3840:gosub 3820:t$=j4$:gosub 3890:&"{f6}{cyan}Added {white}"+jp$+"{f6}":return
 {:removed}
-	t$="- "+jb$(jw):gosub 3845:gosub 3820:&"{f6}{cyan}Removed{colon} {white}"+jb$(jw)+"{f6}":return
+	t$="- "+jb$(jw):gosub 3845:gosub 3820:t$=jb$(jw):gosub 3890:&"{f6}{cyan}Removed {white}"+jp$+"{f6}":return
 {:changed}
-	&"{f6}{yellow}Left alone{comma} changed since{colon} {white}"+jb$(jw)+"{f6}":return
+	t$=jb$(jw):gosub 3890:&"{f6}{yellow}Left alone{comma} changed since{colon} {white}"+jp$+"{f6}":return
 
 ' --- the Extended Command Set (DATA_FILES.md): c$ the command, m$ the module
 {:ecs}
-	gosub {:word}:c$=w$:gosub {:word}:m$=w$:gosub {:word}:ac=val(w$):cd=val(t$)
+	gosub 3885:c$=w$:gosub 3885:m$=w$:gosub 3885:ac=val(w$):cd=val(t$)
 	&,42,2:n=a%:if jm=2 then {:ecs_out}
 	do:gosub {:ecs_find}:if x=. then exit
 	&"{f6}{yellow}The command {white}"+c$+"{yellow} is used already.{f6}{cyan}Another for "+m$+" (Return{colon} none){question} {white}":poke {sym:llen},7:&"{pound}i1":c$=an$:loop until c$="" or tr%<1
@@ -74,7 +72,7 @@
 ' --- the login and logoff modules: 16 integers each, entry 0's first their
 ' number; access, 1 if forced, the module (11) and the text (16)
 {:login}
-	gosub {:word}:ac=val(w$):gosub {:word}:b=-(w$="f"):gosub {:word}:m$=w$:x$=t$:f$="e."+k$+"mods"
+	gosub 3885:ac=val(w$):gosub 3885:b=-(w$="f"):gosub 3885:m$=w$:x$=t$:f$="e."+k$+"mods"
 	&,27,3:dim lm%(15,40):dr=3:gosub 3:&,60,2,.,lm%(.,.),dr$+f$,dv%:gosub 5:if e%>=20 then lm%(.,.)=.:lm%(1,.)=.:lm%(2,.)=42
 	n=lm%(.,.):x=.:i=.:do while i<n:i=i+1:&,60,1,11,lm%(2,i),a$:if a$=m$ then x=i
 	loop:if jm=2 then {:login_out}
@@ -82,7 +80,7 @@
 	n=n+1:lm%(.,.)=n:lm%(.,n)=ac:lm%(1,n)=b:&,60,.,11,lm%(2,n),m$:&,60,.,16,lm%(8,n),x$
 	gosub {:login_save}:t$=jb$(jw):goto {:added}
 {:there_already}
-	&"{f6}{cyan}There already{colon} {white}"+t$+"{f6}":return
+	gosub 3890:&"{f6}{cyan}There already{colon} {white}"+jp$+"{f6}":return
 {:login_out}
 	if x=. then:&,28,3:goto {:changed}
 	if x<n then for i=x to n-1:&,60,10,32,lm%(.,i+1),lm%(.,i):next
@@ -95,7 +93,7 @@
 
 ' --- AutoMaint's modules: the count, then for each its name and when
 {:maint}
-	gosub {:word}:x$=w$:m$=t$:n=.:x=.:a$="e.maintmods,s,r":dr=3:gosub 4:if e%<20 then:&,2,2:n=val(a$)
+	gosub 3885:x$=w$:m$=t$:n=.:x=.:a$="e.maintmods,s,r":dr=3:gosub 4:if e%<20 then:&,2,2:n=val(a$)
 	i=.:do while i<n:i=i+1:&,2,2:tt$(i)=a$:&,2,2:tt$(100+i)=a$:if tt$(i)=m$ then x=i
 	loop:close 2:if jm=2 then {:maint_out}
 	if x then t$=jb$(jw):goto {:there_already}

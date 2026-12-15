@@ -155,7 +155,8 @@ class BBS:
 
     def boot(self):
         t0, retried = time.time(), False
-        while not 4200 <= self.line() < 4300:
+        # (the idle screen's "Area" line: after the modem is set up, if there is one)
+        while 'SYSTEM IDLE' not in self.v.screen(25).upper():
             scr = self.v.screen(25).lower()
             if 'ready.' in scr and 'image bbs' not in scr and not retried:
                 retried = True
@@ -278,11 +279,19 @@ def t_install(b):
     b.choose('I', 'pkdemo')
     scr = b.type('Y', r'bort\?')
     check('asks about s.pkold', 's.pkold is on the System' in scr, scr)
-    scr = b.type('R', r'Install Package Demo')
+    scr = b.type('R', r'PKDEMO .*\?')
     check("takes the package's name for the old file", 's.pkold.bak' in scr, scr)
+    check('asks about the command, in words', 'Add the command PKDEMO (sysop only)?' in scr, scr)
+    scr = b.type('Y', r'login module.*\?')
+    check('and the login module', 'Package Demo (asks the caller first)?' in scr, scr)
+    scr = b.type('Y', r'logoff module.*\?')
+    check('and the logoff module', 'Package Demo (always runs)?' in scr, scr)
+    scr = b.type('N', r'AutoMaint module.*\?')
+    check('and AutoMaint', 'pkdemo (every night)?' in scr, scr)
+    b.type('Y', r'Install Package Demo')
     scr = b.type('Y', b.MENU)
     check('the demo is installed', 'is installed' in scr, scr)
-    check('shows the GF entry to do by hand, and the note', 'To do by hand' in scr and 'Type PKDEMO' in scr, scr)
+    check('shows the GF entry to do by hand, and the note', 'To do by hand: add a General Files entry' in scr and 'Type PKDEMO' in scr, scr)
     settle(b)
     d, h = directory(TEST), lists(TEST)
     for n in ('i.pkdemo', 'i/lo-pkdemo', 'i/lo/pkdemo', 'i/GF.pkdemo', 's.pkdemo', 's.pkold', 's.pkold.bak', 's.pkbase',
@@ -295,8 +304,9 @@ def t_install(b):
     check("the receipt ends with ok", r.rstrip().endswith('\nok'), r)
     check('the command is in e.ecs.main', b'PKDEMO\0pkdemo'.upper() in (h['e.ecs.main'] or b'').replace(
         bytes(CAP('PKDEMO'), 'latin1'), b'PKDEMO'), 'not found')
-    for n in ('e.loginmods', 'e.logoffmods', 'e.maintmods'):
+    for n in ('e.loginmods', 'e.maintmods'):
         check('in ' + n, 'pkdemo' in text(h[n]))
+    check('not in e.logoffmods, as N was the answer', 'pkdemo' not in text(h['e.logoffmods']) and '\nn logoff' in r)
     b.type('Q', r'MAIN:$')
     scr = b.type('PKDEMO\r', r'MAIN:$')
     check('PKDEMO runs', 'PKDEMO RUNS' in scr.upper(), scr)

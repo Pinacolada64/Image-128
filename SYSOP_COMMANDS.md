@@ -355,7 +355,10 @@ login and logoff modules, its AutoMaint module. Only the sysop (ID 1) can run it
 3. Every question comes next, before anything is written. If a file of the same
    name is there already: `R` renames the old one (to the name the package
    gives, or one you type), `D` deletes it, `S` skips the new one, `A` aborts.
-   `PK` also checks that the drives have room.
+   Then it asks about each thing the add-on would add to the BBS: "Add the command
+   PKDEMO (sysop only)?", a login or logoff module, an AutoMaint module. Say No to
+   any you don't want; `IM` can add it later. `PK` also checks that the drives
+   have room.
 4. `Install?` copies the files, checking each copy. If the add-on's command is
    used already, `PK` asks for another.
 5. Anything `PK` can't do yet (a General Files library entry) is shown as "To

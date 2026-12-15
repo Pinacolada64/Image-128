@@ -22,9 +22,10 @@
 	close 2:if x<y then a%=y:&"{f6}{lt. red}It needs "+n$+"{comma} release {pound}%a or later.{f6}":exit
 	loop:if x<y then return
 
-	close 15:gosub 3800:ji$="":for i=1 to 7:jb%(i)=.:next:i=.
+	close 15:gosub 3800:ji$="":ja$="":for i=1 to 7:jb%(i)=.:next:i=.
 	do:&,2,3:jl$=a$+"":if jl$="^" then exit
 	if left$(jl$,2)="f " then gosub {:file}
+	if left$(jl$,2)="r " then gosub {:hook}
 	loop until tr%<1 or a=4
 	gosub 3820:if tr%<1 or a=4 then:&"{f6}{yellow}Nothing was changed.{f6}":return
 
@@ -52,6 +53,13 @@
 	if n$<>"" then exit
 	poke {sym:llen},16:&"{cyan}Its new name{question} {white}{pound}i0":jb$(i)=an$:loop until tr%<1
 	&"{cyan}It becomes {white}"+n$+"{f6}":a=1:return
+
+' something it adds to the BBS's lists: does the sysop want it? (a General
+' Files entry can't be added yet: i/PK.reg says what to do)
+{:hook}
+	t$=mid$(jl$,3):gosub 3890:if j9$="gf" then ja$=ja$+"y":return
+	lp=1:&"{f6}{cyan}Add {white}"+jp$+"{question} ":gosub 96:ja$=ja$+mid$("ny",a+1,1)
+	a=.:return
 
 ' x: 1 if drive jd has a file n$
 {:there}

@@ -152,7 +152,9 @@ All questions come before the first write, so the copy can run unattended.
    refused here, with nothing changed.
 3. **Plan.** For each file already there that isn't this add-on's own: rename
    the old one, delete it, or skip (or the same answer for all). Then compare the blocks needed with
-   those free (`gosub 61`), adding up Image drives that share a disk. The
+   those free (`gosub 61`), adding up Image drives that share a disk. Each
+   registration is asked about too, in words ("Add the command PKDEMO (sysop
+   only)?"); one the sysop declines is an `n` line in the receipt. The
    answers are a string with a character per file, so 254 files at most.
 4. **Copy.** Each file is written as `pk.tmp` on its drive and checked against
    its CRC. Only then is the old one renamed or deleted and `pk.tmp` given its
@@ -278,7 +280,7 @@ Each is its own branch, and useful by itself.
 |---|---|---|
 | 1 (done 12/14/2026) | `tools/mkpkg.py`, Wordle's recipe | `extract` gives back Wordle's files byte for byte; a cut-off package fails `check` |
 | 2 (done 12/14/2026) | `++ copier`: the CRC calls, the 0-length fix | a stand-in test matches `mkpkg.py`'s CRCs, in 40 and 80 columns |
-| 3 | `i.PK`: install, list, remove; log and receipts; `ecs`, `login`, `logoff`, `maint` | Wordle installs on a 1581 and on an Lt. Kernal LU and plays (its `gf` entry added by hand); removing it leaves the directory as it was; an install stopped halfway can be removed |
+| 3 (works on a 1581, 12/14/2026; still to try: a Lt. Kernal LU, and playing Wordle once installed) | `i.PK`: install, list, remove; log and receipts; `ecs`, `login`, `logoff`, `maint` | Wordle installs on a 1581 and on an Lt. Kernal LU and plays (its `gf` entry added by hand); removing it leaves the directory as it was; an install stopped halfway can be removed |
 | 4 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
 | 5 | Setup's Optional Features with the same code, Today in History as the first package | the twelve `today.` files install from `features.d81` |
 

@@ -143,4 +143,26 @@
 {number:3880}
 	a$=mid$("System   E-Mail   Etcetera DirectoryModule   User     ",jd*9-8,9):return
 
+' w$: the next word of t$, and t$ what's after it
+{number:3885}
+{:word}
+	j9=instr(t$," "):if j9=. then w$=t$+"":t$="":return
+	w$=left$(t$,j9-1):t$=mid$(t$,j9+1):return
+
+' jp$: what a hook (t$: a package's "r" or a receipt's "h" line, less its
+' letter) adds, in words: "the command PKDEMO (sysop only)". Uses t$, w$
+{number:3890}
+	gosub {:word}:j9$=w$:if j9$="ecs" then gosub {:word}:jp$="the command "+w$:gosub {:word}:gosub {:word}:goto {:who}
+	if left$(j9$,3)="log" then gosub {:word}:gosub {:word}:jp$=" (asks the caller first)":if w$="f" then jp$=" (always runs)"
+	if left$(j9$,3)="log" then gosub {:word}:jp$="a "+j9$+" module{comma} "+t$+jp$:return
+	if j9$="maint" then gosub {:word}:jp$="an AutoMaint module{comma} "+t$+" (every night)":if val(w$) then jp$="an AutoMaint module{comma} "+t$+" (on certain dates)"
+	if j9$="maint" then return
+	if j9$="gf" then gosub {:word}:jp$="a General Files entry{comma} "+t$+" (file "+w$+")":return
+	jp$=j9$+" "+t$:return
+{:who}
+	j9=val(w$):if j9=1023 then jp$=jp$+" (everyone)":return
+	if j9=512 then jp$=jp$+" (sysop only)":return
+	if j9 then jp$=jp$+" (some access groups)"
+	return
+
 	rem "i.PK 2026-12-14 rs"
