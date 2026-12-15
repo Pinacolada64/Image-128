@@ -2,7 +2,7 @@
 
 Commands for the sysop and maintenance users of Image BBS 128, as they
 work on the 128: what to type, what you'll see, and how to read it. How
-they work inside is in `PROGRAMMING.md`.
+they work inside is in `docs/prg-master.adoc`.
 
 ## `VL`: Variable List
 
@@ -206,12 +206,100 @@ whether to delete it.
 `e.zz log` shows who has used local maintenance and when. Delete it
 when you've read it, or it keeps growing.
 
+## `LG`: Daily Logs
+
+Shows the BBS's daily logs: who called, what they did, and the day's
+totals. The days are counted back from today, so you don't need to know
+which weekday's file is which.
+
+### Running it
+
+Type `LG` at the main prompt. It's Extended Command Set entry #48: a
+`GOSUB` to `im` line 511, which loads `sub.comm1` with `im=2`. As set
+up, the entry has access 1016 (access groups 3-9: each group is a bit,
+`2^ac%`), no password and no credits; change them with `IM`, then the
+ECS editor. `LG` also needs flag 11 (BAR/Log View Access); without it,
+it goes back to the prompt without saying anything.
+
+### Picking a day
+
+`LG` lists the last seven days, numbered back from today:
+
+```
+ [1] Tuesday
+ [2] Monday
+ [3] Sunday
+ [4] Saturday
+ [5] Friday
+ [6] Thursday
+ [7] Wednesday
+
+ [T]his Week
+ [L]ast Week
+ [Q]uit
+
+Which Log?
+```
+
+`1` is always today's log, `2` yesterday's, and so on back to `7`.
+Return is the same as `1`. Any other key shows `Aborted.`
+
+"Today" is the day of the log being written now, the date in `lt$`.
+Auto-maintenance starts a new log each night, so after midnight and
+until auto-maintenance runs, `1` is still the day before.
+
+### Reading back, day by day
+
+After a log, `LG` shows `End Of Tuesday's Log` and asks `More?`. Answer
+`Y` or press Return and it shows the day before. Keep answering yes and
+it goes back one day at a time, to `7`, the oldest; after that there's no
+`More?`. Answer `N` and it asks `Another Log?`, which goes back to the
+list.
+
+If a day has no log, it shows `No Log For Friday`, then `Another Log?`.
+Stopping the listing (`rc`) shows `Aborted.`, then `Another Log?`; with
+`/` (`sh` 47) `LG` leaves straight away.
+
+### This week and last week
+
+`T` shows `e.logweek` and `L` shows `e.logweek.prev`. Each night
+auto-maintenance (`i/lo.automaint`) adds the day's log to `e.logweek`.
+Early Monday it first renames `e.logweek` to `e.logweek.prev` and starts
+a new one, then adds Sunday's log to it. So a week in these files starts
+with Sunday's log, and `L` is the week before this one.
+
+### The files
+
+The logs are on the Etcetera drive. There's one for each day of the week,
+`e.log1` (Sunday) to `e.log7` (Saturday), named after the first digit
+of the date (`d1$`). Auto-maintenance:
+
+1. adds the day's totals (posts, responses, uploads, downloads, new
+   users, calls, and how much of the day the system was used and idle)
+   to the end of the day's log;
+2. adds that log to `e.logweek`;
+3. starts the new day's log over the one from a week ago, with a
+   `START--` line and the date.
+
+So each `e.log` file holds one day, and `7` is as far back as the daily
+logs go; `T` and `L` go further.
+
+`LG` works out the file from the day it shows and the number you pick:
+with today's digit `d` and choice `c`, it reads `e.log` digit `d+1-c`, or
+`d+8-c` when `c` is more than `d`. On a Tuesday (`d` 3), `4` is
+`e.log7`, the Saturday before.
+
+`im` line 34 writes each call's lines to `e.log` plus the day digit only
+while lightbar flag 46 is on (the `Xpr` left checkmark, by the
+default labels; it also offers XPress login at logon). With it off,
+they go to `e.log`, with no digit, which `LG` doesn't read.
+
 ## Other sysops: `i/lo-sysop info` and `SF`
 
 Image keeps a file of what callers who run an Image BBS of their own say about
 it: their name and address, the board's name, its Image serial number,
 telnet address, network and node ID. It's `e.sysop` on the Etcetera
-drive, a record for each user (the format is in PROGRAMMING.md).
+drive, a record for each user (the format is in docs/prg-master.adoc).
 
 ### The login module `i/lo-sysop info`
 
@@ -336,7 +424,7 @@ Everything said in the room, joins and leaves too, goes into the
 transcript: the last 8K or so (16 blocks of `chatfile`, the oldest
 dropped as it fills). It's written by one station only (the
 lowest-numbered one in the room), under the Lt. Kernal's lock 0 (`&,13`,
-PROGRAMMING.md), so two stations never write it at once. When that station
+docs/prg-master.adoc), so two stations never write it at once. When that station
 leaves, the next one takes over; a line can be lost or written twice at
 that moment.
 
@@ -575,7 +663,7 @@ press Return. Every submenu's last item goes back to the main menu.
 | `E` | Access Groups | the access groups' names and what each may do | `i/IM.access` |
 | `F` | File Lists | the lists of files the BBS shows | `i/IM.filelist` |
 | `G` | Function Keys | what the function keys type (`e.fkeys`) | `i/IM.macros` |
-| `H` | Lightbar/Alarms | the lightbar's checkmarks, labels and alarms: below | `i/IM.lightbar` |
+| `H` | Lightbar/Alarms | the lightbar's checkmarks, labels, alarms and color theme: below | `i/IM.lightbar` |
 | `I` | Misc. Features | the settings below | `i/IM.misc` |
 | `J` | Modem Config | the modem's profile (`nimodem.dat`) | `i/IM.modem` |
 | `K` | Set Time | sets the clock: from the clock source chosen (CMD, Lt. Kernal, DS12C887, Ultimate, TeensyROM, or the last AutoMaint date), by hand, or chooses another source | `sub.clocks` |
@@ -720,7 +808,8 @@ silence around them. A module sending raw Escs (`&,51`) should do the same.
 | `B` | Alarms | the alarm table | `e.alarms` |
 | `C` | NetMail Alarms | the network alarm times | `nm.times` |
 | `D` | Lightbar Labels | the lightbar's 64 labels | `e.lightbar` |
-| `E` | Main Menu | back to `IM`'s menu | |
+| `E` | Color Theme | the status area's colors | `e.data` record 22 |
+| `F` | Main Menu | back to `IM`'s menu | |
 
 Lightbar Defs reads the lightbar help text (`s.lightdefs`, a line for
 each checkmark) when it starts, the first time in each visit to this
@@ -842,6 +931,64 @@ rest of pages 5 to 7 have placeholder labels: the left checkmark's number
 in hex (`$42`, `$44`...). Naming one changes only its label, not what
 uses the checkmarks.
 
+### `E`: Color Theme
+
+The status area's colors: the screen mask's values and its labels, and
+the lightbar's background and highlight, which also colors the status
+line's white bars (rows 22-24). The chat page window's flash cycles
+through the same four. It shows each color, four themes to start
+from and a preview:
+
+```
+Color Theme
+
+1) Mask values      Gray
+2) Mask labels      Light gray
+3) Lightbar         Light gray
+4) Highlight        White
+
+5) Gray & White  6) The Blues
+7) Monochrome    8) High Contrast
+
+Preview:
+User Pinacolada
+ Sys  Acs  Loc  Tsr  Cht
+
+#/Activate/Chat/Save/Quit:
+```
+
+| Key | Does |
+|---|---|
+| `1`-`4` | that color: a number 0-15, or `?` for the list of them |
+| `5`-`8` | start from that theme's four colors |
+| `A` | activate: the lightbar and the chat page flash change at once; the mask changes the next time it's drawn |
+| `C` | the chat page window's flash, as when a caller pages you, in these colors: the screen mask shows while it flashes; any key stops it, and the mask and the colors go back as they were (activated only for the test) |
+| `S` | save to `e.data` record 22 (then "Activate Saved Theme?") |
+| `Q`, Return | back to the menu ("Save Changes?" if there are any) |
+
+The four themes to start from (5-8):
+
+| Theme | Mask values | Mask labels | Lightbar | Highlight |
+|---|---|---|---|---|
+| 5 Gray & White | gray | light gray | light gray | white |
+| 6 The Blues | blue | light blue | cyan | white |
+| 7 Monochrome | green | light green | green | light green |
+| 8 High Contrast | light blue | orange | light blue | orange |
+
+Picking one only fills in 1-4: change any of them after, then `A` to try
+it and `S` to keep it.
+
+High Contrast is orange and light blue, which colorblind callers can tell
+apart: orange labels and highlight, light blue values and lightbar. `im
+128` reads record 22 at boot; without one (as setup leaves it, `^`) the
+colors are Image's own grays. The theme changes `&,69`'s colors 15 (the
+labels), 12 (the values) and 1 (the white bars) in rows 16-24, so
+modules that draw in the mask (`i/lo.idle`, `sub.display`...) need no change.
+
+In 80 columns the VDC shows each VIC color as the 128's screen editor
+does, and it has no orange: orange (8) is the VDC's dark purple. So
+High Contrast is purple and light blue there.
+
 ## The border color on events: `Dbg`
 
 The lightbar's right `Dbg` checkmark (page 4, check 57, "Border Color on
@@ -864,7 +1011,7 @@ black, with the checkmark on or off, so a color set before you turned the
 checkmark off is cleared too. The 80-column screen has no border; the
 colors show on the 40-column screen only.
 
-Modules set it with `a=`*color*`:gosub 24` (`PROGRAMMING.md`), using the
+Modules set it with `a=`*color*`:gosub 24` (`docs/prg-master.adoc`), using the
 VIC-II's color numbers: 0 black, 2 red, 5 green, 6 blue, 14 light blue.
 
 ## Daylight saving time
@@ -924,7 +1071,7 @@ has been done: after the clock goes back, `set back: done` until it goes
 forward again when DST next starts, so the hour that comes twice isn't set
 back twice. (In the north that's from autumn to spring; for Australia and
 New Zealand, whose DST ends in April, from April to the spring in October
-or September.) They're e.data record 46's flags (PROGRAMMING.md).
+or September.) They're e.data record 46's flags (docs/prg-master.adoc).
 
 If `Clock` is wrong (the clock was set by hand across a change, say), set
 the flags right with `F`, then check with `C`: with the flags right, `C`
@@ -970,12 +1117,34 @@ copier`) instead of over the modem.
 To leave a protocol out, take its line out of `s.m.protos` (a SEQ file:
 copy it off with c1541, edit it, and write it back as `s.m.protos,s`).
 
-## Image Terminal: phone book settings
+## Image Terminal: the phone book
 
 The idle screen's `←` loads Image Terminal (`i.t`), for calling out with
-the BBS's modem. Its phone book (`e.phone` on the Etcetera drive) keeps,
-with each entry's name and number, a graphics mode and a speed
-(11/18/2026, #12):
+the BBS's modem. Its phone book (`e.phone` on the Etcetera drive) holds
+20 entries, shown in two columns as a lightbar, as in CCGMS's dialing
+directory (12/03/2026): entries 1-10 on the left, 11-20 on the right, an
+arrow (`<-` or `->`) between the columns pointing at the highlighted one,
+and its number, graphics mode and BPS rate below them.
+
+| Key | Does |
+|---|---|
+| CRSR up/down | the entry above or below: down from 10 is 11, from 20 is 1 |
+| CRSR left/right | the entry beside it, in the other column |
+| CLR | the first entry |
+| Return | dial the highlighted entry |
+| `E` | edit it: its name, number and settings (below) |
+| `D` | dial an address that isn't in the phone book |
+| `L`, `S` | load or save the phone book |
+| `Q`, `←` | back to Image Terminal's menu |
+
+After dialing or editing, the highlight is where it was. In 80 columns
+the entries stay in the left half; the rows of keys and the entry's
+details are 80 wide.
+
+## Image Terminal: phone book settings
+
+Each phone book entry keeps, with its name and number, a graphics mode
+and a speed (11/18/2026, #12):
 
 - **Edit** (`E` at the phone book's prompt) asks, after the number, for
   the graphics mode (`0` not set, `1` PETASCII, `2` ASCII, `3` ANSI) and

@@ -5,7 +5,7 @@
 ; receive), 6,n the modem chat: send a$, then keep the last n characters
 ; that arrive in b$ until the line is quiet (rc 1 and b$ "" if the
 ; carrier goes or C= is held). Returns: peek(512) 0 done, 1 aborted; 0
-; and 1 leave a block count in b%. PROGRAMMING.md has the details.
+; and 1 leave a block count in b%. docs/prg-master.adoc has the details.
 ;
 ; Ported on 2026-11-05 from source/net.s, which builds the 3.0 release's
 ; "++ net" byte for byte (C64 values in the comments):
@@ -74,7 +74,7 @@ pbuf2= $500
 
 reset = rsinabl
 
-	jmp entry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 
 relaxflg:
 	byte 0
@@ -1333,3 +1333,8 @@ showc1:
 	tax
 	pla
 	rts
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = entry
+{include:"ovlver.asm"}
+

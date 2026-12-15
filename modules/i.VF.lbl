@@ -42,7 +42,7 @@
 {number:3000}
 	poke 53280,0:dim fl$(15):f4=.:lh=.:on -(peek({sym:idletool})<>1) goto {:start}
 ' 11/19/2026 (user): the sysop at the console: ll% is the screen's width, sw
-	&,18,0:poke 53252,20:gosub 304:zz=1:&,52,4,1:&,52,5,1:id=1:im=2:gosub 445:ll%=sw:gosub 90
+	&,18,0:poke 53252,20:gosub 304:zz=1:&,52,4,1:&,52,5,1:id=1:im=2:gosub 445:ll%=sw
 
 {:start}
 	&"{clear}{f6}{lt. blue} {rvrs on} View Feedback/Errlog/Telecheck {pound}q0{f6:2}{lt. blue}  Getting {cyan}Messages{lt. blue} And {cyan}Information{lt. blue}..."
@@ -68,7 +68,7 @@
 	&,2,2:bz=val(a$):if bz=. then:&"0":close 2:goto {:read_done}
 	for x=1 to bz:&,2,2:dt$(x)=a$:m=-(x<bz):gosub {:count}:next:close 2
 {:read_done}
-	g%=bz:gosub 12:f4=.:gosub 90:lp=1
+	g%=bz:gosub 12:f4=.:lp=1
 
 ' --- the menu: s.VF<nl> (" 80" at 80 columns), then each kind with its count
 
@@ -359,7 +359,7 @@
 {:watchdog}
 	if id<>1 then {:wd_quit}
 {:wd_menu}
-	gosub 90:lp=1:&"{clear}{f6:2}{blue}{pound}vj {cyan}{pound}{back arrow}12{pound}$qWatchDog Files{pound}{back arrow}39{f6}{blue}{pound}vj{pound}q0"
+	q$="{cyan}WatchDog Files":&,15,7,0,q$:lp=1:&"{clear}{f6:2}{blue}{pound}vj"+q$+"{f6}{blue}{pound}vj{pound}q0"
 	&"{f6}{cyan} 1.{white} Network Error Log{f6}{cyan} 2.{white} E-Mail Sent Log"
 	&"{f6}{cyan} 3.{white} Netsub Tracking Log{f6}{cyan} 4.{white} Local Maint File"
 	&"{f6:2}   {lt. blue}{equal}> {pound}g1":a=val(an$):if tr%<1 then {:quit}

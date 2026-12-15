@@ -19,7 +19,9 @@ They're petcat source (BASIC 7.0), not C64List: `chr$(92)` for `£`, no
 | `scroll.bas` | scrolling, and wrapping a long line at the screen's width |
 | `mask.bas` | the screen mask on and off (`&,18`), console text scrolling and wrapping underneath |
 | `center.bas` | `&,15,7` (`center.asm`): strings centered for `ll%`, an explicit width and another variable, with colors and MCI commands (`{pound}$`, `{pound}%` with `{pound}#`, `{pound}v`, `{pound}o`, two pounds, a pound before a non-command, `{pound}a`), centered twice, too wide, no `ll%`, a number variable; and the MCI tab at the screen's column (`local` 1) and the caller's (`local` 0, the Loc checkmark on so `carchk` lets output through without a carrier: `ll%` 80 reaches column 50, `ll%` 40 doesn't). Lists failures, then "done 0 failed" |
+| `centerlen.bas` | `i.test calls` 71's two lengths (12/12/2026): `len()` and the visible length `&,15,7` centers by, from `&,15,8` on `tt$(1)` alone (`peek(6)`, `sareg`), `tt$(1)` put back after; a plain string, colors, `£$`, `£%` and test 71's own example (len 21, visible 19). Prints "done 0" |
 | `status-right.bas` | `&,69` on the 80-column status area's right half, with the mask off and on |
+| `status-mod.bas` | 80 columns, row 22 with the mask on: a 16-character module name (poked into the wedge's `modname`, `modlen`, `modnew`) at columns 48-63 and `&,9`'s "Commodore 128" at 64-79, side by side, neither overwriting the other. Run with `x128 -80col` |
 | `lightbar.bas` | the lightbar's labels and default checkmarks, loaded as `im` loads them; the f-keys move the highlight |
 | `online.bas` | `i/lo-online`'s time connected (copies of its lines): `lt$` and `ls` as at connect, the TOD clock set to now, for a call at 1 PM, one over midnight, one over noon and one of 2 seconds; each line shows what it got and what it should, `*` if they differ. Writing hour 12 to the TOD clock flips its PM bit (the CIA does), so 12 AM is written as $92. Then "done" |
 | `btmvar.bas` | `&,9` (swap2's `btmvar`), the 16-character window, with the mask on (`&,18,1`: with it off, `scnmode`, it draws nothing): integers (`kp%`: 1234, -7, 0), floating point (`sh`, `rc`: 3.25, -2.5, 1000000, 0) and a string (`an$`), each read back from the window (row 22, or `btmwin` in 80 columns) and compared. Before 11/27/2026 a number came out garbage (its bytes shown as a string descriptor); now `usevarn` (`&,73`) gives it as text, as Image 3.0's fix. Prints "done 0 failed" |
@@ -36,8 +38,10 @@ They're petcat source (BASIC 7.0), not C64List: `chr$(92)` for `£`, no
 | `menu2.bas` | `++ menu2`, the cursor menu: loaded with `&,7`, four items added with `&,16,0` and drawn with `&,16,2` as `i.IM` does; the script presses cursor down and Return, and `a%` has to be 1 (im's variables are DIMmed first, in its order: the ML finds `a%` by its place) |
 | `copier2.bas` | `++ 2`, Copier 3.0's copier: `sys` protostart copies `++ menu2` to `t.copy`, protostart+3 counts its bytes into `t.count` (1514); `BLKS:` shows 6 on row 21. Then `++ copier`'s `&,16,3` compares `t.copy` with `++ menu2` (`a%` 0, `b%` 1514) and with `++ 2` (`a%` 1), and `&,16,255` gives 2. In 80 columns `BLKS:` and the row-15 counter line show on the VDC (`&,72`) |
 | `trap.bas` | BASIC 7's `trap`/`resume` with Image's trap off, then both on (Image's wins); `er`/`el` against what Image's trap saves (`peek(6)`, `peek(7)+256*peek(8)`) |
-| `ansiout.bas` | what `outmod` sends an ASCII + ANSI colour caller (flags 16, 18): each character through `&,51` (modem only); `tools/ansiout.py` runs it with a SwiftLink (ip232) and a listener, and checks Return, the cursor keys, Home, Clear, reverse, two colours, Delete, Esc and `Esc[L`/`Esc[2K` (PROGRAMMING.md, "What an ASCII or ANSI caller gets"). 16 of 16 since Esc passes in ANSI (11/15/2026; before, Esc was dropped and `[L` came out as text). And `&,70` (with `inchat` set: `carchk4` doesn't pass in the stand-in, for `&` output either): one CUP each for 5,3, 0,0 and 79,24, and the console's cursor (`sline`, `scnpos`) where it's put: 20 of 20 |
+| `ansiout.bas` | what `outmod` sends an ASCII + ANSI colour caller (flags 16, 18): each character through `&,51` (modem only); `tools/ansiout.py` runs it with a SwiftLink (ip232) and a listener, and checks Return, the cursor keys, Home, Clear, reverse, two colours, Delete, Esc and `Esc[L`/`Esc[2K` (docs/prg-master.adoc, "What an ASCII or ANSI caller gets"). 16 of 16 since Esc passes in ANSI (11/15/2026; before, Esc was dropped and `[L` came out as text). And `&,70` (with `inchat` set: `carchk4` doesn't pass in the stand-in, for `&` output either): one CUP each for 5,3, 0,0 and 79,24, and the console's cursor (`sline`, `scnpos`) where it's put: 20 of 20 |
 | `fkey-macros.bas` | Ctrl/C= + f1/f3/f5/f7 typing `f1$`-`f8$` into an input line |
+| `releof.bas` | `im` line 1 (a copy at line 3, with a delay loop for `&,22`, which waits forever in a stand-in) reading the error channel after it positions a REL record: a file of 20-byte records, 5 written; records 1-14 show `e%` 0 to 12 (DOS fills the rest of the last block with empty records) and 50 at 13 and 14, `e$` "record not present", then record 3 reads back as "rec 3". Then "done" |
+| `phonebook.bas` | `i.t`'s phone book lightbar: its lines 3350-3364 and 3684-3695, copied as they are (C64List tokens written as petcat's), with 20 entries and stubs that print what dial, edit, `D`, `L`, `S` and quit got. `tools/phonebook.py 80` (or `40`) runs it in x128 and checks 13 steps: the moves and wraps, both arrows, CLR, an ignored key, Return, `E`, `D`, `L`, `S`, `Q` and left arrow. 12/03/2026: 0 failed in both widths |
 | `anfix.bas` | `&,1` and `£g1` inputs kept with a plain `x$=an$`: each keeps its own value through the next input and a collection (the ML copies `an$` out of the input buffer before the next statement); the script types 123, 45, 7 and 8 |
 | `mcii.bas` | MCI input `£i1` with more text after it in the same `&`: `a: £i1{f6}`, `e: £i1xyz{f6}` (and `£i1` alone, `{f6}` in its own `&`, `£g1£v7{f6}`). Type 1, 2, 3 (each with Return), 4, 5, 6: each answer stays on its own line, and `e:`'s `xyz` follows it. Before 11/06/2026 the `{f6}` after `£i1` printed the answer again (`1b:`, `xyz5f:`): `inline`'s Return copied `an$` (`trace0`, `strfix`) over the temporary copy of the string the `&` was still printing |
 | `dirlines.bas` | the line lengths of a CMD HD's directories (device 9: run it with an HD attached, as `start-setup.sh -hd`): the partition directory (`$=p`) has a 30-byte header line, then 32-byte lines; a partition's (`$3`) header 30. Setup reads them with `&,2,2,n` (sub.su.drives) |
@@ -47,6 +51,8 @@ They're petcat source (BASIC 7.0), not C64List: `chr$(92)` for `£`, no
 | `swiftlink.bas` | the SwiftLink driver (`ml.rs232`, `&,16,1`): sends a line, then shows and echoes back what arrives on device 2 |
 | `userport.bas` | the same with the user port driver (`&,16,0`) at 1200 baud |
 | `dskin.bas` | `&,2,2` into `a$`, then `g$=a$`, `h$=a$`, `u$=a$`: each keeps its own line (`dskina`/`strfix`), through `fre(1)` and 150 more reads. Reads `t.lines` (`dskin.t.lines.seq`, put on its disk by `standin.sh`) |
+| `dskinn.bas` | `&,2,2` and `&,2,2,n` (12/14/2026): one line per read with `len(a$)`, `st` and `a$` (a Return as `<13>`), `*` where it isn't what `asm/dskio.asm` does. `&,2,2,25` reads 25 bytes of a 30-character line and the next `&,2,2` the other 5; `&,2,2,8` reads on through a Return (`hello<13>wo`); `&,2,2,31` gets the 30 and the Return; a last line without a Return gives `^`, `st` 64; one with a Return comes back whole, `st` 64; `&,2,2,5` on `xy` and a Return gives `xy<13><13><13>`, `st` 64. Reads `t.test` and `t.short` (`dskinn.t.*.seq`). 80 columns; `tools/dskinn.py` runs it, shows the lines (the `^` comes out as `.`) and checks for "done 0 differ" |
+| `ecspw.bas` | `&,42` (`ecschk`) on long ECS records (12/14/2026): it writes its own table (`t.ecs`), loads it with `&,42,4` and looks up 6 commands, one line each with `a%`, the password (`a$`), the line or file field (`b$`) and credits (`b%`), `*` where it isn't what's wanted. A 7-character password with credits 5 came back as `SECRETS<5>` (`ecslong8` copied 8 bytes), and line 512 (`$00 $02`) as `b$=""` (copied up to a `$00`); both fixed in `asm/ecs.asm`. Also a 7-character password with no credits, shorter ones, none, and a module. 80 columns; `tools/ecspw.py` runs it and checks for "done 0 differ" |
 | `clrarr.bas` | `&,11,0` clears `tt$()`, then two new variables move the arrays and `fre(1)` collects: run `tools/strcheck.py --port 6537` at the end, no damage (the old `clrarr` left the strings linked into a new variable) |
 | `arrayrs.bas` | `&,28` as im's line 304 runs it: im's arrays (`tt$()`, `co$()`...) saved with `&,27,1`, then 20 rounds of `&,28,1`, line 306's DIMs (`bb$()`...) with strings in them, four new variables and `fre(1)`: `co$()` and `tt$(1)` stay right, and `tools/strcheck.py --port 6537` at the end finds no damage (with the old `&,28` it found one, linked into dropped memory) |
 | `banners.bas` | i/lo.on's reversed banners (Good ..., Xpress Login Active!, Welcome, New User!) as its 4090/4092 build them, for `ll%` 40 and 80 in 80 columns; `tools/banners.py` runs it and checks each bar is reversed from column 1 to `ll%`-2 with the text centered ("all ok"). The `\vj` separators are left out |
@@ -62,6 +68,8 @@ They're petcat source (BASIC 7.0), not C64List: `chr$(92)` for `£`, no
 | `lock.bas` | `&,13`, the locks between Lt. Kernal stations: two x128s on the same emulated Lt. Kernal (ports 0 and 1), run by `tools/ltk_lock.py` after `asm/build.sh ml` (it reads `ltkflag`'s address from `asm/ml.sym` and pokes the steps into `$0b00`). a takes lock 3 twice: b waits (a reverse L on its status line), still after a gives it back once, and gets it after the second; a takes lock 5 and its x128 is stopped (a crash): b waits until a boots again and its `lockinit` frees the lock. Prints "passed" |
 | `ltkcopy.bas` | copies files onto an LU of VICE's Lt. Kernal (device 8) from a 1581 at device 9, run by `tools/ltk_copy.py FILE... [--lu N] [--source disk.d81] [--images DIR] [--save]` (not `standin.sh`: it makes `build/standin-ltkcopy.d81` itself, a copy of the source disk with the stand-in and `ltkcopy.list`, the LU and the files). Each file is scratched on the LU, copied with `++ copier` (`&,16,0`) and compared (`&,16,3`), as setup's `sub.su.copy` does. The run uses copies of the drive images in `build/ltk-copy/`; `--save` puts the ones it changed back in place of LTK DIR's, keeping each old one as `<image>.before-<date>-<time>`. E.g. `tools/ltk_copy.py i.IM i/IM.misc --save` after `asm/build.sh`; for a configured system (`tools/ltk_bbs2.py`'s `build/ltk-configured`, Image on LU 5), `--images build/ltk-configured --lu 5`, then `tools/ltk_primetime.py` to try IM's Prime Time screen there. Prints "copied n files, 0 failed" |
 | `netcall.bas`, `netans.bas` | a NetMail exchange between two x128s, run together by `tools/netpair.py` and joined by `tools/nullmodem.py` (ip232, so each sees a carrier): the caller does `i.NM_auto`'s steps (3204-3274), the answer its 3292-3344. After the `$01`/`$02` handshake the caller sends two files, each as a name block (`&,16,2`) and the file (`&,16,0`); the answer receives them (`&,16,3`, `&,16,1`) and compares them byte for byte with what the caller wrote (1500 bytes of every value, `$ff` and Return too). Both start the TOD clock (`poke 56328,0`): `++ net`'s `tenwait` counts its tenths and waits forever while it's stopped |
+| `dsnoon.bas` | VICE's DS12C887 (`x128 -ds12c887rtc -ds12c887rtcbase 0xd700`) starts in 24-hour mode with register B saying 12-hour (0): hour register 4 before and after writing B back, as `sub.clocks`' `sub.ds12c887` does since 12/08/2026. In the noon hour: `$12` (read as 12 AM) before, `$92` after; 1-11 PM: `$13`-`$23` before, `$81`-`$91` after |
+| `idleout.bas` | the idle time ending a call sets `idleout` (`$0af7`), for `im` 240's "Sorry, Idle Time Exceeded." ("Time Limit Exceeded." otherwise): `idlemax` 1 minute, `curdsp` on, Loc off, then `&,1` with no key. `&,1` doesn't return in a stand-in (no carrier or time check there), so after a minute read `$0af7` in the monitor: 1, and the idle count (`$0ad3`) 1 |
 
 ## What a stand-in has to set up
 
@@ -104,3 +112,31 @@ x128 -80col -drive8type 1581 -userportdevice 2 -rsuserdev 0 -rsuserbaud 1200 \
 The listener should accept more than one connection: VICE reconnects
 when the driver drops and raises DTR at setup. Run at normal speed:
 in warp mode the SwiftLink lost the odd incoming byte.
+
+## `visual-fuzz.bas`: ++ visual under random keys
+
+Not run on its own: `tools/visual_fuzz.py` builds its disk, boots it in
+x128 (`-jamaction 2`, a breakpoint on the BRK vector) and types weighted
+random keys into ++ visual: text, cursor keys, Return, Delete, Insert, the
+Ctrl keys, colours, reverse, Ctrl-X, dot commands, Ctrl-H and Clear. A BRK,
+a JAM, or no exit within 20 seconds of a Ctrl-X (sent every 300 keys) stops
+it with the registers and a disassembly. After each exit the stand-in checks
+the text (no line over 117 bytes, mline at most `lines`+1, exit code 1, 4
+or 5) and goes back with `&,16,2`. The keys go to `build/visual-fuzz-<seed>.keys`.
+
+```
+asm/build.sh
+tools/visual_fuzz.py --cols 80 --seed 101
+tools/visual_fuzz.py --low-mem --seed 303
+tools/visual_fuzz.py --cols 40 --lines 10 --seed 404
+```
+
+`--low-mem` fills string space to about 4000 bytes free, so garbage
+collections come often; `--lines` is the limit (`lines`, default 99);
+`--port` lets runs go side by side. The stand-in turns the screen mask off
+(`&,18,0`) before the editor, as `sub.editor` does: a BASIC `print` turns
+it on, and ++ visual's 23 rows scroll out of the mask's 16-row window.
+
+12/07/2026: found ++ visual letting the user write past `lines` on the
+last page (line 109 with `lines` 99; fixed). 3000 keys each at 80 columns,
+40 columns and low memory: no crash.

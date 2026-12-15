@@ -215,7 +215,7 @@ Once it's in `a$`:
   `do while left$(a$,1)=" ":a$=mid$(a$,2):loop` (`"   42"` becomes
   `"42"`).
 - **Center it** for the caller's screen with `&,15,7` (the programming
-  chapter, "Centering: `&,15,7`"): `&,15,7:&a$+"{f6}"`.
+  chapter, "`&,15,7` Center a String"): `&,15,7:&a$+"{f6}"`.
 - **Fit the caller's width**: `ll%` is their line length. A table of
   columns 40 wide fits everyone; check `ll%` before printing a wider
   one.
