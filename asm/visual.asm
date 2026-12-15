@@ -78,8 +78,12 @@
 ;      line is emptied); the letter in viscmd and .a. sub.editor has the line
 ;      editor run it (&,54,3, its entry4), and comes back here with &,16,2
 ; "lines" is the most lines the user may write (sub.editor's), not changed
-; here: the pages stop there (254 at most). The first bytes are a jmp and
-; "vis", so sub.editor can see ++ visual is loaded (peek 7171-7173)
+; here: the pages stop there (254 at most), and (12/07/2026) so does the
+; cursor: Return, Down and the word wrap don't go past line vmax, though its
+; page has rows after it (the fuzz test wrote line 109 with lines at 99,
+; and sub.editor lowers lines when memory is short).
+; The first bytes are a jmp and "vis", so sub.editor can see ++ visual is
+; loaded (peek 7171-7173)
 		jmp vbegin
 		ascii "vis"
 vbegin:
@@ -123,6 +127,7 @@ ventry2:
 		stx vlast
 		jsr blankrest
 		jsr vexpand
+		jsr vclamp	; 12/07/2026: lines may be fewer now
 		jmp visual2
 
 ; Clear: start over, with no text at all
@@ -259,6 +264,8 @@ visual7:
 		sta viscmd
 		jmp vdotcmd	; 11/11/2026: the line wiped on the screen too
 visual7a:
+		jsr vatmax	; 12/07/2026: on line vmax, the last the user may
+		bcs visual8a	; write: back to the top, as with no next page
 		lda crsry
 		cmp #23
 		bcs visual8
@@ -355,6 +362,8 @@ kdown:
 		beq kdown0
 		bcs kdown9	; past the last line of text: on the marker's
 kdown0:
+		jsr vatmax	; 12/07/2026: nor past line vmax
+		bcs kdown9
 		ldx crsry
 		cpx #23
 		bne kdown1
@@ -1033,6 +1042,10 @@ vwrap2:
 		clc
 		adc vwt
 		sta vwn		; its bytes (3 a column)
+		jsr vatmax	; 12/07/2026: on line vmax, no line to wrap to:
+		bcc vwrap2a	; as Return (visual7)
+		jmp vwrapno
+vwrap2a:
 		lda crsry
 		cmp #23
 		bcs vwrap3
@@ -1381,6 +1394,33 @@ msy:
 
 ; --- 128: pages (11/08/2026)
 
+; 12/07/2026: the cursor's line (top-1+crsry) against vmax, the last line
+; the user may write: carry set if it's that line or past it (Z: that line)
+vatmax:
+		lda crsry
+		clc
+		adc top		; top is 232 at most: no carry out
+		sec
+		sbc #1
+		cmp vmax
+		rts
+
+; the cursor's row moved up to line vmax's if it's past it (Ctrl-V keeps the
+; row, and the last page can run past vmax); left alone if vmax is before
+; this page
+vclamp:
+		jsr vatmax
+		beq vclamp1
+		bcc vclamp1
+		lda vmax
+		sec
+		sbc top		; vmax-top: the row - 1
+		bcc vclamp1
+		adc #0		; (carry set: +1)
+		sta crsry
+vclamp1:
+		rts
+
 ; the page's row X (1-23): tt$(top-1+X) into varbuf
 rowdes:
 		txa
@@ -1439,6 +1479,7 @@ pgnone:
 kpgdn:
 		jsr pgnext
 		bcs kpg9
+		jsr vclamp	; 12/07/2026: the row, if past line vmax, up to it
 		jmp visual2
 kpgup:
 		jsr pgprev
