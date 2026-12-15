@@ -2,7 +2,7 @@
 // 11/26/2026: the 128's addresses, routines and source files, each checked
 // against asm/; the 128's own calls (&,15,7 to &,15,9, &,71, &,72) added;
 // and the & sections of what was PROGRAMMING.md (prg-image128.adoc) moved
-// in: Writing & output, Centering, Formatting numbers, &,13's locks, &,66,
+// in: Writing & output, &,15,7 Center a String, &,15,9 Formatting Numbers, &,13's locks, &,66,
 // &,72.
 [[ampersand-calls]]
 === `&` Routines
@@ -1599,7 +1599,7 @@ NOTE: `133`=kbd:[f1], Image `,`
 `&,15,5` and `&,15,6` leave each result a string of its own (`strrest`, `asm/miscl.asm`).
 Image 3.0 shortened `an$` by moving its pointer past the first characters, which BASIC 7.0's garbage collection can't walk: it reads the skipped characters as a back-link and writes through it.
 ****
-==== Centering: `&,15,7` [[_15_7]]
+==== `&,15,7` Center a String [[_15_7]]
 
 `&,15,7` puts the MCI tab (`+{pound}{back arrow}nn+`) to column
 `(width - visible) / 2` in front of a string (11/20/2026, `asm/center.asm`):
@@ -1757,7 +1757,7 @@ Test program: `i.test calls`, item 72.
 '''
 
 [[using]]
-==== Formatting numbers: `&,15,9` and `PRINT USING`
+==== `&,15,9` Formatting Numbers and `PRINT USING`
 
 BASIC 7.0's `PRINT USING` formats a number (`+#+`, `,`, `.`, `$`, `pass:c[+]`/`-`,
 `+^^^^+`) and `PUDEF` changes its fill, comma, point and dollar characters,
