@@ -19,10 +19,10 @@ Lines 3.0's chapter didn't cover are added, among them 18, 19, 24, 36-39, 47, 48
 
 === What's different on the 128
 
-* *Addresses.* `im 128` pokes and peeks Image's variables by their `{sym:...}` names (`asm/equates.asm`), as modules should: <<AMPERSAND_CALLS.adoc#,The `&` calls>>, "What's different on the 128", lists the common ones.
+* *Addresses.* `im 128` pokes and peeks Image's variables by their `{sym:...}` names (`asm/equates.asm`), as modules should: <<pokes>> lists the common ones, with the C64 locations they replace.
 * *Modules reach the lines of `im` by number.* A labeled module (C64List `+{:label}+`) gets them through `3_0-preface.lbl`, which names each line used (`{assign:90=90}`): add a line there before a module can `gosub` it.
 * *New lines.* Lines 88-91 center layouts for the caller's width (12/07/2026); 309 runs the 1.3 emulator; 436-450 load more `sub.*` modules than 3.0's.
-* *The old `q$` margin is gone.* Line 90 made `q$` a row of spaces that centered 40 columns on a wider screen; it now makes `q$` a header bar, and lines 88 and 89 center a 40-column block with the MCI left margin (<<PROGRAMMING.adoc#,Programming Image BBS 128>>, "Centered layouts").
+* *The old `q$` margin is gone.* Line 90 made `q$` a row of spaces that centered 40 columns on a wider screen; it now makes `q$` a header bar, and lines 88 and 89 center a 40-column block with the MCI left margin (<<prg-image128,Programming Image BBS 128>>, "Centered layouts").
 
 === The routines
 
@@ -43,7 +43,7 @@ _Image 1.2/2.0:_ `gosub 1001`
 
 Position the record pointer of the REL file open on LFN 2 (it calls <<line-10,line 10>> twice).
 
-There is a 1/10^th^-second delay (<<AMPERSAND_CALLS.adoc#amp-22-wait,`&,22,1` Wait _x_ Tenths of a Second>>) between the two, to give a drive's read/write head (or a slower filesystem, such as an SD card) time to move to the record.
+There is a 1/10^th^-second delay (<<amp-22-wait,`&,22,1` Wait _x_ Tenths of a Second>>) between the two, to give a drive's read/write head (or a slower filesystem, such as an SD card) time to move to the record.
 
 _Enter:_
 
@@ -145,7 +145,7 @@ This routine exits via `return`.
 
 _Image 1.2/2.0:_ `gosub 1006`
 
-The input routine (<<AMPERSAND_CALLS.adoc#amp-1-input-line,`&,1` Input Line>>, uppercase).
+The input routine (<<amp-1-input-line,`&,1` Input Line>>, uppercase).
 
 . Stacked commands (`uu$`, _e.g._ `SB4\^R3^Q`) are checked for first: if any are pending, the next is taken from `uu$` (<<line-310,line 310>>) and echoed (<<line-314,line 314>>) instead of input.
 . Line 310 also checks for `^?` (show the command history) and `^` and a digit (run a command from it).
@@ -181,7 +181,7 @@ This routine exits via `return`.
 [[line-8]]
 ==== `gosub 8`: Show cm$ in the Area line
 
-Shows `cm$` in the `Area` line of the sysop's screen mask (<<AMPERSAND_CALLS.adoc#display-string-on-console,`&,69` Display String on Console>>), and ``return``s.
+Shows `cm$` in the `Area` line of the sysop's screen mask (<<display-string-on-console,`&,69` Display String on Console>>), and ``return``s.
 
 [[line-9]]
 ==== `gosub 9`: Display cm$ in Area line of screen mask
@@ -274,7 +274,7 @@ This routine continues to line 14.
 
 _Image 1.2/2.0:_ `gosub 1076`
 
-Shows the SEQ file in `a$` on drive `dr` to the console and the caller (<<AMPERSAND_CALLS.adoc#read-file,`&,3` Read File from Disk>>), if it opened without an error, then closes it (line 15).
+Shows the SEQ file in `a$` on drive `dr` to the console and the caller (<<read-file,`&,3` Read File from Disk>>), if it opened without an error, then closes it (line 15).
 
 [[line-16]]
 ==== `gosub 16`: Update BAR statistic
@@ -341,7 +341,7 @@ Opens the command channel (<<line-3,line 3>>) and scratches the file in `a$` on 
 ==== `gosub 24`: Border color on an event
 
 If lightbar check 57 is set, sets the border color to `a+1` (`color 4`).
-<<PROGRAMMING.adoc#,Programming Image BBS 128>>, "Border color change on an event", has the events that call it.
+<<prg-image128,Programming Image BBS 128>>, "Border color change on an event", has the events that call it.
 
 [[line-28]]
 ==== `gosub 28`: Load a ++ file
@@ -358,7 +358,7 @@ This routine:
 
 . sets `dr=5` and opens the command channel (<<line-3,line 3>>)
 . checks whether the file is loaded already (`ml$`): if so, sets `e%` to 0 and ``return``s
-. otherwise shows its name in the `Area` window (<<line-9,line 9>>), loads it (<<AMPERSAND_CALLS.adoc#load-file,`&,7` Load File>>), and goes to <<line-5,line 5>> for the status.
+. otherwise shows its name in the `Area` window (<<line-9,line 9>>), loads it (<<load-file,`&,7` Load File>>), and goes to <<line-5,line 5>> for the status.
 
 _Exit:_
 
@@ -440,7 +440,7 @@ Writes the caller's handle, ID, the date (`d1$`), access level, phone number, re
 [[line-39]]
 ==== `gosub 39`: Write the editor's text
 
-Writes the editor's text, `tt$(1)` to `tt$(kk-1)`, to LFN 2 (<<AMPERSAND_CALLS.adoc#dump-array,`&,14` Dump Array>>), then the `^` that ends a message, closes the file, and reads the blocks free (line 62, in <<line-61,line 61>>).
+Writes the editor's text, `tt$(1)` to `tt$(kk-1)`, to LFN 2 (<<dump-array,`&,14` Dump Array>>), then the `^` that ends a message, closes the file, and reads the blocks free (line 62, in <<line-61,line 61>>).
 
 [[line-40]]
 ==== `gosub 40`: Display s.new user
@@ -466,7 +466,7 @@ _Enter:_
 
 _Image 1.2/2.0:_ `gosub 1910`
 
-Shows a random saying from REL file `e.say` (record 1 holds the count): its four lines, each centered for the caller's width (<<AMPERSAND_CALLS.adoc#_15_7,`&,15,7` Center a String>>, 12/07/2026; they had one space in front).
+Shows a random saying from REL file `e.say` (record 1 holds the count): its four lines, each centered for the caller's width (<<_15_7,`&,15,7` Center a String>>, 12/07/2026; they had one space in front).
 
 _Exit:_
 
@@ -475,7 +475,7 @@ _Exit:_
 [[line-47]]
 ==== `gosub 47`: Read lines into tt$()
 
-Reads lines from the file open on LFN 6 into `tt$(kk)` on (<<AMPERSAND_CALLS.adoc#disk-file-input,`&,2,6` Disk File Input>>), adding 1 to `kk` for each, while more than 100 bytes of string space are free (<<line-48,line 48>>), `kk` is below 254, and the file isn't at its end.
+Reads lines from the file open on LFN 6 into `tt$(kk)` on (<<disk-file-input,`&,2,6` Disk File Input>>), adding 1 to `kk` for each, while more than 100 bytes of string space are free (<<line-48,line 48>>), `kk` is below 254, and the file isn't at its end.
 `kk` is then the next free line, as <<line-39,line 39>> writes them.
 
 `i.WF` and `sub.editor` use it: the loop runs here in `im`, so it doesn't search all of `im` for its line each pass as a module's `goto` would.
@@ -624,7 +624,7 @@ _Enter:_
 
 _Image 1.2/2.0:_ `gosub 1093`
 
-Clears arrays 1-4 (`bb$()`, `dt$()`, `ed$()` and `nn$()`) in the <<AMPERSAND_CALLS.adoc#table-array-numbers,array table>> (<<AMPERSAND_CALLS.adoc#clear-array,`&,11` Clear Array>>).
+Clears arrays 1-4 (`bb$()`, `dt$()`, `ed$()` and `nn$()`) in the <<table-array-numbers,array table>> (<<clear-array,`&,11` Clear Array>>).
 
 This routine falls through to line 83.
 
@@ -633,7 +633,7 @@ This routine falls through to line 83.
 
 _Image 1.2/2.0:_ `gosub 1094`
 
-Clears array 0 (`tt$()`) in the <<AMPERSAND_CALLS.adoc#table-array-numbers,array table>>.
+Clears array 0 (`tt$()`) in the <<table-array-numbers,array table>>.
 
 [[line-84]]
 ==== `gosub 84`: Prime time
@@ -667,7 +667,7 @@ Centers a block drawn for 40 columns on a wider screen (12/07/2026): sets the MC
 * After each Return, output sends that many spaces to the screen, the modem and the printer.
 * The block's own tabs (`+{pound}{back arrow}nn+`) count from the margin (`mtab`, `asm/center_lo.asm`), so a second column at a tab moves with the block; `+{pound}{back arrow}00+` moves a line that started without a Return to the margin.
 * `+{pound}q0+` clears the margin too, with the rest of the MCI settings: call 89 again after one in the block.
-* Turn it off (<<line-88,line 88>>) before a full-width line (`+{pound}vj+`), which would start at the margin and wrap, and around text centered with <<AMPERSAND_CALLS.adoc#_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
+* Turn it off (<<line-88,line 88>>) before a full-width line (`+{pound}vj+`), which would start at the margin and wrap, and around text centered with <<_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
 
 ....
 4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}..."
@@ -680,7 +680,7 @@ Used by `i/lo-stats`, `i/lo-anagram`, `i/lo-last` (its 40-column box), `i.JA`, `
 [[line-90]]
 ==== `gosub 90`: Header bar
 
-Makes `q$` a header bar (12/07/2026): reversed from column 2 to `ll% - 3`, two short of each edge as `ak$` is `ll% - 2` wide, with the text centered for `ll%` (<<AMPERSAND_CALLS.adoc#_15_7,`&,15,7` Center a String>>).
+Makes `q$` a header bar (12/07/2026): reversed from column 2 to `ll% - 3`, two short of each edge as `ak$` is `ll% - 2` wide, with the text centered for `ll%` (<<_15_7,`&,15,7` Center a String>>).
 MCI tabs place it, so print it after a color, joined to the string; it turns reverse on and off itself.
 Line 91 is its `return`.
 
@@ -876,7 +876,7 @@ Called by the prompt routine (<<line-200,line 200>>) to check for ECS commands.
 [[line-289]]
 ==== `gosub 289`: Input a filename
 
-Inputs a line (MCI `+{pound}i0+`); if one was typed, decodes its function keys (<<AMPERSAND_CALLS.adoc#_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
+Inputs a line (MCI `+{pound}i0+`); if one was typed, decodes its function keys (<<_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
 
 _Exit:_
 
@@ -889,7 +889,7 @@ Used for file names and patterns: `i.RF`, `i/SM.lk util`, `i/MM.ud-local`.
 
 _Image 1.2/2.0:_ `goto 1812`
 
-The main prompt: loads `i.main` and runs it from line 3000 (<<line-70,line 70>>), with `mm=0`, after restoring the variable pointers (<<AMPERSAND_CALLS.adoc#restore-variable-pointers,`&,28,1` Restore Variable Pointers>>).
+The main prompt: loads `i.main` and runs it from line 3000 (<<line-70,line 70>>), with `mm=0`, after restoring the variable pointers (<<restore-variable-pointers,`&,28,1` Restore Variable Pointers>>).
 With lightbar check 48 set, the 1.3 emulator is loaded first (<<line-309,line 309>>).
 
 (3.0's line 300 went back to a General Files library, `i.GF`, if one was open: the 128's doesn't.)
@@ -916,7 +916,7 @@ What it does depends on `f1`:
 [[line-304]]
 ==== `gosub 304`: Reset the variables
 
-Restores the variable pointers to level 1 (<<AMPERSAND_CALLS.adoc#restore-variable-pointers,`&,28,1` Restore Variable Pointers>>), calls line 306, then saves them (<<AMPERSAND_CALLS.adoc#save-variable-pointers,`&,27` Save Variable Pointers>>) and ``return``s.
+Restores the variable pointers to level 1 (<<restore-variable-pointers,`&,28,1` Restore Variable Pointers>>), calls line 306, then saves them (<<save-variable-pointers,`&,27` Save Variable Pointers>>) and ``return``s.
 
 [[line-306]]
 ==== `gosub 306`: Image 1.2 arrays
@@ -949,7 +949,7 @@ Checks for `^` and a digit `0-9`, and runs that entry of the command history by 
 ==== `gosub 312`: Split stacked commands
 
 Splits off the first of several stacked commands.
-<<AMPERSAND_CALLS.adoc#_15_6,`&,15,6,140` Scan String>> splits `an$` at the first `^` (the <<AMPERSAND_CALLS.adoc#encoded-function-keys,encoded>> kbd:[f8], `chr$(140)`): the rest goes into `uu$`, the command stack, and the first command into `an$`.
+<<_156_scan_string,`&,15,6,140` Scan String>> splits `an$` at the first `^` (the <<encoded-function-keys,encoded>> kbd:[f8], `chr$(140)`): the rest goes into `uu$`, the command stack, and the first command into `an$`.
 Line 313 then adds `an$` to the command history, `hs$()`, and ``return``s.
 
 [[line-314]]

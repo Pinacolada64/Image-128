@@ -132,7 +132,9 @@
 ' start runs past midnight (11/17/2026: 10P-2A, or 12P-12A, never came on)
 84 a=int(mn%/60):pt%=-((a>=p2% and a<p3%) or ((a>=p2% or a<p3%) and p3%<p2%))*sgn(p1%):return
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
+' 12/04/2026: [Yes] (96), as 3.0's im; it was 93, which asked "Are You Sure"
+' too, on the next line
+85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 96:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
 ' 12/07/2026: a 40-column block centered on a wider screen: 89 sets the MCI
 ' left margin ({pound}m<: spaces after each Return, to the screen and the
@@ -603,7 +605,7 @@
 3188 z3$="Reading Blocks Free...":gosub 3404:im=2:a$="sysdos":gosub 74:for q=1 to 6:dr=q:gosub 61
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 ' 11/23/2026: Esc Q after the count clears the rest of its line (the 128
-' editor's, on the console: PROGRAMMING.md), so a shorter count than what was
+' editor's, on the console: docs/prg-master.adoc), so a shorter count than what was
 ' on that row leaves no old digits behind. Between the name and the count,
 ' the device,drive (dv%, dr$: gosub 61 set them, through gosub 2) at 16 and
 ' its type at 22, the count's colon at 33: a 40-column line

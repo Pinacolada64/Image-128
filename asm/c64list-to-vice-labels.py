@@ -27,8 +27,8 @@ try:
         symbol_data = symbol_file.read()
     print(symbol_data)
 
-    vice_labels = ["cl"]
-    for line_num, text in enumerate(symbol_data.splitlines()):
+    vice_labels = ["dl"]  # delete existing labels
+    for text in symbol_data.splitlines():
         label, _, address = text.split()
         output = f"al {address} .{label}"
         print(output)
@@ -36,10 +36,9 @@ try:
 
     print("Writing labels")
     with open(vice_labels_filename, "w") as f:
-        for line, label in enumerate(vice_labels):
+        for label in vice_labels:
             f.write(f'{label}\n')
 
 except FileNotFoundError:
     print(f"{c64list_labels_filename} not found")
     raise SystemExit
-
