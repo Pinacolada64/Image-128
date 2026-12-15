@@ -784,12 +784,27 @@ LFN 15 is usually reserved for the DOS command channel.
 The only restriction is that you can't re-`open` a LFN that is already `open`, or you get the error `?file open&#160;&#160;error`.
 ====
 
-`bytes`: number of bytes to get from file (1-80).
-Carriage returns are ignored.
+`bytes`: number of bytes to get from file (1-80; more is taken as 80).
+With `bytes`, `&,2` reads exactly that many bytes (`bytin`, `asm/dskio.asm`): it doesn't stop at a Return, which goes into `a$` as `chr$(13)` like any other byte, and it doesn't check for the end of the file.
+Without it, `&,2` reads up to a Return (not put in `a$`), 80 characters at most.
 
 _Exit:_
 
 `a$`: bytes from file
+
+[NOTE]
+.End of file in the middle of a line (12/14/2026)
+====
+If the drive reports end of file (`$40`) or a timeout (`$02`) right after a character that isn't a Return, `&,2` drops the line and returns `a$="^"`, with `$90` (ST) set to `$40` (`dskin`, `asm/dskio.asm`).
+A last line ending in a Return comes back whole; only a line cut off by the end of the file turns into `^`.
+Either way `$90` is `$40` after the last line.
+
+`&,2,_lfn,bytes_` doesn't do this: past the end of a file the drive keeps sending Returns, so `xy` and a Return read with `&,2,2,5` give `a$="xy"+chr$(13)+chr$(13)+chr$(13)`, with `$90` `$40`.
+
+This matters for REL records.
+On the Lt. Kernal, a record that its data fills (`CRANE` and its Return in a 6-byte record) is read back without the Return, so `&,2` sees end of file after the last letter and gives `^` instead of the record.
+`input#` stops at a Return _or_ end of file, so it reads such records whole (`i/GF.wordle` uses it); so does a record length with room for the Return.
+====
 
 NOTE: On the 128, `a$` is made a string of its own as the call ends (`dskina`, `asm/miscl.asm`).
 BASIC 7.0 copies only a string's pointer in `x$=a$`, so without this every copy of `a$` (`im`'s `d3$`, ``sub.modem``'s `mt$`...) changed with the next line read.
@@ -830,14 +845,17 @@ data <1>
 The data is returned in `a$`.
 `&`: output `a$`.
 
-<4> `&,2,2,**25**`: using logical file #2, get a line of data from the disk--but stop at *25* characters, instead of getting the entire line.
-The data is returned in `a$`.
+<4> `&,2,2,**25**`: using logical file #2, get *25* bytes from the disk instead of a line: `a$="----+----+----+----+----+"`.
 `&`: output `a$`.
 
 <5> `close 2`: close disk file.
 `goto 300`: go to main prompt.
 
-// TODO: is it possible to continue getting data from there with &,2,2 again?
+The other 5 characters of the line, `----+`, are still waiting in the file: another `&,2,2` reads them, up to the Return.
+`&,2,2,30` would have read the whole line and left the Return, so a following `&,2,2` would give `a$=""`; `&,2,2,31` reads the line and its Return.
+A count that runs past a Return carries on into the next line: `&,2,2,8` on `hello` and `world` gives `"hello"+chr$(13)+"wo"`.
+
+The stand-in test `tests/standin/dskinn.bas` reads these and shows what `a$` and `$90` are after each (12/14/2026).
 
 .Details: BASIC Disk Data Pitfalls
 ****
@@ -3081,18 +3099,48 @@ This is the sysop's chat: chat between Lt. Kernal stations is `++ chatmode`, an 
 
 === `&,57` relread
 
-Reads a record of an open RELative file to the screen and the caller, as <<read-file,`&,3`>> reads a SEQ file: line by line, until a line starting with `^`.
-Unlike `&,3`, it doesn't stop at the end of the record (status 64), only at a `^` line, an abort or another disk error.
+Displays lines from an open RELative file, from the current record on, as <<read-file,`&,3`>> shows a SEQ file, until a line `^`.
+Unlike `&,3`, it doesn't stop at the end of a record (status 64), only at a `^` line, an abort or another disk error.
+It shows text; it doesn't return it: for reading a record into a variable, use <<disk-file-input,`&,2`>> or `input#`.
 
 _Parameters:_
 
 `&,57,_lfn_`: _lfn_ is the logical file number of the RELative file, already positioned at the record.
 
+`lfn`: logical file number.
+Position the file first (`gosub 1`, `record#`).
+
+_How it works:_
+
+`relread` (`asm/swap3.asm`) is the main file reader (the code behind `&,3`), with one change: it ignores the drive's end-of-file bit (`$40`), so it reads on from one record into the next.
+For each line, it:
+
+. reads the line into `a$` with `dskin`, the code of `&,2` (up to a Return, 80 characters at most);
+. stops, without showing it, if the line is `^`;
+. shows `a$` to the caller, as `&a$` would, after setting `lp` to `-1` (a whole line) or `0` (cut off at 80 characters, so it goes on with no Return) and `rc` to `0`;
+. stops if the drive's status (`$90`) has any bit but `$40` set (a timeout, a missing device);
+. otherwise goes on to the next line, unless the caller stopped the output (`rc` not `0`).
+
+_Exit:_
+
+`a$`: the last line read: normally the `^` it stopped at, not the text shown.
+
+`rc`: not `0` if the caller stopped the output.
+
+Nothing else is returned; the drive status it checked isn't kept in a variable.
+
+[NOTE]
+====
+`dskin` turns a line cut off by the end of a file into `^` (see <<disk-file-input,`&,2`>>), so `relread` also stops at the end of a record with no Return at its end, as though it were the end marker.
+====
+
+_Example:_
+
+.i/MM.sb-post (and i/MM.sb-edit): show a post's text
 [source,imagebasic]
-.i/MM.sb-edit
 4078 rc=.:sh=.:&"{pound}q0":&,57,2:return
 
-`relread`, in the `swap3` module: it masks the end-of-record bit and goes into ``&,3``'s reader.
+The post is in REL file LFN `2`, already positioned at its first record; its text runs on through the following records and ends with a line `^`.
 
 '''
 
