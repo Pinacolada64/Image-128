@@ -192,6 +192,9 @@
 ' module uses anyway, so callers keep
 ' their variables. Drawn whenever the status area is drawn
 {:sub.system_box}
+' 12/14/2026 (the user's): column 40, between the halves, reversed gray too
+' (rows 17-21; 19's is the ML's, status.asm, drawn the same)
+	for l=17 to 21:&,69,40,l," ",$8c:next
 	l=17:&,69,41,l,"Errors",$8f:a$=mid$(str$(st(39)),2)+"/"+mid$(str$(st(40)),2):gosub {:system_val}
 	&,69,41,l,"Stack ",$8f:a$=mid$(str$(usr(0)),2):gosub {:system_val}
 ' row 19 is the ML's (Buffer: status.asm); 20 the Lt. Kernal station, if
