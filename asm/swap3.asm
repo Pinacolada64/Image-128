@@ -167,12 +167,18 @@ movdly:
 	jmp <@prtvar0
 
 copymsg:
+; the first thing a caller sees (irqhn hooks it in front of the first string
+; once a session starts), before it's known which graphics mode they're in:
+; lowercase ($41-$5a, letters in either character set), as capitals ($c1-$da)
+; show as graphics in uppercase/graphics mode. Tabbed to column 7, which
+; centers its 26 characters for a 40-column caller:
 ; "----+----+----+----+----+----+----+----+"
-; "       Image BBS 128 v1.0"
+; "       image bbs 128 v1.0 alpha 1"
 	ascii "{f6}{pound}"
 	byte $5f	; back arrow (MCI tab): C64List knows no "backarrow" token, and
-	ascii "07Image BBS 128 v"	; dropped the text after it
+	ascii "07image bbs 128 v"	; dropped the text after it
 	ascii {usedef:version_number}
+	ascii {usedef:version_stage}
 	ascii "{f6}"
 copymsg_end:
 

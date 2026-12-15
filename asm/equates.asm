@@ -4,6 +4,9 @@
 ;
 ; the version of this ML:
 {def:version_number = "1.0"}
+; the release stage after the version in the logon banner (swap3's copymsg),
+; lowercase as the rest of it is; "" for a release
+{def:version_stage = " alpha 1"}
 ;
 ; printable characters
 ;
