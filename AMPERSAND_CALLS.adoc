@@ -658,8 +658,9 @@ LFN 15 is usually reserved for the DOS command channel.
 The only restriction is that you can't re-`open` a LFN that is already `open`, or you get the error `?file open&#160;&#160;error`.
 ====
 
-`bytes`: number of bytes to get from file (1-80).
-Carriage returns are ignored.
+`bytes`: number of bytes to get from file (1-80; more is taken as 80).
+With `bytes`, `&,2` reads exactly that many bytes (`bytin`, `asm/dskio.asm`): it doesn't stop at a Return, which goes into `a$` as `chr$(13)` like any other byte, and it doesn't check for the end of the file.
+Without it, `&,2` reads up to a Return (not put in `a$`), 80 characters at most.
 
 _Exit:_
 
@@ -670,6 +671,9 @@ _Exit:_
 ====
 If the drive reports end of file (`$40`) or a timeout (`$02`) right after a character that isn't a Return, `&,2` drops the line and returns `a$="^"`, with `$90` (ST) set to `$40` (`dskin`, `asm/dskio.asm`).
 A last line ending in a Return comes back whole; only a line cut off by the end of the file turns into `^`.
+Either way `$90` is `$40` after the last line.
+
+`&,2,_lfn,bytes_` doesn't do this: past the end of a file the drive keeps sending Returns, so `xy` and a Return read with `&,2,2,5` give `a$="xy"+chr$(13)+chr$(13)+chr$(13)`, with `$90` `$40`.
 
 This matters for REL records.
 On the Lt. Kernal, a record that its data fills (`CRANE` and its Return in a 6-byte record) is read back without the Return, so `&,2` sees end of file after the last letter and gives `^` instead of the record.
@@ -716,14 +720,17 @@ data <1>
 The data is returned in `a$`.
 `&`: output `a$`.
 
-<4> `&,2,2,**25**`: using logical file #2, get a line of data from the disk--but stop at *25* characters, instead of getting the entire line.
-The data is returned in `a$`.
+<4> `&,2,2,**25**`: using logical file #2, get *25* bytes from the disk instead of a line: `a$="----+----+----+----+----+"`.
 `&`: output `a$`.
 
 <5> `close 2`: close disk file.
 `goto 300`: go to main prompt.
 
-// TODO: is it possible to continue getting data from there with &,2,2 again?
+The other 5 characters of the line, `----+`, are still waiting in the file: another `&,2,2` reads them, up to the Return.
+`&,2,2,30` would have read the whole line and left the Return, so a following `&,2,2` would give `a$=""`; `&,2,2,31` reads the line and its Return.
+A count that runs past a Return carries on into the next line: `&,2,2,8` on `hello` and `world` gives `"hello"+chr$(13)+"wo"`.
+
+The stand-in test `tests/standin/dskinn.bas` reads these and shows what `a$` and `$90` are after each (12/14/2026).
 
 .Details: BASIC Disk Data Pitfalls
 ****
