@@ -6,7 +6,7 @@ utilities) from within Image BBS 128. An add-on travels as one file, a
 on, hooks it into the BBS (a command, a login module...), and remembers what
 it did so it can be undone.
 
-Nothing here is written yet. It answers the two "to decide" questions of
+Phase 1 (`tools/mkpkg.py`, the PC side) is written; the rest isn't. It answers the two "to decide" questions of
 TODO's "an installer for add-ons" item (11/13 and 12/14/2026):
 
 | Question | Answer |
@@ -34,11 +34,11 @@ porting. The BBS doesn't need to read them.
 
 ## The package file
 
-Named `<id>.img` by custom, but known by its first line, not its name. SEQ or
+Named `<id>.pkg` by custom, but known by its first line, not its name. SEQ or
 PRG, whichever it arrives as. Three parts:
 
-1. **The manifest**: text lines (PETSCII, a Return after each, 80 characters
-   at most: what `&,2,3` reads), ending with a `^` line.
+1. **The manifest**: text lines (PETSCII, a Return after each, 79 characters
+   at most: `&,2,3` reads up to 80), ending with a `^` line.
 2. **The files**, in the manifest's order. Each is its `f` line again, then
    its length (3 bytes, low first), then its bytes. `++ copier`'s `&,16,2`
    reads exactly a length and that many bytes.
@@ -51,46 +51,60 @@ space does (TODO, "memory damaged during setup's copy").
 
 ### The manifest
 
-The first character says what a line is. Wordle's, with its real sizes:
+The first character says what a line is. Wordle's:
 
 ```
 image package 1
 n wordle
 t Wordle
 v 1 1.0
-a Ryan Sherwood
 k 1
+a Ryan Sherwood
 i A new five-letter word every day, with a leaderboard.
 f p 5 - 008374 e044 i/GF.wordle
 f s 3 - 007458 1faf e.wordle.ans
 f s 3 - 049062 a6ff e.wordle.all
 f s 3 - 000838 f992 e.wordle.days
-d 3 e.wordle
-d 3 e.wordle.hol
-d 3 e.wordle.ok
-d 3 e.wordle.sc
-d 3 e.wordle.top
+d 3 - e.wordle
+d 3 - e.wordle.hol
+d 3 - e.wordle.ok
+d 3 k e.wordle.sc
+d 3 k e.wordle.top
 r gf wordle Wordle
-m Choose Z on Wordle's menu to build the word files.
+m Choose Z on Wordle's menu: R builds the word lists, H the holiday list.
 ^
 ```
 
 | Line | Is |
 |---|---|
 | `image package 1` | the format's version |
-| `n` | the add-on's id, 11 characters at most, lowercase |
+| `n` | the add-on's id: 1 to 11 of `a`-`z`, `0`-`9`, `.` and `-` |
 | `t`, `a`, `i` | title, author, description (`i` may repeat) |
 | `v` | release number, then the version as shown. Only the release number is compared: as numbers, 1.10 is less than 1.9 |
 | `k` | the API level it was built for (below) |
 | `u` | an add-on it needs: id and lowest release |
 | `f` | a file: type (`p`, `s`, `u`), Image drive (1-6), flag, length, CRC, name |
-| `d` | a file the add-on makes itself: drive, name. Never copied; removal asks about it |
+| `b` | `b name = old name`: what to call a file of that name that's already there (below) |
+| `d` | a file the add-on makes itself: drive, flag, name. Never copied |
 | `r` | a registration (below) |
 | `m` | shown after installing |
 
-The `f` line has fixed columns, with the name last as it may have spaces. Its
-flag is `-`, or `c` for a file the sysop is expected to edit: an upgrade keeps
-the one that's there.
+Flags, so that the package says what is the sysop's or the callers' to keep:
+
+| Line | Flag | Upgrade | Removal |
+|---|---|---|---|
+| `f` | `-` | replaced | scratched |
+| `f` | `c`, a file the sysop is expected to edit | the one there is kept | asks; kept by default |
+| `d` | `-`, can be made again (Wordle's word lists) | kept | scratched |
+| `d` | `k`, scores and the like | kept | asks; kept by default |
+
+The `f` line has fixed columns, with the name last as it may have spaces.
+
+**Finding the `d` files.** `mkpkg.py scan` reads a module's source for the
+files it makes, adds to, scratches and reads (through `im`'s lines 4, 18, 19,
+32, 36 and 37, `open`, `&,60,3` and channel 15). `build` scans the package's
+modules and warns of a file made with no `d` or `f` line. It's a help, not a
+proof: it can't follow every string. It finds all five of Wordle's.
 
 **REL files** aren't carried in format 1. Wordle and Empire both make theirs,
 so `d` lines cover them.
@@ -106,9 +120,11 @@ agree. The *API level* is a whole number for that agreement, starting at 1. It
 goes up when an address or line that modules use moves.
 
 `i.PK` has its system's level as a constant, and won't install a package
-with a different one. To keep it honest, `tools/mkpkg.py` stores a hash of
-`equates.asm`'s and the preface's values beside the level, and stops if they
-changed but the level didn't.
+with a different one. To keep it honest, `packages/api.txt` records what the
+level stands for: the value of each `equates.asm` name the modules use, and the
+`im` lines the preface names. `mkpkg.py build` stops if one has changed or
+gone; `mkpkg.py api --bump` starts the next level. It can't see a change in
+what an `im` line or an `&` call *does*: bump it by hand for those.
 
 ## On the BBS
 
@@ -133,8 +149,8 @@ All questions come before the first write, so the copy can run unattended.
    files. Stop if the API level or a needed add-on is wrong.
 2. **Check** the whole package against its CRCs. A damaged or cut-off one is
    refused here, with nothing changed.
-3. **Plan.** For each file already there: rename the old one, delete it, or
-   skip (or the same answer for all). Then compare the blocks needed with
+3. **Plan.** For each file already there that isn't this add-on's own: rename
+   the old one, delete it, or skip (or the same answer for all). Then compare the blocks needed with
    those free (`gosub 61`), adding up Image drives that share a disk. The
    answers are a string with a character per file, so 254 files at most.
 4. **Copy.** Each file is written as `pk.tmp` on its drive and checked against
@@ -145,8 +161,10 @@ All questions come before the first write, so the copy can run unattended.
    `p2$`, `ml$`, `lm$`: otherwise it may run the old module still in memory)
    and the kept blocks free (`bf()`).
 
-A renamed file becomes `o.` and the first 14 characters of its name. If that's
-taken, it asks for a name.
+The new name for an old file comes from the package's `b` line, much as a
+Debian package says what it diverts or replaces: its author knows which files it
+may meet, and what else looks for them by prefix. With no `b` line, or if that
+name is taken too, the sysop types one. There's no automatic name.
 
 Some names are always refused: `im 128`, `boot 128`, `bd.data`, `ml.*`,
 `++ *`, `e.data`, `e.access`, `e.stats`, `u.config` and `u.index`.
@@ -182,8 +200,9 @@ written, `PK` shows the line as an instruction to do by hand.
 
 **Remove** refuses if another receipt needs this add-on. Otherwise it takes
 out the registrations, scratches the files, offers to put back any it renamed,
-and asks separately about `c` and `d` files (the scores), keeping them by
-default. The receipt goes last.
+and scratches the `d` files that can be made again. It asks about `c` files and
+`d` files marked `k` (the scores), keeping them by default. The receipt goes
+last.
 
 **Upgrade** is installing a higher release over a receipt. The add-on's own
 files are replaced without asking, `c` and `d` files are kept, and files the
@@ -219,13 +238,17 @@ checks a file just written.
 
 ## On the PC
 
-`tools/mkpkg.py`, with one recipe per add-on in the repo (`packages/wordle.pkg`:
-the manifest, with a source path in place of each length and CRC):
+`tools/mkpkg.py` (its `--help` has the details; `tools/mkpkg_test.py` tries
+it), with one recipe per add-on in the repo, `packages/<id>.txt`: the manifest,
+with a file on the PC in place of each length and CRC.
 
-- `build` writes `build/<id>.img` from the recipe and `build/`'s modules;
+- `build` writes `build/<id>.pkg` from the recipe and `build/`'s modules;
+  `--from` takes them from another checkout, for an add-on on its own branch;
 - `list`, `check` and `extract` read one;
-- it refuses empty files, names over 16 characters, files with no drive, and
-  protected names. The drive defaults from the prefix (DATA_FILES.md).
+- `scan` and `api` are above;
+- it refuses empty files, bad or protected names, a name listed twice, and a
+  registration whose module isn't in the package. `*` for a drive goes by the
+  name's prefix (DATA_FILES.md).
 
 ## Phases
 
@@ -233,7 +256,7 @@ Each is its own branch, and useful by itself.
 
 | | What | Done when |
 |---|---|---|
-| 1 | `tools/mkpkg.py`, Wordle's recipe | `extract` gives back Wordle's files byte for byte; a cut-off package fails `check` |
+| 1 (done 12/14/2026) | `tools/mkpkg.py`, Wordle's recipe | `extract` gives back Wordle's files byte for byte; a cut-off package fails `check` |
 | 2 | `++ copier`: the CRC calls, the 0-length fix | a stand-in test matches `mkpkg.py`'s CRCs, in 40 and 80 columns |
 | 3 | `i.PK`: install, list, remove; log and receipts; `ecs`, `login`, `logoff`, `maint` | Wordle installs on a 1581 and on an Lt. Kernal LU and plays (its `gf` entry added by hand); removing it leaves the directory as it was; an install stopped halfway can be removed |
 | 4 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
@@ -246,9 +269,10 @@ to change together and need a reboot.
 Wordle is first because it's small and at hand, and Empire second because it
 tests the limits. Both are still on their own branches (`wordle`, `empire`).
 
-## To decide
+## Decided (12/14/2026, the user's)
 
-1. **`.img`**: fine here, but SD2IEC and emulator users may take it for a disk
-   image. `.pkg` is the alternative. Assumed: `.img`.
-2. **Renamed files**: `o.` and the old name. Assumed.
-3. **Old scores on removal**: kept unless the sysop says otherwise. Assumed.
+- `.pkg`, not `.img`, which SD2IEC and emulator users may take for a disk image.
+- What a replaced file is renamed to is a field in the package (`b`), not `o.`
+  and the old name.
+- Removing a game can keep its scores, and the package says which files it
+  makes.

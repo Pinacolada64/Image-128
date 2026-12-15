@@ -121,3 +121,9 @@ LTK DIR's images to `+build/ltk/+` again).
 (`+atdt127.0.0.1:6128+`, or 6140 for ``+ltk_start.py+``{apos}s)
 * `+tools/standin.sh tests/standin/<name>.bas+`: a stand-in test disk
 (`+tests/standin/README.md+`)
+
+=== Packages
+
+* `mkpkg.py`: build, list, check and extract packages (`.pkg`: an add-on's
+  files in one, docs/packages.md), and `scan` a module's source for the files
+  it makes; `mkpkg_test.py` tries it. Recipes are in `packages/`
