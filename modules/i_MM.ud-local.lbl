@@ -20,9 +20,9 @@
 4012 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$
 4014 gosub{$33}072:&,8,1,1:lp=1:&a$+"{f6}"
 4016 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto4034
-4018 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:ifg$="r"org$="u"org$="c"then4016
-4020 fori=2to17:ifmid$(f$,i,1)=qt$thenf$=left$(f$,i-1)
-4022 next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
+4018 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:ifg$="r"org$="u"org$="c"then4016
+4020 &,15,6,34:f$=a$
+4022 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
 4024 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):lp=1:&mid$("No   Yes  StartAbort",x*5+1,5)
 4026 &"{f6}":onx+1goto4036,4028,4034,4034
 4028 f%=f%+1:a%(f%)=b%:tt$(f%)=f$+"{f1}"+g$:a%(f%)=b%:l=l+b%

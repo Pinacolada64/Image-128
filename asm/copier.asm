@@ -62,6 +62,7 @@ pscr	= $0400+80
 
 ; &,16,x passes x in X: 255 (wraps to 0 on inx) = protocol number,
 ; then 0, 1, 2, 3
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 proto:
 	inx
 	beq protonum
@@ -430,3 +431,8 @@ showbyt1:
 	tax
 	pla
 	rts
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = proto
+{include:"ovlver.asm"}
+

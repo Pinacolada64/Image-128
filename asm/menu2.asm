@@ -21,6 +21,7 @@
 
 	orig protostart	; c64: $c000
 
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 ml:
 	stx ml1+1
 	sty stsize
@@ -834,3 +835,8 @@ curscalc:
 cursposn:
 	lda #70
 	jmp usetbl1
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = ml
+{include:"ovlver.asm"}
+

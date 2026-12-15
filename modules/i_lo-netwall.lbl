@@ -20,7 +20,7 @@
 4514 &,2,2:iflen(a$)+len(h$)<254thenh$=h$+a$+r$:on-(st=0)goto4514
 4516 dr=2:a$="nm.nodes":gosub4:onsgn(e%)goto4534:&,2,2:a=val(a$):ifnn>athen4534
 4518 x=nn+1:gosub1:&,2,2:nn$=a$:&,2,2:&,2,2:bb$=a$:close2
-4520 gosub90:lp=1:&"{clear}{f6}{blue}{pound}vj{pound}$q{pound}{back arrow}09 {cyan}Network NetWall v3.0{pound}{back arrow}39  {blue}{f6}{pound}vj{pound}q0{f6:2}":goto4536
+4520 q$="{cyan}Network NetWall v3.0":&,15,7,0,q$:lp=1:&"{clear}{f6}{blue}{pound}vj"+q$+"{f6}{blue}{pound}vj{pound}q0{f6:2}":goto4536
 4522 poke{sym:mjump},255:&,3,2:return
 4524 ifh$<>""thenprint#2,h$:print#2,"{lt. blue}By{white} "na$"{blue} @ {white}"nn$:goto4528
 4526 print#2,"{lt. blue}By{white} "na$"{blue} @ {white}"nn$:ifnnthenprint#2,"{lt. blue}At {white}"bb$r$kk$
