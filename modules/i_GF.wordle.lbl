@@ -1,0 +1,268 @@
+' i/GF.wordle: a Wordle-like daily word game with a leaderboard (12/13/2026)
+'
+' a General Files "Mod" entry (type 3): i.GF line 3430 loads "i/GF."+name
+' and runs it with gosub 4000; this returns to i.GF. add the entry with the
+' file name "wordle".
+'
+' one puzzle a day, the same word for every caller (the day number picks a
+' record of e.wordle). starting a game counts as playing: a caller who drops
+' carrier can't try the word again. 6 points for a win in one guess down to
+' 1 in six; the leaderboard ranks by points, then wins.
+'
+' files, all on the Etcetera drive (dr=3):
+'   e.wordle      REL, 6: record 1 the count, then the answers (in play order)
+'   e.wordle.hol  REL, 32 (optional): the holiday list, by date: record
+'                 day of the year+1 (1/1: 2, 12/31: 366), "WORD Category";
+'                 on such a day its word is played, and its category shown
+'                 as "Today's theme"; other days, and records never written
+'                 (they read as chr$(255)), use e.wordle
+'   e.wordle.ok   REL, 6: record 1 the count, then every allowed guess, sorted
+'                 (binary searched); missing, any five letters are taken
+'   e.wordle.sc   REL, 90: record id, the caller's totals, a line each:
+'                 played, won, streak, best streak, day last played, points,
+'                 then the wins in 1-6 guesses, then letters bought
+'   e.wordle.top  SEQ: the count, then for each leader the handle and a line
+'                 of id, points, won, played, letters bought
+'   s.wordle      SEQ, System drive (optional): instructions, shown instead
+'                 of the built-in ones
+' a sysop (flag 3 or 8, Local or Remote Maint) gets Z on the menu: it builds e.wordle and
+' e.wordle.ok from the SEQ lists e.wordle.ans and e.wordle.all (a word a line,
+' disk/; tools/wordle_words.py), read from the Etcetera drive or, if not
+' there, the Plus File drive.
+'
+' letters are PETSCII capitals ($c1-$da), as &,1 gives them with pl=1;
+' 4790 changes $41-$5a to those.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{crunch:on}
+
+' -- start: arrays above level 2 (&,28,2 at 4990 frees them) --
+4000 &,27,2:dim gd%(6),hn$(10),hi%(10),hp%(10),hw%(10),hg%(10),hl%(10)
+' cw: credits per point won (0: none)
+4002 cw=5:sp$="                    ":a=3:gosub 11:zm=a:a=8:gosub 11:zm=zm+a:gosub 4800:js=0
+
+' -- the menu --
+4010 gosub 89:&"{clear}{f6}{lt. green}{rvrs on} W O R D L E {rvrs off}{gray3}  a new word every day{f6}"
+4012 &"{f6}{white}P{gray3}) {cyan}Play today's puzzle{f6}{white}L{gray3}) {cyan}Leaderboard{f6}{white}S{gray3}) {cyan}Your stats{f6}{white}I{gray3}) {cyan}How to play"
+4014 if zm then:&"{f6}{white}Z{gray3}) {cyan}Build the word files"
+4016 &"{f6}{white}Q{gray3}) {cyan}Quit":gosub 88:&"{f6:2}{yellow}Choice{white}? {pound}g1{pound}v7{f6}":if tr%<1 then 4990
+4018 on -(an$="P")-2*(an$="L")-3*(an$="S")-4*(an$="I")-5*(an$="Z" and zm<>0) goto 4100,4600,4560,4700,4750
+4020 if an$="Q" then 4990
+4022 goto 4010
+
+' -- play today's puzzle --
+4100 if dn<1 then:&"{f6}{lt. red}The BBS clock isn't set.{f6}":goto 4290
+4102 gosub 4400:if vd=dn then:&"{f6}{yellow}You've played today's puzzle.{f6}{cyan}Come back tomorrow for a new word!{f6}":js=0:gosub 4580:goto 4290
+4104 gosub 4300:if wd$="" then:&"{f6}{lt. red}No word list yet: ask the sysop to build it.{f6}":goto 4290
+' the streak carries on only from yesterday; the game counts as played now
+4106 sk=0:if vd=dn-1 then sk=vs
+4108 vg=vg+1:vs=0:vd=dn:gosub 4450:gn=0:wf=0:js=0:hb=0:kp$=".....":ks$="..........................":an$=d1$:&,15
+4110 gosub 89:&"{clear}{f6}{lt. green}{rvrs on} W O R D L E {rvrs off}{gray3}  "+left$(an$,12)+"{f6}"
+4111 if th$<>"" then:&"{f6}{yellow}Today's theme{gray3}: {white}"+th$
+4112 &"{f6}{lt. green}[A]{gray3} right spot   {yellow}(A){gray3} wrong spot{f6}{gray1} a {gray3} not in the word   {white}Q{gray3} gives up{f6}{white}${gray3} buys a letter for 100 credits":gosub 88:&"{f6:2}"
+' the allowed guesses stay open on LFN 2 during the game (vk: checking)
+4114 vk=0:dr=3:a$="e.wordle.ok":gosub 4:if e% then close 2:goto 4120
+4116 x=1:gosub 1:input#2,a$:vn=val(a$):vk=-(vn>0):if vk=0 then close 2
+
+' -- a guess --
+4120 gn=gn+1
+4122 pl=1:poke 53252,5:p$="{white}Guess "+mid$(str$(gn),2):&,1:if tr%<1 then 4990
+4124 if an$="Q" then 4200
+4125 if an$="$" then gosub 4380:gn=gn-1:goto 4120
+4126 if len(an$)<>5 then:&"{lt. red}Five letters, please.{f6}":gn=gn-1:goto 4120
+4128 a$=an$:gosub 4790:if bx then:&"{lt. red}Letters only, please.{f6}":gn=gn-1:goto 4120
+4130 gu$=ng$:if vk and gu$<>wd$ then gosub 4350:if ok=0 then:&"{lt. red}That's not in the word list.{f6}":gn=gn-1:goto 4120
+4132 gosub 4250:gosub 4270
+4134 if fb$="22222" then wf=1:goto 4200
+4136 if gn<6 then 4120
+
+' -- the game is over --
+4200 if vk then close 2
+4202 if wf then:&"{f6}{lt. green}"+mid$("Genius!     Magnificent!Impressive! Splendid!   Great!      Phew!",gn*12-11,12)+"{f6}"
+4204 if wf=0 then:&"{f6}{lt. red}The word was {white}"+wd$+"{lt. red}.{f6}"
+4206 if wf then vw=vw+1:vs=sk+1:gd%(gn)=gd%(gn)+1:p=7-gn:vp=vp+p:js=1:if vs>vm then vm=vs
+4208 if wf then:&"{cyan}You earn {white}"+mid$(str$(p),2)+"{cyan} point"+left$("s",-(p>1))+".{f6}":if cw then cr=cr+p*cw:a%=p*cw:&"{cyan}Plus {white}{pound}%a{cyan} credits!{f6}"
+4210 gosub 4450:gosub 4500:a$=mid$(str$(gn),2):if wf=0 then a$="X"
+4211 a$=a$+"/6":if hb then a$=a$+", "+mid$(str$(hb),2)+" bought"
+4212 a$=" {yellow}Wordle "+a$+"{lt. green}":gosub 50:gosub 4580:goto 4290
+
+' -- score gu$ against wd$: fb$ gets 2 (right spot), 1 (wrong spot) or 0 --
+' wm$: the answer's letters not matched yet ("_" once matched)
+4250 wm$=wd$:fb$="":for i=1 to 5:a$="0":if mid$(gu$,i,1)=mid$(wd$,i,1) then a$="2":wm$=left$(wm$,i-1)+"_"+mid$(wm$,i+1)
+4252 fb$=fb$+a$:next:for i=1 to 5:if mid$(fb$,i,1)="2" then 4258
+4254 j=instr(wm$,mid$(gu$,i,1)):if j=0 then 4258
+4256 fb$=left$(fb$,i-1)+"1"+mid$(fb$,i+1):wm$=left$(wm$,j-1)+"_"+mid$(wm$,j+1)
+4258 next
+' ks$: what's known of each letter, A-Z: "." nothing, then 0, 1 or 2 as fb$
+' (a letter only goes up: a second "E" scored 0 doesn't undo a 1)
+4260 for i=1 to 5:k=asc(mid$(gu$,i,1))-192:a$=mid$(fb$,i,1):if a$>mid$(ks$,k,1) then ks$=left$(ks$,k-1)+a$+mid$(ks$,k+1)
+' kp$: the letters known in their spots ("." not yet), for buying a letter
+4261 if mid$(fb$,i,1)="2" then kp$=left$(kp$,i-1)+mid$(gu$,i,1)+mid$(kp$,i+1)
+4262 next:return
+
+' -- show the guess: [A] right, (A) wrong spot, a not in the word; then A-Z --
+4270 rw$="":for i=1 to 5:a$=mid$(gu$,i,1):on val(mid$(fb$,i,1))+1 goto 4272,4274,4276
+4272 rw$=rw$+"{gray1} "+chr$(asc(a$)-128)+" ":goto 4278
+4274 rw$=rw$+"{yellow}("+a$+")":goto 4278
+4276 rw$=rw$+"{lt. green}["+a$+"]"
+4278 next:gosub 89:&"{pound}{back arrow}00{gray3}"+mid$(str$(gn),2)+"  "+rw$
+4280 rw$="":for k=1 to 26:a$=chr$(192+k):on instr(".012",mid$(ks$,k,1)) goto 4282,4284,4286,4288
+4282 rw$=rw$+"{white}"+a$:goto 4289
+4284 rw$=rw$+"{gray1}-":goto 4289
+4286 rw$=rw$+"{yellow}"+a$:goto 4289
+4288 rw$=rw$+"{lt. green}"+a$
+4289 next:&"{f6}{pound}{back arrow}03"+rw$:gosub 88:&"{f6}":return
+
+' -- press a key, back to the menu --
+4290 &"{f6}{white}Press a key{gray3}: {pound}g1{f6}":if tr%<1 then 4990
+4292 goto 4010
+
+' -- today's word: wd$ ("" if there's no list) --
+' REL records are read with input#, not &,2: a 6-byte record that the data
+' fills ends without its Return on the Lt. Kernal, and &,2 then gives "^"
+4300 wd$="":gosub 4320:if wd$<>"" then return
+4301 dr=3:a$="e.wordle":gosub 4:if e% then close 2:return
+4302 x=1:gosub 1:input#2,a$:wn=val(a$):if wn<1 then close 2:return
+4304 x=dn-int(dn/wn)*wn+2:gosub 1:input#2,a$:close 2:gosub 4790:if bx=0 and len(ng$)=5 then wd$=ng$
+4306 return
+
+' -- today's word from e.wordle.hol, if it has one: wd$, and th$ its theme --
+4320 th$="":dr=3:a$="e.wordle.hol":gosub 4:if e% then close 2:return
+4322 x=val(mid$("000031059090120151181212243273304334",mo*3-2,3))+dt+1:gosub 1:if e% then close 2:return
+4324 input#2,a$:close 2:th$=mid$(a$,7):a$=left$(a$,5):gosub 4790:if bx=0 and len(ng$)=5 then wd$=ng$:return
+4326 th$="":return
+
+' -- is gu$ in e.wordle.ok (open on LFN 2, vn words)? ok=1 if so --
+4350 ok=0:bl=2:bh=vn+1
+4352 if bl>bh then return
+4354 x=int((bl+bh)/2):gosub 1:input#2,a$:if a$=gu$ then ok=1:return
+4356 if a$<gu$ then bl=x+1:goto 4352
+4358 bh=x-1:goto 4352
+
+' -- buy a letter: 100 credits for one not yet known in its spot, at random;
+' hb: bought this game, vb: in all --
+4380 if cr<100 then:&"{lt. red}A letter costs 100 credits; you have "+mid$(str$(cr),2)+".{f6}":return
+4382 if instr(kp$,".")=0 then:&"{yellow}You know every letter already!{f6}":return
+4384 j=int(rnd(1)*5)+1:if mid$(kp$,j,1)<>"." then 4384
+4386 cr=cr-100:hb=hb+1:vb=vb+1:a$=mid$(wd$,j,1):kp$=left$(kp$,j-1)+a$+mid$(kp$,j+1):k=asc(a$)-192:ks$=left$(ks$,k-1)+"2"+mid$(ks$,k+1)
+4388 a%=j:&"{cyan}Letter {white}{pound}%a{cyan} is {lt. green}["+a$+"]{cyan}: that's 100 credits.{f6}":return
+
+' -- read this caller's totals from e.wordle.sc (all 0 if none yet) --
+4400 vg=0:vw=0:vs=0:vm=0:vd=0:vp=0:vb=0:for i=1 to 6:gd%(i)=0:next:if id<1 then return
+4402 dr=3:a$="e.wordle.sc":gosub 4:if e% then close 2:return
+' e%=50: past the file's end; a record never written reads as chr$(255)
+4404 x=id:gosub 1:if e% then close 2:return
+4406 input#2,a$:if a$="" or asc(a$)=255 then close 2:return
+4408 vg=val(a$):input#2,vw,vs,vm,vd,vp,gd%(1),gd%(2),gd%(3),gd%(4),gd%(5),gd%(6),vb:close 2:return
+
+' -- write them back (DOS makes the record if the file is shorter) --
+4450 if id<1 then return
+4452 sv$=str$(vg)+r$+str$(vw)+r$+str$(vs)+r$+str$(vm)+r$+str$(vd)+r$+str$(vp):for i=1 to 6:sv$=sv$+r$+str$(gd%(i)):next:sv$=sv$+r$+str$(vb)
+4454 dr=3:a$="e.wordle.sc,l,"+chr$(90):gosub 4:x=id:gosub 1:print#2,sv$:close 2:return
+
+' -- put this caller in the leaderboard: out, then back in at their place --
+' (guards: a FOR loop runs once even when its end is past its start)
+4500 if id<1 then return
+4502 gosub 4540:j=0:if hc=0 then 4506
+4503 for i=1 to hc:if hi%(i)<>id then j=j+1:hn$(j)=hn$(i):hi%(j)=hi%(i):hp%(j)=hp%(i):hw%(j)=hw%(i):hg%(j)=hg%(i):hl%(j)=hl%(i)
+4504 next
+4506 hc=j:k=hc+1:if hc=0 then 4514
+4508 for i=hc to 1 step -1:if vp>hp%(i) or (vp=hp%(i) and vw>hw%(i)) then k=i
+4510 next:if k>10 then return
+4511 if k>hc then 4514
+4512 for i=hc to k step -1:if i<10 then hn$(i+1)=hn$(i):hi%(i+1)=hi%(i):hp%(i+1)=hp%(i):hw%(i+1)=hw%(i):hg%(i+1)=hg%(i):hl%(i+1)=hl%(i)
+4513 next
+4514 hn$(k)=na$:hi%(k)=id:hp%(k)=vp:hw%(k)=vw:hg%(k)=vg:hl%(k)=vb:hc=hc+1:if hc>10 then hc=10
+4516 dr=3:a$="e.wordle.top":gosub 18:print#2,hc:for i=1 to hc:print#2,hn$(i):print#2,hi%(i)r$hp%(i)r$hw%(i)r$hg%(i)r$hl%(i):next:close 2:return
+
+' -- read e.wordle.top: hc leaders --
+4540 hc=0:dr=3:a$="e.wordle.top,s,r":gosub 4:if e% then close 2:return
+4542 input#2,hc:hc=hc+(hc-10)*(hc>10):if hc<1 then hc=0:close 2:return
+4544 for i=1 to hc:&,2,2:hn$(i)=a$:input#2,hi%(i),hp%(i),hw%(i),hg%(i),hl%(i):next:close 2:return
+
+' -- your stats (from the menu) --
+4560 gosub 4400:js=0:gosub 4580:goto 4290
+
+' -- show the totals in vg...gd%(); js=1: the bar for gn is today's --
+4580 gosub 89:if vg=0 then:&"{f6}{cyan}You haven't played yet.":goto 4594
+4582 a%=vg:b%=int(vw*100/vg+.5):c%=vs:d%=vm:if vd<dn-1 then c%=0
+4584 &"{f6}{lt. green}{rvrs on} YOUR STATS {rvrs off}{f6:2}{white}{pound}%a{gray3} played  {white}{pound}%b{gray3}% won  {white}{pound}%c{gray3} streak  {white}{pound}%d{gray3} best"
+4586 &"{f6}{white}"+mid$(str$(vp),2)+"{gray3} points  {white}"+mid$(str$(vb),2)+"{gray3} letter"+left$("s",-(vb<>1))+" bought{f6:2}{cyan}Guess distribution:":mx=1:for i=1 to 6:if gd%(i)>mx then mx=gd%(i)
+4588 next:for i=1 to 6:a%=i:b%=gd%(i):j=int(b%*20/mx):if b% and j=0 then j=1
+4590 a$="{lt. green}":if js and i=gn then a$="{yellow}"
+4592 &"{f6}{white}{pound}%a "+a$+"{rvrs on}"+left$(sp$,j)+"{rvrs off}{white} {pound}%b":next
+4594 gosub 88:&"{f6}":return
+
+' -- the leaderboard --
+4600 gosub 4540:gosub 89:&"{clear}{f6}{lt. green}{rvrs on} WORDLE LEADERS {rvrs off}{f6:2}{gray3}##  Handle{pound}{back arrow}24 Pts{pound}{back arrow}29W/P{pound}{back arrow}35Buy"
+4602 if hc=0 then:&"{f6:2}{cyan}No one has played yet. Be the first!":goto 4610
+4604 for i=1 to hc:a%=i:b%=hp%(i):c%=hw%(i):d%=hg%(i):a$="{white}":if hi%(i)=id then a$="{yellow}"
+' won/played as strings: a width set with {pound}# stays for the next number
+4606 x%=hl%(i):&"{f6}"+a$+"{pound}#2{pound}# {pound}%a  ":&hn$(i):&"{pound}{back arrow}24{pound}#4{pound}# {pound}%b{pound}{back arrow}29"+mid$(str$(c%),2)+"{gray3}/"+a$+mid$(str$(d%),2)+"{pound}{back arrow}35{pound}#3{pound}# {pound}%x"
+4608 i=i+rc*hc:next
+4610 gosub 88:&"{f6}":goto 4290
+
+' -- how to play (s.wordle on the System drive, if there is one) --
+4700 a$="wordle":gosub 42:if e%=0 then 4290
+4702 &"{clear}{f6}{lt. green}How to play{f6}":lp=1:&"{f6}{white}Guess the hidden five-letter word in six tries. Each guess must be a word in the word list. "
+4704 lp=1:&"After each guess, every letter is marked:"
+4706 &"{f6}{lt. green}[A]{white} the letter is in the right spot.{f6}{yellow}(A){white} the letter is in the word, wrong spot.{f6}{gray1} a {white} the letter isn't in the word.{f6}"
+4708 lp=1:&"{f6}{white}The line under each guess is the alphabet: what you know of each letter so far."
+4710 lp=1:&"{f6}There's one puzzle a day, the same word for everyone. A win in one guess scores 6 points, down to 1 point in six. "
+4712 lp=1:&"Points, wins and streaks go on the leaderboard."
+4714 lp=1:&"{f6}Stuck? Type {yellow}${white} at a guess to buy a letter for 100 credits: one you haven't found yet, shown in its spot. It doesn't use a guess, but the leaderboard counts letters bought.":goto 4290
+
+' -- sysop: build e.wordle and e.wordle.ok from e.wordle.ans and .all --
+4750 &"{f6}{yellow}Build the {white}R{yellow}egular lists or the {white}H{yellow}oliday list? {white}{pound}g1{pound}v7{f6}":if an$="H" then 4850
+4751 if an$<>"R" then 4290
+4752 &"{f6}{yellow}Build e.wordle and e.wordle.ok from the lists e.wordle.ans and e.wordle.all{f6}{white}This takes a while. ":gosub 93:if a=0 then 4290
+4753 sf$="ans":rf$="e.wordle":gosub 4760:if e%=0 then sf$="all":rf$="e.wordle.ok":gosub 4760
+4754 goto 4290
+
+' count the list's words (Etcetera drive, else Plus File drive), then write
+' the REL file: its last record first (the DOS makes them all at once), the
+' words, then record 1, the count. s6: the list's status (print# changes st);
+' fv, fv$: the list's device and drive. a line may start with a line feed
+' (a list saved on a PC): it's dropped
+4760 dr=3:gosub 4784:if e% then close 6:dr=5:gosub 4784
+4762 if e% then close 6:&"{f6}{lt. red}No e.wordle."+sf$+" on the Etcetera or Plus File drive.{f6}":return
+4764 wc=0:&"{f6}{cyan}Counting e.wordle."+sf$+"...{f6}"
+4766 &,2,6:s6=st:a$=mid$(a$,1-(asc(a$)=10))
+4767 gosub 4790:if bx=0 and len(ng$)=5 then wc=wc+1
+4768 if s6=0 then 4766
+4770 close 6:if wc=0 then:&"{lt. red}No words in it.{f6}":e%=1:return
+4772 a%=wc:&"{white}{pound}%a{cyan} words. Writing "+rf$+"{f6}":dr=3:a$=rf$:gosub 19:a$=rf$+",l,"+chr$(6):gosub 4
+4774 x=wc+1:gosub 10:print#2,"-----":open 6,fv,6,fv$+"e.wordle."+sf$+",s,r":x=1
+4776 &,2,6:s6=st:a$=mid$(a$,1-(asc(a$)=10))
+4777 gosub 4790:if bx or len(ng$)<>5 then 4779
+4778 x=x+1:gosub 10:print#2,ng$:if x-int(x/100)*100=1 then:&"."
+4779 if s6=0 and x<=wc then 4776
+4780 close 6:x=1:gosub 10:print#2,wc:close 2:a%=wc:&"{f6}{lt. green}Done{white}: {pound}%a words in "+rf$+".{f6}":e%=0:return
+' open the list on LFN 6 on drive dr; e%: the DOS's answer
+4784 gosub 3:open 6,dv%,6,dr$+"e.wordle."+sf$+",s,r":gosub 5:fv=dv%:fv$=dr$:return
+
+' -- a$ to PETSCII capitals in ng$; bx: how many weren't letters --
+4790 ng$="":bx=0:for i=1 to len(a$):c=asc(mid$(a$,i,1)):c=c-128*(c>64 and c<91):bx=bx-(c<193 or c>218):ng$=ng$+chr$(c):next:return
+
+' -- today's day number, dn, from d1$ (days since 1/1/2000; 0: no clock) --
+4800 ya=val(mid$(d1$,2,2)):mo=val(mid$(d1$,4,2)):dt=val(mid$(d1$,6,2)):dn=0:if mo<1 or mo>12 then return
+4802 dn=ya*365+int((ya+3)/4)+val(mid$("000031059090120151181212243273304334",mo*3-2,3))+dt-((mo>2) and ya-int(ya/4)*4=0):return
+
+' -- sysop: build e.wordle.hol from e.wordle.days (SEQ): lines "MMDD WORD
+' Category"; record: day of the year+1 (hm, hd: its month and day) --
+4850 sf$="days":dr=3:gosub 4784:if e% then close 6:dr=5:gosub 4784
+4852 if e% then close 6:&"{f6}{lt. red}No e.wordle.days on the Etcetera or Plus File drive.{f6}":goto 4290
+' the list is opened again once the REL file is: gosub 3 (in 19 and 4) closes
+' channel 15, and with it every file on that device
+4854 close 6:dr=3:a$="e.wordle.hol":gosub 19:a$=a$+",l,"+chr$(32):gosub 4:open 6,fv,6,fv$+"e.wordle.days,s,r":wc=0:&"{f6}{cyan}Writing e.wordle.hol"
+4856 &,2,6:s6=st:a$=mid$(a$,1-(asc(a$)=10)):hm=val(left$(a$,2)):hd=val(mid$(a$,3,2))
+4858 if hm<1 or hm>12 or hd<1 or hd>31 or mid$(a$,5,1)<>" " then 4862
+4860 x=val(mid$("000031059090120151181212243273304334",hm*3-2,3))+hd+1:gosub 10:print#2,mid$(a$,6):wc=wc+1:&"."
+4862 if s6=0 then 4856
+4864 close 6:close 2:a%=wc:&"{f6}{lt. green}Done{white}: {pound}%a holiday words.{f6}":goto 4290
+
+' -- back to i.GF --
+4990 close 2:close 6:&,28,2:return
+
+4999 rem "i/GF.wordle 2026-12-13"

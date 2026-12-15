@@ -1,0 +1,45 @@
+# i/GF.wordle's holiday list (12/14/2026): on these dates the game plays this
+# word and shows its category as "Today's theme"; other days use the regular
+# list. A line: MMDD, the word, the category (no commas or colons: the game
+# reads it with input#). Lines starting with # are notes.
+#
+# Hanukkah's dates move each year: its words sit in early December.
+# The Twelve Days of Christmas run Dec 25 - Jan 5; their words fall on (or
+# next to) their day: five golden rings on the 5th day (Dec 29) and so on.
+1201 FROST Winter
+1202 HOLLY Christmas
+1203 SNOWY Winter
+1204 LATKE Hanukkah
+1205 EIGHT Hanukkah
+1206 SANTA Christmas
+1207 SCARF Winter
+1208 CANDY Holiday treats
+1209 BELLS Christmas
+1210 COCOA Holiday treats
+1211 SKATE Winter
+1212 FLAKE Winter
+1213 LIGHT Christmas
+1214 VIXEN Santa's reindeer
+1215 TREES Christmas
+1216 COMET Santa's reindeer
+1217 FUDGE Holiday treats
+1218 CUPID Santa's reindeer
+1219 MUSIC Christmas
+1220 CHEER Christmas
+1221 ELVES Christmas
+1222 STARS Christmas
+1223 CAROL Christmas
+1224 CLAUS Christmas
+1225 GIFTS Christmas
+1226 PUNCH Holiday treats
+1227 MYRRH Christmas
+1228 MERRY Christmas
+1229 RINGS The twelve days
+1230 GEESE The twelve days
+1231 PARTY New Year's
+0101 TOAST New Year's
+0102 MAIDS The twelve days
+0103 LORDS The twelve days
+0104 PIPES The twelve days
+0105 DRUMS The twelve days
+0106 KINGS Epiphany
