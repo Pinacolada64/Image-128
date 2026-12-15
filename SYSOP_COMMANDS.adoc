@@ -226,10 +226,12 @@ which weekday's file is which.
 
 ==== Running it
 
-Type `+LG+` at the main prompt. It's an Extended Command Set entry that
-runs `+im+` line 511 (a BASIC `+gosub+`), which loads `+sub.comm1+` with
-`+im=2+`. You need flag 11 (BAR/Log View Access); without it, `+LG+` goes
-back to the prompt without saying anything.
+Type `+LG+` at the main prompt. It's Extended Command Set entry #48: a
+`+GOSUB+` to `+im+` line 511, which loads `+sub.comm1+` with `+im=2+`. As set
+up, the entry has access 1016 (access groups 3-9: each group is a bit,
+`+2^ac%+`), no password and no credits; change them with `+IM+`, then the
+ECS editor. `+LG+` also needs flag 11 (BAR/Log View Access); without it,
+it goes back to the prompt without saying anything.
 
 ==== Picking a day
 
