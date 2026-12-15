@@ -52,6 +52,7 @@ API = os.path.join(REPO, 'packages', 'api.txt')
 MAGIC = 'image package 1'
 MAXLINE = 79        # &,2 reads 80 characters at most: one left for the Return
 MAXFILES = 254      # the installer keeps an answer per file in one string
+MINFILE = 2         # a 1581 doesn't end a 1-byte file at its byte: it can't be checked
 TYPES = {'p': 'prg', 's': 'seq', 'u': 'usr'}
 DRIVES = {1: 'System', 2: 'E-Mail', 3: 'Etcetera', 4: 'Directory', 5: 'Module', 6: 'User'}
 # names by prefix, the first that fits (DATA_FILES.md, sub.su.copy's {:drive})
@@ -140,8 +141,8 @@ class File:
         if flag not in ('-', 'c'):
             raise Bad('"%s": flag "%s" is not - or c' % (name, flag))
         check_name(name)
-        if not 1 <= length <= 999999:
-            raise Bad('"%s" is %d bytes: 1 to 999999 can be packed' % (name, length))
+        if not MINFILE <= length <= 999999:
+            raise Bad('"%s" is %d bytes: %d to 999999 can be packed' % (name, length, MINFILE))
         self.type, self.drive, self.flag = type_, drive, flag
         self.length, self.crc, self.name = length, sum_, name
 

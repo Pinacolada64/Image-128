@@ -122,3 +122,5 @@ LTK DIR's images to `build/ltk/` again).
 - `mkpkg.py`: build, list, check and extract packages (`.pkg`: an add-on's
   files in one, docs/packages.md), and `scan` a module's source for the files
   it makes; `mkpkg_test.py` tries it. Recipes are in `packages/`
+- `pkgcrc.py`: `++ copier`'s CRC calls and `&,16,2` in x128, on packages
+  `mkpkg.py` makes (first `tools/standin.sh tests/standin/pkgcrc.bas`)

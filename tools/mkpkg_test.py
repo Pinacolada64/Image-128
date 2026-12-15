@@ -113,9 +113,12 @@ class Recipes(Case):
             with self.assertRaises(Bad, msg=new):
                 self.recipe(RECIPE.replace(old, new, 1))
 
-    def test_empty_file(self):
-        self.put('list.seq', b'')       # &,16,2 can't copy 0 bytes
-        self.assertRaises(Bad, self.recipe)
+    def test_too_short(self):
+        for data in (b'', b'x'):
+            self.put('list.seq', data)
+            self.assertRaises(Bad, self.recipe)
+        self.put('list.seq', b'xy')
+        self.recipe()
 
 
 class Scanning(Case):

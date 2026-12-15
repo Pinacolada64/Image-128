@@ -6,7 +6,8 @@ utilities) from within Image BBS 128. An add-on travels as one file, a
 on, hooks it into the BBS (a command, a login module...), and remembers what
 it did so it can be undone.
 
-Phase 1 (`tools/mkpkg.py`, the PC side) is written; the rest isn't. It answers the two "to decide" questions of
+Phases 1 (`tools/mkpkg.py`, the PC side) and 2 (`++ copier`) are written; the
+rest isn't. It answers the two "to decide" questions of
 TODO's "an installer for add-ons" item (11/13 and 12/14/2026):
 
 | Question | Answer |
@@ -156,6 +157,9 @@ All questions come before the first write, so the copy can run unattended.
 4. **Copy.** Each file is written as `pk.tmp` on its drive and checked against
    its CRC. Only then is the old one renamed or deleted and `pk.tmp` given its
    name, so a failure never leaves half a file under a real name.
+   The screen: the copier draws each block on rows 2-8 and counts on row 15.
+   `PK` writes the ` Good:  Bad:  Bytes:` line there, and lists the files in a
+   window between, rows 9-14.
 5. **Register** it.
 6. **Finish:** show the `m` lines, forget `im`'s loaded-module names (`p1$`,
    `p2$`, `ml$`, `lm$`: otherwise it may run the old module still in memory)
@@ -214,27 +218,43 @@ A module can do anything the BBS can, and nothing here prevents that. `PK`
 shows every file and registration first, only the sysop can run it, and an
 upload is never installed by itself.
 
-## Two traps for the code
+## Traps for the code
 
 - **Closing channel 15 closes every file open on that device.** `im` lines 3,
   4, 18 and 19 all close it, so none of them may be called while the package
   is open on #3 (as `sub.su.copy` found). The copy keeps its own command
   channels open throughout, and the receipt is added to between files, with #2
   closed.
-- **`&,16,2` with a length of 0 runs away.** It reads a byte, then counts down
-  from 0 to `$ffffff` (`asm/copier.asm`, `cp2`-`cp4`). Fix that, and have
-  `mkpkg.py` refuse empty files anyway.
+- **`&,16,2` with a length of 0 ran away** (fixed 12/14/2026): it read a byte,
+  then counted down from 0 to `$ffffff`, copying the rest of the package.
+  `mkpkg.py` refuses empty files anyway, for older copiers.
+- **A 1-byte file can't be read back.** A 1581 doesn't set `st` at its one
+  byte, and goes on sending others (seen from plain BASIC in VICE,
+  12/14/2026), so a copy of one would always seem damaged. `mkpkg.py` refuses
+  those too.
 
 On a Lt. Kernal with two stations, take a lock (`&,13`) for the whole of an
 install or removal.
 
-## ML needed
+## The ML: `++ copier`
 
-One addition to `++ copier`, which has room (597 bytes of `$f00`):
-`&,16,4` reads a length and that many bytes from #3, writing nothing, and
-`&,16,5` reads #3 to its end. Both return the CRC, and whether the file ended
-too soon. The first checks a package and skips a file in it; the second
-checks a file just written.
+Two calls, added 12/14/2026 (`asm/copier.asm`):
+
+| Call | Does |
+|---|---|
+| `&,16,4` | reads a length (3 bytes) and that many bytes from #3, writing nothing: to check a file in a package, or skip it |
+| `&,16,5` | reads #3 to its end: to check a file just written |
+
+`a%` is 0, or 1 if #3 ended too soon (`&,16,5`: if the drive gave an error,
+such as a file that isn't there). `b%` is the CRC as a signed integer; to
+compare it with an `f` line:
+
+```
+c=b%:if c<0 then c=c+65536
+if a% or hex$(c)<>mid$(l$,16,4) then ...
+```
+
+`tools/pkgcrc.py` runs them in x128 on packages from `mkpkg.py`.
 
 ## On the PC
 
@@ -246,7 +266,7 @@ with a file on the PC in place of each length and CRC.
   `--from` takes them from another checkout, for an add-on on its own branch;
 - `list`, `check` and `extract` read one;
 - `scan` and `api` are above;
-- it refuses empty files, bad or protected names, a name listed twice, and a
+- it refuses files under 2 bytes, bad or protected names, a name listed twice, and a
   registration whose module isn't in the package. `*` for a drive goes by the
   name's prefix (DATA_FILES.md).
 
@@ -257,7 +277,7 @@ Each is its own branch, and useful by itself.
 | | What | Done when |
 |---|---|---|
 | 1 (done 12/14/2026) | `tools/mkpkg.py`, Wordle's recipe | `extract` gives back Wordle's files byte for byte; a cut-off package fails `check` |
-| 2 | `++ copier`: the CRC calls, the 0-length fix | a stand-in test matches `mkpkg.py`'s CRCs, in 40 and 80 columns |
+| 2 (done 12/14/2026) | `++ copier`: the CRC calls, the 0-length fix | a stand-in test matches `mkpkg.py`'s CRCs, in 40 and 80 columns |
 | 3 | `i.PK`: install, list, remove; log and receipts; `ecs`, `login`, `logoff`, `maint` | Wordle installs on a 1581 and on an Lt. Kernal LU and plays (its `gf` entry added by hand); removing it leaves the directory as it was; an install stopped halfway can be removed |
 | 4 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
 | 5 | Setup's Optional Features with the same code, Today in History as the first package | the twelve `today.` files install from `features.d81` |
