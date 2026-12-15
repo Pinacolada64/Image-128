@@ -665,6 +665,17 @@ _Exit:_
 
 `a$`: bytes from file
 
+[NOTE]
+.End of file in the middle of a line (12/14/2026)
+====
+If the drive reports end of file (`$40`) or a timeout (`$02`) right after a character that isn't a Return, `&,2` drops the line and returns `a$="^"`, with `$90` (ST) set to `$40` (`dskin`, `asm/dskio.asm`).
+A last line ending in a Return comes back whole; only a line cut off by the end of the file turns into `^`.
+
+This matters for REL records.
+On the Lt. Kernal, a record that its data fills (`CRANE` and its Return in a 6-byte record) is read back without the Return, so `&,2` sees end of file after the last letter and gives `^` instead of the record.
+`input#` stops at a Return _or_ end of file, so it reads such records whole (`i/GF.wordle` uses it); so does a record length with room for the Return.
+====
+
 .On the 128
 ****
 `a$` is copied into the string area (`dskina`, 10/26/2026): it pointed at `buf2`, and BASIC 7.0's `x$=a$` copied only the pointer, so every `x$` changed with the next `&,2` (PORTING_NOTES.md, {quot}``&,2,2``{apos}s ``a$``{quot}).
@@ -2638,13 +2649,47 @@ WARNING: These following 2 routines are used by Image BBS machine language thems
 
 === `&,57` relread
 
-Reads records from an open RELative file until the character `^` is encountered.
+Displays lines from an open RELative file, from the current record on, until a line `^`.
+It shows text; it doesn't return it: for reading a record into a variable, use <<disk-file-input,`&,2`>> or `input#`.
 
 _Parameters:_
 
 `&,57,_lfn_`
 
-`lfn`: logical file number
+`lfn`: logical file number.
+Position the file first (`gosub 1`, `record#`).
+
+_How it works:_
+
+`relread` (`asm/swap3.asm`) is the main file reader (the code behind `&,3`), with one change: it ignores the drive's end-of-file bit (`$40`), so it reads on from one record into the next.
+For each line, it:
+
+. reads the line into `a$` with `dskin`, the code of `&,2` (up to a Return, 80 characters at most);
+. stops, without showing it, if the line is `^`;
+. shows `a$` to the caller, as `&a$` would, after setting `lp` to `-1` (a whole line) or `0` (cut off at 80 characters, so it goes on with no Return) and `rc` to `0`;
+. stops if the drive's status (`$90`) has any bit but `$40` set (a timeout, a missing device);
+. otherwise goes on to the next line, unless the caller stopped the output (`rc` not `0`).
+
+_Exit:_
+
+`a$`: the last line read: normally the `^` it stopped at, not the text shown.
+
+`rc`: not `0` if the caller stopped the output.
+
+Nothing else is returned; the drive status it checked isn't kept in a variable.
+
+[NOTE]
+====
+`dskin` turns a line cut off by the end of a file into `^` (see <<disk-file-input,`&,2`>>), so `relread` also stops at the end of a record with no Return at its end, as though it were the end marker.
+====
+
+_Example:_
+
+.i/MM.sb-post: show a post's text
+[source,imagebasic]
+4078 rc=.:sh=.:&"{pound}q0":&,57,2:return
+
+The post is in REL file LFN `2`, already positioned at its first record; its text runs on through the following records and ends with a line `^`.
 
 '''
 
