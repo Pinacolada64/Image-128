@@ -198,7 +198,7 @@ chosen: its overlay isn't loaded yet.
 | `e.printmodes` | PRG | the MCI print modes | `im 128`, at boot |
 | `e.alarms` | PRG | the alarm table | `im 128`, at boot; `i/IM.lightbar` |
 | `nm.times` | PRG | the network alarm table | `im 128`, at boot; `i/IM.lightbar` |
-| `e.ecs.main` | PRG | the Extended Command Set | `im 128`, at boot; `i/IM.ecs` |
+| `e.ecs.main` | PRG | the Extended Command Set (format below) | `im 128`, at boot; `i/IM.ecs` |
 | `e.fkeys` | SEQ | the sysop's function key macros | `im 128`, at boot; `i/IM.macros` |
 | `e.modem` | PRG | the modem types to choose from | `i/IM.modem` |
 | `e.termkeys` | SEQ | Image Term's function keys | `i.t` |
@@ -231,6 +231,91 @@ chosen: its overlay isn't loaded yet.
 | `e.sysop` | REL | what callers who run an Image BBS of their own say about it, a record each (SYSOP_COMMANDS.md; format in docs/prg-master.adoc) | `SF` (`i.SF`), `i/lo.new`, `i/lo-sysop info` |
 | `e.errlog` | SEQ | the errors the BBS has trapped | `im 128` |
 | `e.zz log` | SEQ | who turned local maintenance on, and when (SYSOP_COMMANDS.md) | `sub.local` |
+
+### The Extended Command Set: `e.ecs.main`
+
+The commands sysops add at the main prompt, a record each. `im` loads
+the file at boot with `&,42,4` (line 3106), to `ecsdefs` in
+`asm/ecs.asm`; the load address in the file (`$c300` in the release's,
+the C64's) isn't used. `i/IM.ecs` saves it with `&,42,5`, which writes
+the whole table area, used or not: the release's file is 1794 bytes,
+the load address and 1792 bytes of records.
+
+The records follow one another with no gaps: 8 bytes for a short
+record, 32 for a long one, as bit 3 of each record's first byte says.
+The table ends at a record whose first byte has bits 7 and 6 both
+clear, or at the end of the area.
+
+Names, commands and passwords are stored as Image keeps text: capitals
+are PETSCII `$c1`-`$da`, so every letter has bit 7 set (`LG` is `$cc $c7`).
+That's the same in short and long records; it isn't what tells them
+apart. Search the file for the bytes, not the text.
+
+The first byte, the flags (`i/IM.ecs` 4248-4264):
+
+| Bit | Value | Set | Clear |
+|---|---|---|---|
+| 7 | 128 | active | inactive |
+| 6 | 64 | slot used | empty |
+| 5 | 32 | GOSUB | GOTO |
+| 4 | 16 | line number | file (a module) |
+| 3 | 8 | short record | long record |
+| 2 | 4 | a short command may have more after it (a parameter) | exact match |
+| 1 | 2 | not used: with it set and bit 0 clear, the record is never found | |
+| 0 | 1 | zz lock: only while `zz` (lightbar check 5, `im` line 222) is on | |
+
+A short record (a 2-character command):
+
+| Bytes | Holds |
+|---|---|
+| 0 | flags |
+| 1-2 | access, low byte first |
+| 3-4 | the command |
+| 5-6 | the module's name, or the line number (low byte first) |
+| 7 | credits |
+
+A long record (command of 1-7 characters):
+
+| Bytes | Holds |
+|---|---|
+| 0 | flags |
+| 1-2 | access, low byte first |
+| 3-9 | the command, `$00` after it |
+| 10-23 | the module's name (up to 14 characters, `$00` after it), or the line number in 10-11 (low byte first) |
+| 24-30 | the password, `$00` after it |
+| 31 | credits |
+
+Access is a bit for each access group: group `ac%` may use the command
+when bit `ac%` is set (`im` line 226 passes `2^ac%`). The release's `LG`,
+record 48, has `$03f8` (1016): groups 3-9.
+
+A module is `i.` and the name (`im` line 70): `ED` runs `i.ED`.
+
+`asm/ecs.asm`'s comments put a long record's credits at byte 32 and
+call the line number "hi/lo"; the code reads credits from byte 31, and
+the release's `LG` has line 511 as `$ff $01`, low byte first.
+
+#### Looking a command up: `&,42`
+
+`&,42` (`ecschk`) looks for `an$` in the table, for a caller in access
+group `ac%`, with `a%` set to `zz`:
+
+* A long command has to match `an$` exactly. A short one has to be
+  `an$`'s 2 characters, or its first 2 when bit 2 is set.
+* The record has to be in use, allow `ac%`, and, if bit 0 is set, `zz`
+  has to be on.
+
+It returns:
+
+* `a%`: 0 not found; 1 a module, GOTO; 2 a line, GOTO; 3 a module,
+  GOSUB; 4 a line, GOSUB; 5 found but inactive (nothing runs).
+* `b$`: the module's name, or the line number's two bytes.
+* `a$`: the password, which `im` asks for (line 263; `&,42` doesn't
+  check it).
+* `b%`: credits.
+
+`im` lines 226-268 run the command; for a line, 268 turns `b$`'s two
+bytes into the line number and `&,42,1` jumps there.
 
 ## Users, libraries and mail
 
