@@ -1,0 +1,254 @@
+# Package manager: design (draft, 12/14/2026)
+
+A way to install, list, upgrade and remove add-ons (games, login modules,
+utilities) from within Image BBS 128. An add-on travels as one file, a
+*package*. The BBS unpacks it, puts each file on the Image drive it belongs
+on, hooks it into the BBS (a command, a login module...), and remembers what
+it did so it can be undone.
+
+Nothing here is written yet. It answers the two "to decide" questions of
+TODO's "an installer for add-ons" item (11/13 and 12/14/2026):
+
+| Question | Answer |
+|---|---|
+| The archive format: Ray Kelm's `.sdp`, or our own? | Our own, below. It borrows its layout from NetFile's packages, which `++ copier` can already unpack |
+| Which drive does `installer.log` go on? | Etcetera (3), where the BBS's other logs are. (`setup.log` is on the boot disk, not the System drive, only because setup runs before the drives are known) |
+
+## Why not `.sdp`
+
+`.sdp` (SDP, "Self-Dissolving Packer") is documented in ImageBBS3's
+`asm/sdp900705.lbl`. A 666-byte C64 program comes first (`SYS 2061`), then at
+file offset `$29c` a record per file: name (16 bytes, padded with zeros),
+type letter (1), length (2, low byte first), the bytes; a 0 ends it.
+Eight samples were decoded (12/14/2026): six are whole, `callback.sdp` has no
+0 at the end, and `HB mod.sdp` is cut off halfway through its only file.
+
+- It holds whole files in C64 memory, `$0a9b`-`$9fff`: about 37K in all.
+  Wordle is 64K; Empire's texts alone are 155K.
+- It says nothing about drives, versions, setup or what the add-on needs, and
+  has no checksum: nothing would notice `HB mod.sdp` is damaged until it ran.
+- The add-ons in old `.sdp` files are C64 ones, and have to be ported first.
+
+A PC tool to list and unpack them (`tools/sdp.py`) is worth having for
+porting. The BBS doesn't need to read them.
+
+## The package file
+
+Named `<id>.img` by custom, but known by its first line, not its name. SEQ or
+PRG, whichever it arrives as. Three parts:
+
+1. **The manifest**: text lines (PETSCII, a Return after each, 80 characters
+   at most: what `&,2,3` reads), ending with a `^` line.
+2. **The files**, in the manifest's order. Each is its `f` line again, then
+   its length (3 bytes, low first), then its bytes. `++ copier`'s `&,16,2`
+   reads exactly a length and that many bytes.
+3. **A last `^` line**. Anything after it is ignored: Xmodem pads a file's
+   last block.
+
+Repeating the `f` line means the copy never holds the list of files in
+memory. Empire has dozens, and setup's copy has shown what nearly full string
+space does (TODO, "memory damaged during setup's copy").
+
+### The manifest
+
+The first character says what a line is. Wordle's, with its real sizes:
+
+```
+image package 1
+n wordle
+t Wordle
+v 1 1.0
+a Ryan Sherwood
+k 1
+i A new five-letter word every day, with a leaderboard.
+f p 5 - 008374 e044 i/GF.wordle
+f s 3 - 007458 1faf e.wordle.ans
+f s 3 - 049062 a6ff e.wordle.all
+f s 3 - 000838 f992 e.wordle.days
+d 3 e.wordle
+d 3 e.wordle.hol
+d 3 e.wordle.ok
+d 3 e.wordle.sc
+d 3 e.wordle.top
+r gf wordle Wordle
+m Choose Z on Wordle's menu to build the word files.
+^
+```
+
+| Line | Is |
+|---|---|
+| `image package 1` | the format's version |
+| `n` | the add-on's id, 11 characters at most, lowercase |
+| `t`, `a`, `i` | title, author, description (`i` may repeat) |
+| `v` | release number, then the version as shown. Only the release number is compared: as numbers, 1.10 is less than 1.9 |
+| `k` | the API level it was built for (below) |
+| `u` | an add-on it needs: id and lowest release |
+| `f` | a file: type (`p`, `s`, `u`), Image drive (1-6), flag, length, CRC, name |
+| `d` | a file the add-on makes itself: drive, name. Never copied; removal asks about it |
+| `r` | a registration (below) |
+| `m` | shown after installing |
+
+The `f` line has fixed columns, with the name last as it may have spaces. Its
+flag is `-`, or `c` for a file the sysop is expected to edit: an upgrade keeps
+the one that's there.
+
+**REL files** aren't carried in format 1. Wordle and Empire both make theirs,
+so `d` lines cover them.
+
+**CRC** is Xmodem's (CCITT, `$1021`), whose table code is in
+`asm/xmodem.asm`. It catches damage, not malice: see "Trust".
+
+### API level
+
+A built module has the ML's addresses in it (`{sym:...}` from `equates.asm`)
+and jumps to fixed lines in `im`, so it only works on a system where those
+agree. The *API level* is a whole number for that agreement, starting at 1. It
+goes up when an address or line that modules use moves.
+
+`i.PK` has its system's level as a constant, and won't install a package
+with a different one. To keep it honest, `tools/mkpkg.py` stores a hash of
+`equates.asm`'s and the preface's values beside the level, and stops if they
+changed but the level didn't.
+
+## On the BBS
+
+`PK` at the main prompt (free in `e.ecs.main`; sysop only) runs `i.PK`. An
+`i.` module of its own, not another `IM` screen: `IM`'s menu already has 15
+items, and this way its arrays aren't in memory during an install.
+
+| Module | Does |
+|---|---|
+| `i.PK` | the menu (Install, List, Remove, View log), choosing a package file |
+| `i/PK.check` | reads the manifest, checks every file's CRC |
+| `i/PK.plan` | conflicts and free space: asks every question |
+| `i/PK.copy` | copies the files |
+| `i/PK.reg` | adds and removes registrations |
+| `i/PK.remove` | removes an add-on |
+
+### Installing
+
+All questions come before the first write, so the copy can run unattended.
+
+1. **Read** the manifest. Show the title, version, author, description and
+   files. Stop if the API level or a needed add-on is wrong.
+2. **Check** the whole package against its CRCs. A damaged or cut-off one is
+   refused here, with nothing changed.
+3. **Plan.** For each file already there: rename the old one, delete it, or
+   skip (or the same answer for all). Then compare the blocks needed with
+   those free (`gosub 61`), adding up Image drives that share a disk. The
+   answers are a string with a character per file, so 254 files at most.
+4. **Copy.** Each file is written as `pk.tmp` on its drive and checked against
+   its CRC. Only then is the old one renamed or deleted and `pk.tmp` given its
+   name, so a failure never leaves half a file under a real name.
+5. **Register** it.
+6. **Finish:** show the `m` lines, forget `im`'s loaded-module names (`p1$`,
+   `p2$`, `ml$`, `lm$`: otherwise it may run the old module still in memory)
+   and the kept blocks free (`bf()`).
+
+A renamed file becomes `o.` and the first 14 characters of its name. If that's
+taken, it asks for a name.
+
+Some names are always refused: `im 128`, `boot 128`, `bd.data`, `ml.*`,
+`++ *`, `e.data`, `e.access`, `e.stats`, `u.config` and `u.index`.
+
+### Receipts
+
+Each installed add-on has a SEQ file on the Etcetera drive, `e.pk.<id>`: its
+manifest, plus a line for each thing done (copied, renamed from and to,
+deleted, skipped, registered), added *as it's done*. The last line is `ok`.
+
+- **List** is the directory of `e.pk.*`. There's no central index to damage.
+- A receipt with no `ok` is an install that was interrupted. `PK` offers to
+  install it again or remove what got there.
+- `installer.log` has the same lines with the date and time, for every install
+  and removal, and is never read by the program.
+
+### Registrations
+
+Each kind has three routines: is it there, add, remove.
+
+| Kind | Where | Limits and notes | Phase |
+|---|---|---|---|
+| `ecs` command module access credits | `e.ecs.main`, by `&,42,2` to `&,42,5` | about 840 of 1792 bytes are free: 26 long commands. If the command is taken, ask for another | 3 |
+| `login`, `logoff` | `e.loginmods`, `e.logoffmods` (`&,60`) | 40 entries | 3 |
+| `maint` | `e.maintmods` (SEQ) | | 3 |
+| `gf` file title | a General Files library, `d.*` (`&,60`) | 60 entries a library; asks which library | 4 |
+
+Removal only takes out an entry that still matches the receipt: a command the
+sysop has since pointed at something else is left alone. Until a kind is
+written, `PK` shows the line as an instruction to do by hand.
+
+### Removing and upgrading
+
+**Remove** refuses if another receipt needs this add-on. Otherwise it takes
+out the registrations, scratches the files, offers to put back any it renamed,
+and asks separately about `c` and `d` files (the scores), keeping them by
+default. The receipt goes last.
+
+**Upgrade** is installing a higher release over a receipt. The add-on's own
+files are replaced without asking, `c` and `d` files are kept, and files the
+new release no longer has are scratched. Registrations aren't added twice.
+
+### Trust
+
+A module can do anything the BBS can, and nothing here prevents that. `PK`
+shows every file and registration first, only the sysop can run it, and an
+upload is never installed by itself.
+
+## Two traps for the code
+
+- **Closing channel 15 closes every file open on that device.** `im` lines 3,
+  4, 18 and 19 all close it, so none of them may be called while the package
+  is open on #3 (as `sub.su.copy` found). The copy keeps its own command
+  channels open throughout, and the receipt is added to between files, with #2
+  closed.
+- **`&,16,2` with a length of 0 runs away.** It reads a byte, then counts down
+  from 0 to `$ffffff` (`asm/copier.asm`, `cp2`-`cp4`). Fix that, and have
+  `mkpkg.py` refuse empty files anyway.
+
+On a Lt. Kernal with two stations, take a lock (`&,13`) for the whole of an
+install or removal.
+
+## ML needed
+
+One addition to `++ copier`, which has room (597 bytes of `$f00`):
+`&,16,4` reads a length and that many bytes from #3, writing nothing, and
+`&,16,5` reads #3 to its end. Both return the CRC, and whether the file ended
+too soon. The first checks a package and skips a file in it; the second
+checks a file just written.
+
+## On the PC
+
+`tools/mkpkg.py`, with one recipe per add-on in the repo (`packages/wordle.pkg`:
+the manifest, with a source path in place of each length and CRC):
+
+- `build` writes `build/<id>.img` from the recipe and `build/`'s modules;
+- `list`, `check` and `extract` read one;
+- it refuses empty files, names over 16 characters, files with no drive, and
+  protected names. The drive defaults from the prefix (DATA_FILES.md).
+
+## Phases
+
+Each is its own branch, and useful by itself.
+
+| | What | Done when |
+|---|---|---|
+| 1 | `tools/mkpkg.py`, Wordle's recipe | `extract` gives back Wordle's files byte for byte; a cut-off package fails `check` |
+| 2 | `++ copier`: the CRC calls, the 0-length fix | a stand-in test matches `mkpkg.py`'s CRCs, in 40 and 80 columns |
+| 3 | `i.PK`: install, list, remove; log and receipts; `ecs`, `login`, `logoff`, `maint` | Wordle installs on a 1581 and on an Lt. Kernal LU and plays (its `gf` entry added by hand); removing it leaves the directory as it was; an install stopped halfway can be removed |
+| 4 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
+| 5 | Setup's Optional Features with the same code, Today in History as the first package | the twelve `today.` files install from `features.d81` |
+
+Left for later: REL files in a package, fetching packages over the network,
+and updating Image itself. That last one replaces `im` and the ML, which have
+to change together and need a reboot.
+
+Wordle is first because it's small and at hand, and Empire second because it
+tests the limits. Both are still on their own branches (`wordle`, `empire`).
+
+## To decide
+
+1. **`.img`**: fine here, but SD2IEC and emulator users may take it for a disk
+   image. `.pkg` is the alternative. Assumed: `.img`.
+2. **Renamed files**: `o.` and the old name. Assumed.
+3. **Old scores on removal**: kept unless the sysop says otherwise. Assumed.
