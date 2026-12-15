@@ -16,7 +16,7 @@
 
 ' 0 on peek(829) goto 3000,4000:goto 300
 0 on peek({sym:linflg}) goto 3000,4000:goto 300
-1 gosub 10:&,22,1:goto 10
+1 gosub 10:&,22,1:gosub 10:input#15,e%,e$,t%,s%:return
 2 dv%(.)=d1%:dr%(.)=d2%:dv%=dv%(dr):dr$=mid$(str$(dr%(dr)),2)+":":d3%=dr%(dr):return
 3 close 15:gosub 2:open 15,dv%,15:return
 4 close 2:gosub 3:open 2,dv%,2,dr$+a$
@@ -88,7 +88,7 @@
 42 a$="s."+a$:dr=1:goto 13
 43 dr=3:a$="e.say":gosub 4:on sgn(e%) goto 46:x=1:gosub 1:input#2,x
 44 a=rnd(-ti):x=int(rnd(1)*x)+2:gosub 1
-45 input#2,b$,c$,d$,f$:gosub 90:lp=1:&"{f6}{pound}$q{white} {pound}$b{f6}{pound}$q{cyan} {pound}$c{f6}{pound}$q{yellow} {pound}$d{f6}{pound}$q{orange} {pound}$f{f6}{pound}q0"
+45 input#2,b$,c$,d$,f$:&,15,7,0,b$:&,15,7,0,c$:&,15,7,0,d$:&,15,7,0,f$:lp=1:&"{f6}{white}"+b$+"{f6}{cyan}"+c$+"{f6}{yellow}"+d$+"{f6}{orange}"+f$+"{f6}{pound}q0"
 46 close 2:return
 ' 10/27/2026: read LFN 6 into tt$(kk) on, kk then the next free line (as 39
 ' writes them); stops at the end of the file, at tt$(253), or with under 100
@@ -134,10 +134,22 @@
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
-' FIXME: building the string like this is terribly inefficient
-90 q$="":if ll%>42 then q$=left$("{space:42}",(ll%-42)/2)
-' 90 q$="":if ll%>42 then for r=1 to int((ll%-42)/2):q$=q$+" ":next
-' else won't help above
+' 12/07/2026: a 40-column block centered on a wider screen: 89 sets the MCI
+' left margin ({pound}m<: spaces after each Return, to the screen and the
+' modem) to (ll%-40)/2, 0 at 40 columns or less; 88 sets it back to 0
+' ({pound}q0 does too, with the rest of the MCI settings). The block's own
+' tabs ({pound}{back arrow}nn) count from the margin (center_lo.asm's mtab)
+88 poke {sym:mleft},.:return
+89 poke {sym:mleft},-int((ll%-40)/2)*(ll%>40):return
+' 12/07/2026: q$ as a header bar: reversed from column 2 to ll%-3 (two
+' short of each edge, as ak$ is ll%-2 wide), the text centered for ll%
+' (&,15,7; centered in ll%-4 from column 2 is the same column). MCI tabs
+' ({pound}{back arrow}nn, absolute columns) place it: print it after a
+' color, e.g. &"{cyan}"+q$. It was q$ as a margin (spaces centering 40
+' columns on a wider screen), printed as {pound}$q by about 25 modules; a
+' tab after it did nothing once the margin had passed it, so 80-column
+' headers were off. Text centered without a bar: &,15,7,0,q$ alone
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
 91 return
 92 &"{f6}{lt. blue}>{cyan}>{white}Canceled!{f6}":return
 
@@ -187,7 +199,11 @@
 236 &"{f6}Update Message/File Scan Date{question}{colon} ":gosub 96:if a then ld$=lt$
 238 goto 302
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-240 &"{f6}Sorry{comma} Time Limit Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
+' 12/08/2026: an idle caller hears so (the user's): the ML's idle check
+' (chrio.asm getchr8) ends the call by setting the time left to 0, as the
+' time limit does, and sets idleout
+240 a$="Time Limit":if peek({sym:idleout}) then a$="Idle Time":poke {sym:idleout},0
+241 &"{f6}Sorry{comma} "+a$+" Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
 242 f1=.:&"{f6} Aborted!{f6}":goto 200
 250 im=1:goto 436
 260 if ec%>. and cr-ec%<. then:&"{red}Not Enough Credits!{f6}":return
@@ -516,6 +532,12 @@
 ' 10/20/2026: the password mask character is mask ($0ae2); 17136 ($42f0) is
 ' in im's program text (the C64 3.0's mask is $12f2; 17136 was 1.2's)
 3144 x=42:gosub 1:&,2,2:a=val(a$):if a then poke {sym:mask},a
+' 12/10/2026: the color theme, e.data record 22: four colors, two digits
+' each: the mask's values and labels, the lightbar's background and its
+' highlight (thmtbl, lbar2.asm; "^" or anything else, Image's own grays).
+' The chat page's flash from them: highlight, labels, values, background,
+' values, labels (pagecol). i/IM.lightbar 4600 edits it
+3145 x=22:gosub 1:&,2,2:if len(a$)=8 then for i=0 to 3:poke {sym:thmtbl}+i,val(mid$(a$,i*2+1,2))and 15:next:for i=0 to 5:poke {sym:pagecol}+i,peek({sym:thmtbl}+val(mid$("310201",i+1,1))):next
 ' system time zone string
 3146 x=45:gosub 1:&,2,2:tz$=a$
 ' BBS name

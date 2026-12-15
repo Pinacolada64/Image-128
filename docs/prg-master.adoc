@@ -52,7 +52,11 @@ Image BBS 128's BASIC is BASIC 7.0: modules that use its keywords (`instr`, `do`
 // in its order; each replaces its line with an include when it's done:
 // prg-new-features.adoc
 // prg-programming-etiquette.adoc
-// prg-im-routines.adoc
+
+// prg-im-routines.adoc: ported on master as IM_ROUTINES.adoc (12/07/2026),
+// included from the top level as the PRG_DOCS are
+include::../IM_ROUTINES.adoc[]
+
 // prg-sub-routines.adoc
 
 include::prg-ampersand-calls.adoc[]

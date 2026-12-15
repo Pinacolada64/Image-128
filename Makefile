@@ -41,7 +41,7 @@ DOCS := PORTING_NOTES.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
 	BASIC_VARIABLES.adoc SYSOP_COMMANDS.adoc STATUS_LINE.adoc editor.adoc \
 	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc KNOWN_ISSUES.adoc PRINT_USING.adoc \
 	modules/TODO.adoc \
-	docs/loop-report.adoc IMAGE_3_1.adoc
+	docs/loop-report.adoc IMAGE_3_1.adoc IM_ROUTINES.adoc
 OUT := build/docs
 XML := $(OUT)/xml
 # PULL_REQUESTS.adoc: the catalog of PRs and feature branches
@@ -83,8 +83,8 @@ BOOK_ADOCS := $(OUT)/sysop-manual.adoc
 # Needs asciidoctor-pdf, the asciidoctor-lists and pygments.rb gems, and
 # Python Pygments; tools/pygments has the imagebasic lexer and the imagebbs
 # style, found through PYTHONPATH (as in ImageBBS3).
-PRG_DOCS := PRINT_USING.adoc DATA_FILES.adoc BASIC_VARIABLES.adoc DEBUG_TECHNIQUES.adoc \
-	PORTING_NOTES.adoc editor.adoc
+PRG_DOCS := IM_ROUTINES.adoc PRINT_USING.adoc DATA_FILES.adoc BASIC_VARIABLES.adoc \
+	DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
 PRG_SRC := $(wildcard docs/prg-*.adoc docs/includes/*.adoc docs/images/*.svg) $(PRG_DOCS)
 PRG_PDF := $(OUT)/Image128-Programmers-Reference.pdf
 PRG_HTML := $(OUT)/Image128-Programmers-Reference.html

@@ -358,7 +358,7 @@ The use of `&#163;m<__x__` and `&#163;m>__x__` together allows you to make "`blo
 ==== MCI Commands
 
 _MCI_ (Message Command Interpreter) commands are two- or three-character codes inside text that `&` prints: a kbd:[£] (written `\{pound}` in a listing), a letter, and a parameter.
-They work in literals, in string variables, and in files read with <<_3_read_file_from_disk,`&,3`>>, so a text file can change colors, ask for input or skip lines.
+They work in literals, in string variables, and in files read with <<read-file,`&,3`>>, so a text file can change colors, ask for input or skip lines.
 The parameter is a digit `0`-`9`, or `j`-`o` for 10-15.
 A doubled `££` prints one `£`.
 The lightbar's `Mac` right checkmark (MCI Disable in Editor) stops callers typing kbd:[£] into messages, and `mci` (`+{sym:mci}+`) turns interpretation off (see <<xchrout1>>).
@@ -752,7 +752,7 @@ poke 53252,30:p$="New Prompt":&,1,9:if an$<>"" then po$=an$
 
 '''
 
-=== `&,2` Disk File Input
+=== `&,2` Disk File Input [[disk-file-input]]
 
 Input data from an open disk file.
 This routine inputs a maximum of 80 characters into `a$`.
@@ -851,7 +851,7 @@ But most likely, you want to read `hello` and `there` into two separate variable
 
 '''
 
-=== `&,3` Read File from Disk
+=== `&,3` Read File from Disk [[read-file]]
 
 Read a file from disk.
 An optional _speed_ parameter can be specified for reading movie files, which adds an appropriate slowdown based on the value.
@@ -1016,7 +1016,7 @@ goto 5
 Check for a DOS error and `return` from the subroutine.
 ****
 
-=== `&,8` Disk Directory
+=== `&,8` Disk Directory [[disk-directory]]
 
 Display either:
 
@@ -1140,7 +1140,7 @@ To be fixed (`lda shflag`, as `irqhn.asm` and `punter.asm` do).
 
 '''
 
-=== `&,11` Clear Array
+=== `&,11` Clear Array [[clear-array]]
 
 Clear array #_x_.
 
@@ -1186,7 +1186,7 @@ Clear `tt$()` array.
 
 === `&,12` New User
 
-Reads an open SEQ file to the screen and the caller, as <<_3_read_file_from_disk,`&,3`>> does, but the caller can't stop it: a kbd:[/], kbd:[Space] or kbd:[Ctrl+C] doesn't end the read.
+Reads an open SEQ file to the screen and the caller, as <<read-file,`&,3`>> does, but the caller can't stop it: a kbd:[/], kbd:[Space] or kbd:[Ctrl+C] doesn't end the read.
 It's for text everyone has to see, such as the new-user information.
 
 _Parameters:_
@@ -1278,7 +1278,7 @@ sharing VICE's emulated Lt. Kernal.
 
 '''
 
-=== `&,14` Dump Array
+=== `&,14` Dump Array [[dump-array]]
 
 Write `tt$()` array elements to an already-open file, using the specified logical file number.
 
@@ -1510,7 +1510,7 @@ NOTE: Don't display the result with kbd:[Ctrl+d]: that always reads 11 digits, s
 '''
 
 [#_156_scan_string]
-==== `&,15,6` Scan String
+==== `&,15,6` Scan String [[_15_6]]
 
 Scan `an$` for the first occurrence of a specified character.
 You can specify the character to scan for in one of two ways:
@@ -1599,7 +1599,7 @@ NOTE: `133`=kbd:[f1], Image `,`
 `&,15,5` and `&,15,6` leave each result a string of its own (`strrest`, `asm/miscl.asm`).
 Image 3.0 shortened `an$` by moving its pointer past the first characters, which BASIC 7.0's garbage collection can't walk: it reads the skipped characters as a back-link and writes through it.
 ****
-==== Centering: `&,15,7`
+==== Centering: `&,15,7` [[_15_7]]
 
 `&,15,7` puts the MCI tab (`+{pound}{back arrow}nn+`) to column
 `(width - visible) / 2` in front of a string (11/20/2026, `asm/center.asm`):
@@ -1639,9 +1639,102 @@ too): `modclm`, up to `modclmn - 1`, which the ML keeps at `ll%`. At the
 idle screen (`local` 1) it is the screen's (`scnpos`, up to `rmargin`).
 It used the screen's always, so on a 40-column console a tab past column
 39 did nothing for an 80-column caller. `tests/standin/center.bas` tries
-both.
+both. Since 12/07/2026 the column counts from the MCI left margin: see
+the next section.
 
 Test program: `i.test calls`, items 71 (`&,15,7`) and 73 (the MCI tab).
+
+==== Centered layouts: `im` lines 88-91
+
+`im 128` has two ways to center a layout for the caller's width
+(12/07/2026):
+
+(The `im` subroutines chapter lists every line a module can call.)
+
+[cols=",,",options="header",]
+|===
+|Line |Does |Reads
+|88 |the MCI left margin back to 0 |
+|89 |the MCI left margin for a 40-column block: `(ll% - 40) / 2`, 0 at 40 columns or less |`ll%`
+|90-91 |`q$` as a header bar (91 is its `return`) |`q$`, `ll%`
+|===
+
+They replace line 90's old `q$`: a row of spaces, set at logon, that
+about 25 modules printed as `+{pound}$q+` to center a 40-column layout on a
+wider screen. A tab after it did nothing once the spaces had passed its
+column (`+{pound}{back arrow}nn+` is a column, not a distance), so headers came
+out off center in 80 columns. Modules that use `q$` for their own text
+(`i.BB`, `i_SM.netfile`, `i_MM.ud-misc`) also left that text in the
+margin. `q$` is a scratch variable now.
+
+===== A header bar: `gosub 90`
+
+[source,imagebasic]
+----
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
+91 return
+----
+
+Line 90 makes `q$` a reversed bar from column 2 to `ll% - 3`, two short of
+each edge as `ak$` is `ll% - 2` wide, with the text centered for `ll%`
+(centered in `ll% - 4` columns from column 2 is the same column). MCI tabs
+place it, so print it after a color, joined to the string as in the `&,15,7`
+example; nothing else turns reverse on or off:
+
+[source,imagebasic]
+----
+q$="Login Options Menu":gosub 90:&" {f6}{blue}{pound}vj{cyan}"+q$+"{f6}{blue}{pound}vj"
+----
+
+`+right$(str$(98+ll%),2)+` is the bar's end column as two digits, 38 or 78:
+the tab pads with spaces up to it. (A tab to `ll%` itself does nothing:
+`mtab` stops at the last column.) For centered text without a bar, use
+`&,15,7,0,q$` alone: line 90's padding would only send spaces. Line 90's
+users: `i/lo.login`, `i/lo.instant` and `i/lo.on` (4090, its greetings).
+
+===== A 40-column block: `gosub 89` ... `gosub 88`
+
+[source,imagebasic]
+----
+88 poke {sym:mleft},.:return
+89 poke {sym:mleft},-int((ll%-40)/2)*(ll%>40):return
+----
+
+A layout drawn for 40 columns (a table, a box, two columns of figures) is
+centered on a wider screen with the MCI left margin, `mleft` (what
+`+{pound}m<nn+` sets): after each Return, output sends that many spaces to
+the screen, the modem and the printer. Line 89 sets it for `ll%`, line 88
+sets it back to 0. `+{pound}q0+` clears it too, with the rest of the MCI
+settings, so call 89 after a `+{pound}q0+` in the block (`sub.editor` 60011).
+
+Tabs in the block count from the margin: `mtab` adds `mleft` to `nn`, so the
+second column in `sub.editor`, `+{pound}{back arrow}20+`, is at column 40 behind a
+margin of 20. `+{pound}{back arrow}00+` moves a line that started without a
+Return to the margin (the box in `i/lo-last`, 4620). The tab that
+`&,15,7` puts in counts from the margin too, so turn the margin off around centered text
+(`i.JA` 3010).
+
+The spaces go out when the Return is sent, so call 88 before the block's
+last Return, or the next line starts indented:
+
+[source,imagebasic]
+----
+4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}..."
+ ...
+4514 gosub 88:&"{f6:2}{pound}w3":f1=1:return
+----
+
+* A full-width line (`+{pound}vj+`) in the block starts at the margin and
+wraps: turn the margin off before it (`sub.editor` 60014).
+* The margin goes to the console's screen as well as the modem: on a
+40-column console with an 80-column caller, the console's lines wrap.
+* Left set (a lost carrier, say), it stays until line 88 or a
+`+{pound}q0+`.
+* `i.GF` shows files with a margin of 2 (`+{pound}m<2+`): tabs in them move 2
+with it.
+
+Line 89's users: `i/lo-stats`, `i/lo-anagram`, `i/lo-last` (its 40-column
+box), `i.JA`, `sub.editor` (the line count) and `sub.menus`.
 
 '''
 
@@ -2629,7 +2722,7 @@ include::includes/prg-ml-function-warning.adoc[]
 Is the lightbar's `Cht` left checkmark (check 8, enter chat) on?
 The result is in `peek(6)` (`+{sym:sareg}+`): 1 when it's on, 0 when it's off (tried with `&,52,8,1` and `&,52,8,0`).
 Image's own ML uses it in the input loop and the chat; a comment in `asm/chrio.asm` wonders whether it still needs to be in the `&` table.
-From BASIC, <<_52_lightbar_interface,`&,52`>> reads any checkmark the same way.
+From BASIC, <<lightbar-interface,`&,52`>> reads any checkmark the same way.
 
 '''
 
@@ -2734,7 +2827,7 @@ What an ASCII or ANSI caller gets is in <<outmod>>.
 
 '''
 
-=== `&,52` Lightbar Interface
+=== `&,52` Lightbar Interface [[lightbar-interface]]
 
 This is how to read the status of lightbar checkmarks, change checkmarks`' status, and move the "`lit`" portion to a specific location.
 
@@ -2988,7 +3081,7 @@ This is the sysop's chat: chat between Lt. Kernal stations is `++ chatmode`, an 
 
 === `&,57` relread
 
-Reads a record of an open RELative file to the screen and the caller, as <<_3_read_file_from_disk,`&,3`>> reads a SEQ file: line by line, until a line starting with `^`.
+Reads a record of an open RELative file to the screen and the caller, as <<read-file,`&,3`>> reads a SEQ file: line by line, until a line starting with `^`.
 Unlike `&,3`, it doesn't stop at the end of the record (status 64), only at a `^` line, an abort or another disk error.
 
 _Parameters:_
@@ -3436,9 +3529,9 @@ The same thing can be written like so (which uses 19 bytes):
 .&,66: Calculated goto
 [source,imagebasic]
 3000 a%=4000+a%*100:&,66
-4000 &"£!a{f6}":goto 300:rem print "1"
-4100 &"£!a{f6}":goto 300:rem print "2"
-4200 &"£!a{f6}":goto 300:rem print "3"
+4000 &"£%a{f6}":goto 300:rem print "1"
+4100 &"£%a{f6}":goto 300:rem print "2"
+4200 &"£%a{f6}":goto 300:rem print "3"
 ...
 
 Based on the initial value of `a%` (including `0`), `&,66` will `goto` successive lines starting at `4000` in increments of `100` (`a%=0`: `4000`, `a%=1`: `4100`, `a%=2`: `4200`, `a%=3`: `4300`, etc.)
@@ -3563,7 +3656,16 @@ _Parameters:_
 NOTE: Upper left of the screen starts at column 0, row 0.
 ====
 
-In 80 columns, rows 0-15 (the console) are drawn straight on the VDC screen, as are columns 40-79 of the status area (rows 16-24, kept in `vdcright`); columns 0-39 of the status area are drawn on the VIC screen, as in 40 columns, which the 128's status code copies across.
+.On the 128
+****
+In 80 columns, text on a status row's left half (rows 16-24, columns 0-39) goes to the VIC screen and is copied to the VDC at once (11/30/2026); on other rows and the right half (columns 40-79) `&,69` draws straight on the VDC.
+STATUS_LINE.md has the rows and windows.
+
+On rows 16-24, colors 15, 12 and 1 (reversed or not) are the color theme's (12/10/2026): 15, the screen mask's labels, 12, its values, and 1, the status line's white bars (rows 22-23, as `sub.display` draws them in `$81`), become the colors the sysop chose in `IM` H's Color Theme (`e.data` record 22); 1 becomes the highlight.
+Other colors, and colors on rows 0-15, are drawn as given.
+So a module draws the mask in `$8f`, `$8c` and `$81`, as `sub.display` does, and it follows the theme.
+****
+
 
 `text`: can be a string (`a$`), literal text (`"Hi there!"`), or a combination of both (`"Hi there, "+a$+"!"`)
 
@@ -3588,7 +3690,7 @@ _Example:_
 . `left$(" "+cm$+"{21 spaces}",22)`: format the string, so it`'s left-justified in the 22-character `Area` window
 
 [start=3]
-. `,$8c`: draws the string in reverse (`$8`) in color `$c` (decimal `13`, light green)
+. `,$8c`: draws the string in reverse (`$8`) in color `$c` (decimal `12`, medium gray: the screen mask's values color, which the color theme can change)
 
 ====
 TIP: The module `sub.display` is a good example of using `&,69`.
