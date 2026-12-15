@@ -17,7 +17,7 @@ https://github.com/GeorgRottensteiner/C64Studio[C64Studio] by Georg Rottensteine
 ==== ML
 
 * [line-through]#``+&,9+``: fix outputting numeric variables to window# (done 11/27/2026,
-from Image 3.0's fix: PROGRAMMING.md, "A variable in the window")
+from Image 3.0's fix: docs/prg-master.adoc, "A variable in the window")
 * `+£g_x_+`: put value of key pressed into `+kp%+` after key hit. This eliminates ``pass:c[an=asc(an$+nl$)]``, or similar code.
 * output to the VDC for 80 column sysop screen
 
@@ -48,10 +48,9 @@ three) and replaces those files on `+build/image128.d81+` and on any disks
 named after it, keeping the rest of each: `+asm/build.sh ml build/setup-test.d81+` updates a configured system as well.
 
 `+PORTING_NOTES.md+` has what differs between the C64 and the 128 and
-how the port deals with it; `+PROGRAMMING.md+`, writing BASIC for Image
-128 (errors and TRAP, BASIC 7.0's stack, `+&+` output);
-`+AMPERSAND_CALLS.adoc+`, every `+&+` call, from Image 3.0's reference
-with the 128's differences;
+how the port deals with it; `+docs/prg-master.adoc+`, the Programmer's
+Reference Guide: writing BASIC for Image 128 (errors and TRAP, BASIC 7.0's
+stack, `+&+` output), every `+&+` call, the POKEs (`+make prg+`);
 `+BASIC_VARIABLES.md+`, the variables the ML uses; `+STATUS_LINE.md+`, what the
 status area's fields and indicators show; `+DEBUG_TECHNIQUES.md+`,
 how problems were tracked down; `+tests/standin/README.md+`, the test

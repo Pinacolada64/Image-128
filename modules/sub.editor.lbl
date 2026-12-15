@@ -16,10 +16,10 @@
 60006 &"{pound}$b {pound}g1":fl=0:ifan$<>r$then:&"{pound}h"+chr$(65+len(b$)):fl=1:return
 60008 &"{f6}":return
 60010 ifll%=80then60160
-60011 a%=peek({sym:lines})-1:c%=a%-b%:&"{pound}q0{f6}{pound}$q{white} {rvrs on}Total Lines:{f6} {pound}$q{gray3}Available  : {yellow}{pound}%a"
-60012 &"{pound}$q{pound}{back arrow}20{gray3} In Memory  : {yellow}{pound}%b{f6} {pound}$q{gray3}Remaining  : {yellow}{pound}%c"
-60013 ifzzthen:&"{pound}$q{pound}{back arrow}20{gray3} Free Memory: {yellow}{pound}%z"
-60014 &"{f6}{blue}{pound}vj{lt. green}":return
+60011 a%=peek({sym:lines})-1:c%=a%-b%:&"{pound}q0":gosub89:&"{f6}{white} {rvrs on}Total Lines:{f6} {gray3}Available  : {yellow}{pound}%a"
+60012 &"{pound}{back arrow}20{gray3} In Memory  : {yellow}{pound}%b{f6} {gray3}Remaining  : {yellow}{pound}%c"
+60013 ifzzthen:&"{pound}{back arrow}20{gray3} Free Memory: {yellow}{pound}%z"
+60014 gosub88:&"{f6}{blue}{pound}vj{lt. green}":return
 60016 p$=pu$:goto12
 60018 pu$=p$:v$="":le=10+val(mid$(fl$,6,1))*10:poke{sym:lines},le:return
 60020 poke53249,0:poke{sym:mline},kk:poke{sym:flags},4:poke{sym:cline},kk
