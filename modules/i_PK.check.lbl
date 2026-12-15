@@ -1,0 +1,69 @@
+' i/PK.check: shows a package's manifest, then checks each file in it against
+' its CRC, writing nothing (i.PK's Install and View). jo 0: it's whole, and
+' fits this system. Leaves the manifest's "u" lines (needs) in tt$(1-ju) and
+' its "b" lines (an old file's new name) in tt$(101-100+jr).
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{include:pk_helpers.lbl}
+{crunch:on}
+{step:1}
+
+{number:4000}
+	jo=1:a$="copier":gosub 28:if e% then:&"{f6}{lt. red}++ copier isn't there.{f6}":return
+	close 15:gosub 3800:if jl$<>"image package 1" then close 3:&"{f6}{lt. red}That isn't a package this can read.{f6}":return
+	jn$="":jt$="":js$="":jv=.:jk=.:jf=.:ju=.:jr=.:b=.:jp=.:&"{f6}"
+	do:&,2,3:s=st:jl$=a$+"":if s or jl$="^" then exit
+	t$=mid$(jl$,3):on instr("ntvkaifubdrm",left$(jl$,1)) gosub {:id},{:title},{:version},{:level},{:author},{:info},{:file},{:needs},{:backup},{:makes},{:hook}
+	loop
+	if s or jn$="" or jf=. then close 3:&"{f6}{lt. red}The package is cut off or damaged.{f6}":return
+	if jp then close 3:&"{f6}{lt. red}It can't be installed here{colon} a file name in it isn't allowed.{f6}":return
+	a%=jf:b%=b:&"{f6}{white}{pound}%a{cyan} files{comma} {white}{pound}%b{cyan} blocks.{f6}"
+	if jk<>ak then a%=jk:b%=ak:close 3:&"{f6}{lt. red}It's for API level {pound}%a{comma} and this system is level {pound}%b.{f6}":return
+	&"{f6}{cyan}Check it{question} ":gosub 96:if a=. then close 3:return
+
+	gosub 3860:x=.:for i=1 to jf:&,2,3:jl$=a$+"":gosub 3830:n$=jx$
+	a%=1:b%=.:&,16,4:gosub 3850:if a then:&"{f6}{cyan}"+n$+" {lt. green}good":goto {:checked}
+	&"{f6}{lt. red}"+n$+" is damaged":x=x+1:if a% then i=jf
+{:checked}
+	next:if x=. then:&,2,3:if a$<>"^" then x=1
+	close 3:gosub 3870:if x then:&"{lt. red}Don't use this package{colon} get another copy of it.{f6}":return
+	&"{lt. green}Every file is good.{f6}":jo=.:return
+
+' n$, a file's name: a package can't have the BBS's own files, nor a name that
+' would mean more than one file to the drive. jp 1: it's not allowed
+{:name}
+	x=(n$="" or len(n$)>16 or left$(n$,3)="ml." or left$(n$,3)="++ " or left$(n$,5)="e.pk.")
+	if instr("/im 128/boot 128/bd.data/e.data/e.access/e.stats/u.config/u.index/installer.log/pk.tmp/","/"+n$+"/") then x=1
+	for i=1 to 7:if instr(n$,mid$("*?,:=@"+chr$(34),i,1)) then x=1
+	next:if x then jp=1:&"{lt. red}Not allowed{colon} "+n$+"{f6}"
+	return
+
+{:id}
+	jn$=t$:n$="e."+t$:goto {:name}
+{:title}
+	jt$=t$:return
+{:version}
+' "1 1.0": the release, then the version. Split first: val() skips spaces
+	a=instr(t$," "):jv=val(left$(t$,a)):js$=mid$(t$,a+1):&"{white}"+jt$+" "+js$+"{f6}":return
+{:level}
+	jk=val(t$):return
+{:author}
+	&"{lt. blue}by "+t$+"{f6}":return
+{:info}
+	lp=1:&"{cyan}"+t$+"{f6}":return
+{:file}
+	gosub 3830:n$=jx$:gosub {:name}:if jd<1 or jd>6 then jp=1:jd=1
+	jf=jf+1:a=int((jz+253)/254):b=b+a:gosub 3880:&"{white}"+right$("   "+str$(a),4)+" {cyan}"+jx$+"{pound}{back arrow}23{lt. blue}"+a$+"{f6}":return
+{:needs}
+	ju=ju+1:tt$(ju)=t$:&"{yellow}Needs{colon} {white}"+t$+"{f6}":return
+{:backup}
+	jr=jr+1:tt$(100+jr)=t$:n$=mid$(t$,instr(t$," = ")+3):goto {:name}
+{:makes}
+	n$=mid$(t$,5):gosub {:name}:&"{lt. blue}Makes{colon} "+n$+"{f6}":return
+{:hook}
+	&"{yellow}Adds{colon} {white}"+t$+"{f6}":return
+
+	rem "i/PK.check 2026-12-14 rs"

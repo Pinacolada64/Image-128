@@ -1,0 +1,23 @@
+' pk_helpers.lbl -- the package manager's shared lines, in i.PK ({number:3800}
+' on), for its parts (i/PK.*), which run at 4000 while i.PK stays in memory.
+' Included by each part. Keep the numbers in step with i.PK.lbl. 12/14/2026.
+'
+' Kept between the parts (j names: im has none but j$ and j%):
+'   j1% j1$ j3%   the package's device, drive prefix ("0:") and drive number
+'   j2$           its file name
+'   jn$ jt$ js$   the add-on's id, title and version as shown; jv its release
+'   jf            its files; ji$ the answer for each: c copy, r rename the old
+'                 one first (to jb$(n)), d delete it first, s skip
+'   jo            0: the part did its work; 1: stopped (it has said why)
+'   jl$           a line of the package; jy$ jd jg$ jz jc$ jx$ an f line's
+'                 type, drive, flag, length, CRC and name
+{assign:3800	=3800	} ' pk.open: the package on #3, its first line in jl$
+{assign:3810	=3810	} ' pk.cmd: h = drive jd's command channel; dv%, dr$
+{assign:3820	=3820	} ' pk.close: #2, #3 and those channels
+{assign:3830	=3830	} ' pk.parse: jl$, an f line, into its parts
+{assign:3840	=3840	} ' pk.note: t$ to the receipt and installer.log
+{assign:3845	=3845	} ' pk.log: t$ to installer.log
+{assign:3850	=3850	} ' pk.crc: a = 1 if &,16,4 or &,16,5 gave CRC jc$
+{assign:3860	=3860	} ' pk.frame: the copy's screen: the copier's rows, and a window
+{assign:3870	=3870	} ' pk.unframe: the whole screen again
+{assign:3880	=3880	} ' pk.drive: a$ = drive jd's name

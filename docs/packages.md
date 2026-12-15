@@ -191,7 +191,7 @@ Each kind has three routines: is it there, add, remove.
 
 | Kind | Where | Limits and notes | Phase |
 |---|---|---|---|
-| `ecs` command module access credits | `e.ecs.main`, by `&,42,2` to `&,42,5` | about 840 of 1792 bytes are free: 26 long commands. If the command is taken, ask for another | 3 |
+| `ecs` command module access credits | `e.ecs.main`, by `&,42,2` to `&,42,5` | about 770 of 1728 bytes are free: 23 long commands. If the command is taken, ask for another | 3 |
 | `login`, `logoff` | `e.loginmods`, `e.logoffmods` (`&,60`) | 40 entries | 3 |
 | `maint` | `e.maintmods` (SEQ) | | 3 |
 | `gf` file title | a General Files library, `d.*` (`&,60`) | 60 entries a library; asks which library | 4 |
@@ -243,7 +243,7 @@ Two calls, added 12/14/2026 (`asm/copier.asm`):
 | Call | Does |
 |---|---|
 | `&,16,4` | reads a length (3 bytes) and that many bytes from #3, writing nothing: to check a file in a package, or skip it |
-| `&,16,5` | reads #3 to its end: to check a file just written |
+| `&,16,5[,lfn]` | reads #3 (or file `lfn`) to its end: to check a file just written. `&,16,5,2` while the package is open on #3 |
 
 `a%` is 0, or 1 if #3 ended too soon (`&,16,5`: if the drive gave an error,
 such as a file that isn't there). `b%` is the CRC as a signed integer; to

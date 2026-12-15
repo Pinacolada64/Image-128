@@ -50,6 +50,9 @@
 96 rem then the copies' crcs: &,16,5
 98 for i=1 to k:open 3,8,3,"0:"+nn$(i)+","+tt$(i)+",r":a%=9:b%=0:&,16,5
 100 gosub 500:close 3:n$=nn$(i)+" copy":c$=cc$(i):w=0:gosub 600:next
+102 rem and by its number: the last copy on #2, with #3 open at another
+104 open 3,8,3,"0:"+nn$(1)+","+tt$(1)+",r":open 2,8,2,"0:"+nn$(k)+","+tt$(k)+",r"
+106 a%=9:b%=0:&,16,5,2:gosub 500:close 2:close 3:n$="by number":c$=cc$(k):w=0:gosub 600
 110 rem a package cut off in its last file: a% 1 there
 112 p$="cut.pkg":gosub 300:do:gosub 400:a%=9:b%=0:&,16,4:k%=a%:loop until k%
 114 close 3:n$="cut off":w=1:gosub 610

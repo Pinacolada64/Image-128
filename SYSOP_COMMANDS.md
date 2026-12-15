@@ -337,6 +337,51 @@ The new user application (`i/lo.new`) asks "Are You An IMAGE BBS
 Owner?", and writes the new caller's record (or `n`); it creates
 `e.sysop` if it isn't there.
 
+## `PK`: Packages
+
+Installs, lists and removes add-ons: games, utilities, login modules. An add-on
+comes as one package file, `name.pkg`, made on a PC with `tools/mkpkg.py` (its
+format: docs/packages.md). `PK` copies the files where they belong, and sets up
+what the add-on needs: its command in the Extended Command Set, its place in the
+login and logoff modules, its AutoMaint module. Only the sysop (ID 1) can run it.
+
+### Installing: `I`
+
+1. Say where the package is: one of Image's drives (1-6), or a device (8-30)
+   and its drive, partition or LU. Pick it from the list.
+2. `PK` shows what the package is, its files and the drive each goes to, what it
+   needs, and what it will add. `Check it?` then reads every file in it against
+   its checksum, writing nothing. A damaged package stops here.
+3. Every question comes next, before anything is written. If a file of the same
+   name is there already: `R` renames the old one (to the name the package
+   gives, or one you type), `D` deletes it, `S` skips the new one, `A` aborts.
+   `PK` also checks that the drives have room.
+4. `Install?` copies the files, checking each copy. If the add-on's command is
+   used already, `PK` asks for another.
+5. Anything `PK` can't do yet (a General Files library entry) is shown as "To
+   do by hand", then the add-on's own notes.
+
+### The other choices
+
+- `V` shows a package and checks it, without installing it.
+- `L` lists what's installed. "Not finished" is an install that stopped (a
+  power cut, a full disk): remove it, then install it again.
+- `R` removes an add-on: its files, and what it added to the BBS's lists, unless
+  you've changed those since. It asks about scores and files you may have edited
+  (Return keeps them), and whether an old file it renamed gets its name back. An
+  add-on that another one needs can't be removed first.
+- `S` shows `installer.log`: every install and removal, step by step.
+
+### What to keep in mind
+
+- A package is a program: it can do anything the BBS can. Install those you
+  trust.
+- Each add-on's receipt is `e.pk.<name>` on the Etcetera drive. Don't scratch it:
+  it's how `PK` knows what to remove.
+- On a Lt. Kernal shared by two systems, don't use `PK` on both at once.
+- A login or AutoMaint module starts with the next call or the next AutoMaint;
+  a new command works at once.
+
 ## `LTK`: Lt. Kernal Chat
 
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to

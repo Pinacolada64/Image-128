@@ -1,0 +1,111 @@
+' i/PK.reg: an add-on's hooks, from its receipt (e.pk.<jn$>). jm 1: adds each
+' "r" line's, then shows the "m" lines and ends the receipt with "ok". jm 2:
+' takes out each "h" line's (what was added), if it's still as it was added.
+'   ecs COMMAND module access credits     e.ecs.main, as i/IM.ecs has it
+'   login access o|f module text          e.loginmods, as i/IM.logon has it
+'   logoff (the same)                     e.logoffmods
+'   maint when module                     e.maintmods
+' Any other kind (gf) is shown, for the sysop to do by hand.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{include:pk_helpers.lbl}
+{crunch:on}
+{step:1}
+
+{number:4000}
+	jh=.:k$=mid$("r h ",jm*2-1,2):a$="e.pk."+jn$+",s,r":dr=3:gosub 4:if e%>=20 then close 2:return
+	do:&,2,2:s=st:if left$(a$,2)=k$ and jh<99 then jh=jh+1:jb$(jh)=mid$(a$,3)
+	loop until s:close 2
+	jw=.:do while jw<jh:jw=jw+1:t$=jb$(jw):gosub {:word}:k$=w$:a=instr("ecs   login logoffmaint ",k$+" "):if k$="logoff" then a=13
+	on int((a+5)/6)+1 gosub {:by_hand},{:ecs},{:login},{:login},{:maint}:loop:gosub 3820:if jm=2 then return
+	t$="ok":gosub 3840:gosub 3820:&"{f6}{lt. green}"+jt$+" is installed.{f6}"
+	a$="e.pk."+jn$+",s,r":dr=3:gosub 4:do:&,2,2:s=st:t$=a$+"":if left$(t$,2)="m " then lp=1:&"{yellow}"+mid$(t$,3)+"{f6}"
+	loop until s or t$="^":close 2:return
+
+' w$: the next word of t$, and t$ what's after it
+{:word}
+	a=instr(t$," "):if a=. then w$=t$+"":t$="":return
+	w$=left$(t$,a-1):t$=mid$(t$,a+1):return
+
+{:by_hand}
+	if jm=1 then lp=1:&"{f6}{yellow}To do by hand{colon} {white}"+jb$(jw)+"{f6}"
+	return
+
+' added: the receipt says so (t$)
+{:added}
+	t$="h "+t$:gosub 3840:gosub 3820:&"{f6}{cyan}Added{colon} {white}"+mid$(t$,3)+"{f6}":return
+{:removed}
+	t$="- "+jb$(jw):gosub 3845:gosub 3820:&"{f6}{cyan}Removed{colon} {white}"+jb$(jw)+"{f6}":return
+{:changed}
+	&"{f6}{yellow}Left alone{comma} changed since{colon} {white}"+jb$(jw)+"{f6}":return
+
+' --- the Extended Command Set (DATA_FILES.md): c$ the command, m$ the module
+{:ecs}
+	gosub {:word}:c$=w$:gosub {:word}:m$=w$:gosub {:word}:ac=val(w$):cd=val(t$)
+	&,42,2:n=a%:if jm=2 then {:ecs_out}
+	do:gosub {:ecs_find}:if x=. then exit
+	&"{f6}{yellow}The command {white}"+c$+"{yellow} is used already.{f6}{cyan}Another for "+m$+" (Return{colon} none){question} {white}":poke {sym:llen},7:&"{pound}i1":c$=an$:loop until c$="" or tr%<1
+	if c$="" or tr%<1 then {:by_hand}
+' the table has $6c0 bytes (asm/ecs.asm: ecsdefs to ecs+ecsdefs_size)
+	if y+33>1728 then:&"{f6}{lt. red}The command set is full.{f6}":goto {:by_hand}
+	z$="":for i=1 to 14:z$=z$+chr$(.):next
+	n=n+1:tt$(n)=chr$(192)+chr$(ac and 255)+chr$(ac/256)+left$(c$+z$,7)+left$(m$+z$,14)+left$(z$,7)+chr$(cd)
+	gosub {:ecs_save}:t$="ecs "+c$+" "+m$:goto {:added}
+{:ecs_out}
+	gosub {:ecs_find}:if x=. or q$<>m$ then {:changed}
+	for i=x to n-1:tt$(i)=tt$(i+1):next:n=n-1:gosub {:ecs_save}:goto {:removed}
+' x: the command c$'s number (0: none), q$ its module; y the table's bytes
+{:ecs_find}
+	x=.:y=.:for i=1 to n:a$=tt$(i):a=asc(a$):y=y+32+24*((a and 8)>.)
+	b$=mid$(a$,4,7+5*((a and 8)>.)):f$=mid$(a$,11,14):if a and 8 then f$=mid$(a$,6,2)
+	if a and 16 then f$=""
+	q$=b$:gosub {:unpad}:if q$=c$ then x=i:q$=f$:gosub {:unpad}:f1$=q$
+	next:q$="":if x then q$=f1$
+	return
+{:unpad}
+	b=instr(q$,chr$(.)):if b then q$=left$(q$,b-1)
+	return
+{:ecs_save}
+	tt$(n+1)=chr$(.):&,42,3,n+1:a$="e.ecs.main":dr=3:gosub 19:a$=dr$+a$:&,42,5:return
+
+' --- the login and logoff modules: 16 integers each, entry 0's first their
+' number; access, 1 if forced, the module (11) and the text (16)
+{:login}
+	gosub {:word}:ac=val(w$):gosub {:word}:b=-(w$="f"):gosub {:word}:m$=w$:x$=t$:f$="e."+k$+"mods"
+	&,27,3:dim lm%(15,40):dr=3:gosub 3:&,60,2,.,lm%(.,.),dr$+f$,dv%:gosub 5:if e%>=20 then lm%(.,.)=.:lm%(1,.)=.:lm%(2,.)=42
+	n=lm%(.,.):x=.:i=.:do while i<n:i=i+1:&,60,1,11,lm%(2,i),a$:if a$=m$ then x=i
+	loop:if jm=2 then {:login_out}
+	if x or n>=39 then:&,28,3:on -(x=.) goto {:by_hand}:t$=jb$(jw):goto {:there_already}
+	n=n+1:lm%(.,.)=n:lm%(.,n)=ac:lm%(1,n)=b:&,60,.,11,lm%(2,n),m$:&,60,.,16,lm%(8,n),x$
+	gosub {:login_save}:t$=jb$(jw):goto {:added}
+{:there_already}
+	&"{f6}{cyan}There already{colon} {white}"+t$+"{f6}":return
+{:login_out}
+	if x=. then:&,28,3:goto {:changed}
+	if x<n then for i=x to n-1:&,60,10,32,lm%(.,i+1),lm%(.,i):next
+	for i=. to 15:lm%(i,n)=.:next:lm%(.,.)=n-1
+' none left, and the menu isn't on: no file, as a new system has
+	if n>1 or lm%(1,.) then gosub {:login_save}:else a$=f$:dr=3:gosub 19:&,28,3
+	goto {:removed}
+{:login_save}
+	a$=f$:dr=3:gosub 19:a$=dr$+f$:&,60,3,.,lm%(.,.),1279,a$,dv%:&,28,3:return
+
+' --- AutoMaint's modules: the count, then for each its name and when
+{:maint}
+	gosub {:word}:x$=w$:m$=t$:n=.:x=.:a$="e.maintmods,s,r":dr=3:gosub 4:if e%<20 then:&,2,2:n=val(a$)
+	i=.:do while i<n:i=i+1:&,2,2:tt$(i)=a$:&,2,2:tt$(100+i)=a$:if tt$(i)=m$ then x=i
+	loop:close 2:if jm=2 then {:maint_out}
+	if x then t$=jb$(jw):goto {:there_already}
+	n=n+1:tt$(n)=m$:tt$(100+n)=x$:gosub {:maint_save}:t$=jb$(jw):goto {:added}
+{:maint_out}
+	if x=. then {:changed}
+	if x<n then for i=x to n-1:tt$(i)=tt$(i+1):tt$(100+i)=tt$(101+i):next
+	n=n-1:if n then gosub {:maint_save}:else a$="e.maintmods":dr=3:gosub 19
+	goto {:removed}
+{:maint_save}
+	a$="e.maintmods":dr=3:gosub 18:print#2,n:i=.:do while i<n:i=i+1:print#2,tt$(i):print#2,tt$(100+i):loop:close 2:return
+
+	rem "i/PK.reg 2026-12-14 rs"

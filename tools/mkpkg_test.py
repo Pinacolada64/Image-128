@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mkpkg_test.py: tries tools/mkpkg.py (python3 tools/mkpkg_test.py). Needs
 nothing built; the disk test is skipped without c1541."""
-import os, shutil, subprocess, sys, tempfile, unittest
+import os, re, shutil, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mkpkg
@@ -175,6 +175,13 @@ class System(Case):
                 mkpkg.api_level(root)
             else:
                 self.assertRaisesRegex(Bad, 'sym idletool', mkpkg.api_level, root)
+
+    def test_level_in_pk(self):
+        """i.PK has the level as a constant, ak"""
+        with open(os.path.join(mkpkg.REPO, 'packages', 'api.txt')) as f:
+            level = re.search(r'^level (\d+)$', f.read(), re.M)[1]
+        with open(os.path.join(mkpkg.REPO, 'modules', 'i.PK.lbl')) as f:
+            self.assertIn(':ak=%s\n' % level, f.read())
 
     @unittest.skipUnless(shutil.which('c1541'), 'no c1541')
     def test_names_as_c1541_writes_them(self):

@@ -18,8 +18,8 @@
 ;           more, written nowhere: a% = 0, or 1 if #3 ended first; b% =
 ;           their CRC (Xmodem's: CCITT, $1021, from 0) as a 16-bit integer
 ;           (b%+65536 if it's negative). "Good:" counts the blocks
-; &,16,5    the same for all of #3, to its end: a% = 1 if the drive gave an
-;           error (a file that isn't there)
+; &,16,5[,lfn]  the same for all of #3 (or file lfn, as &,16,5,2), to its
+;           end: a% = 1 if the drive gave an error (a file that isn't there)
 ; &,16,255  a% = 2, the protocol number
 ;
 ; 12/14/2026: &,16,4 and &,16,5 are for packages (docs/packages.md): they
@@ -75,6 +75,7 @@ pscr	= $0400+80
 ; then 0, 1, 2, 3
 	jmp ovlchk	; &,16,254 first (ovlver.asm)
 proto:
+	sty crclfn	; &,16,5's file number, if it has one
 	inx
 	beq protonum
 	txa		; 128: in 80 columns, the counter line from the VDC
@@ -361,7 +362,10 @@ setab:
 ; &,16,5: the CRC of all of #3: no count, and an end of file (status $40)
 ; is how it should end
 crcall:
+	ldx crclfn	; the third parameter, 0 if there's none
+	bne crcall1
 	ldx #3
+crcall1:
 	jsr chkin
 	lda #0
 	sta status
@@ -445,6 +449,8 @@ crcblok:
 	sta status
 	rts
 crcerr:
+	byte 0
+crclfn:
 	byte 0
 crc:
 	byte 0,0	; high byte first
