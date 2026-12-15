@@ -6,50 +6,37 @@ orig protostart
 a=0
 ecsdefs_size = $a00 ; 2560 bytes decimal
 
-; short format (command is 1-2 characters)
+; the table at ecsdefs: records one after another, 8 bytes (short) or 32
+; (long) as byte 0's bit 3 says, to a byte 0 with bits 7 and 6 both clear.
+; Commands, names and passwords are PETSCII as typed (capitals $c1-$da).
+; 12/14/2026: this said byte 0-1 was a 16-bit flag, a long record's credits
+; were byte 32 and line numbers hi/lo; i/IM.ecs (4026-4030, 4112, 4224-4246)
+; and the code below say otherwise (DATA_FILES.md, e.ecs.main)
 
-; rs 2021-09-30: unsure what this byte is for, actually
-
-; byte 0:
-
-; 0-1..flag
-; ..... bit 7..32768
-; ..... bit 6..16384
-; ..... bit 5...8192
-; ..... bit 4...4096
-; ..... bit 3...2048
-; ..... bit 2...1024
-; ..... bit 1....512
-; ..... bit 0....256
-
-; byte 1:
-; ..... bit 7..128 1=active command, 0=inactive
+; byte 0, flags (both formats):
+; ..... bit 7..128 1=active command, 0=inactive (found, a%=5)
 ; ..... bit 6...64 1=used, 0=empty
 ; ..... bit 5...32 1=gosub, 0=goto
 ; ..... bit 4...16 1=line#, 0=file
 ; ..... bit 3....8 1=short, 0=long
-; ..... bit 2....4 1=param, 0=ignore param
-; ..... bit 1....2 -unused-
-; ..... bit 0....1 1=zz lock
+; ..... bit 2....4 1=param (short: more may follow), 0=exact
+; ..... bit 1....2 -unused- (set without bit 0, never found)
+; ..... bit 0....1 1=zz lock (only while zz, a% on entry, is on)
 
-; byte 2:
-; 1-2..access
+; short format (command is 2 characters), 8 bytes:
+; 0....flags
+; 1-2..access, lo/hi: bit n for access group n
 ; 3-4..command
-; 5-6..filename [VERIFY: line number stored here as hi/lo bytes if bit #4 is set?]
+; 5-6..filename (2 chars), or line number lo/hi if bit 4 is set
 ; 7....credits
 
-; total: 8 bytes per short command
-
-; long format (command is 1-7 characters):
-
-; 0......flag (same as short)
-; 1-2....access
-; 3-9....command  (1-7  chars)
-; 10-23..file     (1-14 chars)
-; 24-31..password (1-7  chars)
-; 32.....credits
-
-; total: 32 bytes per short command
+; long format (command is 1-7 characters), 32 bytes:
+; 0......flags
+; 1-2....access, lo/hi
+; 3-9....command  (1-7  chars, $00 after a shorter one)
+; 10-23..file     (1-14 chars, $00 after), or line number lo/hi in 10-11
+; 24-30..password (0-7  chars, $00 after)
+; 31.....credits
 
 ecs:
 	cpx #0
@@ -230,7 +217,23 @@ ecslong4:
 	lda (varbuf+3),y
 	beq ecslong5
 ;do password later
+; 12/14/2026: a line number is 2 bytes, either of them may be $00: copy
+; both. Copying up to a $00, as for a name, gave b$="" for 256, 512, 768...
+; (low byte 0), and im line 268 went to line 0 (tests/standin/ecspw.bas)
 ecslong5:
+	ldy #0
+	lda (varbuf+3),y
+	and #16
+	beq ecslong5a
+	ldy #10
+	lda (varbuf+3),y
+	sta buffer
+	iny
+	lda (varbuf+3),y
+	sta buffer+1
+	ldx #2
+	bne ecslong7
+ecslong5a:
 	ldy #10
 	ldx #0
 ecslong6:
@@ -258,8 +261,8 @@ ecslong8:
 	sta buf2,x
 	iny
 	inx
-	cpx #8
-	bcc ecslong8
+	cpx #7	; 12/14/2026: was 8, which took byte 31 (credits) after a
+	bcc ecslong8	; 7-character password (tests/standin/ecspw.bas)
 ecslong9:
 	stx index
 	stx varbuf
