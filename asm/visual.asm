@@ -84,7 +84,7 @@
 ; and sub.editor lowers lines when memory is short).
 ; The first bytes are a jmp and "vis", so sub.editor can see ++ visual is
 ; loaded (peek 7171-7173)
-		jmp vbegin
+		jmp ovlchk	; &,16,254 first (ovlver.asm)
 		ascii "vis"
 vbegin:
 		stx ventry
@@ -1667,6 +1667,11 @@ vlast:
 		byte 0		; the last line of text kept on entry
 vcode:
 		byte 0		; the exit code (.x: 1 saved, 4 a dot command)
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = vbegin
+{include:"ovlver.asm"}
+
+
 ; 11/11/2026: word wrap's word, up to 38 columns (114 bytes): past the
 ; overlay's end, in the protocol area's free room (to $2aff)
 wraptmp:

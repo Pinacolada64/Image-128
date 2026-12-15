@@ -37,7 +37,7 @@
 
 	orig protostart	; c64: $c000
 netlist:
-	jmp entry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 	byte $09	; the version
 	byte $30,$31,$2f,$30,$39,$2f,$39,$31	; "01/09/91  4:39P"
 	byte $20,$20,$34,$3a,$33,$39,$50,$00
@@ -349,6 +349,11 @@ prta:
 errmsg:
 	byte $c5,$52,$52,$4f,$52,$2d,$d3,$c5	; "Error-Sec?"
 	byte $c3,$8b
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = entry
+{include:"ovlver.asm"}
+
 
 ; the setup, from the last byte on: the name (30 bytes), the list (48),
 ; the sub-boards (121 bytes, a%(0)'s low byte to a%(60)'s low byte; the

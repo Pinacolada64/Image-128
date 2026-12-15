@@ -106,7 +106,7 @@ tc_magic = $54		; the transcript's position block
 
 	orig protostart
 
-	jmp cmentry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 
 cmstat:
 	byte 0		; +3
@@ -1472,6 +1472,11 @@ tpoff:
 	word 0
 tpwrap:
 	byte 0
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = cmentry
+{include:"ovlver.asm"}
+
 
 ; past the overlay's end (to $2aff)
 cmend:
