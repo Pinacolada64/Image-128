@@ -52,8 +52,12 @@
 
 {nice:100}
 {:load}
-' s.dstrules -> tt$(1-n), up to 20 rules
-	n=.:tz=.:dr=1:a$="s.dstrules,s,r":gosub 4:gosub 5:if e% then close 2:return
+' s.dstrules -> tt$(1-n), up to 20 rules. 12/03/2026: tt$(1-20) cleared first:
+' recount (after C) takes every tt$() longer than 18 characters as a rule, and
+' tt$() is everyone's scratch array: after G (Time Zone), sub.info leaves the
+' s.timezones list in tt$(1-37), and i.IM's colors cover only 1-15, so tt$(16-20)
+' were shown as rules, and ?illegal quantity in their month or week text
+	n=.:tz=.:for i=1 to 20:tt$(i)="":next:dr=1:a$="s.dstrules,s,r":gosub 4:gosub 5:if e% then close 2:return
 {:load_line}
 	&,2,2:if len(a$)>18 then n=n+1:tt$(n)=a$
 	if st=. and n<20 then {:load_line}

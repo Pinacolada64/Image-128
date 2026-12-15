@@ -141,13 +141,21 @@
 	c$=an$:if c$="" then c$="{lt. blue}Hello{white}{comma} {pound}$b! {cyan}({pound}%n){white}"
 	poke 53252,2:p$="Width (Return{colon} ll%)":&,1,0,0:w=val(an$):if w<1 or w>80 then w=.
 	z=w:if z=. then z=ll%
+' 12/12/2026: the string's two lengths, measured as typed (before &,15,7 puts
+' its tab in front): len(), every character counted (colors, control
+' characters, MCI commands as typed), and the visible length &,15,7 centers
+' by (colors and control characters nothing, MCI commands what they print),
+' from &,15,8 on tt$(1) alone (peek(sareg)); tt$(1) is put back after
+	l=len(c$):t$=tt$(1):tt$(1)=c$:&,15,8,0,1:v=peek({sym:sareg}):tt$(1)=t$
 	a$=c$:&,15,7,w,c$:&"{f6}&{comma}15{comma}7{comma}{pound}!w{comma}c${colon} the tab put in front is {pound}{pound}{back arrow}"+mid$(c$,3,2)+"{f6}"
 	lp=1:&"Centered for {pound}!z columns (each line below ends at column {pound}!z){colon}{f6}":gosub {:sub.128_ruler}
-	&c$+"{f6}"
+	&c$+"{f6}":gosub {:sub.lengths}
 ' again for another width: the tab is replaced, not added to
 ' then:& -- the wedge only sees & at the start of a statement
-	if z<>40 then:&,15,7,40,c$:&"{f6}...and for 40 (the old tab replaced){colon}{f6}":z=40:gosub {:sub.128_ruler}:&c$+"{f6}"
+	if z<>40 then:&,15,7,40,c$:&"{f6}...and for 40 (the old tab replaced){colon}{f6}":z=40:gosub {:sub.128_ruler}:&c$+"{f6}":gosub {:sub.lengths}
 	return
+{:sub.lengths} ' the lengths, under the centered line (the ruler shows where it falls)
+	lp=1:&"{lt. blue}len() {white}{pound}!l{lt. blue}{comma} visible {white}{pound}!v{f6}":return
 
 {:5300} ' 72: &,15,8: the widest of tt$()
 ' &,15,8,s,n: the widest visible width among tt$(1)-tt$(n), each from its

@@ -29,14 +29,14 @@
 4038 x=25:gosub16:close2:gosub62
 4040 dr=1:a$="n.$Winner":gosub18
 4042 ifbl=.then4054
-4044 print#2,"{pound}$q{pound}{back arrow}15{rvrs on}{white} WINNER! {rvrs off}"
-4046 print#2,"{f6:2}{pound}$q{yellow}Today's {lt. red}{rvrs on}Credit Pool Winner{rvrs off} {lt. green}is:"
-4048 print#2,"{f6:2}{pound}$q{rvrs on}{gray3}"+l$+"{rvrs off}{yellow} who won{gray3} {rvrs on}"+str$(k)+"{rvrs off} {yellow}Credits."
-4050 print#2,"{f6:2}{pound}$qMaybe YOU{shft space}will be the NEXT winner!"r$r$
-4052 print#2,"{pound}$q{white}({gray3}Any Key{white}){lt. green} {pound}g1{pound}hj":print#2,"{^}":close2:return
-4054 print#2,"{pound}n3{pound}$q{pound}{back arrow}06{lt. green}{$b0}{$c0:21}{$ae}"
-4056 print#2,"{pound}$q{pound}{back arrow}06{$dd} No Winner in Todays {$dd}"
-4058 print#2,"{pound}$q{pound}{back arrow}06{$dd}     Credit Pool!    {$dd}"
-4060 print#2,"{pound}$q{pound}{back arrow}06{$ad}{$c0:21}{$bd}{pound}n2":goto4052
+4044 print#2,"{pound}{back arrow}15{rvrs on}{white} WINNER! {rvrs off}"
+4046 print#2,"{f6:2}{yellow}Today's {lt. red}{rvrs on}Credit Pool Winner{rvrs off} {lt. green}is:"
+4048 print#2,"{f6:2}{rvrs on}{gray3}"+l$+"{rvrs off}{yellow} who won{gray3} {rvrs on}"+str$(k)+"{rvrs off} {yellow}Credits."
+4050 print#2,"{f6:2}Maybe YOU{shft space}will be the NEXT winner!"r$r$
+4052 print#2,"{white}({gray3}Any Key{white}){lt. green} {pound}g1{pound}hj":print#2,"{^}":close2:return
+4054 print#2,"{pound}n3{pound}{back arrow}06{lt. green}{$b0}{$c0:21}{$ae}"
+4056 print#2,"{pound}{back arrow}06{$dd} No Winner in Todays {$dd}"
+4058 print#2,"{pound}{back arrow}06{$dd}     Credit Pool!    {$dd}"
+4060 print#2,"{pound}{back arrow}06{$ad}{$c0:21}{$bd}{pound}n2":goto4052
 4062 copr. 1994 new image 9/8/94
 4064 rem "i/lo/cp maint (c)nissa 211226 lh"
