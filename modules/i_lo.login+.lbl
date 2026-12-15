@@ -35,7 +35,7 @@
 4056 a$="lo."+"new":goto 72
 4060 a$="help":gosub 4004:if a=2 then 4200
 4100 pw$="":k=.
-4102 poke 53252,20:ac%=16:id=.:x%=.:i%=.:k%=.:&,52,32,3:gosub 90
+4102 poke 53252,20:ac%=16:id=.:x%=.:i%=.:k%=.:&,52,32,3
 4104 gosub 4300:x=lm:a$=an$
 4114 if x=6 then mm=11:goto 3000
 4116 if x=1 then:&"{clear}Continue Login{f6:2}":goto 4150

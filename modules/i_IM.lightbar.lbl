@@ -6,11 +6,13 @@
 
 {uses:..\3_0-preface.lbl}
 {uses:quoters.lbl}
+{include:"..\asm\equates.asm"}
 {alpha:alt}
 {crunch:on}
 
 ' 11/02/2026: 4400, Lightbar Labels (i.IM's H menu, D)
-4000 on lmgoto 4100,4200,4300,4400
+' 12/10/2026: 4600, Color Theme (i.IM's H menu, E)
+4000 on lmgoto 4100,4200,4300,4400,4600
 4002 return
 4004 if b<0 then a$="--:-- ":return
 4006 a%=b/60:b%=b-a%*60:a$="A":if a%>11 then a$="P":a%=a%-12
@@ -213,4 +215,58 @@
 4460 c$="":for j=0 to 2:c=peek(4880+int(k/2)*3+j):gosub 4444:c$=c$+chr$(c):next
 4462 c$=c$+mid$("-L-R",(k and 1)*2+1,2):return
 
-4500 rem "i/IM.lightbar (c)nissa 2020-10-31 lh, 2026-11-02 rs"
+' 12/10/2026: Color Theme (i.IM's H menu, E): the status area's colors,
+' e.data record 22, which im reads at boot (3145): the mask's values and
+' labels, the lightbar's background and its highlight, two digits each
+' (0-15). a%(0)-a%(3) as thmtbl keeps them; 5-8 are themes to start from
+' (p$; 8, High Contrast: orange and light blue, which colorblind callers
+' can tell apart). k$: the menu's choice
+4600 for i=0 to 3:a%(i)=peek({sym:thmtbl}+i):next:tz=.:p$="12151501061403010513051314081408"
+4602 do:&"{clear}{lt. blue}Color Theme{f6:2}":for i=0 to 3:gosub 4640:next
+4604 &"{f6}{white}5{lt. blue}) Gray & White  {white}6{lt. blue}) The Blues{f6}{white}7{lt. blue}) Monochrome    {white}8{lt. blue}) High Contrast{f6:2}":gosub 4650
+4606 &"{f6:2}{white}#{blue}/{white}A{lt. blue}ctivate{blue}/{white}C{lt. blue}hat{blue}/{white}S{lt. blue}ave{blue}/{white}Q{lt. blue}uit{blue}:{white} {pound}i1":k$=an$:if k$="" then k$="Q"
+4608 a=val(k$):if a>4 and a<9 then for i=0 to 3:a%(i)=val(mid$(p$,(a-5)*8+i*2+1,2)):next:tz=1
+4610 if a>0 and a<5 then gosub 4630
+4612 if k$="A" then gosub 4660
+4613 if k$="C" then gosub 4680
+4614 if k$="S" then gosub 4670
+4616 loop until k$="Q"
+4618 if tz then:&"Save Changes? ":gosub 94:if a then gosub 4670
+4620 return
+' item a's color: 0-15, ? for the list of them
+4630 do:&"{f6}Color 0-15 ({question} lists them): {pound}i1":if an$="{question}" then gosub 4656
+4632 loop while an$="{question}":if an$="" then return
+4634 b=val(an$):if b<0 or b>15 or b<>int(b) then return
+4636 a%(a-1)=b:tz=1:return
+' item i: its name, a block of its color and the color's name
+4640 a$=mid$("Mask values  Mask labels  Lightbar     Highlight    ",i*13+1,13):b=a%(i):gosub 4646:a%=i+1
+4642 &"{white}{pound}%a{lt. blue}) {pound}$a{pound}$b{rvrs on}   {rvrs off} {white}{pound}$c{f6}":return
+' color b: b$, its color code, and c$, its name
+4646 b$=mid$("{black}{white}{red}{cyan}{purple}{green}{blue}{yellow}{orange}{brown}{lt. red}{gray1}{gray2}{lt. green}{lt. blue}{gray3}",b+1,1)
+4648 c$=mid$("Black      White      Red        Cyan       Purple     Green      Blue       Yellow     Orange     Brown      Light red  Dark gray  Gray       Light greenLight blue Light gray ",b*11+1,11):return
+' a preview: a mask row (label, value) and part of the lightbar, the
+' highlight on Loc
+4650 &"{f6}{lt. blue}Preview:{f6}":b=a%(1):gosub 4646:&"{pound}$b{rvrs on}User":b=a%(0):gosub 4646:&"{pound}$b{rvrs on} Pinacolada        {rvrs off}{f6}"
+4652 b=a%(2):gosub 4646:&"{pound}$b{rvrs on} Sys  Acs ":b=a%(3):gosub 4646:&"{pound}$b{rvrs on} Loc ":b=a%(2):gosub 4646:&"{pound}$b{rvrs on} Tsr  Cht {rvrs off}{f6}":return
+' the colors 0-15, each in its own color
+4656 &"{f6}":for b=0 to 15:gosub 4646:a%=b:&"{pound}$b{pound}#2{pound}# {pound}%a {pound}$c{f6}":next:return
+' activate: into thmtbl, and the chat page's flash into pagecol (highlight,
+' labels, values, background, values, labels), as im 3145. The lightbar
+' shows them at once; the mask, the next time it's drawn
+4660 for i=0 to 3:poke {sym:thmtbl}+i,a%(i):next:for i=0 to 5:poke {sym:pagecol}+i,a%(val(mid$("310201",i+1,1))):next:return
+' save: e.data record 22, then offer to activate it. In b$: gosub 33 sets
+' a$ to the file's name, and line 5 (after the open) to the drive's status
+4670 b$="":for i=0 to 3:b$=b$+right$(str$(100+a%(i)),2):next:gosub 33:x=22:gosub 1:print# 2,b$:close 2:tz=.:&"{f6}Saved.{f6}"
+4672 &"Activate Saved Theme? ":gosub 96:if a then gosub 4660
+4674 return
+' C: the chat page window's flash in these colors, as when a caller pages
+' the sysop (chatpage, 53256, as i/C sets it). They're activated for the
+' test (b$ keeps thmtbl and pagecol as they were), and the screen mask is
+' on while it flashes (the IRQ flashes it only then; i.IM has it off: b is
+' scnmode, 1 = off). A key stops it; then all as it was
+4680 b$="":for i=0 to 9:b$=b$+chr$(peek({sym:thmtbl}+i)):next:gosub 4660:b=peek({sym:scnmode}):&,18,1:poke {sym:chatpage},1
+4682 &"{f6}{lt. blue}Chat page flash: any key stops it. {pound}g1":poke {sym:chatpage},.
+4684 for i=0 to 9:poke {sym:thmtbl}+i,asc(mid$(b$,i+1,1)):next:if b then:&,18,0
+4686 return
+
+4700 rem "i/IM.lightbar (c)nissa 2020-10-31 lh, 2026-12-10 rs"

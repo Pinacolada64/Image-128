@@ -258,7 +258,7 @@
 	an$=u$(1,0):im=8:gosub 445
 	id=kk:x=h:return
 {:weedinfo}
-	a$="4":gosub 28:dr=6:gosub 3:a$=dr$+"u.weedinfo":&,16,1
+	a$="index":gosub 28:dr=6:gosub 3:a$=dr$+"u.weedinfo":&,16,1
 	gosub 5:if e% then return
 {:weedinfo_next}
 	a%=id:&,16,8:if a% then:&,16,5:goto {:weedinfo_next}
