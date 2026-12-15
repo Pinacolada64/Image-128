@@ -218,6 +218,94 @@ whether to delete it.
 `+e.zz log+` shows who has used local maintenance and when. Delete it
 when you've read it, or it keeps growing.
 
+=== `+LG+`: Daily Logs
+
+Shows the BBS's daily logs: who called, what they did, and the day's
+totals. The days are counted back from today, so you don't need to know
+which weekday's file is which.
+
+==== Running it
+
+Type `+LG+` at the main prompt. It's Extended Command Set entry #48: a
+`+GOSUB+` to `+im+` line 511, which loads `+sub.comm1+` with `+im=2+`. As set
+up, the entry has access 1016 (access groups 3-9: each group is a bit,
+`+2^ac%+`), no password and no credits; change them with `+IM+`, then the
+ECS editor. `+LG+` also needs flag 11 (BAR/Log View Access); without it,
+it goes back to the prompt without saying anything.
+
+==== Picking a day
+
+`+LG+` lists the last seven days, numbered back from today:
+
+....
+ [1] Tuesday
+ [2] Monday
+ [3] Sunday
+ [4] Saturday
+ [5] Friday
+ [6] Thursday
+ [7] Wednesday
+
+ [T]his Week
+ [L]ast Week
+ [Q]uit
+
+Which Log?
+....
+
+`+1+` is always today's log, `+2+` yesterday's, and so on back to `+7+`.
+Return is the same as `+1+`. Any other key shows `+Aborted.+`
+
+"Today" is the day of the log being written now, the date in `+lt$+`.
+Auto-maintenance starts a new log each night, so after midnight and
+until auto-maintenance runs, `+1+` is still the day before.
+
+==== Reading back, day by day
+
+After a log, `+LG+` shows `+End Of Tuesday's Log+` and asks `+More?+`. Answer
+`+Y+` or press Return and it shows the day before. Keep answering yes and
+it goes back one day at a time, to `+7+`, the oldest; after that there's no
+`+More?+`. Answer `+N+` and it asks `+Another Log?+`, which goes back to the
+list.
+
+If a day has no log, it shows `+No Log For Friday+`, then `+Another Log?+`.
+Stopping the listing (`+rc+`) shows `+Aborted.+`, then `+Another Log?+`; with
+`+/+` (`+sh+` 47) `+LG+` leaves straight away.
+
+==== This week and last week
+
+`+T+` shows `+e.logweek+` and `+L+` shows `+e.logweek.prev+`. Each night
+auto-maintenance (`+i/lo.automaint+`) adds the day's log to `+e.logweek+`.
+Early Monday it first renames `+e.logweek+` to `+e.logweek.prev+` and starts
+a new one, then adds Sunday's log to it. So a week in these files starts
+with Sunday's log, and `+L+` is the week before this one.
+
+==== The files
+
+The logs are on the Etcetera drive. There's one for each day of the week,
+`+e.log1+` (Sunday) to `+e.log7+` (Saturday), named after the first digit
+of the date (`+d1$+`). Auto-maintenance:
+
+. adds the day's totals (posts, responses, uploads, downloads, new
+   users, calls, and how much of the day the system was used and idle)
+   to the end of the day's log;
+. adds that log to `+e.logweek+`;
+. starts the new day's log over the one from a week ago, with a
+   `+START--+` line and the date.
+
+So each `+e.log+` file holds one day, and `+7+` is as far back as the daily
+logs go; `+T+` and `+L+` go further.
+
+`+LG+` works out the file from the day it shows and the number you pick:
+with today's digit `+d+` and choice `+c+`, it reads `+e.log+` digit `+d+1-c+`, or
+`+d+8-c+` when `+c+` is more than `+d+`. On a Tuesday (`+d+` 3), `+4+` is
+`+e.log7+`, the Saturday before.
+
+`+im+` line 34 writes each call's lines to `+e.log+` plus the day digit only
+while lightbar flag 46 is on (the `+Xpr+` left checkmark, by the
+default labels; it also offers XPress login at logon). With it off,
+they go to `+e.log+`, with no digit, which `+LG+` doesn't read.
+
 === Other sysops: `+i/lo-sysop info+` and `+SF+`
 
 Image keeps a file of what callers who run an Image BBS of their own say about
