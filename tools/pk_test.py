@@ -118,7 +118,7 @@ def disks(base):
         n = m.replace('_', '/')
         args += ['-delete', n, '-write', os.path.join(B, m + '.prg'), n]
     # room for Wordle: these aren't needed here
-    for n in ('i.test calls', 'i.test clocks', 'i.test lightbar', 's.menu 3', 's.menu 1', 's.menu 2', 's.menu 5'):
+    for n in ('i.NM/config', 'i.NM/auto', 'i.CP.v3.1', 'i/SM.reledit'):
         args += ['-delete', n]
     args += ['-delete', '++ copier', '-write', os.path.join(B, '++ copier.prg'), '++ copier']
     c1541(TEST, *args, '-delete', 'e.ecs.main', '-write', os.path.join(REPO, 'disk', 'e.ecs.main.prg'), 'e.ecs.main',
