@@ -176,10 +176,10 @@
 110 dr=5:gosub 2:im$=a$:cm$="sub."+a$:gosub 9:a$=dr$+"sub."+a$:load a$,dv%
 112 return
 ' 200 on tr%+1 goto 240:&,52,17,lf:&,52,20,em:poke 951,ll%:poke 971,mp%:poke 970,.
-200 on tr%+1 goto 240:&,52,17,lf:&,52,20,em:poke {sym:modclmn},ll%:poke {sym:usrlin},mp%:poke {sym:ptrlinm},0
+200 on tr%+1 goto 240:&,52,17,lf:&,52,20,em:poke {sym:modclmn},ll%:poke {sym:usrlinm},mp%:poke {sym:usrlin},0
 202 &,52,30,3:on a% gosub 330
 204 s=.:sh=.:gosub 12
-206 poke {sym:ptrlinm},0:&,52,30,3:an$=d1$:&,15:b$=right$(an$,7)
+206 poke {sym:usrlin},0:&,52,30,3:an$=d1$:&,15:b$=right$(an$,7)
 208 mm=2:gosub 3000:gosub 9:&"{f6} {blue}- {white}{pound}$bM{pound}q0":if tr%<100 then a%=tr%:&" {blue}- {white}{pound}%a {cyan}Min Left{pound}q0"
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 209 if zz then a%=usr(0):&"{f6} {blue}- {cyan}Stack Free{colon} {white}{pound}%a{pound}q0"
@@ -569,13 +569,13 @@
 ' and the line above it came out in whatever colour that left
 3155 if y% then z3$="Setting Clock...":gosub 3404:im=10:a$="clocks":gosub 74:if e%=. then d1$=z$:z2$=left$(" "+z3$+" Clock Set."+s$,36):c=$8f:gosub 3405:goto 3158
 3156 z$={usedef:imdate}:gosub 3170
-' 10/20/2026: ptrlinm and usrlin (c64 970, 971): on the 128, 970 ($03ca)
+' 10/20/2026: usrlin and usrlinm (c64 970, 971): on the 128, 970 ($03ca)
 ' is in the routines BASIC 7 keeps in RAM, and poking it stopped the
 ' boot with ?SYNTAX ERROR
 ' 11/02/2026: then daylight saving time (sub.clocks im=12): the clock moved
 ' an hour if the BBS was off when DST started or ended, and the BBS's zone
 ' (tzoneh) with daylight time's hour in it
-3158 poke {sym:ptrlinm},.:poke {sym:usrlin},23:mp$=" ...More? (Y/n) "+"":im=5:gosub 447:im=12:a$="clocks":gosub 74:gosub 3250
+3158 poke {sym:usrlin},.:poke {sym:usrlinm},23:mp$=" ...More? (Y/n) "+"":im=5:gosub 447:im=12:a$="clocks":gosub 74:gosub 3250
 
 3160 gosub 30:for x=1 to 40:gosub 1:&,2,2:st(x)=val(a$):next:close 2
 3162 an$=am$:lt$=am$:tk$=left$(am$,1):gosub 3300

@@ -453,7 +453,7 @@
 ' NOTE: im=6: 61098 and 61100 are in IM (212)
 ' {:61100}
 ' 12: reset output defaults
-	s=.:sh=.:gosub 12:poke 53252,38:cm$=p$:gosub 9:poke {sym:ptrlinm},.:an$=d1$:&,15
+	s=.:sh=.:gosub 12:poke 53252,38:cm$=p$:gosub 9:poke {sym:usrlin},.:an$=d1$:&,15
 ' {:61908} + im: 208
 	&"{f6:2} - "+right$(an$,7)+"M":a%=tr%:if a%<100then:&" - {pound}%a Min. Left"
 	if zzthen a%=usr(0):&"{f6} - Stack Free: {pound}%a"

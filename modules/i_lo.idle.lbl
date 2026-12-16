@@ -147,7 +147,7 @@
 4266 gosub4040:goto4204
 ' 10/27/2026: ? comes here from 4224 now, so no test for it (and no 4300)
 ' 10/29/2026: from ?'s block (4730) now, and from 4230 for a key not listed
-4270 poke53248,1:poke{sym:usrlin},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
+4270 poke53248,1:poke{sym:usrlinm},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
 ' 10/27/2026: the menu, two items to a row: each item ("key)text") through 4292,
 ' which puts it in the left column or the right by p. The built-in keys are
 ' lists in a$, each item ending in a comma (4288 takes them apart); then the

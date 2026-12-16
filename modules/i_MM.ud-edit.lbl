@@ -50,7 +50,7 @@
 4918 b$=mid$(dt$(kk),23):return
 4920 b$=left$(b$,len(b$)-2):return
 4922 b$="Bk's":ifco%>2thenb$="Kb's"
-4924 poke{sym:ptrlinm},0:&"{f6}{white} ## {lt. red}{pound}$b   {green}Dl'd  {lt. blue}Name{f6}{orange}{pound}vj":return
+4924 poke{sym:usrlin},0:&"{f6}{white} ## {lt. red}{pound}$b   {green}Dl'd  {lt. blue}Name{f6}{orange}{pound}vj":return
 4926 &"{orange}{pound}vj":return
 4928 kk=a:gosub4918:iff%(a)>.thenc$="{lt. blue}{f5}{pound}$b{f5}":goto4932
 4930 c$="{yellow}(Unvalidated)":gosub4916:if(qora$=nn$(a))thenc$="{white}*{lt. blue}{f5}{pound}$b{f5}"

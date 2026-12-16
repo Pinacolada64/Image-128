@@ -142,7 +142,7 @@ Image's variables live elsewhere on the 128 (the C64's cassette buffer
 at 828 is `+cassbuff+`, `+$1800+`), and C64 addresses land in the 128's own
 workspace:
 
-* `+poke 970,…+` (the C64's `+ptrlinm+`) is in BASIC 7's RAM routines at
+* `+poke 970,…+` (the C64's `+usrlin+`) is in BASIC 7's RAM routines at
 `+$0380+`: the next statement fails with `+?syntax error+`.
 * `+poke j,peek(j) or 128+` for `+j=217 to 242+` (unlinking the screen
 lines in the C64's link table) sets bit 7 in the 128 screen editor's
