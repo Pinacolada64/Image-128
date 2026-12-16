@@ -1,8 +1,8 @@
 1 rem & calls the guide had described only from the source (12/01/2026):
 2 rem &,64 (convstr), &,53 (logoff), &,45/&,46 (prtvar), &,50 (outscn),
 3 rem &,43 (chatchk), &,47 (carchk), &,67 (copyrite), &,63 (inline1:
-4 rem tools/ampcalls.py types the input), &,10 (term: the script pokes
-5 rem 653, the c64's shift flags, to see whether that's what ends it)
+4 rem tools/ampcalls.py types the input), &,10 (term: the script holds
+5 rem c= and ctrl down in shflag, 211, to see that they end it)
 8 sys 7171:poke 2794,0:poke 2787,1:poke 53252,80
 10 &chr$(147):q$=chr$(92):r$=chr$(13)
 20 rem &,64,1-4, on copies (+""): results and character codes
