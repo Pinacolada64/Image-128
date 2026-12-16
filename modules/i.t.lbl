@@ -242,7 +242,7 @@
 3670 n%=s%(24,pk):w=n%and15:b=int(n%/16)
 3672 &"{f6}{cyan}Graphics Mode:{f6:2}":gosub3752:a%=w:gosub3758
 3674 ifan$>="0"andan$<="3"thenw=val(an$)
-3676 &"{f6}{cyan}BPS Rate:{f6:2}":n=7:y=.:gosub3754:a%=b:gosub3758
+3676 &"{f6}{cyan}BPS Rate:{f6:2}":gosub3754:a%=b:gosub3758
 3678 ifan$>="0"andan$<="7"thenb=val(an$)
 3680 a%=w+16*b:ifa%<>n%thens%(24,pk)=a%:tz=1
 3682 return
@@ -270,8 +270,8 @@
 3695 &,69,.,14,left$(" Graphics: "+b$+"  BPS: "+c$+pb$,pw),3:return
 3699 rem "i.t (c)nissa 230310 lh"
 ' 12/15/2026: Image Term's menus, as s.menu t1-t4 had them, the options in columns for
-' the screen's width. b$: the title; tt$(1)-tt$(n): the options; x: 1 to number them (0:
-' they have their own); c$: option 0, if there is one; p$: the prompt. The key is in an$
+' the screen's width. b$: the title; tt$(1)-tt$(n): the options; x: 1 to number them;
+' c$: option 0, if there is one; p$: the prompt. The key is in an$
 3700 b$="Terminal Options":p$="Term":c$="Return to BBS":n=9:x=1
 3702 tt$(1)="{lt. blue}Terminal Mode":tt$(2)="{lt. blue}DOS Options":tt$(3)="{lt. blue}Term Parameters"
 3704 tt$(4)="{lt. blue}Phone Book":tt$(5)="{lt. blue}Disconnect":tt$(6)="{lt. blue}Upload"
@@ -283,7 +283,7 @@
 3722 tt$(1)="{lt. blue}Translation":tt$(2)="{lt. blue}Graphics Mode":tt$(3)="{lt. blue}U/D Protocol"
 3724 tt$(4)="{lt. blue}Baud Rate":tt$(5)="{lt. blue}Pulse/Tone Dial":tt$(6)="{lt. blue}Line Feeds"
 3726 tt$(7)="{lt. blue}Function Keys":goto3740
-3730 b$="Set Baud Rate":p$="Baud":c$="":n=6:y=1:gosub3754
+3730 b$="Set Baud Rate":p$="Baud":c$="":gosub3754
 3734 gosub3746:lp=1:&"{white}This lasts only while you use Image Term. Set the virtual modem to the same rate, and back to its usual one when you leave.{f6}":goto3742
 3740 gosub3746
 3742 s=1:gosub3800:ifc$<>""then:&"{white}0) {lt. blue}{pound}$c{f6}"
@@ -294,8 +294,8 @@
 3750 l$="{$f7:39}":&" {cyan}"+left$(l$+l$,w)+"{f6}":return
 ' 3752: the graphics modes, for 3740 or 3758
 3752 n=3:x=1:tt$(1)="{lt. blue}PETASCII":tt$(2)="{lt. blue}ASCII":tt$(3)="{lt. blue}ANSI":return
-' 3754: n BPS rates from number y+1 (1: 300), with their own numbers
-3754 x=.:fori=1ton:tt$(i)="{white}"+chr$(48+y+i)+") {lt. blue}"+mid$(str$(val(mid$("300  1200 2400 4800 9600 1920038400",(y+i)*5-4,5))),2)+" Baud":next:return
+' 3754: the BPS rates, as &,41 numbers them
+3754 n=7:x=1:fori=1ton:tt$(i)="{lt. blue}"+mid$(str$(val(mid$("300  1200 2400 4800 9600 1920038400",i*5-4,5))),2)+" Baud":next:return
 ' 3758: the list, 0 (not set), and which, with a%, the one now
 3758 b%=a%:s=1:gosub3800:a%=b%:&"{white}0) {lt. blue}Not Set{f6:2}{cyan}Which? [{pound}%a]: {pound}g1{pound}v7{f6}":return
 ' columns.lbl's list in columns, at 3800-3815: the first line, then the rest count on from it
