@@ -1,0 +1,12 @@
+# California Scratcher: i/GF.scratcher (tools/mkpkg.py build, branch
+# package-manager). From System Perks 4.0; not to be given out until its
+# authors' say is settled.
+n scratcher
+t California Scratcher
+v 1 1.0
+a Wishbone, Gotcha, Kahuna
+i Lotto scratch tickets for credits, with a top ten. From System Perks.
+f p 5 - i/GF.scratcher = build/i_GF.scratcher.prg
+d 3 k e.scratcher
+r gf scratcher California Scratcher
+m Five tickets a call, 10 credits each.

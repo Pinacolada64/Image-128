@@ -1,0 +1,100 @@
+' i/GF.scratcher: California Scratcher, a lotto ticket game (12/15/2026)
+'
+' converted from System Perks 4.0 for Image 1.2 (+.pk4.sc, Future Systems,
+' 7/27/93), by Wishbone, Gotcha and Kahuna, with fixes by Iron Axe / Future
+' Systems. The odds, the prizes, the price and the limit of five tickets a
+' call are theirs; the 1.2 lines (800-999) are 4000 up.
+'
+' a General Files "Mod" entry (type 3): i.GF line 3430 loads "i/GF."+name
+' and runs it with gosub 4000; this returns to i.GF. add the entry with the
+' file name "scratcher".
+'
+' a ticket is 10 credits and has six spots: three of the same win. FREE is
+' wild. in order: TICKET (a free ticket: the credits back, and it doesn't
+' count as one of the five), WINNER (500 credits), then 75 down to 5.
+'
+' file, on the Etcetera drive (dr=3):
+'   e.scratcher   SEQ: the count, then for each of the top ten the handle
+'                 and the credits won in one visit, a line each
+'
+' different from 1.2's:
+' - the menu is sub.lightbar's: a highlight bar at the console, a numbered
+'   list for a caller
+' - the spots are drawn in order down the screen, with backspaces, not with
+'   the cursor, so any terminal shows them
+' - a ticket's prize is paid at once, not when the caller stops playing: one
+'   who drops carrier keeps it
+' - the tickets used are in jt, for the call numbered jc (ca, which each
+'   logon adds 1 to); 1.2 kept them in screen memory (1143)
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{crunch:on}
+
+' -- start: arrays above level 2 (&,28,2 at 4040 frees them) --
+' jw: credits won this visit; jl: the menu entry to start on
+4000 &,27,2:dim hn$(10),hw%(10),sa%(9):jw=0:jl=1:if jc<>ca then jc=ca:jt=0
+
+' -- the menu --
+4010 do:tt$(1)="Buy a ticket (10 credits)":tt$(2)="Top ten winners":tt$(3)="How to play":tt$(4)="Quit"
+4012 b$="Scratcher:"+str$(cr)+" credits,"+str$(5-jt)+" tickets":n=4:x=jl
+4014 im=1:a$="lightbar":gosub 74:jl=x:jm=a:if tr%<1 then jm=0
+4016 on jm gosub 4100,4300,4400
+4018 loop until jm=0 or jm=4 or tr%<1
+4020 if jw then gosub 4500
+4040 close 2:&,28,2:return
+
+' -- buy a ticket and scratch it --
+4100 if jt>4 then:&"{clear}{f6}{yellow}You've played your five tickets{f6}for this call.{f6}":goto 4600
+4102 if cr<10 then:&"{clear}{f6}{lt. red}Sorry, a ticket is 10 credits.{f6}":goto 4600
+4104 cr=cr-10:jt=jt+1:for i=1 to 9:sa%(i)=0:next
+4106 gosub 89:&"{clear}{f6}{blue}{rvrs on}     {yellow}SCRATCHER!{blue}     {rvrs off}{f6}{gray3}  Match 3 to win!{f6:2}"
+4108 &"{white}Press a key to scratch{gray3}: {pound}g1{f6}"
+' the spots, two to a row: covered, then the prize
+4110 for i=1 to 6:gosub 4200:sa%(k)=sa%(k)+1:if i and 1 then:&"{f6}   "
+4112 &"{gray2}######{pound}w1{pound}h6"+mid$("{gray3}{gray3}{gray3}{gray3}{gray3}{gray3}{yellow}{lt. green}{white}",k,1)+sq$+"   ":next:&"{f6:2}"
+' k: the best three alike, FREE (8) as any
+4114 j=0:for k=1 to 7:if sa%(k)+sa%(8)>2 then j=k
+4116 next:if sa%(9)+sa%(8)>2 then j=9
+4118 if j=0 then:&"{gray3}Sorry, no match.{f6}":goto 4130
+4120 if j=9 then cr=cr+10:jt=jt-1:&"{yellow}You won a FREE ticket!{f6}":goto 4130
+4122 if j=7 then a=500:a$="BONUS winner!":else k=j:gosub 4210:a=val(sq$):a$="Winner!"
+4124 cr=cr+a:jw=jw+a:&"{yellow}"+a$+str$(a)+" credits.{f6}"
+4130 &"{cyan}You have"+str$(cr)+" credits.{f6}":goto 4600
+
+' -- a spot: k, 1-9, and sq$ its six characters. 1 in 10 TICKET, then 1 in
+' 20 FREE, then 1 in 15 WINNER, then one of the six amounts --
+4200 k=int(rnd(1)*6)+1
+4202 if int(rnd(1)*15)=0 then k=7
+4204 if int(rnd(1)*20)=0 then k=8
+4206 if int(rnd(1)*10)=0 then k=9
+4210 sq$=mid$("   5    10    15    25    50    75  WINNER FREE TICKET",k*6-5,6):return
+
+' -- the top ten --
+4300 gosub 4540:gosub 89:&"{clear}{f6}{lt. green}{rvrs on} TOP TEN SCRATCHERS {rvrs off}{f6:2}":if hc=0 then:&"{cyan}Nobody yet: be the first!{f6}":goto 4600
+4302 for i=1 to hc:a%=i:b%=hw%(i):a$=left$(hn$(i)+"{space:20}",20):&"{white}{pound}#2{pound}%a  {cyan}{pound}$a{yellow}{pound}#5{pound}%b{f6}":next:goto 4600
+
+' -- how to play --
+4400 gosub 89:&"{clear}{f6}{lt. green}{rvrs on} CALIFORNIA SCRATCHER {rvrs off}{f6:2}{cyan}A ticket is 10 credits, and you can{f6}play five on each call. It has six{f6}spots: match three and you win!{f6:2}"
+4402 &"{gray3}  5-75  {cyan}that many credits{f6}{yellow}WINNER  {cyan}500 credits{f6}{white}TICKET  {cyan}a free ticket{f6}{lt. green} FREE   {cyan}counts as any of them{f6:2}"
+4404 &"{gray3}By Wishbone, Gotcha and Kahuna, for{f6}System Perks (Future Systems, 1993){f6}":goto 4600
+
+' -- put this visit's winnings in the top ten, if they're enough --
+' (k: the place. guard: a FOR loop runs once even when its end is past its start)
+4500 a$="Scratcher> {white}Won"+str$(jw):gosub 50:gosub 4540:k=1:do while k<=hc:if hw%(k)>=jw then k=k+1:else exit
+4502 loop:if k>10 then return
+4504 if hc<10 then hc=hc+1
+4506 if hc>k then for i=hc to k+1 step -1:hn$(i)=hn$(i-1):hw%(i)=hw%(i-1):next
+4508 hn$(k)=na$:hw%(k)=jw:dr=3:a$="e.scratcher":gosub 18:print#2,hc:for i=1 to hc:print#2,hn$(i):print#2,hw%(i):next:close 2
+4510 a%=k:&"{clear}{f6}{yellow}You made the top ten: number {white}{pound}%a{yellow}!{f6}":goto 4600
+
+' -- read e.scratcher: hc winners --
+4540 hc=0:dr=3:a$="e.scratcher,s,r":gosub 4:if e% then close 2:return
+4542 input#2,hc:if hc>10 then hc=10
+4544 if hc<1 then hc=0:close 2:return
+4546 for i=1 to hc:&,2,2:hn$(i)=a$:input#2,hw%(i):next:close 2:return
+
+' -- press a key --
+4600 &"{f6}{white}Press a key{gray3}: {pound}g1{f6}":gosub 88:return
+
+4999 rem "i/GF.scratcher 2026-12-15"
