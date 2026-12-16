@@ -45,7 +45,7 @@
 4040 close 2:&,28,2:return
 
 ' -- buy a ticket and scratch it --
-4100 if jt>4 then:&"{clear}{f6}{yellow}You've played your five tickets{f6}for this call.{f6}":goto 4600
+4100 if jt>4 then:&"{clear}{f6}{yellow}":lp=1:&"You've played your five tickets for this call.":goto 4600
 4102 if cr<10 then:&"{clear}{f6}{lt. red}Sorry, a ticket is 10 credits.{f6}":goto 4600
 4104 cr=cr-10:jt=jt+1:for i=1 to 9:sa%(i)=0:next
 4106 gosub 89:&"{clear}{f6}{blue}{rvrs on}     {yellow}SCRATCHER!{blue}     {rvrs off}{f6}{gray3}  Match 3 to win!{f6:2}"
@@ -75,9 +75,9 @@
 4302 for i=1 to hc:a%=i:b%=hw%(i):a$=left$(hn$(i)+"{space:20}",20):&"{white}{pound}#2{pound}%a  {cyan}{pound}$a{yellow}{pound}#5{pound}%b{f6}":next:goto 4600
 
 ' -- how to play --
-4400 gosub 89:&"{clear}{f6}{lt. green}{rvrs on} CALIFORNIA SCRATCHER {rvrs off}{f6:2}{cyan}A ticket is 10 credits, and you can{f6}play five on each call. It has six{f6}spots: match three and you win!{f6:2}"
-4402 &"{gray3}  5-75  {cyan}that many credits{f6}{yellow}WINNER  {cyan}500 credits{f6}{white}TICKET  {cyan}a free ticket{f6}{lt. green} FREE   {cyan}counts as any of them{f6:2}"
-4404 &"{gray3}By Wishbone, Gotcha and Kahuna, for{f6}System Perks (Future Systems, 1993){f6}":goto 4600
+4400 &"{clear}{f6}{lt. green}{rvrs on} CALIFORNIA SCRATCHER {rvrs off}{f6:2}{cyan}":lp=1:&"A ticket is 10 credits, and you can play five on each call. It has six spots: match three and you win!"
+4402 &"{f6}{gray3}  5-75  {cyan}that many credits{f6}{yellow}WINNER  {cyan}500 credits{f6}{white}TICKET  {cyan}a free ticket{f6}{lt. green} FREE   {cyan}counts as any of them{f6:2}{gray3}"
+4404 lp=1:&"By Wishbone, Gotcha and Kahuna, for System Perks (Future Systems, 1993).":goto 4600
 
 ' -- put this visit's winnings in the top ten, if they're enough --
 ' (k: the place. guard: a FOR loop runs once even when its end is past its start)
