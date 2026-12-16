@@ -51,7 +51,8 @@
 	loop
 	do:n$=jb$(i):x=.:if n$<>"" then gosub {:there}:if x then:&"{white}"+n$+"{yellow} is there too.{f6}":n$=""
 	if n$<>"" then exit
-	poke {sym:llen},16:&"{cyan}Its new name{question} {white}{pound}i0":jb$(i)=an$:loop until tr%<1
+	p$="Its new name":w$="":ln=16:pl=.:gosub 3910:n$=an$:jp=.:if n$<>"" then gosub 3920:if jp then n$=""
+	jb$(i)=n$:loop until tr%<1
 	&"{cyan}It becomes {white}"+n$+"{f6}":a=1:return
 
 ' something it adds to the BBS's lists: does the sysop want it? (a General

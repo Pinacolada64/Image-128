@@ -32,17 +32,8 @@
 	close 3:gosub 3870:if x then:&"{lt. red}Don't use this package{colon} get another copy of it.{f6}":return
 	&"{lt. green}Every file is good.{f6}":jo=.:return
 
-' n$, a file's name: a package can't have the BBS's own files, nor a name that
-' would mean more than one file to the drive. jp 1: it's not allowed
-{:name}
-	x=(n$="" or len(n$)>16 or left$(n$,3)="ml." or left$(n$,3)="++ " or left$(n$,5)="e.pk.")
-	if instr("/im 128/boot 128/bd.data/e.data/e.access/e.stats/u.config/u.index/installer.log/pk.tmp/","/"+n$+"/") then x=1
-	for i=1 to 7:if instr(n$,mid$("*?,:=@"+chr$(34),i,1)) then x=1
-	next:if x then jp=1:&"{lt. red}Not allowed{colon} "+n$+"{f6}"
-	return
-
 {:id}
-	jn$=t$:n$="e."+t$:goto {:name}
+	jn$=t$:n$="e."+t$:goto 3920
 {:title}
 	jt$=t$:return
 {:version}
@@ -55,14 +46,14 @@
 {:info}
 	lp=1:&"{cyan}"+t$+"{f6}":return
 {:file}
-	gosub 3830:n$=jx$:gosub {:name}:if jd<1 or jd>6 then jp=1:jd=1
+	gosub 3830:n$=jx$:gosub 3920:if jd<1 or jd>6 then jp=1:jd=1
 	jf=jf+1:a=int((jz+253)/254):b=b+a:gosub 3880:&"{white}"+right$("   "+str$(a),4)+" {cyan}"+jx$+"{pound}{back arrow}23{lt. blue}"+a$+"{f6}":return
 {:needs}
 	ju=ju+1:tt$(ju)=t$:&"{yellow}Needs{colon} {white}"+t$+"{f6}":return
 {:backup}
-	jr=jr+1:tt$(100+jr)=t$:n$=mid$(t$,instr(t$," = ")+3):goto {:name}
+	jr=jr+1:tt$(100+jr)=t$:n$=mid$(t$,instr(t$," = ")+3):goto 3920
 {:makes}
-	n$=mid$(t$,5):gosub {:name}:&"{lt. blue}Makes{colon} "+n$+"{f6}":return
+	n$=mid$(t$,5):gosub 3920:&"{lt. blue}Makes{colon} "+n$+"{f6}":return
 {:hook}
 	gosub 3890:lp=1:&"{yellow}Adds{colon} {white}"+jp$+"{f6}":return
 

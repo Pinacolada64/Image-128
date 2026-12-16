@@ -60,8 +60,8 @@
 	x=.:y=.:for i=1 to n:a$=tt$(i):a=asc(a$):y=y+32+24*((a and 8)>.)
 	b$=mid$(a$,4,7+5*((a and 8)>.)):f$=mid$(a$,11,14):if a and 8 then f$=mid$(a$,6,2)
 	if a and 16 then f$=""
-	q$=b$:gosub {:unpad}:if q$=c$ then x=i:q$=f$:gosub {:unpad}:f1$=q$
-	next:q$="":if x then q$=f1$
+	q$=b$:gosub {:unpad}:if q$=c$ then x=i:q$=f$:gosub {:unpad}:j5$=q$
+	next:q$="":if x then q$=j5$
 	return
 {:unpad}
 	b=instr(q$,chr$(.)):if b then q$=left$(q$,b-1)

@@ -20,6 +20,8 @@
 ;           (b%+65536 if it's negative). "Good:" counts the blocks
 ; &,16,5[,lfn]  the same for all of #3 (or file lfn, as &,16,5,2), to its
 ;           end: a% = 1 if the drive gave an error (a file that isn't there)
+; &,16,6    the length of the file &,16,5 read: a% = its low 16 bits (add
+;           65536 if it's negative), b% = its high byte
 ; &,16,255  a% = 2, the protocol number
 ;
 ; 12/14/2026: &,16,4 and &,16,5 are for packages (docs/packages.md): they
@@ -98,6 +100,8 @@ proto:
 	beq jcrcsome	; &,16,4
 	dex
 	beq jcrcall	; &,16,5
+	dex
+	beq crclen	; &,16,6
 	rts
 
 jcount:
@@ -108,6 +112,21 @@ jcrcsome:
 	jmp crcsome
 jcrcall:
 	jmp crcall
+
+; &,16,6: flenwas, as a% and b%
+crclen:
+	lda flenwas+1
+	sta varbuf
+	lda flenwas
+	sta varbuf+1
+	ldx #var_a_integer
+	jsr putvar
+	lda #0
+	sta varbuf
+	lda flenwas+2
+	sta varbuf+1
+	ldx #var_b_integer
+	bne putvar
 
 ; &,16,255: a% = 2
 protonum:
@@ -433,6 +452,13 @@ crcdone:
 	jsr crcblok
 crcend1:
 	jsr clrchn
+	ldx #2		; for &,16,6: how far flen came down from $ffffff
+crcend2:
+	lda flen,x
+	eor #$ff
+	sta flenwas,x
+	dex
+	bpl crcend2
 	lda crc		; b% = the CRC: setab takes it from flen
 	sta flen+1
 	lda crc+1
@@ -452,6 +478,8 @@ crcerr:
 	byte 0
 crclfn:
 	byte 0
+flenwas:
+	byte 0,0,0
 crc:
 	byte 0,0	; high byte first
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pk_test.py: try the BBS's package manager (i.PK) in x128 (12/14/2026).
 
-    tools/pk_test.py [--disk DISK] [--keep] [--only install,halt,wordle]
+    tools/pk_test.py [--disk DISK] [--keep] [--only create,install,halt,wordle]
 
 DISK is a configured BBS on one 1581 (tools/setup_test.py build/image128.d81
 --out build/pk-base.d81 --cols 80 makes one: the default). It works on a
@@ -10,6 +10,8 @@ copy, build/pk-test.d81, with this checkout's i.PK, i/PK.* and e.ecs.main
 test packages (tests/pkg/), and Wordle's if build/wordle.pkg is there.
 
 It logs on as the sysop, waits for each prompt, and stops at a BASIC error:
+- create: makes a package on the BBS (i/PK.make, i/PK.pack) that mkpkg.py
+  reads, and that has what mkpkg.py's own from the same recipe has
 - install: refuses the demo without the package it needs; installs both;
   an old file is renamed; the ECS, login, logoff and AutoMaint lists have the
   add-on's entries; its command runs; removing them leaves the directory and
@@ -30,8 +32,34 @@ B = os.path.join(REPO, 'build')
 PORT = 6595
 JIFFY = os.path.expanduser('~/Documents/c64/JiffyDOS')
 TEST, NINE = os.path.join(B, 'pk-test.d81'), os.path.join(B, 'pk-9.d81')
-MODULES = ('i.PK', 'i_PK.check', 'i_PK.plan', 'i_PK.copy', 'i_PK.reg', 'i_PK.remove')
-CAP = lambda s: ''.join(chr(ord(c) + 0x80) if c.isupper() else c for c in s)
+MODULES = ('i.PK', 'i_PK.check', 'i_PK.plan', 'i_PK.copy', 'i_PK.reg', 'i_PK.remove',
+           'i_PK.make', 'i_PK.pack')
+# t_create's files, and the recipe for the same package
+MADE = {'i.pkmade': 'i.pkdemo.prg', 'i/lo-pkmade': 'lo.prg', 'i/lo/pkmade': 'lo.prg', 'i/GF.pkmade': 'lo.prg',
+        's.pkmade': 's.pkdemo', 's.pkmade 2': 's.pkold'}
+RECIPE = '''n pkmade
+t Package Made 2
+v 1 1.0
+a Image BBS 128
+i Made on the BBS, by PK: a "test"
+u pkbase 1
+f p 5 - i.pkmade = build/pkgsrc/i.pkdemo.prg
+f s 1 c s.pkmade = build/pkgsrc/s.pkdemo
+f s 1 c s.pkmade 2 = build/pkgsrc/s.pkold
+f p 5 - i/lo-pkmade = build/pkgsrc/lo.prg
+f p 5 - i/lo/pkmade = build/pkgsrc/lo.prg
+f p 5 - i/GF.pkmade = build/pkgsrc/lo.prg
+b i.pkmade = i.pkmade.old
+d 3 k e.pkmade
+r ecs PKMADE pkmade 512 0
+r login 515 o pkmade Package Made
+r logoff 1023 f pkmade Made Here
+r maint 1300000 pkmade
+r gf pkmade Package Made
+m Type PKMADE, or not.
+'''
+# typed letters: PETSCII's lowercase is ASCII's capitals, its capitals $c1-$da
+CAP = lambda s: ''.join(chr(ord(c) + 0x80) if c.isupper() else c.upper() for c in s)
 
 
 class Failed(Exception):
@@ -89,9 +117,14 @@ def disks(base):
     for m in MODULES:
         n = m.replace('_', '/')
         args += ['-delete', n, '-write', os.path.join(B, m + '.prg'), n]
+    # room for Wordle: these aren't needed here
+    for n in ('i.test calls', 'i.test clocks', 'i.test lightbar', 's.menu 3', 's.menu 1', 's.menu 2', 's.menu 5'):
+        args += ['-delete', n]
     args += ['-delete', '++ copier', '-write', os.path.join(B, '++ copier.prg'), '++ copier']
     c1541(TEST, *args, '-delete', 'e.ecs.main', '-write', os.path.join(REPO, 'disk', 'e.ecs.main.prg'), 'e.ecs.main',
-          '-write', os.path.join(B, 'pkgsrc', 'old'), 's.pkold,s')
+          '-write', os.path.join(B, 'pkgsrc', 'old'), 's.pkold,s',
+          # what t_create packs
+          *(a for n, f in MADE.items() for a in ('-write', os.path.join(B, 'pkgsrc', f), n + (',s' if n[0] == 's' else ''))))
     args = ['-format', 'packages,pk', 'd81', NINE]
     # and one mkpkg.py wouldn't make: a file named * (remove would scratch all)
     with open(os.path.join(B, 'pkbase.pkg'), 'rb') as f, open(os.path.join(B, 'pkbad.pkg'), 'wb') as g:
@@ -222,6 +255,12 @@ class BBS:
             raise Failed(f'{name}.pkg is not on the list:\n{scr}')
         self.type(n + '\r', r'Check it\?', secs=90)
 
+    def plan(self, want):
+        """Y to the check, to the Install question; back at the menu, it refused"""
+        scr = self.type('Y', want + '|' + self.MENU, secs=900)
+        if not re.search(want, self.last()):
+            raise Failed('refused:\n' + scr)
+
     def remove(self, name):
         """R: to the first question"""
         scr = self.type('R', r'Remove which\?')
@@ -257,6 +296,66 @@ def settle(b):
     """let the drive finish writing, and the disk's image with it"""
     time.sleep(4)
     b.v.cmd('detach 8', f'attach "{TEST}" 8')
+
+
+def t_create(b):
+    print('make a package on the BBS')
+    quit = r'Q\)uit:$'
+    b.pk()
+    for key, want in (
+            ('C', r'numbers\?'), ('Not One\r', r'numbers\?'), ('pkmade\r', r'Title\?'), ('Package Made\r', r'then 2.*\?'),
+            ('\r', r'as shown'), ('\r', r'Author'), ('Image BBS 128\r', r'a line\)\?'),
+            ('Made on the BBS, by PK: a "test"\r', r'several\)\?'), ('i.pkmade\r', r'drive \(1-6\)'), ('\r', quit),
+            ('F', r'several\)\?'), ('s.pkma*\r', r'drive \(1-6\)'), ('\r', r'Pack all 2'), ('Y', r'meant to edit'), ('Y', quit),
+            ('F', r'several\)\?'), ('i/lo-pkmade\r', r'drive \(1-6\)'), ('\r', quit),
+            ('F', r'several\)\?'), ('i/lo/pkmade\r', r'drive \(1-6\)'), ('\r', quit),
+            ('F', r'several\)\?'), ('i/GF.pkmade\r', r'drive \(1-6\)'), ('\r', quit),
+            ('M', r'itself\?'), ('e.pkmade\r', r'drive \(1-6\)'), ('\r', r'is removed\?'), ('Y', quit),
+            ('A', r'Files entry:'), ('C', r'to type\?'), ('PKMADE\r', r'roups\?'), ('S', r'Credits'), ('\r', quit),
+            ('A', r'Files entry:'), ('L', r'roups\?'), ('G', r"numbers, such"), ('019\r', r'before it runs\?'), ('Y', r'the menu'),
+            ('\r', quit),
+            ('A', r'Files entry:'), ('O', r'roups\?'), ('E', r'before it runs\?'), ('N', r'the menu'), ('Made Here\r', quit),
+            ('A', r'Files entry:'), ('A', r'every day\)'), ('17\r', r'every month\)'), ('\r', r'every date\)'), ('\r', quit),
+            ('A', r'Files entry:'), ('G', r'the library'), ('\r', quit),
+            ('N', r'Text\?'), ('Type PKMADE, or not.\r', quit),
+            ('U', r'numbers\?'), ('pkbase\r', r'release'), ('\r', quit),
+            ('O', r'already\?'), ('i.pkmade\r', r'becomes'), ('i.pkmade.old\r', quit),
+            ('D', r'Text\?'), ('Not wanted\r', quit), ('X', r'shows them'), ('21\r', quit),
+            ('C', r'shows them'), ('2\r', r'Text'), ('Package Made 2\r', quit)):
+        b.type(key, want)
+    print('\n'.join('    | ' + r for r in b.type('S', quit).split('\n') if r.strip()))
+    # without a module it needs (line 11, the last file), then with it again
+    b.type('X', r'shows them')
+    b.type('11\r', quit)
+    check('refuses to write it without a module it needs', "i/GF.pkmade isn't packed" in b.type('W', quit), b.rows())
+    b.type('F', r'several\)\?')
+    b.type('i/GF.pkmade\r', r'drive \(1-6\)')
+    b.type('\r', quit)
+    b.type('W', r'a device\?')
+    b.type('9\r', r'partition or LU\?')
+    scr = b.type('0\r', r'Check it\?', secs=400)
+    check('written', True)
+    check('and good, says PK', 'Every file is good' in b.type('Y', b.MENU), b.rows())
+    time.sleep(4)
+    b.v.cmd('detach 9', f'attach "{NINE}" 9')
+    made = read(NINE, 'pkmade.pkg')
+    with open(os.path.join(B, 'pkgsrc', 'made.txt'), 'w') as f:
+        f.write(RECIPE)
+    r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'mkpkg.py'), 'build', 'build/pkgsrc/made.txt',
+                        '-o', 'build/pkmade.pkg'], cwd=REPO, capture_output=True, text=True)
+    if r.returncode:
+        raise Failed(r.stdout + r.stderr)
+    want = open(os.path.join(B, 'pkmade.pkg'), 'rb').read()
+    try:
+        m, files, bad = mkpkg.unpack(made or b'')
+        w, wfiles, _ = mkpkg.unpack(want)
+        check('mkpkg.py reads it', not bad, bad)
+        check('the same manifest as from the PC', sorted(m.lines) == sorted(w.lines), set(m.lines) ^ set(w.lines))
+        check('the same files', files == wfiles)
+        check('and no more bytes', len(made) == len(want), (len(made), len(want)))
+    except mkpkg.Bad as e:
+        check('mkpkg.py reads it', False, e)
+    b.type('Q', r'MAIN:$')
 
 
 def t_install(b):
@@ -348,7 +447,7 @@ def t_halt(b):
     before = directory(TEST)
     b.pk()
     b.choose('I', 'wordle')
-    b.type('Y', r'Install Wordle', secs=900)
+    b.plan('Install Wordle')
     b.type('Y')
     b.wait(r'e\.wordle\.a', secs=600, anywhere=True)
     time.sleep(3)
@@ -374,7 +473,7 @@ def t_wordle(b):
     before = directory(TEST)
     b.pk()
     b.choose('I', 'wordle')
-    b.type('Y', r'Install Wordle', secs=900)
+    b.plan('Install Wordle')
     scr = b.type('Y', b.MENU, secs=1500)
     check('installed', 'is installed' in scr, scr)
     settle(b)
@@ -411,7 +510,7 @@ if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('--disk', default=os.path.join(B, 'pk-base.d81'))
     a.add_argument('--keep', action='store_true')
-    a.add_argument('--only', default='install,halt,wordle')
+    a.add_argument('--only', default='create,install,halt,wordle')
     a = a.parse_args()
     if not os.path.exists(a.disk):
         sys.exit(f'pk_test.py: no {a.disk} (tools/setup_test.py makes one: --help)')
@@ -421,7 +520,7 @@ if __name__ == '__main__':
     try:
         b.boot()
         for t in a.only.split(','):
-            if t != 'install' and not os.path.exists(os.path.join(B, 'wordle.pkg')):
+            if t in ('halt', 'wordle') and not os.path.exists(os.path.join(B, 'wordle.pkg')):
                 print(t + ': skipped, no build/wordle.pkg')
                 continue
             b = globals()['t_' + t](b) or b

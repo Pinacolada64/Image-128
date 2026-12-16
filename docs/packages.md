@@ -141,6 +141,8 @@ items, and this way its arrays aren't in memory during an install.
 | `i/PK.copy` | copies the files |
 | `i/PK.reg` | adds and removes registrations |
 | `i/PK.remove` | removes an add-on |
+| `i/PK.make` | asks what's in a new package |
+| `i/PK.pack` | writes it |
 
 ### Installing
 
@@ -196,7 +198,7 @@ Each kind has three routines: is it there, add, remove.
 | `ecs` command module access credits | `e.ecs.main`, by `&,42,2` to `&,42,5` | about 770 of 1728 bytes are free: 23 long commands. If the command is taken, ask for another | 3 |
 | `login`, `logoff` | `e.loginmods`, `e.logoffmods` (`&,60`) | 40 entries | 3 |
 | `maint` | `e.maintmods` (SEQ) | | 3 |
-| `gf` file title | a General Files library, `d.*` (`&,60`) | 60 entries a library; asks which library | 4 |
+| `gf` file title | a General Files library, `d.*` (`&,60`) | 60 entries a library; asks which library | 6 |
 
 Removal only takes out an entry that still matches the receipt: a command the
 sysop has since pointed at something else is left alone. Until a kind is
@@ -213,6 +215,21 @@ last.
 **Upgrade** is installing a higher release over a receipt. The add-on's own
 files are replaced without asking, `c` and `d` files are kept, and files the
 new release no longer has are scratched. Registrations aren't added twice.
+
+### Making one
+
+`C` in `PK` makes a package from files on the BBS. `i/PK.make` keeps the
+answers as manifest lines in `jb$()`, 1-4 being the name, title, version and
+author, with each `f` line's length and CRC still zeros; its menu adds, changes
+and deletes lines. `i/PK.pack` checks that the lines fit together (each `r` and
+`b` line's file is packed), reads every file once for its length and CRC
+(`&,16,5`, `&,16,6`), compares the room, then writes the manifest in the order
+above and the files (`&,16,0`). `i/PK.check` reads the result back. If any of it
+fails, `i/PK.make` goes on with the same lines. Revising a package (phase 5) is
+this with the lines read from one.
+
+The same rules as `mkpkg.py`: names, protected files, 2 to 999,999 bytes.
+It doesn't scan a module for the files it makes, as `mkpkg.py scan` does.
 
 ### Trust
 
@@ -240,11 +257,12 @@ install or removal.
 
 ## The ML: `++ copier`
 
-Two calls, added 12/14/2026 (`asm/copier.asm`):
+Three calls, added 12/14 and 12/15/2026 (`asm/copier.asm`):
 
 | Call | Does |
 |---|---|
 | `&,16,4` | reads a length (3 bytes) and that many bytes from #3, writing nothing: to check a file in a package, or skip it |
+| `&,16,6` | the length of the file `&,16,5` read: `a%` its low 16 bits (signed), `b%` its high byte |
 | `&,16,5[,lfn]` | reads #3 (or file `lfn`) to its end: to check a file just written. `&,16,5,2` while the package is open on #3 |
 
 `a%` is 0, or 1 if #3 ended too soon (`&,16,5`: if the drive gave an error,
@@ -281,8 +299,10 @@ Each is its own branch, and useful by itself.
 | 1 (done 12/14/2026) | `tools/mkpkg.py`, Wordle's recipe | `extract` gives back Wordle's files byte for byte; a cut-off package fails `check` |
 | 2 (done 12/14/2026) | `++ copier`: the CRC calls, the 0-length fix | a stand-in test matches `mkpkg.py`'s CRCs, in 40 and 80 columns |
 | 3 (works on a 1581, 12/14/2026; still to try: a Lt. Kernal LU, and playing Wordle once installed) | `i.PK`: install, list, remove; log and receipts; `ecs`, `login`, `logoff`, `maint` | Wordle installs on a 1581 and on an Lt. Kernal LU and plays (its `gf` entry added by hand); removing it leaves the directory as it was; an install stopped halfway can be removed |
-| 4 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
-| 5 | Setup's Optional Features with the same code, Today in History as the first package | the twelve `today.` files install from `features.d81` |
+| 4 | `PK` makes packages (`C`) | one made on the BBS has the same manifest and files as `mkpkg.py`'s from the same recipe |
+| 5 | `PK` revises a package: reads one, changes its lines and files, writes the next release | a release 2 made from release 1 and a changed file |
+| 6 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
+| 7 | Setup's Optional Features with the same code, Today in History as the first package | the twelve `today.` files install from `features.d81` |
 
 Left for later: REL files in a package, fetching packages over the network,
 and updating Image itself. That last one replaces `im` and the ML, which have

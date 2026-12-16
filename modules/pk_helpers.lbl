@@ -24,3 +24,6 @@
 {assign:3880	=3880	} ' pk.drive: a$ = drive jd's name
 {assign:3885	=3885	} ' pk.word: w$ = the next word of t$, t$ the rest
 {assign:3890	=3890	} ' pk.hook: jp$ = what the hook t$ adds, in words
+{assign:3910	=3910	} ' pk.ask: ask p$ (w$ the default, ln its length, pl): an$
+{assign:3920	=3920	} ' pk.name: jp = 1 and x if n$ can't be a file in a package
+{assign:3930	=3930	} ' pk.where: ask where p$: j1% j1$ j3%; jo 1 if nowhere

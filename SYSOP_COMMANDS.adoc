@@ -380,6 +380,36 @@ login and logoff modules, its AutoMaint module. Only the sysop (ID 1) can run it
 . Anything `+PK+` can't do yet (a General Files library entry) is shown as "To
    do by hand", then the add-on's own notes.
 
+==== Making a package: `+C+`
+
+For an add-on whose files are on this BBS already. (On a PC, `+tools/mkpkg.py+`
+makes the same packages.)
+
+. `+PK+` asks the add-on's short name (lowercase letters, numbers, `+.+` and `+-+`:
+   `+wordle+` makes `+wordle.pkg+`), title, release number, version, author, and a
+   line about it.
+. Then the first file. A pattern, such as `+s.demo*+`, offers every file that
+   fits. The drive suggested goes by the name's prefix. Only PRG, SEQ and USR
+   files can be packed: a game makes its own relative files.
+. The menu adds the rest, in any order:
+
+[cols="1,5",options="header"]
+|===
+|Key |Adds
+|`+F+` |another file, or several
+|`+M+` |a file the add-on makes itself, so removing it can clean up. Say Yes to "keep" for scores
+|`+A+` |what it adds to the BBS: a command, a login or logoff module, an AutoMaint module, a General Files entry. Pack its module first
+|`+D+`, `+N+` |a line about it, shown before installing; a note, shown after
+|`+U+` |another add-on it needs, and its lowest release
+|`+O+` |what to rename an old file of the same name to
+|===
+
+[start=4]
+. `+S+` shows it all, numbered; `+C+` changes a line and `+X+` deletes one.
+. `+W+` asks where to put it, reads every file for its length and checksum,
+   writes the package, and checks it. If something's wrong (no room, a file gone)
+   you're back at the menu with nothing lost. `+Q+` leaves without writing it.
+
 ==== The other choices
 
 * `+V+` shows a package and checks it, without installing it.
