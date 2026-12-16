@@ -1149,11 +1149,9 @@ With the lightbar's `Ans` left checkmark on, ANSI cursor and color codes from th
 
 .On the 128
 ****
-`term` checks for kbd:[C=+Ctrl] by reading location 653, the C64's shift-key flags.
-On the 128 those are at 211 (`shflag`, `$d3`), so as the source stands, kbd:[C=+Ctrl] doesn't leave terminal mode.
-`net.asm` reads 653 the same way (line 1197).
-Tried (`tests/standin/ampcalls.bas`): with `&,10` running, it stays in terminal mode until location 653 is poked with 6 (kbd:[C=] and kbd:[Ctrl]), then leaves.
-To be fixed (`lda shflag`, as `irqhn.asm` and `punter.asm` do).
+`term` checks for kbd:[C=+Ctrl] in the 128's shift-key flags, location 211 (`shflag`, `$d3`; the C64's are at 653).
+The 128 has flags for kbd:[Alt] and kbd:[Caps Lock] there too, which `term` ignores: kbd:[C=+Ctrl] leaves terminal mode with kbd:[Caps Lock] down.
+Until 12/15/2026 it read 653, as on the C64, and kbd:[C=+Ctrl] didn't leave terminal mode.
 ****
 
 '''

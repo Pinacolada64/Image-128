@@ -111,8 +111,11 @@ term0:
 term:
 	lda #1
 	sta interm
-	lda 653
-	cmp #6
+; 12/15/2026: shflag, not 653 (the c64's shift flags): C= + Ctrl never left
+; terminal mode. The 128 adds Alt (8) and Caps Lock (16) to them: masked off
+	lda shflag	; c64: 653
+	and #COMMODORE_KEY+CONTROL_KEY
+	cmp #COMMODORE_KEY+CONTROL_KEY
 	beq term0
 	jsr getkbd
 	beq term1
