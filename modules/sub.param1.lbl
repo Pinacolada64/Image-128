@@ -170,6 +170,8 @@
 61604 &"{f6}You may only use the line-based editor.{pound}w2{f6}":return
 61700 an$="Off":ifa%thenan$="On"
 61702 return
+' columns.lbl's first line: the rest count on from it (its notes say why)
+61800 if n<1 then return
 {include:columns.lbl}
 61998 copr. 1996 new image 5/5/96
 61999 rem "sub.param1 (c)nissa 210307 lh, 2026-11-11 rs"

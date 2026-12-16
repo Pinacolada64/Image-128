@@ -120,7 +120,6 @@ nothing, so a single `s.logo 1` shows only one time in seven.
 | `s.menu 9` | exchange (U/X) commands |
 | `s.menu 10` | the days of the week (AutoMaint Mods) |
 | `s.menu 12` | login commands |
-| `s.menu t1` ... `t4` | Image Term's menus |
 
 ### Settings
 
