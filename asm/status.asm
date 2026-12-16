@@ -212,8 +212,12 @@ rswin_no:
 ;           columns 1-38, which vdcstat copies), then T
 ; Row 19 is the system box's third (sub.display draws 17-18 and blanks
 ; 20-21). A cell's color: columns 40 and 79 r80_edge's; the others
-; r80_rev's when reversed (labels), r80_mid's when not (values); each
+; r80_rev's left of r80_lbl (labels), r80_mid's from it on (values); each
 ; through the color theme (thmcol: 1 the highlight, 12 values, 15 labels).
+; 12/14/2026 (the user's): row 19 all reversed, as the box's other rows
+; (sub.display): Buffer's value reversed gray, no longer plain. The color
+; went by the reverse bit before; now by the column, the label's cells
+; (1-6) light gray and the value's gray, both reversed
 
 r80_tx:		; rs_txwin in 80 columns: row 23, columns 41-78
 	ldy #0
@@ -272,7 +276,6 @@ r80_row:
 	jsr vdc_set_update
 	ldx r80_i
 	ldy r80_off,x
-	sty r80_o
 	lda r80_len,x
 	sta r80_n
 r80r1:
@@ -298,14 +301,9 @@ r80r2:
 	cpy #39
 	beq r80r4
 	tya
-	clc
-	adc r80_o
-	tax
-	lda r80_text,x
-	ldx r80_i
-	asl		; reversed? (bit 7)
+	cmp r80_lbl,x	; a label's cell? (left of r80_lbl)
 	lda r80_mid,x
-	bcc r80r4
+	bcs r80r4
 	lda r80_rev,x
 r80r4:
 	jsr thmcol	; 12/10/2026: the color theme's (1, 12, 15)
@@ -339,7 +337,8 @@ r80_buf:
 	jsr decimal	; decchr: five ASCII digits
 	ldx #2
 r80b1:
-	lda decchr+2,x	; (plain: a value)
+	lda decchr+2,x
+	ora #$80	; reversed (12/14/2026; plain before)
 	sta r80_text+40+8,x
 	dex
 	bpl r80b1
@@ -533,8 +532,10 @@ r80_len:	byte 40,39,40	; cells drawn: row 19 stops at column 78, as
 			; i/lo.idle, i/lo.on: column sw-1). 11/17/2026
 r80_edge:	byte 1,12,1	; colors: columns 40 and 79
 r80_mid:	byte 1,12,3	; 41-78, plain cells: values (the window's cyan)
-r80_rev:	byte 1,15,3	; 41-78, reversed: row 22's white bar, the box's
+r80_rev:	byte 1,15,3	; 41-78, labels: row 22's white bar, the box's
 			; light gray labels, the window
+r80_lbl:	byte 0,7,0	; the first value's cell: row 19's Buffer is cells
+			; 1-6 (rows 22 and 23: mid and rev are the same)
 r80_dirty:	byte 1,1,1
 r80_pagec:	byte 1	; row 22's window's color (irq1: the chat page's flash)
 
@@ -602,11 +603,12 @@ r80_text:	; row 22: "L=00000 " name(16) "   Image BBS 128", all reversed
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$c9,$8d,$81
 	byte $87,$85,$a0,$c2,$c2,$d3,$a0,$b1,$b2,$b8
-		; row 19: [Buffer] 000/127 ([] reversed; "Buf" until 12/09/2026)
-	byte $20,$c2,$95,$86,$86,$85,$92,$20,$30,$30
-	byte $30,$2f,$31,$32,$37,$20,$20,$20,$20,$20
-	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+		; row 19: Buffer 000/127, all reversed ("Buf" until 12/09/2026;
+		; the value and column 40 plain until 12/14/2026)
+	byte $a0,$c2,$95,$86,$86,$85,$92,$a0,$b0,$b0
+	byte $b0,$af,$b1,$b2,$b7,$a0,$a0,$a0,$a0,$a0
+	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
+	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
 		; row 23: a reverse space, the transmit window, T
 	byte $a0,$20,$20,$20,$20,$20,$20,$20,$20,$20
 	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
@@ -623,7 +625,6 @@ r80_hi:		byte 0
 r80_n:		byte 0
 t80_cell:	byte 0
 r80_skip:	byte 0
-r80_o:		byte 0
 
 ; by index: Abt Pau Dsk GC Swp Lck Ovr Flo Int Car
 stat_col40:
