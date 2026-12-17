@@ -1,116 +1,377 @@
-' imported from i.ED.prg with:
-'   tools/detok.sh (C64List4_04.exe -txt -autospace -keycase -varcase -alpha:alt)
-' line numbers are kept as they were; jumps to lines in im (gosub 3, goto 5, ...)
-' resolve through 3_0-preface.lbl. unchanged, this builds a program identical
-' to the original, except that capitals in rem text are $61-$7a, not $c1-$da.
+' i.ED: Account Editor (ED, or EDn for account n), for the sysop: every field
+' of a user's record in u.config, on two pages; deleting and reserving
+' accounts.
+'
+' 12/17/2026: the improved ED started for Image 3.0 (ImageBBS3,
+' core/i_ED-pina-mod.lbl, 2016-2022), finished for the 128 and written in
+' BASIC 7.0; it replaces the 3.0 release's, imported from i.ED.prg. From
+' that one: dates in words, with an editor for them and for the carrier drop
+' flag; the access group and transfer protocol by name; the screen as 80x25;
+' the next open account. New here: the screen size, user flags and time zone
+' can be edited; lists are chosen from with sub.lightbar; a date can be typed
+' (leap years and the weekday right); a new access group brings its flags
+' from e.access, as before; a record over 254 characters is refused when the
+' field is typed, not ?string too long when it's saved; an account given RES
+' leaves u.index; one brought back from deleted moves the next open account
+' on.
+'
+' Kept between the parts: ue (the account's number), u$() (its 23 fields),
+' oh$ (its handle as read), ch (1: something changed), dn (1: the account was
+' deleted, so done with), p (the page, 0 or 1), ed$() lx%() (the fields' names
+' and longest inputs), fl$() kd$ (the access flags' names and kinds), ac$()
+' af$() (e.access: each group's name and flags), pt$() np (s.m.protos' names;
+' np -1: not read yet), zn$() (s.timezones' zones, each 11 characters).
+' The fields aren't in tt$(), which sub.lightbar shows its entries from.
 
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
 {crunch:on}
 
-3000 r=int(val(mid$(an$,3,3)))
-3102 restore:for i=1 to 23:read ed$(i):next:for i=1 to 20:read dt$(i):next
-3104 gosub 31:for i=0 to 9:x=i+1:gosub 1:&,2,2:&,2,2:bb$(i)=a$:next:close 2
-3106 if rthen an$="":x=r:goto 3114
-3108 &"{clear}{f6}{blue}{pound}vj {white}{rvrs on}{pound}{back arrow}07 IMAGE User Account Editor {pound}{back arrow}39{rvrs off}{f6}{blue}{pound}vj{f6}{cyan}":p$="User Edit"
-3110 a%=ur:&"{f6} Users: {pound}%a{f6:2}Enter Handle Or ID# Of User To Edit.{f6:2}":gosub 6
-3112 on-(an$="") goto 300:x=abs(int(val(left$(an$,4))))
-3114 tz=1:p=0:if (x<=ur) and x>.then 3118
-3116 i=0:if an$<>"" then im=10:gosub 445
-3117 x=i:if i=0 then:&"{f6}{f5}{pound}v7{f5} Not Found.{f6}{pound}w2":goto 3108
-3118 gosub 35:gosub 1:for i=1 to 23:&,2,2:if asc(a$+nl$)=32 then a$=mid$(a$,2)
-3120 tt$(i)=a$:next:tt$=tt$(1)
-3122 a=val(left$(tt$(7),1)):a$=tt$(23)
-3124 if len(a$)<len(bb$(a)) then tt$(23)=a$+mid$(bb$(a),len(a$)):tz=0
-3126 close 2:a%=x:&"{clear}{f6} {pound}vn#{pound}%a    (Type {f5}N{f5} For Next Page) {cyan}{f6:2}"
-3128 if l1=xthen:&" (This is the lowest deleted account.){f6:2}"
-3130 for i=1 to 23:a%=i:b$=ed$(i):c$=tt$(i):a$="{pound}#2{pound}# {pound}%a>-{pound}$b{pound}{back arrow}16: {pound}$c{f6}"
-3132 if i=2 and id<>1 then c$="Not Available"
-3134 if i=10 then c$=co$(val(tt$(i)))
-3136 if (p=1 and (i>9 and i<22)) or (p=.and (i<10 or i>21)) then:&
-3138 next:&"{f6} # To Change?: {pound}i1{f6}":on tr%+1 goto 300:a=abs(int(val(an$)))
-3139 if a=5 then pl=.
-3140 if an$="N" then p=1-p:goto 3126
-3142 if a=2 and id<>1 then x=3:gosub 390:&"{f6}{pound}w2":goto 3126
-3144 if a=10 then gosub 3162:goto 3126
-3146 on-(a<1 or a>23) goto 3152:if a=23 then q$=tt$(23):gosub 3196:tt$(23)=q$:tz=0:goto 3126
-3148 p$=ed$(a):w$=tt$(a):&,1,32:pl=1:if an$="" or an$=tt$(a) then 3126
-3150 tt$(a)=an$:tz=.:on-(a=1)-(a=7)*2 goto 3168,3172:goto 3126
-3152 on tzgoto 3108:&"{f6}Save Changes?: ":gosub 94:on-(a=.) goto 3108
-3154 &"{clear}{f6}Writing To User Data Files..."
-3156 if tt$(1)<>"{^}" and tt$(1)<>"RES" and tt$(1)<>tt$then gosub 3242:gosub 3174:goto 3108
-3158 gosub 3174:if tt$(1)="RES" and tt$<>"{^}" and tt$<>"RES" then 3186
-3160 goto 3108
-3162 &"{f6:2}":for t=1 to 9:b$=co$(t):a%=t:&"{pound}%a>-{pound}$b{f6}":next
-3164 &"{f6}Computer Type?: {pound}g1{pound}v7{f6}":a=val(an$):if tr%<1 then return
-3166 on a+1 goto 3162:tt$(10)=str$(a):tz=.:return
-3168 on-(an$="{f8}")-(an$="RES")*2 goto 3178,3192:g=x:im=10:gosub 445:x=g
-3170 on i+1 goto 3126:a%=i:&"{f6:2}Handle Already Used By {pound}vn{pound}%a{f6}{pound}w2":tt$(1)=tt$:goto 3126
-3172 tt$(23)=bb$(val(tt$(7))):goto 3126
-3174 gosub 35:a$="":for i=1 to 23:a$=a$+tt$(i)+r$:next:gosub 1
-3176 print# 2,a$;:close 2:if x=idthen im=2:gosub 445
-3177 return
-3178 b$=tt$:&"{f6:2}Delete {f5}{pound}$b{f5}{f6}Are You Sure?: ":gosub 94:if a=.then 3108
-3180 an$=tt$:im=7:gosub 445
-3182 tt$(1)="{^}":tt$(2)="d":for i=3 to 23:tt$(i)="0":next:gosub 3174
-3184 if x<l1then l1=x:x=31:gosub 33:gosub 1:print# 2,l1:close 2
-3186 rem
-3188 a$="r":gosub 32:close 2:if e%=.then gosub 30:i=-1:x=25:gosub 16:close 2
-' 11/10/2026: mail (m.) and waiting-mail (f.) file names keep 14 characters of the
-' handle (a 16-character file name), as im line 32 and i/lo.on 4178 do; some
-' modules kept 13, so a 14+ character handle's mail went to another file
-3190 dr=2:b$=left$(tt$,14):a$="f."+b$:gosub 19:a$="m."+b$:gosub 19:goto 3108
-3192 &"{f6}Password?: {pound}i1":if an$="" then an$="PASS"
-3194 for i=3 to 23:tt$(i)="0":next:tt$(2)=an$:goto 3126
-3196 &"{clear}":poke 53252,38:for i=1 to 20:b$=mid$(q$,i,1)
-3198 if i=2 then b$=b$+" to 1":goto 3212
-3200 if i=16 or i=17 or i=20 then 3212
-3202 if i=6 then b$=mid$(str$((val(b$)+1)*10),2):goto 3212
-3204 if i=18 then b$=mid$(q$,i,2):goto 3212
-3206 if i=19 then 3214
-3208 if b$="1" then b$="Yes"
-3210 if b$="0" then b$="No"
-3212 a%=i:c$=dt$(i):&"{pound}#2{pound}# {pound}%a--{pound}$c{pound}{back arrow}20: {pound}$b{f6}"
-3214 next:&"Change?: {pound}i1"
-3216 a=val(an$):if tr%<1 or a<1 or a>20 then return
-3218 on-(a=16 or a=17 or a=20)-2*(a=18)-3*(a=19) goto 3232,3236,3196
-3220 on-(a=2 or a=6) goto 3222:b$=mid$(str$(1-val(mid$(q$,a,1))),2):goto 3230
-3222 if a=2 then b$=mid$(q$,2,1)+"/1"
-3224 if a=6 then b$=mid$(str$((val(mid$(q$,6,1))+1)*10),2)
-3226 p$=dt$(a):w$=b$:&,1,32:if an$="" then 3196
-3228 b$=left$(an$,1):if a=6 then b$=mid$(str$(int(val(an$)/10)-1),2,1)
-3230 q$=left$(q$,a-1)+b$+mid$(q$,a+1):&"{f6}":goto 3196
-3232 p$=dt$(a):b$=mid$(q$,a,1):w$=b$:poke 53252,1:pl=1:&,1,32:if an$<>"" then b$=an$
-3234 goto 3230
-3236 p$=dt$(a):b$=mid$(q$,a,2):w$=b$:poke 53252,2:pl=1:&,1,32:if an$<>"" then b$=an$
-3238 if len(b$)=1 then b$="0"+b$
-3240 q$=left$(q$,a-1)+b$+mid$(q$,a+2):&"{f6}":goto 3196
-3242 dr=2:gosub 3:a$="f.":for i=1 to 2
-3244 print# 15,"r" dr$a$left$(tt$(1),14) "=" dr$a$left$(tt$,14):a$="m.":next
-3246 gosub 5:an$=tt$:kk=id:id=x:im=7:gosub 445:an$=tt$(1):gosub 3250
-3248 an$=tt$(1):if an$<>"{f8}" and an$<>"RES" then im=8:gosub 445
-3249 id=kk:return
-3250 a$="index":gosub 28:dr=6:gosub 3:a$=dr$+"u.weedinfo":&,16,1
-3252 gosub 5:if e%then return
-3254 a%=id:&,16,8:if a%then:&,16,5:goto 3254
-3256 a$=dr$+"u.weedinfo":print# 15,"s" a$:&,16,2:return
-3258 data "Handle","Password"
-3260 data "First Name","Last Name"
-3262 data "Email","Last Date"
-3264 data "Access Group","Calls Today"
-3266 data "Total Calls","Computer"
-3268 data "Line Length","Upper/Lower"
-3270 data "Linefeeds","Expert Mode"
-3272 data "Downloads","Uploads"
-3274 data "Blks Dnld","Blks Upld"
-3276 data "Credit Pts","Posts"
-3278 data "Responses","Last Call"
-3280 data "Flags"
-3282 data "Non-Weed Status","Credit Ratio","Local Maint"
-3284 data "Post/Respond","U/D Access","Max.Editor Lines"
-3286 data "Unlimited D/Ls","Remote Maint","EMail"
-3288 data "User List","B.A.R./Log View","Submaint"
-3290 data "Files Maint","MCI Access","UDs At Primetime"
-3292 data "Max Idle Time","Calls/Day","Time/Call"
-3294 data "Time/Call","Download/Call*10"
-3300 rem "i.ED (c)nissa 230628 lh"
+{step:1}
+{number:3000}
+	pr$="i."+"ED"
+' arrays of its own, dropped by im 300's &,28,1. This one drops variables
+' made since im started too, so n of EDn (r) is read after it
+	&,28,1:dim u$(23),ed$(23),lx%(23),fl$(20),ac$(9),af$(9),pt$(20),zn$(60)
+	r=int(val(mid$(an$,3))):restore:for i=1 to 23:read ed$(i),lx%(i):next:for i=1 to 20:read fl$(i):next
+	kd$="bnbbblbbbbbbbbbnntxn":np=-1
+	gosub 31:for i=. to 9:x=i+1:gosub 1:&,2,2:ac$(i)=a$:&,2,2:af$(i)=a$:next:close 2
+' the next open account (e.data record 31): 0 until AutoMaint or a new user
+' has read it
+	if l1=. then gosub 33:x=31:gosub 1:&,2,2:l1=val(a$):close 2
+
+{:top}
+	if r then ue=r:r=.:else gosub {:who}:if ue=. then {:quit}
+	if ue>ur then a%=ue:&"{f6}There's no account #{pound}%a.{pound}w2{f6}":goto {:top}
+	gosub {:read}:ch=.:dn=.:p=.
+	do:gosub {:page}
+	&"{f6}Change (1-23{comma} N{equal}page{comma} RETURN{equal}done){colon} ":poke {sym:llen},2:&"{pound}i1"
+	if an$="" or tr%<1 then exit
+	if an$="N" then p=1-p:else i=int(val(an$)):if i>. and i<24 then gosub {:edit}
+	loop until dn or tr%<1
+	if tr%<1 then {:quit}
+	if dn or ch=. then {:top}
+	&"{f6}Save changes{question} ":gosub 94:if a then gosub {:save}
+	goto {:top}
+{:quit}
+	gosub 83:goto 300
+
+' --- which account: ue (0: none)
+
+{:who}
+	do:q$="User Account Editor":gosub 90:&"{clear}{f6}{blue}"+q$+"{f6}":gosub 12
+	a%=ur:b%=l1:&"{f6}{cyan}Users{colon} {white}{pound}%a{f6}{cyan}Next open{colon} {white}{pound}%b{f6:2}"
+	lp=1:&"{cyan}Enter the handle or ID# of the user to edit{comma} or RETURN to quit."
+	&"{f6}":p$="User Edit"+"":poke {sym:llen},38:gosub 6:ue=.:if an$="" or tr%<1 then exit
+' a number is an ID, but "2 COOL" is a handle
+	a=int(val(an$)):if a>. and mid$(str$(a),2)=an$ then ue=a:exit
+	im=10:gosub 445:ue=i:if ue then exit
+	&"{f6}{f5}{pound}v7{f5} not found.{pound}w2":loop:return
+
+' --- read the account: a deleted one has only its handle, ^, so stop at the
+' record's end (st); one never written is the same
+
+{:read}
+	for i=1 to 23:u$(i)="0":next:i=.:gosub 35:x=ue:gosub 1
+	do:&,2,2:s=st:i=i+1:if left$(a$,1)=" " then a$=mid$(a$,2)
+	u$(i)=a$:loop until s or i=23:close 2:if u$(1)="" then u$(1)="{^}"
+	oh$=u$(1)
+' older records can have fewer access flags than the group
+	gosub {:group}:a$=u$(23):if len(a$)<len(af$(g)) then u$(23)=a$+mid$(af$(g),len(a$)+1)
+	return
+{:group}
+	g=int(val(left$(u$(7),1))):return
+
+' --- show page p: 16 rows with the prompt, all that shows on the console
+' above the screen mask
+
+{:page}
+	gosub 12:a%=ue:b$=u$(1):c$="(Type {f5}N{f5} for next page)"
+	&"{clear}{white} {pound}vn#{pound}%a  {cyan}{pound}$c{f6}"
+	if l1=ue then:&"{white} (This is the lowest deleted account.){f6}"
+	for i=1 to 23:if p=-(i>9 and i<>13 and i<22) then gosub {:value}:gosub {:line}
+	next:return
+{:line}
+	a%=i:b$=ed$(i):&"{white}{pound}#2{pound}# {pound}%a) {lt. blue}{pound}$b{pound}{back arrow}17{white}{pound}$c{f6}"
+	if i=22 and len(u$(22))>11 then a=val(mid$(u$(22),12,1)):gosub {:yesno}:&"    {lt. blue}Carrier Drop{pound}{back arrow}17{white}{pound}$c{f6}"
+	return
+' field i's value, as shown: c$
+{:value}
+	c$=u$(i):v=val(c$)
+	if i=2 and id<>1 then c$="(Private)"
+	if i=6 or i=22 then if len(c$)>10 then a$=c$:gosub {:words}
+	if i=7 then gosub {:group}:c$=mid$(str$(g),2)+" "+ac$(g)
+	if i=10 then if v>. and v<10 then c$=co$(v)
+	if i=11 then a=int(v/256):c$=mid$(str$(v-256*a),2)+"x"+mid$(str$(a),2)
+	if i=12 then gosub {:protos}:c$="(Unset)":if v<np then c$=pt$(v+1)
+	if i=13 then c$=left$(c$,5)+" "+mid$(c$,6,3)
+	if i=14 then a=sgn(v):gosub {:onoff}
+	if i=23 then c$=left$(c$,20)
+' one row each, so the page fits: the whole of it shows when it's edited
+	if len(c$)>ll%-18 then c$=left$(c$,ll%-21)+"..."
+	return
+' the date in a$ in words, c$, as it's kept, in the BBS's time: &,15 turns it
+' into the time of whoever's on, so their zone is the BBS's meanwhile
+{:words}
+	a=peek({sym:uzoneh}):b=peek({sym:uzonem}):poke {sym:uzoneh},peek({sym:tzoneh}):poke {sym:uzonem},peek({sym:tzonem})
+	an$=left$(a$,11):&,15:c$=an$+"M":poke {sym:uzoneh},a:poke {sym:uzonem},b:return
+{:yesno}
+	c$=mid$("No Yes",a*3+1,3):return
+{:onoff}
+	c$=mid$("OffOn",a*3+1,3):return
+' s.m.protos' names, once, when page 1 is first shown
+{:protos}
+	if np>=. then return
+	np=.:dr=1:a$="s.m.protos,s,r":gosub 4:if e% then close 2:return
+	do:&,2,2:s=st:if a$="{^}" then exit
+	np=np+1:pt$(np)=mid$(a$,10):loop until s or np=20
+	close 2:return
+
+' --- change field i
+
+{:edit}
+	on i gosub {:handle},{:password},{:text},{:text},{:text},{:date},{:access},{:number},{:number},{:computer},{:screen},{:protocol},{:user_flags},{:expert},{:number},{:number},{:number},{:number},{:number},{:number},{:number},{:date},{:access_flags}
+	return
+' ask for p$ (now w$), up to l characters (capitals unless pl is 0): an$
+{:ask}
+	poke {sym:llen},l:&"{f6}":&,1,32:pl=1:if tr%<1 then an$=""
+	return
+' choose one of tt$(1)-tt$(n), from x: a
+{:pick}
+	im=1:a$="lightbar":gosub 74:if tr%<1 then a=.
+	return
+' n$ into field i, if the record still fits in its 254 characters
+{:put}
+	if n$=u$(i) then return
+	a=len(n$)-len(u$(i)):for j=1 to 23:a=a+len(u$(j))+1:next
+	if a>254 then a%=a-254:lp=1:&"{f6}{pound}$p is too long{colon} an account's record holds 254 characters{comma} and this would be {pound}%a over.":&"{pound}w3":return
+	u$(i)=n$:ch=1:return
+
+{:text}
+	pl=-(i<>5):p$=ed$(i)+"":w$=u$(i):l=lx%(i):gosub {:ask}:if an$="" then return
+	n$=an$+"":goto {:put}
+{:password}
+	if id<>1 then x=3:gosub 390:&"{pound}w2":return
+	goto {:text}
+{:number}
+	p$=ed$(i)+"":w$=u$(i):l=lx%(i):gosub {:ask}:if an$="" then return
+' ct% and tc% are integers
+	a=int(val(an$)):if a<. or (i<10 and a>32767) then:&"{f6}Out of range.{pound}w2":return
+	n$=mid$(str$(a),2):goto {:put}
+{:expert}
+	n$=mid$("10",sgn(val(u$(14)))+1,1):goto {:put}
+
+{:computer}
+	for j=1 to 9:tt$(j)=co$(j)+"":next:n=9:x=val(u$(10)):b$="Computer Type"+"":gosub {:pick}
+	if a then n$=mid$(str$(a),2):gosub {:put}
+	return
+' columns + 256 * lines; the lines stop at 127, as ll% (an integer) reads it
+{:screen}
+	v=val(u$(11)):h=int(v/256):c=v-256*h:l=3
+	p$="Columns (22-80)"+"":w$=mid$(str$(c),2):gosub {:ask}:if an$<>"" then c=int(val(an$))
+	p$="Lines (1-127)"+"":w$=mid$(str$(h),2):gosub {:ask}:if an$<>"" then h=int(val(an$))
+	if tr%<1 then return
+	if c<22 or c>80 or h<1 or h>127 then:&"{f6}Out of range.{pound}w2":return
+	n$=mid$(str$(c+256*h),2):goto {:put}
+' the place in s.m.protos, from 0
+{:protocol}
+	if np<1 then:&"{f6}No s.m.protos file.{pound}w2":return
+	for j=1 to np:tt$(j)=pt$(j)+"":next:n=np:x=val(u$(12))+1:b$="Transfer Protocol"+"":gosub {:pick}
+	if a then n$=mid$(str$(a-1),2):gosub {:put}
+	return
+' a new group brings its own access flags
+{:access}
+	gosub {:group}:for j=. to 9:tt$(j+1)=mid$(str$(j),2)+" "+ac$(j):next
+	n=10:x=g+1:b$="Access Group"+"":gosub {:pick}:if a=. or a=g+1 then return
+	g=a-1:n$=mid$(str$(g),2)+mid$(u$(7),2):gosub {:put}
+	i=23:n$=af$(g)+"":p$=ed$(23)+"":goto {:put}
+
+' --- the handle: ^ deletes the account, RES reserves it
+
+{:handle}
+	lp=1:&"{f6}Type a new handle{comma} {uparrow} to delete the account{comma} or RES to reserve it."
+	p$="Handle"+"":w$=u$(1):l=20:gosub {:ask}:if an$="" then return
+	if an$="{uparrow}" then {:delete}
+	n$=an$+"":if n$="RES" then {:reserve}
+	im=10:gosub 445:if i and i<>ue then a%=i:lp=1:&"{f6}Handle already used by {pound}vn{pound}%a.":&"{pound}w2":return
+	i=1:p$="Handle"+"":gosub {:put}:if oh$<>"{^}" or val(u$(11)) then return
+' a deleted account in use again: its fields are all 0, so what a new one has
+' (40x24), with PASS for its password
+	u$(2)="PASS":u$(6)=left$(d1$,11):u$(22)=u$(6):u$(10)="1":u$(11)="6184":u$(13)="11000"
+	lp=1:&"{f6}This account was deleted{colon} its password is PASS now. Set its access group too.":&"{pound}w3":return
+{:delete}
+	if oh$="{^}" then:&"{f6}It's deleted already.{pound}w2":return
+	if ue=1 or ue=id then lp=1:&"{f6}You can't delete the sysop's account or your own.":&"{pound}w2":return
+	b$=oh$:&"{f6}Delete {f5}{pound}$b{f5}{question}":gosub 93:if a=. then return
+	u$(1)="{^}":u$(2)="d":for j=3 to 23:u$(j)="0":next:dn=1:goto {:save}
+{:reserve}
+	if ue=1 or ue=id then lp=1:&"{f6}You can't reserve the sysop's account or your own.":&"{pound}w2":return
+	p$="Password"+"":w$="PASS":l=15:gosub {:ask}:if tr%<1 then return
+	if an$="" then an$="PASS"
+	u$(1)="RES":u$(2)=an$+"":for j=3 to 23:u$(j)="0":next:ch=1:return
+
+' --- a date, Wyymmddhhmm: W the weekday (1: Sunday), hh 01-12 AM, 81-92 PM.
+' Last Call has the carrier drop flag after it
+
+{:date}
+	b$=left$(u$(i),11):cd$=mid$(u$(i),12):if len(b$)<11 then b$=left$(d1$,11)
+	a$=b$:gosub {:words}:p$=ed$(i)+"":&"{f6}{pound}$p{colon} {white}{pound}$c{cyan}"
+	yr=val(mid$(b$,2,2)):mo=val(mid$(b$,4,2)):dy=val(mid$(b$,6,2)):gosub {:day_number}
+	lp=1:&"{f6}Type a date as MM/DD/YY{comma} or how many days to add or subtract (-999 to 999). RETURN keeps the date."
+	&"{f6}Date{colon} ":poke {sym:llen},8:&"{pound}i1":if tr%<1 then return
+	if an$="" then {:time}
+	a=instr(an$,"/"):if a then {:typed_date}
+	a=int(val(an$)):if a<-999 or a>999 then {:bad_date}
+	k=k+a:goto {:new_date}
+{:typed_date}
+	mo=int(val(an$)):an$=mid$(an$,a+1):dy=int(val(an$)):a=instr(an$,"/"):if a=. then {:bad_date}
+	yr=int(val(mid$(an$,a+1))):if mo<1 or mo>12 or dy<1 or dy>31 or yr<. or yr>99 then {:bad_date}
+' the 31st of a month with 30 comes back as the next month's 1st
+	t=mo:gosub {:day_number}:gosub {:number_day}:if t<>mo then {:bad_date}
+{:new_date}
+	if k<1401 or k>37925 then {:bad_date}
+	gosub {:number_day}:a=k+5:a$=chr$(49+a-int(a/7)*7)
+	a=yr:gosub {:digits}:a=mo:gosub {:digits}:a=dy:gosub {:digits}:b$=a$+right$(b$,4)
+{:time}
+	&"{f6}Time (920A{comma} 1123P{comma} RETURN keeps it){colon} ":poke {sym:llen},7:&"{pound}i1":if tr%<1 then return
+	if an$="" then {:carrier}
+' 9:20 AM will do too
+	a=instr(an$,"{colon}"):if a then an$=left$(an$,a-1)+mid$(an$,a+1)
+	if right$(an$,1)="M" then an$=left$(an$,len(an$)-1)
+	a$=right$(an$,1):v=int(val(an$)):h=int(v/100):v=v-100*h
+	if (a$<>"A" and a$<>"P") or h<1 or h>12 or v>59 then:&"{f6}That isn't a time.{pound}w2":goto {:time}
+	a=h-80*(a$="P"):a$=left$(b$,7):gosub {:digits}:a=v:gosub {:digits}:b$=a$
+{:carrier}
+	if i=22 then:&"{f6}Carrier dropped on that call{question} ":a=val(cd$):on a+1 gosub 94,96:cd$=chr$(48+a)
+	if tr%<1 then return
+	p$=ed$(i)+"":n$=b$+cd$:goto {:put}
+{:bad_date}
+	&"{f6}That isn't a date.{pound}w2":return
+' a onto a$, two digits
+{:digits}
+	a$=a$+right$("0"+mid$(str$(a),2),2):return
+' k: days since 3/1/1996, for mo, dy, yr (2000-2099: 1401 to 37925); years
+' from March, so a leap day is a year's last. And back
+{:day_number}
+	a=yr:b=mo:if b<3 then b=b+12:a=a-1
+	k=int(1461*(a+4)/4)+int((153*(b-3)+2)/5)+dy-1:return
+{:number_day}
+	a=int((4*k+3)/1461):b=k-int(1461*a/4):c=int((5*b+2)/153):dy=b-int((153*c+2)/5)+1
+	yr=a-4:mo=c+3:if mo>12 then mo=mo-12:yr=yr+1
+	return
+
+' --- field 13: five flags, then the time zone (sub.clocks)
+
+{:user_flags}
+	f$=u$(13):if len(f$)<5 then f$=left$(f$+"0",1)+"1000"
+	x=1:do
+	a=val(mid$(f$,1,1)):gosub {:yesno}:tt$(1)="Linefeeds           "+c$
+	a=val(mid$(f$,2,1)):gosub {:onoff}:if a>1 then c$="Messages Only"
+	tt$(2)="More Prompt         "+c$
+	a=val(mid$(f$,3,1)):gosub {:onoff}:tt$(3)="Cursor Menus        "+c$
+	a=val(mid$(f$,4,1)):c$="Line":if a then c$="Visual"
+	tt$(4)="Text Editor         "+c$:c$=mid$(f$,6,3):if c$="" then c$="(Unset)"
+	tt$(5)="Time Zone           "+c$
+	n=5:b$="User Flags"+"":gosub {:pick}:if a=. then exit
+	if a=5 then gosub {:time_zone}:x=5:else t=a:a=val(mid$(f$,t,1))+1:a=-a*(a<2-(t=2)):f$=left$(f$,t-1)+chr$(48+a)+mid$(f$,t+1)
+	loop until tr%<1
+	i=13:p$=ed$(13)+"":n$=f$:goto {:put}
+' s.timezones' lines: the zone (11 characters), its abbreviation again in
+' color, and from 21 the description
+{:time_zone}
+	dr=1:a$="s.timezones,s,r":gosub 4:if e% then:&:&"{pound}w2":close 2:return
+	n=.:x=1:do:&,2,2:s=st:if a$="{^}" then exit
+	n=n+1:zn$(n)=left$(a$,11):tt$(n)=left$(a$,3)+"  "+mid$(a$,21):if zn$(n)=mid$(f$,6) then x=n
+	loop until s or n=60
+	close 2:b$="Time Zone"+"":gosub {:pick}:if a then f$=left$(f$,5)+zn$(a)
+	return
+
+' --- field 23: the access flags. kd$, each one's kind: b yes or no, n a
+' figure, l editor lines (tens, less one), t the two figures of Time/Call
+' (18 and 19, x)
+
+{:access_flags}
+	f$=u$(23):if len(f$)<20 then f$=left$(f$+"00000000000000000000",20)
+	for t=1 to 20:gosub {:flag_entry}:next:x=1
+	do:n=19:b$="Access Flags"+"":gosub {:pick}:if a=. then exit
+	t=a-(a>18):gosub {:flag}:gosub {:flag_entry}:loop until tr%<1
+	i=23:p$=ed$(23)+"":n$=f$:goto {:put}
+{:flag_entry}
+	if t=19 then return
+	k$=mid$(kd$,t,1):c$=mid$(f$,t,1):a=val(c$):if k$="b" then a=sgn(a):gosub {:yesno}
+	if k$="l" then c$=mid$(str$((a+1)*10),2)
+	if k$="t" then c$=mid$(f$,18,2)
+	if t=2 then c$=c$+" to 1"
+	tt$(t+(t>19))=left$(fl$(t)+"                    ",20)+c$:return
+' change flag t: yes and no change places, the others are asked for
+{:flag}
+	k$=mid$(kd$,t,1):c$=mid$(f$,t,1):a=val(c$):if k$="b" then a=1-sgn(a):goto {:set_flag}
+	l=1:p$=fl$(t)+" (0-9)":if k$="l" then l=3:c$=mid$(str$((a+1)*10),2):p$=fl$(t)+" (10-100)"
+	if k$="t" then l=2:c$=mid$(f$,18,2):p$=fl$(t)+" (0-99)"
+	&"{clear}":w$=c$+"":gosub {:ask}:if an$="" then return
+	a=int(val(an$)):if k$="l" then a=int(a/10)-1:if a>9 then a=-1
+	if a<. then:&"{f6}Out of range.{pound}w2":return
+	if k$="t" then a$=left$(f$,17):gosub {:digits}:f$=a$+mid$(f$,20):return
+{:set_flag}
+	f$=left$(f$,t-1)+chr$(48+a)+mid$(f$,t+1):return
+
+' --- save the account
+
+{:save}
+	&"{clear}{f6}Writing to user data files...{f6}":if u$(1)=oh$ then {:write}
+' o, n: -1 if the old and the new handle are a user's, not ^ or RES
+	o=(oh$<>"{^}" and oh$<>"RES"):n=(u$(1)<>"{^}" and u$(1)<>"RES"):tt$=oh$
+	if o and n then gosub {:rename_mail}
+	if o and not n then gosub {:scratch_mail}
+' sub.misc: the old handle out of u.index, the new one in, with ID id
+	if o then an$=oh$+"":im=7:gosub 445:gosub {:weedinfo}
+	if n then kk=id:id=ue:an$=u$(1)+"":im=8:gosub 445:id=kk
+{:write}
+	gosub 35:x=ue:a$="":for i=1 to 23:a$=a$+u$(i)+r$:next:gosub 1:print# 2,a$;:close 2
+' the next open account: this one, or if it was and is in use again, the next
+' deleted one, or a new one at the end
+	l=l1:if u$(1)="{^}" then if ue<l then l=ue
+	if u$(1)<>"{^}" and ue=l1 then gosub {:next_open}
+	if l<>l1 then l1=l:gosub 33:x=31:gosub 1:print# 2,l1:close 2
+	oh$=u$(1):if ue<>id then return
+' your own account: the variables from it, and the time zone's
+	im=2:gosub 445:if len(uf$)>15 then im=6:gosub 447:im=14:a$="clocks":gosub 74
+	return
+{:next_open}
+	l=ur+1:if ue>=ur then return
+	gosub 35:for x=ue+1 to ur:gosub 1:&,2,2:if a$="{^}" then l=x:x=ur
+	next:close 2:return
+' mail (m.) and waiting-mail (f.) file names keep 14 characters of the
+' handle, as im line 32 (11/10/2026)
+{:rename_mail}
+	if left$(u$(1),14)=left$(oh$,14) then return
+	dr=2:gosub 3:b$="f.":for i=1 to 2
+	print# 15,"r"+dr$+b$+left$(u$(1),14)+"="+dr$+b$+left$(oh$,14):gosub 5:b$="m.":next:return
+' its mail scratched, and counted off e.stats 25 (users with mail)
+{:scratch_mail}
+	a$="r":gosub 32:close 2:if e%=. then gosub 30:i=-1:x=25:gosub 16:close 2
+	dr=2:b$=left$(oh$,14):a$="f."+b$:gosub 19:a$="m."+b$:goto 19
+' the ID out of u.weedinfo, as 2.0's +.ED
+{:weedinfo}
+	a$="index":gosub 28:dr=6:gosub 3:a$=dr$+"u.weedinfo":&,16,1:gosub 5:if e% then return
+	do:a%=ue:&,16,8:if a%=. then exit
+	&,16,5:loop
+	a$=dr$+"u.weedinfo":print# 15,"s"a$:&,16,2:return
+
+' the fields: name, longest input
+	data "Handle",20,"Password",15,"First Name",15,"Last Name",15
+	data "Email",78,"Last Date",0,"Access Group",0,"Calls Today",5
+	data "Total Calls",5,"Computer",0,"Screen Size",0,"Protocol",0
+	data "User Flags",0,"Expert Mode",0,"Downloads",5,"Uploads",5
+	data "Blks Dnld",6,"Blks Upld",6,"Credit Pts",6,"Posts",5
+	data "Responses",5,"Last Call",0,"Access Flags",0
+' the access flags
+	data "Non-Weed Status","Credit Ratio","Local Maint","Post/Respond"
+	data "U/D Access","Max Editor Lines","Unlimited D/Ls","Remote Maint"
+	data "EMail","User List","BAR/Log View","Submaint","Files Maint"
+	data "MCI Access","UDs At Primetime","Max Idle Time","Calls/Day"
+	data "Time/Call","","Download/Call*10"
+	rem "i.ED (c)nissa 230628 lh"
+	rem "i.ED 2026-12-17 rs"
