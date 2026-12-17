@@ -67,7 +67,10 @@
 ' k3: entries a page; k4: the help line's row; k7: the screen's width (the
 ' editor's mode, bit 7: the 80-column screen)
 	k$="{space:40}":k3=13:k4=15:k7=40:if peek({sym:mode})>127 then k7=80:k$=k$+k$
-	if k8 then k7=k7+(k7-ll%)*(ll%<k7):goto {:sub.draw}
+' a caller's screen: ll% columns, mp% rows (12/16/2026; rows 1-15 if mp% is
+' 0 or under 10), the help line in the last one
+	if k8 then k7=k7+(k7-ll%)*(ll%<k7):if mp%>9 then k4=mp%-1:k3=k4-2
+	if k8 then {:sub.draw}
 	&"{clear}":&,69,.,1,left$(" "+b$+k$,k7),$8e
 {:sub.draw}
 ' the page holding k1: k2 is its first entry

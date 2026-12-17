@@ -22,7 +22,9 @@
 	&"{clear}{f6}{yellow}sub.lightbar test {gray3}"+{usedef:__BuildDate}+" "+{usedef:__BuildTime}+"{f6:2}"
 	&"{cyan}S{white} 30 sample entries{f6}{cyan}F{white} 5 entries{f6}{cyan}D{white} Files on the system disk{f6}"
 	&"{cyan}Q{white} Quit{f6:2}Which{question} {pound}g1{f6}"
-	if an$="Q" or an$="q" then 300
+' 12/16/2026 (user): tr%<1, the carrier lost or the time up: {pound}g1 comes
+' back at once with nothing, and the menu had gone round for ever
+	if tr%<1 or an$="Q" or an$="q" then 300
 	if an$="D" or an$="d" then {:dir}
 	n=.:if an$="S" or an$="s" then n=30
 	if an$="F" or an$="f" then n=5
