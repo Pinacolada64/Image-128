@@ -101,7 +101,8 @@
 	&,69,.,k5-k2+2,left$(" "+a$+k$,k7),3-126*(k5=k1):return
 
 {:sub.done}
-	x=k1:if k8 then a$=left$(k$,k7-1):&,70,.,k4:&"{pound}$a":&,70,.,k4:return
+' usrlin: &,70 left the More prompt's count of lines at the last row
+	x=k1:if k8 then a$=left$(k$,k7-1):&,70,.,k4:&"{pound}$a":&,70,.,k4:poke {sym:usrlin},.:return
 	&,69,.,k4,k$,15:&,61,.,k4:return
 
 ' -- a caller's bar --
