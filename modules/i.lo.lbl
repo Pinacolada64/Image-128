@@ -31,7 +31,7 @@
 3085 z%=.:y%=.:a=st(21)+st(22)+.5:ifa>1thenz%=100*st(21)/a:y%=100-z%
 3086 an$=left$("U="+mid$(str$(z%),2)+" I="+mid$(str$(y%),2)+"     ",10)
 3087 &,69,14,22,an$,$81:return
-3100 &,28,1:&,52,34,.:poke{sym:ptrlinm},.:poke{sym:usrlin},.:poke{sym:clock},.:poke53248,1:&"{lt. red}{clear}":gosub12
+3100 &,28,1:&,52,34,.:poke{sym:usrlin},.:poke{sym:usrlinm},.:poke{sym:clock},.:poke53248,1:&"{lt. red}{clear}":gosub12
 3102 poke53248,.:b$="connect":x=11:gosub3080:&,52,5,zz:&,25:gosub33:x=43:gosub1
 3103 &,2,2:an$=mid$(a$,cn-int(cn/len(a$))*len(a$)+1,1):&,15,2:poke{sym:mask},asc(an$)
 3104 close2:&,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:ifathen:&,52,4,4
@@ -114,7 +114,7 @@
 3538 cm$="Call Connected":gosub9:tr%=7:gosub12
 3542 gosub82:&,40:a$="{f6}CONNECTION{shft space}CONFIRMED: "+str$(qb)+"{f6}":&"{pound}$a"
 3544 a%=.:ifqb<1200then:&,52,3,3:ifa%then3506
-3546 mp%=.:ll%=80:poke{sym:usrlin},mp%:poke{sym:ptrlinm},.:poke{sym:modclmn},ll%
+3546 mp%=.:ll%=80:poke{sym:usrlinm},mp%:poke{sym:usrlin},.:poke{sym:modclmn},ll%
 3548 gosub3510:onbgoto3568:&"{f6}HIT YOUR BACKSPACE/DELETE KEY"
 3550 &,52,16,.:&"{pound}b1: ":&,52,16,1
 3552 &,22,5:&,4:a=peek({sym:sareg})and127:if(peek({sym:carrst})and128)<>128ortr%<1then3508
