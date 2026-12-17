@@ -18,18 +18,23 @@
 ;  (all of it here, then straight back to cursposn's caller). The counts
 ;  are in cursposn's own operands (cursp0+1 rows, cursp2+1 columns).
 
+;  12/16/2026: the console's part is here for a Commodore caller too, and its
+;  Downs stop at the console's last line (botline). With the screen mask on
+;  that's row 15, and a row further down (a caller's screen has 24 or 25)
+;  scrolled the console once for each Down past it, on every &,70: about 2
+;  seconds to move sub.lightbar's bar, 12 to draw its page. What's printed
+;  below the console's last line now goes over that line.
+
 cursans:
-	cmp #2
-	beq cursan1
-	lda #cursor_home
-	jmp xchrout
-cursan1:
-	pla		; not back to cursposn: to its caller
-	pla
+	pha
 ; the console: Home, Downs, Rights
 	lda #cursor_home
 	jsr cursscn
 	lda cursp0+1
+	cmp botline
+	bcc cursan1
+	lda botline
+cursan1:
 	sta cursan_n
 cursan2:
 	lda cursan_n
@@ -37,17 +42,35 @@ cursan2:
 	lda #cursor_down
 	jsr cursscn
 	dec cursan_n
-	jmp cursan2
+	bpl cursan2	; always
 cursan3:
 	lda cursp2+1
 	sta cursan_n
 cursan4:
 	lda cursan_n
-	beq cursan5
+	beq cursan0
 	lda #cursor_right
 	jsr cursscn
 	dec cursan_n
-	jmp cursan4
+	bpl cursan4	; always (columns 0-79)
+cursan0:
+	pla
+	cmp #2
+	beq cursan8
+; a Commodore caller: Home here, then cursposn's Downs and Rights
+	lda #cursor_home
+; one character to the modem only (outmdm: if there's a caller); keeps .x
+cursmdm:
+	sta $fe
+	txa
+	pha
+	jsr outmdm
+	pla
+	tax
+	rts
+cursan8:
+	pla		; not back to cursposn: to its caller
+	pla
 ; the modem: where Home, Downs and Rights leave outadj's counts
 cursan5:
 	lda cursp2+1
