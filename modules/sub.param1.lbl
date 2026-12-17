@@ -32,7 +32,7 @@
 
 60000 onimgoto60100,60400,61300,61100,61102:rem sub.param1
 60002 return
-60100 b$=co$(co%):&,52,17,lf:&,52,20,em:poke{sym:modclmn},ll%:poke{sym:usrlin},mp%:poke{sym:ptrlinm},.
+60100 b$=co$(co%):&,52,17,lf:&,52,20,em:poke{sym:modclmn},ll%:poke{sym:usrlinm},mp%:poke{sym:usrlin},.
 60102 gosub60500:&,52,17,3:a=a%:gosub61700:y$=an$:a%=em:gosub61700:x$=an$
 60104 gosub61400:gosub61200:d$=a$
 ' 11/09/2026: uf$'s flags through im 377 (read) and 378 (set)
@@ -113,13 +113,13 @@
 60700 poke53252,3:lp=1:&"{f6}How Many Lines/Screen{question}{f6}({question} Shows A Ruler){f6:2}{colon} {pound}i1"
 ' 11/11/2026: ? shows a ruler (60710), which asks for the number itself
 60701 ifan$="{question}"thengosub60710:return
-60702 mp%=abs(val(an$)):on-(mp%<1ormp%>255)goto60704:poke{sym:usrlin},mp%:return
+60702 mp%=abs(val(an$)):on-(mp%<1ormp%>255)goto60704:poke{sym:usrlinm},mp%:return
 60704 lp=1:&"{f6}Must Be Between 1 and 255":goto60700
 ' the ruler: 50 down to 2, then 1 on the bottom row with the question, so the
 ' number at the top of the screen is its height. The More prompt (flag 34)
 ' off meanwhile, put back after (b%: the menu works it out again)
 60710 &,52,34,3:b%=a%:&,52,34,0:&"{f6}{lt. blue}Type the number at the top of your{f6}screen at the bottom.{white}{f6}":forx=50to2step-1:a%=x:&"{pound}%a{f6}":next
-60712 &"1 {lt. blue}Top number{question} {white}{pound}i1":&,52,34,b%:x=val(an$):ifx>.andx<256thenmp%=x:poke{sym:usrlin},mp%
+60712 &"1 {lt. blue}Top number{question} {white}{pound}i1":&,52,34,b%:x=val(an$):ifx>.andx<256thenmp%=x:poke{sym:usrlinm},mp%
 60714 return
 60800 &,52,17,2:&,52,17,3:lf=a%:a=a%:b=1:goto378
 60900 &,52,20,2:&,52,20,3:em=a%:return

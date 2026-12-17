@@ -539,9 +539,12 @@
 	blnkflag= cassbuff + 138 ; 6282 / $188a screen blank flag
 	blnkcntr= cassbuff + 139 ; 6283 / $188b screen blank counter
 	ptrlin	= cassbuff + 140 ; 6284 / $188c
-	ptrlinm	= cassbuff + 141 ; 6285 / $188d c64: 970.
-	usrlin	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: user's screen height
-	usrlinm	= cassbuff + 143 ; 6287 / $188f how many lines output to modem [?]
+; 12/16/2026: usrlin and usrlinm were one byte further on, and BASIC poked 970
+; and 971 as "ptrlinm" and "usrlin", so usrlinm was never set and callers got
+; no More prompt. Image 3.0's names (equat.s): m is the maximum, as modclmn
+	usrlin	= cassbuff + 141 ; 6285 / $188d c64: 970. lines sent to the caller since the last key
+	usrlinm	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: the caller's screen height, 0 for no More prompt
+	ptrlinm	= cassbuff + 143 ; 6287 / $188f c64: 969. printer lines a page (unused)
 	fredmode= cassbuff + 144 ; 6288 / $1890 file read mode [?]
 ; ...until here:
 	montbl	= cassbuff + 145 ; 6289 / $1891 month names, 36 bytes (12*3):
