@@ -114,6 +114,8 @@ LTK DIR's images to `build/ltk/` again).
 - `start-setup.sh`: the new-system setup
 - `start-desterm.sh`: DesTerm 128, to call the BBS
   (`atdt127.0.0.1:6128`, or 6140 for `ltk_start.py`'s)
+- `up_bbs_test.py`: the same updater on a configured BBS, as built (first
+  `tools/setup_test.py build/image128.d81 --out build/up-base.d81 --cols 80`)
 - `up_test.py`: the module updater's (`UP`, i.UP) disk work in x128, from its
   source: needs no C64List and no built BBS, and doesn't try the ML's side
 - `tools/standin.sh tests/standin/<name>.bas`: a stand-in test disk

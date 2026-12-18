@@ -135,7 +135,8 @@
 	return
 
 {:show}
-	&"{white}"+jn$+" {lt. blue}("+mid$("Boot  SystemModule",1-6*(jd=1)-12*(jd=5),6)+") ":return
+	a$="boot disk":if jd then a$=mid$("SystemModule",1-6*(jd=5),6)
+	&"{white}"+jn$+" {lt. blue}("+a$+") ":return
 
 ' if there are boot files (im 128, the ML) in tt$(): the boot disk, which
 ' can't be the one they come from. a 0: give up
