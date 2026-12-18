@@ -71,6 +71,10 @@
 ' 11/26/2026 (the user's): not cm$=a$:gosub 9 here as well as on 29: the
 ' Area window showed the overlay's name ("punter") and then, from 29,
 ' "++ punter"
+' 12/18/2026: the caller's translation tables from file a$ on the Module disk
+' (t.ascii, t.atascii: tools/transtables.py), over the ones in memory; e% the
+' drive's status, as 29
+27 dr=5:gosub 3:a$=dr$+a$:&,7,dv%,10:goto 5
 28 dr=5:gosub 3:if "++ "+a$=ml$ then e%=.:return
 29 ml$="++ "+a$:cm$=ml$:gosub 9:a$=dr$+ml$:&,7,dv%,2:goto 5
 30 dr=3:a$="e.stats":goto 4

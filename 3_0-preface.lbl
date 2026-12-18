@@ -24,6 +24,7 @@
 {assign:19	=19	} ' im.file_scratch
 {assign:24	=24	} ' im.border_color: a = the color, if the lightbar's right Dbg is on
 ' TODO: 128: move im.getFreeDirEntry (60) and im.getBlocksFree (61) here
+{assign:27	=27	} ' im.load_translation: a$="t.ascii" or "t.atascii"
 {assign:28	=28	} ' im.load_protocol
 
 ' file access:

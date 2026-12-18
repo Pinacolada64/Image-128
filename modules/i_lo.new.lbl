@@ -29,7 +29,13 @@
 4028 im=2:gosub445:ifna$<>"RES"then4022
 4030 lp=1:&"{f6:2}Please enter your RES password: ":&,6:iftr%<1orb>4then4088
 4032 ifan$<>pw$then:&"{f6}Incorrect password.{f6}":goto4022
-4034 na$="":rn$="":ct%=.:tc%=.:ll%=40:lf=1:em=.:ul=.:co%=1:ff$="":ll$="":d5$=lt$
+' 12/18/2026: the width is the one the caller gave as they connected (l9%),
+' not 40; and uf$, their flags, which wasn't set at all: a new account was
+' filed with the idle screen's (i/lo.idle 4112: cursor menus on, the More
+' prompt off, and the BBS's time zone, so i/lo.on never asked for theirs)
+4033 mp%=.:uf$="01000":&,52,44,.:&,52,34,1
+4034 na$="":rn$="":ct%=.:tc%=.:ll%=l9%:ifll%<22thenll%=40
+4035 lf=.:em=.:ul=.:co%=1:ff$="":ll$="":d5$=lt$
 4036 tr%=30:gosub4090:ontr%+1goto4088
 4038 ifpw$=""thenid=.:&"{f6}":ao%=ac%:im=14:gosub445:goto4064
 4040 im=1:gosub443:ifid<>.then4054
@@ -84,7 +90,8 @@
 4138 a$="last":gosub4140:ll$=an$:rn$=ff$+" "+ll$:return
 4140 &"{f6}Enter your {pound}$a name:{f6:2}: {pound}i1":iftr%=.thenreturn
 4142 if(left$(an$,1)>="A"andright$(an$,1)>="A")thenreturn
-4144 &"{f6}Non-acceptable entry.{f6}":goto4136
+' 12/18/2026: the same question again (a bad last name went back to the first)
+4144 &"{f6}Non-acceptable entry.{f6}":goto4140
 4146 &"{f6:2}Would you like to:{f6:2} (A) Enter a password{f6}
 4148 &" (B) Generate a random password{f6} (C) Have no password, and have only a{f6}"
 4150 &"     TEMPORARY account on this BBS{f6:2}> {pound}g1"
@@ -104,13 +111,20 @@
 4178 b$=b$+mid$(n$,int(rnd(1)*len(n$))+1,1):return
 4180 b$=b$+mid$(c$,int(rnd(1)*(len(c$)/2))*2+1,2):return
 4182 b$=b$+mid$(v$,int(rnd(1)*len(v$))+1,1):return
+' 12/18/2026: the computer type, its usual settings, the U/D protocol, the
+' editor, cursor menus and the More prompt, then the Terminal Parameters menu to
+' check them: sub.param1's im=6 (62200). Then their time zone: the BBS's (tz$,
+' 11 characters) or one from the list (sub.info's im=4); if they don't pick
+' one, i/lo.on asks when they first log on. (sub.info's own menu came after
+' this, which asked Part I's questions again)
 4184 &"{f6}Part II: Terminal parameters:{f6:2}"
-4186 co%=1:&"{f6}":forx=1to9:a%=x:b$=co$(x):&"{pound}%a> {pound}$b{f6}":next
-4188 &"{f6}Which type of computer are you using?{f6:2}> {pound}g1":iftr%<1thenreturn
-4190 co%=val(an$):on-(co%=.)goto4186:an$=co$(co%):&"{pound}v7{f6:2}":&,9
-4192 a$=mid$("402400802400802421402421802421802421802421802421402421",co%*6-5,6)
-4194 ll%=val(left$(a$,2)):mp%=val(mid$(a$,3,2)):ul=val(mid$(a$,5,1))
-4196 lf=val(mid$(a$,6,1)):im=1:a=2:gosub430:a=1:gosub447:goto443
+4186 im=6:gosub430:ontr%+1goto4196:l9%=ll%
+4188 iflen(tz$)<>11then4194
+4190 a$=left$(tz$,3):lp=1:&"{f6}This BBS is in the {pound}$a time zone. Are you in it too? ":gosub96:ontr%+1goto4196
+4192 ifathenuf$=left$(uf$,5)+tz$:goto4195
+4194 im=4:gosub447
+4195 im=1:goto443
+4196 return
 4198 &"{f6:2}Part III: Miscellaneous questions:{f6:2}"
 4200 lp=1:&"{white}{f6}   Your answers to the following questions will be kept strictly confidential, and are for the sysop's records only."
 4202 &"{cyan}":b=3
