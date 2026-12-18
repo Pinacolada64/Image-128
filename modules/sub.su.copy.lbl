@@ -144,7 +144,7 @@
 	if a$="e." then k=3
 	if a$="d." then k=4
 	if a$="u." then k=6
-	if a$="i." or a$="i/" or b$="++ " or b$="ml." or left$(n$,4)="sub." or n$="im 128" then k=5
+	if a$="i." or a$="i/" or b$="++ " or b$="ml." or a$="t." or left$(n$,4)="sub." or n$="im 128" then k=5
 	return
 
 ' one file: shown, the old copy scratched, copied, then compared; q

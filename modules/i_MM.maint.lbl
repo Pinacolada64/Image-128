@@ -12,7 +12,7 @@
 4004 b=abs(val(a$)):f2=int(-10*b*(b<1)):iff2thena$=mid$(a$,4)
 4006 zz%=-(right$(a$,1)="{^}")-2*(right$(a$,1)="?"):a$=left$(a$,len(a$)+(zz%<>.)):return
 4008 a=abs(int(val(an$))):return
-4014 &"{f6:2}(RETURN To Keep Same){f6}":return
+4014 &"{f6:2}("+ek$+" To Keep Same){f6}":return
 4016 a$=bb$(bn):gosub4004:p$=sy$+"#"+mid$(str$(bn),2)+":{f6}"+a$:cm$=p$:return
 4018 onlc+1goto4020,4024,4024
 4020 a=(f2and3):a=a+(a>.):b$=mid$("Std AnonN-An",1+a*4,4)

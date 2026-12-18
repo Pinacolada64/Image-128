@@ -29,8 +29,11 @@
 '   61500 9 cursor menus
 '   61600 10 the editor
 '   61700 On/Off (an$)
+'   62000 a computer type's usual settings (co%)
+'   62100 the mode's menu number (m), 62120 set mode t, 62140 mode t's name (y$)
+'   62200 a new user's terminal settings, one question at a time (im=6)
 
-60000 onimgoto60100,60400,61300,61100,61102:rem sub.param1
+60000 onimgoto60100,60400,61300,61100,61102,62200:rem sub.param1
 60002 return
 60100 b$=co$(co%):&,52,17,lf:&,52,20,em:poke{sym:modclmn},ll%:poke{sym:usrlinm},mp%:poke{sym:usrlin},.
 60102 gosub60500:&,52,17,3:a=a%:gosub61700:y$=an$:a%=em:gosub61700:x$=an$
@@ -55,7 +58,7 @@
 60200 &"{clear}{f6}{white}Terminal Parameters{colon}{f6:2}":ifll%<80then60204
 60202 forx=1to5:onxgosub60210,60212,60214,60216,60218:&"{pound}{back arrow}40":onxgosub60220,60222,60224,60226,60228:&"{f6}":next:goto60206
 60204 forx=1to10:onxgosub60210,60212,60214,60216,60218,60220,60222,60224,60226,60228:&"{f6}":next
-60206 &"{f6:2}Enter # to change or RETURN if OK{f6}":return
+60206 gosub380:&"{f6:2}Enter # to change or "+ek$+" if OK{f6}":return
 60210 &"{white} 1) {lt. blue}Computer Type  {white}{pound}$b":return
 60212 &"{white} 2) {lt. blue}Translation    {white}{pound}$z":return
 60214 &"{white} 3) {lt. blue}Screen Columns {white}{pound}%a":return
@@ -71,27 +74,32 @@
 
 60300 &"{f6:2}":forx=1to9:b$=co$(x):a%=x:&"{pound}%a>-{pound}$b{f6}":next
 60302 &"{f6}Computer Type{question}{colon} {pound}i1":if tr%<1 then return
-60304 on-(val(an$)<1)goto60300:co%=val(an$):an$=co$(co%):co$=an$:&,9:return
-' 11/10/2026: ATn picks mode n (1-5); AT+ and AT- step from the current mode,
+60304 on-(val(an$)<1)goto60300:co%=val(an$):an$=co$(co%):co$=an$:&,9
+' 12/18/2026: the type's usual settings, if wanted (62000)
+60306 lp=1:&"{f6}Use the usual settings for this type{question} (screen size{comma} line feeds{comma} translation{comma} U/D protocol) ":gosub94:ifathengosub62000
+60308 return
+' 11/10/2026: ATn picks mode n (1-6); AT+ and AT- step from the current mode,
 ' wrapping. a=abs(val(a$)) read a$, not the command, so AT+ always gave mode 1
 ' (Commodore C/G), AT- mode 7's bits (ANSI C/G), and ATn showed the menu
 ' The "AT" Extended Command Set definition needs to have "Ignore Extra" unset for this to work
-60400 on-(an$="AT")goto60406:c$=mid$(an$,3,1):a=abs(val(mid$(an$,3))):ifa>.anda<6then60408
+60400 on-(an$="AT")goto60406:c$=mid$(an$,3,1):a=abs(val(mid$(an$,3))):ifa>.anda<7then60408
 60402 ifc$<>"+"andc$<>"-"then60406
 ' the current mode's menu number (1: bits 0-3, 2-5: bits 4-7), then one on or back
-60404 gosub60500:a=-(a<4)-(a>3)*(a-2)-(c$="+")+(c$="-"):a=a+5*(a>5)-5*(a<1):goto60408
+60404 gosub62100:a=m-(c$="+")+(c$="-"):a=a+6*(a>6)-6*(a<1)
 ' 11/10/2026: the modes menu printed here (60414), not read from s.m.modes
 ' 11/10/2026: z$, the current mode, for the menu (60500)
 ' 11/10/2026: anything but 1-5 keeps the mode (Return set Commodore C/G)
-60406 gosub60500:gosub60414:&"{white} > {pound}g1":a=val(an$):ifa<1ora>5then60412
-60408 a=(a-2*(a>1))and7
-60410 &,52,16,sgn(aand4):&,52,18,sgn(aand2):&,52,19,aand1:nl=-(a=7ora<4)
+60406 gosub60500:gosub60414:&"{white} > {pound}g1":a=val(an$):ifa<1ora>6then60412
+' 12/18/2026: 6, ATASCII (Atari 8-bit): t.atascii's tables, through 62120,
+' which puts the ASCII ones back for any other mode
+60408 t=a:gosub62120
 60412 gosub60500:&"{pound}$z{f6}":return:rem was just &
 ' 11/10/2026: the Available Modes menu, as s.m.modes had it (that file is gone)
 60414 &"{clear}Available Modes{f6:2}{white}1){lt. blue} Commodore C/G{f6}{white}2){lt. blue} ASCII{f6}{white}3){lt. blue} ASCII & IBM Graphics{f6}"
 ' 11/10/2026: the current mode (z$) under the list
-60416 &"{white}4){lt. blue} ASCII & ANSI Color{f6}{white}5){lt. blue} ANSI C/G{f6:2}{lt. blue}Current Mode{colon} {white}{pound}$z{f6:2}":return
+60416 &"{white}4){lt. blue} ASCII & ANSI Color{f6}{white}5){lt. blue} ANSI C/G{f6}{white}6){lt. blue} ATASCII (Atari){f6:2}{lt. blue}Current Mode{colon} {white}{pound}$z{f6:2}":return
 60500 &,52,16,3:a=a%*4:&,52,18,3:a=a+a%*2:&,52,19,3:a=a+a%
+60501 ifa=4andpeek({sym:tblcta})>.thenz$="ATASCII":return
 60502 lp=1:ifa>3thenona-3goto60506,60508,60510,60512
 60504 z$="CBM C/G":return
 60506 z$="ASCII":return
@@ -172,4 +180,70 @@
 61702 return
 {include:columns.lbl}
 61998 copr. 1996 new image 5/5/96
-61999 rem "sub.param1 (c)nissa 210307 lh, 2026-11-11 rs"
+61999 rem "sub.param1 (c)nissa 210307 lh, 2026-12-18 rs"
+
+' 12/18/2026: computer type co%'s usual settings. t9$ has 6 digits a type:
+' columns (2), lines (2), the mode (60416's number) and the U/D
+' protocol (0 Punter, 1 Xmodem). Columns and mode were found out, or asked, as
+' the call began, so those are changed only if the caller says so: the wrong
+' ones make the screen unreadable. Not asked at the console (zz). An Atari
+' (type 7) in ATASCII is an 8-bit; any other is an ST
+62000 t9$="402410802410802441402421802451802421802421802421402421"
+62002 gosub62100:t9$=mid$(t9$,co%*6-5,6):ifco%=7andm=6thent9$="402461"
+62004 mp%=val(mid$(t9$,3,2)):poke{sym:usrlinm},mp%
+62006 ifzzthen62020
+62008 t=val(mid$(t9$,5,1)):ift=mthen62014
+62010 gosub62140:gosub60500:b$=co$(co%):lp=1:&"{f6}{pound}$b{colon} the usual translation is {pound}$y{comma} but this call is using {pound}$z. Change to {pound}$y{question} "
+62012 gosub94:iftr%<1thenreturn
+62013 ifathengosub62120
+62014 x=val(left$(t9$,2)):ifx=ll%then62020
+62016 b$=co$(co%):a%=x:b%=ll%:lp=1:&"{f6}{pound}$b{colon} the usual screen is {pound}%a columns{comma} but this call is using {pound}%b. Change to {pound}%a{question} "
+62018 gosub94:ifathenll%=x:l9%=x:poke{sym:modclmn},x
+' line feeds are only sent in ASCII and ANSI (outmod): 0 in C/G and ATASCII
+62020 gosub62100:lf=-(m>1andm<6):&,52,17,lf:b=1:a=lf:gosub378
+' the protocol, by its file's name at the start of its line in s.m.protos: the
+' first Punter or Xmodem there, whatever order the sysop has them in
+62022 c$="punter":ifval(right$(t9$,1))thenc$="xmodem"
+62024 b$="(No List)":gosub61202:ifx=.thenreturn
+62026 a=.:fori=xto1step-1:ifleft$(tt$(i),6)=c$thena=i
+' b$: its name, for 62222
+62028 next:ifathenul=a-1
+62030 b$="(Unset)":ifx-b%>ulthenb$=mid$(tt$(ul+1),10)+""
+62032 &,11:return
+' m: the mode's number in the menu (1-6)
+62100 gosub60500:m=-(a<4)-(a>3)*(a-2):ifm=2andpeek({sym:tblcta})>.thenm=6
+62102 return
+' set mode t (1-6). If t.atascii won't load, the mode stays as it was
+62120 ift<6then62126
+62122 ifpeek({sym:tblcta})=.thena$="t.atascii":gosub27:ifpeek({sym:tblcta})=.then:&"{f6}ATASCII isn't available.{f6}":return
+62124 a=4:goto62130
+62126 ifpeek({sym:tblcta})thena$="t.ascii":gosub27
+62128 a=(t-2*(t>1))and7
+62130 &,52,16,sgn(aand4):&,52,18,sgn(aand2):&,52,19,aand1:nl=-(a=7ora<4):return
+' mode t's name in y$, as 60500's z$
+62140 y$=mid$("CBM C/G             ASCII               ASCII & IBM GraphicsASCII & ANSI Color  ANSI C/G            ATASCII             ",t*20-19,20)
+62142 ifright$(y$,1)=" "theny$=left$(y$,len(y$)-1):goto62142
+62144 return
+
+' 12/18/2026: im=6, a new user's settings (i/lo.new): the computer type, its
+' usual settings, then what the caller may not know they can choose, then the
+' Terminal Parameters menu to check them all. Return takes each default
+62200 gosub62100:co%=val(mid$("195557",m,1)):ifm=1andll%>79thenco%=2
+62204 &"{f6}":forx=1to9:b$=co$(x):a%=x:&"{pound}%a> {pound}$b{f6}":next
+62206 b$=co$(co%):lp=1:&"{f6}Which type of computer are you using{question} ("+ek$+"{equal}{pound}$b) ":&"{pound}g1":iftr%<1thenreturn
+62208 a=val(an$):ifa=.andan$>="!"then62204
+62210 ifathenco%=a
+62212 an$=co$(co%):co$=an$:gosub380:&"{f6}{pound}v7{f6}":&,9:gosub62000:iftr%<1thenreturn
+' the U/D protocol (61000: Return, or a number not on the list, keeps it)
+62220 lp=1:&"{f6}To send or receive files here{comma} your terminal program and the BBS must use the same protocol. Choose one yours has.{f6}"
+62222 lp=1:&"{f6}It's set to {pound}$b. Press "+ek$+" to keep it.{f6}":an$="":gosub61000:iftr%<1thenreturn
+' ++ visual and cursor menus need a cursor the BBS can move: C/G and ANSI
+62230 gosub61602:a=.:ifcthen62240
+62232 lp=1:&"{f6:2}You can write messages in a line editor{comma} or in a full-screen editor{comma} where the cursor keys move anywhere in the text. Use the full-screen editor{question} "
+62234 gosub94:b=4:gosub378:iftr%<1thenreturn
+62236 lp=1:&"{f6:2}Some menus can be a list you move through with the cursor keys. Use cursor menus{question} "
+62238 gosub94
+62240 b=3:gosub378:&,52,44,a:iftr%<1thenreturn
+62242 lp=1:&"{f6:2}Should long text stop at each full screen until you press a key{question} "
+62244 gosub96:b=2:gosub378:iftr%<1thenreturn
+62246 lp=1:&"{f6:2}These are your settings. You can change them now{comma} or with the EP command once your account is approved.{f6}{pound}w3":goto60100

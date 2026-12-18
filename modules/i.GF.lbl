@@ -154,7 +154,8 @@
 3552 &"{right:3}{rvrs on}{pound}{back arrow}34{f6}"
 3554 &"{right:3}{rvrs on} Cursor Keys Move Highlight    {rvrs off} {f6}"
 3556 &"{right:3}{rvrs on} '/'{shft space}Keys are 'Hot' Keys       {rvrs off} {f6}"
-3558 &"{right:3}{rvrs on} Use RETURN to Select an Item  {rvrs off} {f6}"
+' 12/18/2026: the key's name (ek$, im 380), the line padded to the box's 31
+3558 a$=left$(" Use "+ek$+" to Choose One           ",31):&"{right:3}{rvrs on}{pound}$a{rvrs off} {f6}"
 3560 rem &" Press ‡R‡ to Reprint the Menu ’ ‹"
 3562 &"{right:3}{rvrs on}{pound}{back arrow}34{rvrs off} {f6}"
 3564 &"{right:3}{rvrs on} Press any key to continue     {rvrs off} {f6}"

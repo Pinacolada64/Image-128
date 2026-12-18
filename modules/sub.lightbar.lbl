@@ -112,7 +112,9 @@
 {:sub.page}
 ' the title and the help line, whose first 9 columns are the number's
 	&"{clear}":&,70,.,1:a$=left$(" "+b$+" ",k7-1):&"{lt. blue}{rvrs on}{pound}$a{rvrs off}"
-	&,70,9,k4:a$=left$("CRSR move  RETURN choose  Q quit",k7-10):&"{white}{pound}$a{cyan}"
+' 12/18/2026: the key's name (ek$, im 380); 30 characters at most, to fit 40
+' columns ("Q quit" was cut off)
+	&,70,9,k4:a$=left$("CRSR"+left$(" move ",6+5*(len(ek$)>6))+ek$+" pick  Q quit",k7-10):&"{white}{pound}$a{cyan}"
 ' the page's entries in one loop, the color sent once; the bar is drawn over
 ' its entry after that
 	k6=k2+k3-1:if k6>n then k6=n
@@ -138,7 +140,7 @@
 	&"{f6}{white}{pound}$b{f6}":for k5=1 to n:a%=k5:a$=left$(tt$(k5),k6)
 	&"{lt. blue}{pound}#3{pound}# {pound}%a{white}) {cyan}{pound}$a{f6}":k5=k5+n*rc:next
 	a%=n:k6=peek(53252):poke 53252,3
-	&"{f6}{white}Which (1-{pound}%a{comma} RETURN for none){question} {pound}i1":poke 53252,k6
+	&"{f6}{white}Which (1-{pound}%a{comma} "+ek$+" for none){question} {pound}i1":poke 53252,k6
 	a=int(val(an$)):if a<1 or a>n then a=.
 	if a then x=a
 	return
