@@ -399,6 +399,10 @@ still reaches its label (a `$ff` offset is the giveaway).
   can't use BASIC 7 keywords (i.edit idlecmds keeps to BASIC 2), and
   `im 128.bas` (4.06) uses neither;
   a jump to a line that's only there at run time is `{$36}0000`.
+- 4.06 alone can build everything (12/17/2026): `asm/build.sh` does it when
+  there's no 4.04. 4.06 takes `var+1` (`var = $0063`) as a word, 3 bytes
+  where 4.04 made 2, and the ML no longer fit: `tools/asm406.py` writes those
+  as the address, and the ML's parts end where 4.04's did.
 - C64List 4.06's `-def:name="text"` with `{usedef:name}` puts a string
   into the program (`build.sh`'s `imdate`).
 
