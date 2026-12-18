@@ -36,6 +36,9 @@
 370 &,28,1:gosub 8100:if tt$(1)<>"kept" then w$="tt$":gosub 8000
 380 t$="the ml's globals":a%=5:an$="x"+"":gosub 2200:if a%=5 then w$="a%":gosub 8000
 390 gosub 8100
+392 t$="two-letter names":p2%=18:gosub 2400(p2%):if c$<>"6P" then w$=c$:gosub 8000
+393 gosub 8100:gosub 2420(7):if r<>24 then w$=str$(r):gosub 8000
+394 gosub 8100
 400 t$="errors"
 410 e1=14:gosub 1000(1,"two"):w$="too few":gosub 8000
 420 gosub 8100:e1=14:gosub 1000(1,"two",3,4):w$="too many":gosub 8000
@@ -79,9 +82,12 @@
 2200 def b:&,15,0:&,52,5,3:return
 2300 fn n,b$:def c$:c$=b$+"!":if c$<>"str"+str$(n)+"!" then f=f+1
 2310 return
+2400 fn pa:c$=mid$(str$(pa+11-12*int((pa+11)/12)+1),2)+mid$("AP",1-(pa>11),1):return
+2420 fn abc:def de1,x2=3,yy$,k9%=14:r=abc+x2+k9%+de1:return
 8000 print "failed: ";t$;": ";w$:ng=ng+1:return
 8100 r1=peek(47)+peek(48)*256:if r1<>18432 then print "failed: ";t$;": vartab";r1:ng=ng+1
 8110 return
+8980 rem (the cpu's stack isn't, as image's does: so the error tests come last)
 8990 rem as image's error trap: basic's stack emptied, so the locals go
 9000 poke 125,255:poke 126,9:if e1=er then resume 9100
 9010 print "error ";err$(er);" in";el;"(";t$;")":ng=ng+1:if e1=0 then end

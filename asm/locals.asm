@@ -473,6 +473,13 @@ lcblank1:
 	bne lcblank1
 	rts
 
+; the VDC's registers: in 80 columns something (not found yet) writes there
+; while I/O is off, so a 15 and a 0 land here in RAM (12/18/2026, at the idle
+; screen: over lcstore, which jammed). No code or data in these two bytes
+	addrcheck $d600
+	orig $d600
+	byte 0,0
+
 ; frmevl's value into the variable at eal, of type lctyp: LET's own ends
 lcstore:
 	clc
@@ -582,7 +589,7 @@ lcname2:
 	ldx lcnam+1	; the second character; more don't count
 	bne lcname1
 	sta lcnam+1
-	bne lcname1	; always
+	beq lcname1	; always (the ldx's 0)
 lcname3:
 	ldx #$ff
 	cmp #'$'
