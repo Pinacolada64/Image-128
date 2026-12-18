@@ -1,8 +1,8 @@
 ' imported from i_lo.new.prg with:
 '   tools/detok.sh (C64List4_04.exe -txt -keycase -varcase -alpha:alt)
-' line numbers are kept as they were; jumps to lines in im (gosub 3, goto 5, ...)
-' resolve through 3_0-preface.lbl. unchanged, this builds a program identical
-' to the original, except that capitals in rem text are $61-$7a, not $c1-$da.
+' jumps to lines in im (gosub 3, goto 5, ...) resolve through 3_0-preface.lbl.
+' 12/18/2026: renumbered: each part starts on a hundred, in steps of 2 (the
+' original ran from 4000 to 4324)
 
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
@@ -12,9 +12,11 @@
 ' ended with {f6} lost it, and a prompt's input is an & of its own; and in
 ' sentence case, not title case (the user's: "I Dislike Headline Text")
 
+
+' 4000: start: disk space, the next open account, s.new user
 4000 a=5:gosub24:close2:dr=3:gosub61:ifa>20then4008
 4002 lp=1:&"{f6:2}Sorry, there is not enough disk space for you to log on at this time."
-4004 &"Please try again later!{f6:2}":goto4088
+4004 &"Please try again later!{f6:2}":goto4502
 4006 return
 4008 ifl1=.thengosub33:x=31:gosub1:&,2,2:l1=val(a$):close2
 4010 tr%=10:&"{f6}":dr=5:a=1:gosub375
@@ -22,173 +24,219 @@
 4014 dr=1:gosub3:open5,dv%,5,dr$+"s.new user,s,r":&,12,5:close5:gosub12
 4016 jn$="":l=l1:ac%=.:id=.:cr=nc:f$=cc$:ld$="1"+"1812161201":p$=""
 4018 gosub31:&,2,2:ag$=a$:&,2,2:fl$=a$:close2
-4020 on-(dd$<>"RES")goto4034:e=1:&,25,.,2:b=.
-4022 b=b+1:ifb=5then4088
-4024 close2:lp=1:&"{f6:2}Please enter your RES account number: ":&"{pound}i1":ontr%+1goto4088
-4026 id=int(abs(val(an$))):ifid<1orid>urthen4022
-4028 im=2:gosub445:ifna$<>"RES"then4022
-4030 lp=1:&"{f6:2}Please enter your RES password: ":&,6:iftr%<1orb>4then4088
-4032 ifan$<>pw$then:&"{f6}Incorrect password.{f6}":goto4022
+
+' 4100: a RES account, reserved for this caller: its number and password
+4100 on-(dd$<>"RES")goto4202:e=1:&,25,.,2:b=.
+4102 b=b+1:ifb=5then4502
+4104 close2:lp=1:&"{f6:2}Please enter your RES account number: ":&"{pound}i1":ontr%+1goto4502
+4106 id=int(abs(val(an$))):ifid<1orid>urthen4102
+4108 im=2:gosub445:ifna$<>"RES"then4102
+4110 lp=1:&"{f6:2}Please enter your RES password: ":&,6:iftr%<1orb>4then4502
+4112 ifan$<>pw$then:&"{f6}Incorrect password.{f6}":goto4102
+
+' 4200: the new account: Part I, then the first open ID
 ' 12/18/2026: the width is the one the caller gave as they connected (l9%),
 ' not 40; and uf$, their flags, which wasn't set at all: a new account was
 ' filed with the idle screen's (i/lo.idle 4112: cursor menus on, the More
 ' prompt off, and the BBS's time zone, so i/lo.on never asked for theirs)
-4033 mp%=.:uf$="01000":&,52,44,.:&,52,34,1
-4034 na$="":rn$="":ct%=.:tc%=.:ll%=l9%:ifll%<22thenll%=40
-4035 lf=.:em=.:ul=.:co%=1:ff$="":ll$="":d5$=lt$
-4036 tr%=30:gosub4090:ontr%+1goto4088
-4038 ifpw$=""thenid=.:&"{f6}":ao%=ac%:im=14:gosub445:goto4064
-4040 im=1:gosub443:ifid<>.then4054
-4042 gosub35:&"{f6:2}Updating account info...":id=l1
-4044 l=l1+1:ifl1>urthene=.:goto4052
-4046 e=1:on-(l1=ur)goto4052:forx=ltour:ifx/3=int(x/3)then:&"."
-4048 gosub1:&,2,2:ifa$="{^}"thenl=x:x=ur:next:goto4052
-4050 next:l=x
-4052 close2
-4054 a%=id:&"{clear}{f6}{pound}vj Your login ID --> {pound}$f{pound}%a"
-4056 b$=pw$:&"{f6} Your password --> {f5}{pound}$b{f5}{f6}{pound}vj"
-4058 &"{f6}{rvrs on} Write these down! "
-4060 lp=1:&"{f6:2}You will need them to sign back onto the system."
-4062 &"{f6}Press RETURN to continue.{f6:2}: {$07}{pound}i1"
-4064 gosub4184:ontr%+1goto4088
-4066 ifpw$=""then4086
-4068 gosub4198:ontr%+1goto4088
-4070 gosub4226:ontr%+1goto4088
-4072 gosub4262:ontr%+1goto4088
-4074 goto4276
-4076 dc=.:uc=.:bd=.:bu=.:ps=.:rp=.:ct%=.:tc%=.:im=1:gosub445
-4078 gosub33:x=31:gosub1:print#2,l:l1=l:onegoto4084
-4080 gosub33:x=12:gosub1:print#2,ur+2:close2:ur=ur+1:im=15:gosub445
-4082 gosub35:x=id+6:gosub1:print#2,"0"
-4084 close2:ontr%+1goto4088:return
-4086 gosub4314:&,52,1,4:e%=.:mm=.:f1=4:goto3000
-4088 e%=1:mm=.:f1=4:goto3000
-4090 &"{f6}Part I: General information:{f6}"
-4092 gosub4106:fort=1to4:ontgosub4146,4126,4136,4138:t=t-5*(tr%<1):next
-4094 iftr%<1then:return
-4096 b$=pw$:&"{clear}{f6}General information:{f6:2}1) Handle    : {pound}v2{f6}2) Password  : {f5}{pound}$b{f5}"
-4098 b$=ff$:c$=ll$:&"{f6}3) Email addr: {pound}v4{f6}4) First name: {pound}$b{f6}5) Last name : {pound}$c"
-4100 lp=1:&"{f6:2}Enter # of item to change, or press RETURN to continue:":&"{f6}> {pound}g1"
-4102 a=val(an$):ifathenonagosub4106,4146,4126,4136,4138:goto4096
-4104 return
-4106 poke53252,20:iff1thenf1=.:na$=g$:return
-4108 lp=1:&"{f6}Enter the handle that you wish to use on this system:":&"{f6}: {pound}i1"
-4110 iftr%<1thenna$="":return
-4112 a=len(an$):ifa<5ora>20then4122
-4114 ifleft$(an$,1)<"A"then4122
-4116 lp=1:&"{f6}Checking to see if anybody is already using that handle... "
-4118 im=1:gosub441:ifi<1thenna$=an$:return
-4120 a%=i:&"{f6:2}That handle is now used by {pound}$f{pound}%a.{f6}":goto4106
-4122 lp=1:&"{f6}Your handle must be at least 5 but no more than 20 characters long and begin with an alphabetic character."
-4124 goto4106
-4126 poke53252,78:&"{f6}Enter your email address:{f6:2}: {pound}i0"
-4128 iftr%<1thenph$="[none.com]":return
-4130 ifan$=""then4134
-4132 ph$=an$:return
-4134 lp=1:&"{f6}Missing email address. Please re-enter.":goto4126
-4136 a$="first":gosub4140:ff$=an$:rn$=ff$+" "+ll$:return
-4138 a$="last":gosub4140:ll$=an$:rn$=ff$+" "+ll$:return
-4140 &"{f6}Enter your {pound}$a name:{f6:2}: {pound}i1":iftr%=.thenreturn
-4142 if(left$(an$,1)>="A"andright$(an$,1)>="A")thenreturn
+4200 mp%=.:uf$="01000":&,52,44,.:&,52,34,1
+4202 na$="":rn$="":ct%=.:tc%=.:ll%=l9%:ifll%<22thenll%=40
+4204 lf=.:em=.:ul=.:co%=1:ff$="":ll$="":d5$=lt$
+4206 tr%=30:gosub4600:ontr%+1goto4502
+4208 ifpw$=""thenid=.:&"{f6}":ao%=ac%:im=14:gosub445:goto4310
+4210 im=1:gosub443:ifid<>.then4300
+4212 gosub35:&"{f6:2}Updating account info...":id=l1
+4214 l=l1+1:ifl1>urthene=.:goto4222
+4216 e=1:on-(l1=ur)goto4222:forx=ltour:ifx/3=int(x/3)then:&"."
+4218 gosub1:&,2,2:ifa$="{^}"thenl=x:x=ur:next:goto4222
+4220 next:l=x
+4222 close2
+
+' 4300: the ID and password shown, then Parts II to IV
+4300 a%=id:&"{clear}{f6}{pound}vj Your login ID --> {pound}$f{pound}%a"
+4302 b$=pw$:&"{f6} Your password --> {f5}{pound}$b{f5}{f6}{pound}vj"
+4304 &"{f6}{rvrs on} Write these down! "
+4306 lp=1:&"{f6:2}You will need them to sign back onto the system."
+4308 &"{f6}Press RETURN to continue.{f6:2}: {$07}{pound}i1"
+4310 gosub5200:ontr%+1goto4502
+4312 ifpw$=""then4500
+4314 gosub5300:ontr%+1goto4502
+4316 gosub5400:ontr%+1goto4502
+4318 gosub5500:ontr%+1goto4502
+4320 goto5600
+
+' 4400: the user record written, and the counts
+4400 dc=.:uc=.:bd=.:bu=.:ps=.:rp=.:ct%=.:tc%=.:im=1:gosub445
+4402 gosub33:x=31:gosub1:print#2,l:l1=l:onegoto4408
+4404 gosub33:x=12:gosub1:print#2,ur+2:close2:ur=ur+1:im=15:gosub445
+4406 gosub35:x=id+6:gosub1:print#2,"0"
+4408 close2:ontr%+1goto4502:return
+
+' 4500: done, on to the logon (4502: the call dropped, or not accepted)
+4500 gosub5700:&,52,1,4:e%=.:mm=.:f1=4:goto3000
+4502 e%=1:mm=.:f1=4:goto3000
+
+' 4600: Part I: general information
+4600 &"{f6}Part I: General information:{f6}"
+4602 gosub4700:fort=1to4:ontgosub5000,4800,4900,4902:t=t-5*(tr%<1):next
+4604 iftr%<1then:return
+4606 b$=pw$:&"{clear}{f6}General information:{f6:2}1) Handle    : {pound}v2{f6}2) Password  : {f5}{pound}$b{f5}"
+4608 b$=ff$:c$=ll$:&"{f6}3) Email addr: {pound}v4{f6}4) First name: {pound}$b{f6}5) Last name : {pound}$c"
+4610 lp=1:&"{f6:2}Enter # of item to change, or press RETURN to continue:":&"{f6}> {pound}g1"
+4612 a=val(an$):ifathenonagosub4700,5000,4800,4900,4902:goto4606
+4614 return
+
+' 4700: the handle
+4700 poke53252,20:iff1thenf1=.:na$=g$:return
+4702 lp=1:&"{f6}Enter the handle that you wish to use on this system:":&"{f6}: {pound}i1"
+4704 iftr%<1thenna$="":return
+4706 a=len(an$):ifa<5ora>20then4716
+4708 ifleft$(an$,1)<"A"then4716
+4710 lp=1:&"{f6}Checking to see if anybody is already using that handle... "
+4712 im=1:gosub441:ifi<1thenna$=an$:return
+4714 a%=i:&"{f6:2}That handle is now used by {pound}$f{pound}%a.{f6}":goto4700
+4716 lp=1:&"{f6}Your handle must be at least 5 but no more than 20 characters long and begin with an alphabetic character."
+4718 goto4700
+
+' 4800: the email address
+4800 poke53252,78:&"{f6}Enter your email address:{f6:2}: {pound}i0"
+4802 iftr%<1thenph$="[none.com]":return
+4804 ifan$=""then4808
+4806 ph$=an$:return
+4808 lp=1:&"{f6}Missing email address. Please re-enter.":goto4800
+
+' 4900: the first and last names
+4900 a$="first":gosub4904:ff$=an$:rn$=ff$+" "+ll$:return
+4902 a$="last":gosub4904:ll$=an$:rn$=ff$+" "+ll$:return
+4904 &"{f6}Enter your {pound}$a name:{f6:2}: {pound}i1":iftr%=.thenreturn
+4906 if(left$(an$,1)>="A"andright$(an$,1)>="A")thenreturn
 ' 12/18/2026: the same question again (a bad last name went back to the first)
-4144 &"{f6}Non-acceptable entry.{f6}":goto4140
-4146 &"{f6:2}Would you like to:{f6:2} (A) Enter a password{f6}
-4148 &" (B) Generate a random password{f6} (C) Have no password, and have only a{f6}"
-4150 &"     TEMPORARY account on this BBS{f6:2}> {pound}g1"
-4152 iftr%>.thenon-(an$="A")-2*(an$="B")-3*(an$="C")goto4158,4168,4154:goto4146
-4154 &"C{f6:2}"
-4156 pw$="":return
-4158 poke53252,14:&"A{f6:2}Please enter a password to use{f6}"
-4160 &"for your account on this BBS.{f6:2}: {pound}i1":ontr%+1goto4156:ifan$=""then4146
-4162 iftr%<1then4166
-4164 ifna$=an$then:lp=1:&"{f6}Please do not use your handle as a password.":goto4158
-4166 pw$=an$:return
-4168 &"B{f6:2}":gosub4174:&"Your random password is {f5}{pound}$b{f5}{f6:2}Is this OK? ":gosub96
-4170 ifathenpw$=b$:return
-4172 goto4146
-4174 b$="":v$="AEIOU":c$="STTRSHSCBLFL":n$="NTRSB"
-4176 gosub4180:gosub4182:gosub4180:gosub4182:gosub4180:gosub4182
-4178 b$=b$+mid$(n$,int(rnd(1)*len(n$))+1,1):return
-4180 b$=b$+mid$(c$,int(rnd(1)*(len(c$)/2))*2+1,2):return
-4182 b$=b$+mid$(v$,int(rnd(1)*len(v$))+1,1):return
+4908 &"{f6}Non-acceptable entry.{f6}":goto4904
+
+' 5000: the password
+5000 &"{f6:2}Would you like to:{f6:2} (A) Enter a password{f6}
+5002 &" (B) Generate a random password{f6} (C) Have no password, and have only a{f6}"
+5004 &"     TEMPORARY account on this BBS{f6:2}> {pound}g1"
+5006 iftr%>.thenon-(an$="A")-2*(an$="B")-3*(an$="C")goto5012,5022,5008:goto5000
+5008 &"C{f6:2}"
+5010 pw$="":return
+5012 poke53252,14:&"A{f6:2}Please enter a password to use{f6}"
+5014 &"for your account on this BBS.{f6:2}: {pound}i1":ontr%+1goto5010:ifan$=""then5000
+5016 iftr%<1then5020
+5018 ifna$=an$then:lp=1:&"{f6}Please do not use your handle as a password.":goto5012
+5020 pw$=an$:return
+5022 &"B{f6:2}":gosub5100:&"Your random password is {f5}{pound}$b{f5}{f6:2}Is this OK? ":gosub96
+5024 ifathenpw$=b$:return
+5026 goto5000
+
+' 5100: a random password
+5100 b$="":v$="AEIOU":c$="STTRSHSCBLFL":n$="NTRSB"
+5102 gosub5106:gosub5108:gosub5106:gosub5108:gosub5106:gosub5108
+5104 b$=b$+mid$(n$,int(rnd(1)*len(n$))+1,1):return
+5106 b$=b$+mid$(c$,int(rnd(1)*(len(c$)/2))*2+1,2):return
+5108 b$=b$+mid$(v$,int(rnd(1)*len(v$))+1,1):return
+
+' 5200: Part II: terminal parameters
 ' 12/18/2026: the computer type, its usual settings, the U/D protocol, the
 ' editor, cursor menus and the More prompt, then the Terminal Parameters menu to
 ' check them: sub.param1's im=6 (62200). Then their time zone: the BBS's (tz$,
 ' 11 characters) or one from the list (sub.info's im=4); if they don't pick
 ' one, i/lo.on asks when they first log on. (sub.info's own menu came after
 ' this, which asked Part I's questions again)
-4184 &"{f6}Part II: Terminal parameters:{f6:2}"
-4186 im=6:gosub430:ontr%+1goto4196:l9%=ll%
-4188 iflen(tz$)<>11then4194
-4190 a$=left$(tz$,3):lp=1:&"{f6}This BBS is in the {pound}$a time zone. Are you in it too? ":gosub96:ontr%+1goto4196
-4192 ifathenuf$=left$(uf$,5)+tz$:goto4195
-4194 im=4:gosub447
-4195 im=1:goto443
-4196 return
-4198 &"{f6:2}Part III: Miscellaneous questions:{f6:2}"
-4200 lp=1:&"{white}{f6}   Your answers to the following questions will be kept strictly confidential, and are for the sysop's records only."
-4202 &"{cyan}":b=3
-4204 p$="":fori=1tob:gosub4206:gosub4214:next:goto4216
-4206 poke53252,38:onigoto4208,4210,4212
-4208 a$="City":return
-4210 a$="State (if USA) or country":return
-4212 a$="Birthdate (yymmdd)":return
-4214 &"{f6}{pound}$a?{f6}":gosub6:&,15,1:ed$(i)=an$:return
-4216 &"{clear}{f6}Miscellaneous questions:{f6:2}"
-4218 fori=1tob:gosub4206:b$=ed$(i):a%=i:&"{cyan}{pound}%a> {pound}$a:{f6} {white}{pound}$b{f6}":next
-4220 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press RETURN if correct: ":&"{pound}g1{pound}v7{f6}"
-4222 iftr%>.thena=val(an$):ifa>.anda<=btheni=a:gosub4206:gosub4214:goto4216
-4224 return
-4226 q=.:&"{f6:2}Are you an Image BBS owner? ":gosub94:q=a:ifa=.then4260
-4228 b=8:p$="":fori=1tob:gosub4230:gosub4248:next:goto4252
-4230 poke53252,38:onigoto4232,4234,4236,4238,4240,4242,4244,4246
-4232 a$="BBS name":return
-4234 a$="BBS telnet address":return
-4236 a$="Serial #":return
-4238 a$="Network":return
-4240 a$="Node ID":return
-4242 a$="Street address (optional)":return
-4244 a$="ZIP code (optional)":return
-4246 a$="Voice number (optional)":return
-4248 &"{f6}{pound}$a?{f6}":gosub6:&,15,1:dt$(i)=an$:ifan$=""thendt$(i)="n/a"
-4250 return
-4252 &"{clear}{f6}Image sysop questionnaire:{f6:2}"
-4254 fori=1tob:gosub4230:b$=dt$(i):&"{cyan}{pound}!i> {pound}$a:{f6} {white}{pound}$b{f6}":next
-4256 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press RETURN if correct: ":&"{pound}g1{pound}v7{f6}"
-4258 iftr%>.thena=val(an$):ifa>.anda<=btheni=a:gosub4230:gosub4248:goto4252
-4260 return
-4262 &"{f6}Leave a statement for the sysop? ":gosub96:ifa=.thenkk=1:goto4274
-4264 &"{f6:2}Part IV: Personal statement:{f6}"
-4266 lp=1:&"{f6}   Leave a statement for the sysop: anything interesting, and please tell us where you found our BBS."
-4268 &"{f6}"
-4270 &"Enter .S in the leftmost column to save your message{f6}"
-4272 le=10*(val(mid$(fl$,6,1))+1):im=1:gosub440:ifkk=.thenkk=1
-4274 return
-4276 tr%=5:&"{f6:2}  Filing new user information.{f6}  Please be patient here!"
-4278 gosub4076:b$="new":ad$="New user registration":gosub37
-4280 print#2,"NEW USER:"r$r$rn$r$ed$(1)", "ed$(2)r$
-4282 print#2,"Birthdate: "ed$(3)r$"Baud Rate:"str$(qb)r$
-4284 ifq=.then4290
-4286 print#2,r$"IMAGE SYSOP"r$r$"Board Name:  "dt$(1)r$"Board Phone: "dt$(2)
-4288 print#2,"Serial #:    "dt$(3)r$"Network:     "dt$(4)r$"Node ID:      "dt$(5)r$
-4290 &"{f6}":gosub39:&"{f6:2}"
-4292 dr=3:a$="e.sysop":gosub4:on-(e%<>.)gosub4318:x=id:gosub1
-4294 w$="":w$=w$+d1$+r$+na$+r$+ff$+r$+ll$+r$+dt$(6)+r$
-4296 w$=w$+ed$(1)+r$+ed$(2)+r$+dt$(7)+r$+dt$(3)+r$+dt$(1)+r$+dt$(8)+r$
-4298 w$=w$+dt$(2)+r$+dt$(4)+r$+dt$(5)+r$
-4300 ifq=.thenw$="n"
-4302 gosub1:print#2,w$:close2
-4304 b$="new temp":a$="a":gosub36:ife%thena$="w":gosub36
-4306 print#2,na$+r$+ed$(1)+r$+ed$(2)
-4308 close2:an$=na$:im=8:gosub445:gosub30:i=1:x=19:gosub16:x=29:gosub16:close2
-4310 a$="e.macs":dr=3:gosub4:ife%then4088
-4312 forx=id*4-4toid*4:gosub1:print#2,"{^}"+r$:next:close2:goto4086
-4314 on-(id=.)goto999:lp=1:&"{clear}{green}Thank you for filling out your new user application.":&"{f6}"
-4316 lp=1:&"{lt. blue}Please call back tomorrow to see if your application is approved.":return
-4318 &"{f6:2}Creating sysop file...":close2:dr=3:a$="e.sysop,l,"+chr$(250):gosub4
-4320 &"{pound}h6ed...{f6:2}Filling: ":forx=1tour
-4322 &mid$("{white}{cyan}{purple}{green}{yellow}{lt. red}{lt. green}{lt. blue}{gray3}",int(rnd(1)*9)+1,1)+mid$("{^}*+{pound}=[]$#",int(rnd(1)*9)+1,1)
-4324 gosub1:print#2,"{^}":next:&"{f6:2}{lt. green}Finished!!":return
-4418 copr. 1995 new image 02/08/95
-4420 rem email mod 181221 x-tec
-4430 rem "i/lo.new (c)nissa 210306 lh
+5200 &"{f6}Part II: Terminal parameters:{f6:2}"
+5202 im=6:gosub430:ontr%+1goto5214:l9%=ll%
+5204 iflen(tz$)<>11then5210
+5206 a$=left$(tz$,3):lp=1:&"{f6}This BBS is in the {pound}$a time zone. Are you in it too? ":gosub96:ontr%+1goto5214
+5208 ifathenuf$=left$(uf$,5)+tz$:goto5212
+5210 im=4:gosub447
+5212 im=1:goto443
+5214 return
+
+' 5300: Part III: miscellaneous questions
+5300 &"{f6:2}Part III: Miscellaneous questions:{f6:2}"
+5302 lp=1:&"{white}{f6}   Your answers to the following questions will be kept strictly confidential, and are for the sysop's records only."
+5304 &"{cyan}":b=3
+5306 p$="":fori=1tob:gosub5308:gosub5316:next:goto5318
+5308 poke53252,38:onigoto5310,5312,5314
+5310 a$="City":return
+5312 a$="State (if USA) or country":return
+5314 a$="Birthdate (yymmdd)":return
+5316 &"{f6}{pound}$a?{f6}":gosub6:&,15,1:ed$(i)=an$:return
+5318 &"{clear}{f6}Miscellaneous questions:{f6:2}"
+5320 fori=1tob:gosub5308:b$=ed$(i):a%=i:&"{cyan}{pound}%a> {pound}$a:{f6} {white}{pound}$b{f6}":next
+5322 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press RETURN if correct: ":&"{pound}g1{pound}v7{f6}"
+5324 iftr%>.thena=val(an$):ifa>.anda<=btheni=a:gosub5308:gosub5316:goto5318
+5326 return
+
+' 5400: the Image BBS owner questions
+5400 q=.:&"{f6:2}Are you an Image BBS owner? ":gosub94:q=a:ifa=.then5434
+5402 b=8:p$="":fori=1tob:gosub5404:gosub5422:next:goto5426
+5404 poke53252,38:onigoto5406,5408,5410,5412,5414,5416,5418,5420
+5406 a$="BBS name":return
+5408 a$="BBS telnet address":return
+5410 a$="Serial #":return
+5412 a$="Network":return
+5414 a$="Node ID":return
+5416 a$="Street address (optional)":return
+5418 a$="ZIP code (optional)":return
+5420 a$="Voice number (optional)":return
+5422 &"{f6}{pound}$a?{f6}":gosub6:&,15,1:dt$(i)=an$:ifan$=""thendt$(i)="n/a"
+5424 return
+5426 &"{clear}{f6}Image sysop questionnaire:{f6:2}"
+5428 fori=1tob:gosub5404:b$=dt$(i):&"{cyan}{pound}!i> {pound}$a:{f6} {white}{pound}$b{f6}":next
+5430 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press RETURN if correct: ":&"{pound}g1{pound}v7{f6}"
+5432 iftr%>.thena=val(an$):ifa>.anda<=btheni=a:gosub5404:gosub5422:goto5426
+5434 return
+
+' 5500: Part IV: a statement for the sysop
+5500 &"{f6}Leave a statement for the sysop? ":gosub96:ifa=.thenkk=1:goto5512
+5502 &"{f6:2}Part IV: Personal statement:{f6}"
+5504 lp=1:&"{f6}   Leave a statement for the sysop: anything interesting, and please tell us where you found our BBS."
+5506 &"{f6}"
+5508 &"Enter .S in the leftmost column to save your message{f6}"
+5510 le=10*(val(mid$(fl$,6,1))+1):im=1:gosub440:ifkk=.thenkk=1
+5512 return
+
+' 5600: filing it all: mail to the sysop, e.sysop, e.new temp, e.macs
+5600 tr%=5:&"{f6:2}  Filing new user information.{f6}  Please be patient here!"
+5602 gosub4400:b$="new":ad$="New user registration":gosub37
+5604 print#2,"NEW USER:"r$r$rn$r$ed$(1)", "ed$(2)r$
+5606 print#2,"Birthdate: "ed$(3)r$"Baud Rate:"str$(qb)r$
+5608 ifq=.then5614
+5610 print#2,r$"IMAGE SYSOP"r$r$"Board Name:  "dt$(1)r$"Board Phone: "dt$(2)
+5612 print#2,"Serial #:    "dt$(3)r$"Network:     "dt$(4)r$"Node ID:      "dt$(5)r$
+5614 &"{f6}":gosub39:&"{f6:2}"
+5616 dr=3:a$="e.sysop":gosub4:on-(e%<>.)gosub5800:x=id:gosub1
+5618 w$="":w$=w$+d1$+r$+na$+r$+ff$+r$+ll$+r$+dt$(6)+r$
+5620 w$=w$+ed$(1)+r$+ed$(2)+r$+dt$(7)+r$+dt$(3)+r$+dt$(1)+r$+dt$(8)+r$
+5622 w$=w$+dt$(2)+r$+dt$(4)+r$+dt$(5)+r$
+5624 ifq=.thenw$="n"
+5626 gosub1:print#2,w$:close2
+5628 b$="new temp":a$="a":gosub36:ife%thena$="w":gosub36
+5630 print#2,na$+r$+ed$(1)+r$+ed$(2)
+5632 close2:an$=na$:im=8:gosub445:gosub30:i=1:x=19:gosub16:x=29:gosub16:close2
+' 12/18/2026: with no e.macs yet (MX makes it, the first time it's used) this
+' went to 4502, as if the call had dropped: the caller never saw 5700's
+' thank you
+5634 a$="e.macs":dr=3:gosub4:ife%thenclose2:goto4500
+5636 forx=id*4-4toid*4:gosub1:print#2,"{^}"+r$:next:close2:goto4500
+
+' 5700: thank you
+5700 on-(id=.)goto999:lp=1:&"{clear}{green}Thank you for filling out your new user application.":&"{f6}"
+5702 lp=1:&"{lt. blue}Please call back tomorrow to see if your application is approved."
+' 12/18/2026: MX, the caller's four macros (the Extended Command Set has it, and
+' EP, for access groups 3 and up, so not for new callers yet); then a pause, as i/lo.on clears the
+' screen next
+5704 lp=1:&"{f6}{lt. green}Tip: once your account is approved, type MX at the main prompt to save up to four commands you use often. Then type 1, 2, 3 or 4 there to run one."
+5706 &"{f6}{white}Press RETURN to continue.{f6:2}: {pound}i1":return
+
+' 5800: e.sysop made, if there is none
+5800 &"{f6:2}Creating sysop file...":close2:dr=3:a$="e.sysop,l,"+chr$(250):gosub4
+5802 &"{pound}h6ed...{f6:2}Filling: ":forx=1tour
+5804 &mid$("{white}{cyan}{purple}{green}{yellow}{lt. red}{lt. green}{lt. blue}{gray3}",int(rnd(1)*9)+1,1)+mid$("{^}*+{pound}=[]$#",int(rnd(1)*9)+1,1)
+5806 gosub1:print#2,"{^}":next:&"{f6:2}{lt. green}Finished!!":return
+
+' 5900: copyright
+5900 copr. 1995 new image 02/08/95
+5902 rem email mod 181221 x-tec
+5904 rem "i/lo.new (c)nissa 210306 lh

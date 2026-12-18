@@ -124,7 +124,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   feeds, translation and U/D protocol (asking first if this call's width or
   translation differs), then the protocol, editor, cursor menus, More prompt and
   time zone are asked, and the Terminal Parameters menu shows them all. Changing
-  the computer type there offers its usual settings too.
+  the computer type there offers its usual settings too. The thank-you screen,
+  shown even before anyone has used `MX`, tells them about `MX`'s macros.
 - **The new user's messages** are word-wrapped for any screen width, in
   sentence case, not laid out for 40 columns in Title Case.
 - **An idle caller** is told "Sorry, Idle Time Exceeded." when the idle

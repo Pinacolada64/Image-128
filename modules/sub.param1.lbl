@@ -246,4 +246,4 @@
 62240 b=3:gosub378:&,52,44,a:iftr%<1thenreturn
 62242 lp=1:&"{f6:2}Should long text stop at each full screen until you press a key{question} "
 62244 gosub96:b=2:gosub378:iftr%<1thenreturn
-62246 lp=1:&"{f6:2}These are your settings. You can change them now{comma} or later with the EP command.{f6}{pound}w3":goto60100
+62246 lp=1:&"{f6:2}These are your settings. You can change them now{comma} or with the EP command once your account is approved.{f6}{pound}w3":goto60100
