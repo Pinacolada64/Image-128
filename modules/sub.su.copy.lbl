@@ -116,9 +116,10 @@
 	next:return
 
 ' setup.log, a line at a time (&,2 reads up to 80), then back to the menu (a 2)
+' 12/17/2026 (the user's): each word-wrapped (lp=1 ends it with a Return)
 {:viewlog}
 	&,70,0,2:&es$+"@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
-	do:&,2,5:s=st:&"{white}"+a$+"{f6}":loop until s
+	do:&,2,5:s=st:lp=1:&"{white}"+a$:loop until s
 	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:a=2:return
 
 ' go on (G, or once a re-copy worked) or back to the review (B): setup.log
