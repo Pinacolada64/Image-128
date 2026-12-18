@@ -1,0 +1,162 @@
+' sub.su.modem -- the new-system setup's Modem part (i/su.config, 5): which
+' modem, what it's connected to, its speed, and a test: does it answer AT?
+' A menu, as the other parts; "No modem" to start with, as a BBS with one set
+' up waits at boot until it answers (sub.modem 60010-60050). 12/17/2026.
+'
+'   im=1  the part
+'   im=2  the files, after sub.su.write has made e.data: e.i.modem (this
+'         port's record), e.modem (the result codes) and e.data's record 32
+'         (which RS-232 driver im loads), as i/IM.modem's import writes them
+'
+'   su%(54)  the modem, as in the DATA below (0 none); su%(55-58) the items asked
+'   su$(14)  mt$: i/IM.modem's flags; 1 is the speed, 11 the connection
+'   su$(15-17) its name, author and init string; su$(18) how the test went
+'
+' The modems are i/IM.modem's standard profiles (its 4900 on): keep them alike.
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:..\quoters.lbl}
+{include:"..\asm\equates.asm"}
+{include:su_helpers.lbl}
+{step:2}
+
+{number:60000}
+	on im goto {:part},{:write}:return
+{:part}
+	z3$="Modem":gosub 3404:ib=54:if su$(15)="" then su$(14)="0":su$(15)="No modem"
+{:summary}
+	gosub 3414:&"{f6}{white}":nx=.:h=1:a%=1:a$="Modem":b$=su$(15):gosub 4910
+	if su%(54)=. then {:ask}
+	a%=2:a$="Connection":gosub {:wire}:gosub 4910
+	a%=3:a$="Speed":k=val(su$(14)):gosub {:rate}:gosub 4910
+	a%=4:a$="Test":b$=su$(18):gosub 4910:h=4
+{:ask}
+	gosub 4920:if a=. then su%(5)=1:return
+	j=a:gosub 3414:on j gosub {:type},{:port},{:speed},{:test}:su%(ib+j)=1:goto {:summary}
+
+' b$: what it's connected to (p 1: a SwiftLink)
+{:wire}
+	p=val(mid$(su$(14),11,1)):b$="User port":if p then b$="SwiftLink"
+	return
+' b$: speed k (1-7)
+{:rate}
+	b$=mid$(str$(val(mid$("300  1200 2400 4800 9600 1920038400",k*5-4,5))),2):return
+' a key, 0 to h: m. Return, or any other, keeps what it was: m -1
+{:key}
+	&"{f6}{lt. blue}Return keeps it as it is.{f6:2}]> {white}{pound}g1{pound}v7{f6:2}":m=-1
+	if an$>="0" and an$<="9" then m=val(an$):if m>h then m=-1
+	return
+' another setting: not tested with it yet
+{:changed}
+	su$(18)="untested":su%(58)=.:return
+
+{:type}
+	&"{f6}{lt. blue}Which modem{question}{f6:2}{blue}({lt. blue}0{blue}) {cyan}No modem{f6}":h=3
+	for i=1 to h:gosub {:profile}:&"{blue}({lt. blue}{pound}!i{blue}) {cyan}"+m$+"{f6}":next
+	&"{f6}{lt. blue}Others can be set up in {quotation}IM{quotation} later.{f6}":gosub {:key}:if m<. or m=su%(54) then return
+	su%(54)=m:for i=55 to 58:su%(i)=.:next:su$(18)="":su$(14)="0":su$(15)="No modem":if m=. then return
+	i=m:gosub {:profile}:su$(14)=mt$+"":su$(15)=m$+"":su$(16)=au$+"":su$(17)=in$+"":goto {:changed}
+
+{:port}
+	&"{f6}{lt. blue}What is it connected to{question}{f6:2}{blue}({lt. blue}1{blue}) {cyan}The user port{f6}"
+	&"{blue}({lt. blue}2{blue}) {cyan}A SwiftLink or Turbo232 at $DE00{f6}":h=2:gosub {:key}:if m<1 then return
+' the clock part's other choice for $de00: both can't be there
+	if m=2 and right$(su$(11),5)="56832" then:&"{yellow}The clock is at $DE00{colon} change that first.{f6}":goto {:wait}
+	su$(14)=left$(su$(14),10)+mid$("01",m,1)+mid$(su$(14),12)
+' the user port's driver goes up to 4800
+	if m=1 and val(su$(14))>4 then k=3:gosub {:setrate}:&"{yellow}Speed set to 2400{colon} the user port can't go over 4800.{f6}":gosub {:wait}
+	goto {:changed}
+
+{:speed}
+	gosub {:wire}:h=4+3*p:&"{f6}{lt. blue}The modem's speed{question}{f6:2}"
+	for k=1 to h:gosub {:rate}:&"{blue}({lt. blue}{pound}!k{blue}) {cyan}{pound}$b{f6}":next
+	gosub {:key}:if m<1 then return
+	k=m:gosub {:setrate}:goto {:changed}
+{:setrate}
+	su$(14)=mid$(str$(k),2)+mid$(su$(14),2):return
+
+' does it answer AT? Nothing here waits for ever: the SwiftLink's driver does,
+' in its output, if there is no chip or the modem holds CTS off, so both
+' are looked at first
+{:test}
+	gosub {:wire}:k=val(su$(14)):su$(18)="no answer":&"{f6}{lt. blue}Looking for it ("+b$+"{comma} ":gosub {:rate}:&b$+")...{f6:2}"
+	if p=. then {:driver}
+	if right$(su$(11),5)="56832" then:&"{yellow}The clock is at $DE00{colon} change that first.{f6}":goto {:wait}
+' a 6551's control register ($de03) gives back what was put in it. Its
+' interrupts off first ($de02)
+	poke 56834,2:a=1:for i=0 to 3:b=i*5+16:poke 56835,b:if peek(56835)<>b then a=.
+	next:if a=. then:&"{yellow}There's no SwiftLink at $DE00.{f6}":goto {:noanswer}
+{:driver}
+	dr=5:a$="ml.rs232,p,r":gosub 4:close 2:if e%>=20 then:&"{yellow}ml.rs232{colon} {pound}$e{f6}":goto {:wait}
+	dr=5:gosub 3:a$=dr$+"ml.rs232":&,7,dv%,2:&,16,p
+	a=k:if k=1 then a=.
+	&,41,a:&,22,5:g=.:o=.
+' twice: the first can be lost while a modem works the speed out
+	for i=1 to 2:if o=. then gosub {:at}
+	next
+	if o then su$(18)="OK":&"{lt. green}The modem answers.{f6}":goto {:wait}
+	if g then:&"{yellow}Something came back{comma} but not OK{colon} is the speed right{question}{f6}"
+	if g=. then:&"{yellow}No answer.{f6}"
+{:noanswer}
+	lp=1:&"{f6}{lt. blue}Is it on{comma} and connected{question} Once it's set up{comma} the BBS waits for it each time it starts. "
+	lp=1:&"Change the connection or speed{comma} test again{comma} or choose {quotation}No modem{quotation}.{f6}"
+{:wait}
+	&"{f6}{white}Press a key{colon} {pound}g1":return
+
+' AT, then up to 4 seconds for "OK", or "0" (ATV0: what Image's own init
+' string leaves it at). o 1: it came; g: characters that came back, the
+' echo (AT, Return) not counted
+{:at}
+	poke {sym:ridbe},.:poke {sym:ridbs},.:for j1=1 to 3:t=.
+{:ready}
+	if p then if (peek(56833) and 16)=. then t=t+1:if t<50 then {:ready}
+	if t<50 then print#131,mid$("at"+r$,j1,1);
+	next:l=.:t=.
+	if p then if (peek(56833) and 16)=. then t=40
+{:hear}
+	&,4:a=peek({sym:sareg}) and 127:if a=. then:&,22,1:t=t+1:if t<40 then {:hear}
+	if a=. then return
+	if (l=79 and a=75) or (l=48 and a=13) then o=1:return
+	if a<>65 and a<>84 and a<>13 and a<>10 then g=g+1
+	l=a:if g<200 then {:hear}
+	return
+
+' the files. dv%() and dr%() are the boot drive again by now (sub.su.write):
+' the Etcetera drive's for this
+{:write}
+	dv%(3)=su%(13):dr%(3)=su%(23):gosub {:files}:dv%(3)=su%(10):dr%(3)=su%(20):return
+{:files}
+	p=.:if lk% then p=peek({sym:ltkprt})
+	f$="e.i.modem":dr=3:a$=f$:gosub 4:if su%(54) then {:make}
+' no modem: only an old setup's e.i.modem has to say so
+	if e%<20 then x=p+1:gosub 1:print#2,"0"r$"{^}"r$"{^}"r$"{^}"
+	close 2:return
+{:make}
+	gosub 4930:if e%<20 then {:record}
+	dr=3:a$=f$+",l,"+chr$(100):gosub 4:x=17:gosub 1:print#2:gosub 1
+	for x=1 to 1-15*(lk%>.):gosub 1:print#2,"0"r$"{^}"r$"{^}"r$"{^}":next
+{:record}
+	x=p+1:gosub 1:print#2,su$(14)r$su$(17)r$su$(15)r$su$(16):close 2:gosub 4932
+	f$="e.modem":if lk% then f$=f$+str$(p)
+	gosub 4930:&,27,3:dim mr%(15,51):i=su%(54):gosub {:profile}:mr%(0,0)=n
+	for i=1 to n:read a,b,a$:mr%(1,i)=a:mr%(2,i)=b:&,60,0,26,mr%(3,i),a$:next
+	dr=3:a$=f$:gosub 19:&,60,3,0,mr%(0,0),(n+1)*32,dr$+f$,dv%:&,28,3:gosub 4932
+	gosub 33:x=32:gosub 1:print#2,mid$(su$(14),11,1):close 2:return
+
+' modem i: m$ name, au$ author, mt$ flags, in$ init string, n result codes,
+' which are the next to read
+{:profile}
+	restore {:modems}:for x=1 to i:read m$,au$,mt$,in$,n:if x<i then for y=1 to 3*n:read a$:next
+	next:return
+{:modems}
+	data "tcpser (VICE)","Jim Brain","6DMNH0H4N11000","{^}",5
+	data 1,7,"CONNECT",2,1,"RING",3,0,"NO CARRIER",4,0,"ERROR",14,7,"CONNECT 19200"
+	data "Generic Hayes 2400","Image BBS docs","3DMNH0H4N10000","m0&c1&d2",9
+	data 1,2,"CONNECT",2,1,"RING",3,0,"NO CARRIER",4,0,"ERROR",5,3,"CONNECT 1200"
+	data 6,0,"NO DIALTONE",7,0,"BUSY",8,0,"NO ANSWER",10,4,"CONNECT 2400"
+	data "Generic Hayes 19.2k","Image BBS docs","6DMNH0H4N11000","m0&c1&d2",12
+	data 1,2,"CONNECT",2,1,"RING",3,0,"NO CARRIER",4,0,"ERROR",5,3,"CONNECT 1200"
+	data 6,0,"NO DIALTONE",7,0,"BUSY",8,0,"NO ANSWER",10,4,"CONNECT 2400"
+	data 11,5,"CONNECT 4800",12,6,"CONNECT 9600",16,7,"CONNECT 19200"
+
+	rem "sub.su.modem 2026-12-17 rs"
