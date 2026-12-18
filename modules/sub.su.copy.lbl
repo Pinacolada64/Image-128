@@ -83,9 +83,11 @@
 ' with C64List 4.06 (tools/basic7.py)
 ' the menu until G or B (or a re-copy that worked: a 3); R and V come back
 ' to it (each sets a again: what they call uses a)
+' 12/17/2026 (the user's): the count's line is word-wrapped (lp=1, which ends
+' it with a Return: no f6); {:screen} has cleared its rows, so no Esc Q
 {:failed}
 	do
-	&,70,0,17:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{$1b}q{f6}"
+	&,70,0,17:lp=1:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk)."
 	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}{$1b}q"
 	do:gosub 7:a=instr("RVGB",a$):loop until a
 	&a$+"{f6}":if a=1 then gosub {:recopy}
