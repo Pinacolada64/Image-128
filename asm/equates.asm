@@ -4,6 +4,9 @@
 ;
 ; the version of this ML:
 {def:version_number = "1.0"}
+; the release stage after the version in the logon banner (swap3's copymsg),
+; lowercase as the rest of it is; "" for a release
+{def:version_stage = " alpha 1"}
 ;
 ; printable characters
 ;
@@ -129,6 +132,11 @@
 			; so the ML at $c000, the screen, Image's tables and
 			; glue.asm all stay visible, and the C64 code's
 			; "lda (pointer),y" on variables and strings just works
+	cfg_io	= $7f	; 11/20/2026: cfg_ml with RAM, not I/O, at $d000-$dfff; the
+			; shared top 16K makes it bank 0's RAM, where the code
+			; ml.io loads runs (&,15,7, &,15,8: center.asm, widest*.asm)
+			; through farcall. Bank 1's variables are seen as in
+			; cfg_ml; nothing there may touch I/O
 	cfg_bank0= $3f	; bank 0 all RAM, no I/O: to read BASIC program text
 	cfg_charrom= $01 ; bank 0 with the ROMs, and the character ROM at $d000
 			; in place of I/O (editor.asm's big letters read it)
@@ -193,6 +201,7 @@
 	numwork	= $57	; c64: $57-$60. 128: $59-$62. both 9 bytes.
 
 	var	= $0063	; c64: $61-$66. c128: $63-$67. FAC1, Floating Point Accumulator #1
+	facsgn	= $68	; c64: $66. FAC1's sign (bit 7), apart from its mantissa
 	varbuf	= var	; used by varbl.asm
 	fac2	= $6a	; c64: $69-$6e? c128: $6a-$6e. FAC2
 	arisgn	= $71	; c64: $6f. arithmetic sign
@@ -291,6 +300,8 @@
 ; keyboard stuff:
 ;
 	lstx	= $d5	; c64: 197 / $c5. last key pressed
+	pause	= $0a21	; [128 OS] not 0 while NO SCROLL holds the screen: the
+			; editor's print waits for it (tried in x128, 11/25/2026)
 	ndx	= $d0	; c64: 198 / $c6. number of characters in keyboard buffer
 	ldtb2	= $035e	; [128 OS] screen line link bitmap, 4 bytes (c64: ldtb1, 217)
 	bnkvar	= $03d5	; [128 OS] BASIC 7's BANK number (0-15), which peek, poke and sys use
@@ -417,6 +428,14 @@
 	; leave it there), and trace0 copies it into a string of its own before
 	; the next statement. BASIC 7's x$=an$ copies only the descriptor
 	anfix	= $0af4	; 2804
+	; 11/20/2026: &,15,8 (widest.asm): s (the start index) and the items left
+	wst	= $0af5	; 2805
+	wn	= $0af6	; 2806
+	; 12/08/2026: 1 = the idle time ended the call (chrio.asm's getchr8 sets
+	; it with the time left 0); im 240 says "Idle Time Exceeded" for it, not
+	; "Time Limit", and clears it. idlemin can't tell: any output after
+	; ("Goodbye"...) zeroes the idle count (outscn0)
+	idleout	= $0af7	; 2807
 	keychk	= $033c	; 128 only: KEYCHK, the editor's vector for each decoded key
 			; on its way into the buffer (.a: the key; default $c6ad)
 
@@ -467,7 +486,7 @@
 ;
 	chktbl	= $1300 ; $10 bytes (8 lightbar positions*2 checks per page, 8 pages=128 bits)
 	bartbl	= $1310 ; $c0 / 192 bytes
-	arryptrs= $13d0 ; $10 bytes: FIXME: levels 1-8 with &,27,x?
+	arryptrs= $13d0 ; $10 bytes: &,27/&,28 levels 0-3, 4 each (4-6 land on daysofm, 7 on emptym2)
 	daysofm	= $13e0 ; $0c bytes: Days of months
 	emptym2	= $13ec ; $04 bytes
 	sndtbl	= $13f0 ; $60 bytes
@@ -520,9 +539,12 @@
 	blnkflag= cassbuff + 138 ; 6282 / $188a screen blank flag
 	blnkcntr= cassbuff + 139 ; 6283 / $188b screen blank counter
 	ptrlin	= cassbuff + 140 ; 6284 / $188c
-	ptrlinm	= cassbuff + 141 ; 6285 / $188d c64: 970.
-	usrlin	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: user's screen height
-	usrlinm	= cassbuff + 143 ; 6287 / $188f how many lines output to modem [?]
+; 12/16/2026: usrlin and usrlinm were one byte further on, and BASIC poked 970
+; and 971 as "ptrlinm" and "usrlin", so usrlinm was never set and callers got
+; no More prompt. Image 3.0's names (equat.s): m is the maximum, as modclmn
+	usrlin	= cassbuff + 141 ; 6285 / $188d c64: 970. lines sent to the caller since the last key
+	usrlinm	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: the caller's screen height, 0 for no More prompt
+	ptrlinm	= cassbuff + 143 ; 6287 / $188f c64: 969. printer lines a page (unused)
 	fredmode= cassbuff + 144 ; 6288 / $1890 file read mode [?]
 ; ...until here:
 	montbl	= cassbuff + 145 ; 6289 / $1891 month names, 36 bytes (12*3):
@@ -642,14 +664,50 @@
 	viscmd	= $199e	; 1 byte: ++ visual's dot command letter (11/08/2026):
 			; it exits with .x=4 and the letter here; the line
 			; editor's entry4 (&,54,3) runs it
-; $199f-$19ff: free
+; 12/10/2026: the color theme, e.data record 22 (im 3145 sets it at boot;
+; i/IM.lightbar 4600 edits it): +0 the mask's values and +1 its labels
+; (&,69's colors 12 and 15 in rows 16-24: thmmap, ml.asm), +2 the
+; lightbar's background and +3 its highlight (irq7h). Then pagecol, the
+; chat page window's six flash colors (irq1c). $1bf6-$1bff, after lbar2.asm
+	thmtbl	= $1bf6
+	pagecol	= thmtbl + 4
+; 11/16/2026: the status line's indicators (asm/status.asm): .a = index,
+; .x = 0 off / non-zero on; keeps .a .x .y. Safe from the IRQ and NMI.
+	draw_status_line = $199f ; 3 bytes: jmp draw_status_line0
+	stat_abt = 0	; output aborted (/, space, Ctrl-C)	40: A, column 30
+	stat_pau = 1	; output paused (Ctrl-S)		40: P, column 30
+	stat_dsk = 2	; load/save, SwiftLink interrupts off	40: L, column 30
+	stat_gc  = 3	; garbage collection			40: G, column 31
+	stat_swp = 4	; page swap				40: S, column 31
+	stat_lck = 5	; waiting for a Lt. Kernal lock		40: L, column 31
+	stat_ovr = 6	; receive overrun (on until logoff)	40: O, column 29
+	stat_flo = 7	; flow control: RTS dropped		40: F, column 32
+	stat_int = 8	; 6551 interrupts off			40: I, column 32 (with F)
+	stat_car = 9	; carrier present			40: check, column 39
+	stat_count = 10	; (80 columns: label idx at row 24, column 40+4*idx)
+; row 23's receive and transmit windows (status.asm), for both RS-232
+; drivers: the byte in ptr1 scrolled in; .a .y lost, .x kept. Main line.
+	rs_txwin = $19a2 ; 3 bytes: jmp rs_txwin0 (columns 29-38)
+	rs_rxwin = $19a5 ; 3 bytes: jmp rs_rxwin0 (columns 1-10)
+; the last module the wedge loaded (openroom), for 80 columns' row 21
+	modnew	= $19a8	; 1: a new name (status.asm's r80_mod clears it)
+	modlen	= $19a9	; its length, 0-16
+	modname	= $19aa	; 16 bytes ($19aa-$19b9), PETSCII
+; &,9's 16-character window (swap2.asm btmvar) in 80 columns: row 22's
+; columns 64-79, which the VIC hasn't got; status.asm's r80_btm copies it
+	btmwin	= $19ba	; 16 bytes ($19ba-$19c9), screen codes
+	btmnew	= $19ca	; non-zero: btmwin changed
+	visfrom	= $19cb	; 1 byte (11/11/2026): 1 while sub.editor runs a dot command
+			; from ++ visual (its .H help then goes back to it); was $199f,
+			; which draw_status_line took (11/18/2026)
+; $19cc-$19ff: free
 
 ; $1a00-$1bff: $1ff / 511 bytes. room for IRQ/& jump tables?
 
 ; Image '&' jump table:
-	jmptbl	= $1a00	; 73 * 2 = 146 bytes => 6802 / $1A92 (&,72: 11/05/2026)
+	jmptbl	= $1a00	; 78 * 2 = 156 bytes => 6812 / $1A9C (&,74-77: 11/29/2026)
 
-; 367 bytes free
+; 357 bytes free
 
 ; $1bff: end of Application Program Area
 
@@ -920,6 +978,12 @@
 	; (assembled apart): copies 8 bytes of the character ROM to charbuf8
 	charrom8		= $3780
 	charbuf8		= charrom8 + 40
+	ltkon			= charbuf8 + 8	; 11/13/2026: 1 if there's a Lt. Kernal (lockinit), glue.asm
+	ltklu			= ltkon + 1	; the LU logged in at boot (lockinit; im 3077)
+	ltkprt			= ltklu + 1	; 11/25/2026: this station's port, 0-15 (lockinit,
+					; GETPRT): BASIC's peek(57092) (the host adapter's
+					; $df04) read another bank at boot (sub.modem 60110:
+					; port 0 took port 11's modem); 0 without a Lt. Kernal
 	romtab			= $c000	; romtab.asm, then the resident ML:
 	resident_lo_end		= $d000	;   $c000-$cfff
 	resident_hi		= $e000	;   and $e000-$feff ($ff00-: MMU, and the
@@ -944,7 +1008,16 @@
 	; useeditr, which calls it, runs at protostart itself, so swapping the
 	; editor there put it over the code that was calling it (c64: $1800,
 	; apart from protostart, $c000). swap1's editswap no longer swaps
-	editor_exec_address	= editor_load_address
+	; 11/29/2026: and now at protostart again, swapped in through caller
+	; like the others (&,74-77, swap1's useeditr), which swaps swap1 out
+	; first and back after: its own swap no longer puts the editor over
+	; the code calling it. Its bank 1 slot is hidden now (park_offset)
+	editor_exec_address	= protostart
+	; 11/29/2026: the modules wait park_offset above their *_load_address
+	; (= *_swap_address, which still name them for the & table and caller),
+	; in bank 1's own $c000-$efff, hidden by the shared top: hiswap.asm.
+	; split-ml.py writes ml.mod's load address that much higher
+	park_offset		= $3000
 
 ; address of modules when they are "swapped out," waiting to be used:
 ; where they load (bank 1, seen at these addresses in cfg_ml)
@@ -1030,8 +1103,9 @@
 	textop	= $c000	; top of BASIC text in bank 0 ($1212), below the ML
 	varstart= $4000	; bank 1: BASIC's variables start (vartab); BASIC sets
 			; $0400 at power-up, which rcr_shared would put in bank 0
-	vartop	= $9000	; bank 1: top of variables and strings ($39, $0a07);
-			; the swapped-out modules are above it
+	vartop	= $c000	; bank 1: top of variables and strings ($39, $0a07).
+			; 11/29/2026: was $9000, with the swapped-out modules above it;
+			; they wait in bank 1's hidden top now (park_offset, hiswap.asm)
 ;
 ; module line #s/sizes:
 ;
@@ -1090,6 +1164,7 @@ var_kp_integer	= 38
 var_c3_string	= 39
 var_mp_string	= 48
 var_mn_integer	= 49
+var_ak_string	= 14	; ak$, the separator line (trace.asm's akfix keeps it ll% long)
 
 ; indices and bit masks for chktbl
 flag_sys_addr	= chktbl + 0
@@ -1141,8 +1216,8 @@ flag_unv_l_mask	= %01000000	; 22 No immediate U/D credits
 flag_unv_r_mask	= %10000000	; 23 Allow auto-logoff
 
 flag_trc_addr	= chktbl + 3
-flag_trc_l_mask	= %00000001	; 24 On-screen trace enable
-flag_trc_r_mask	= %00000010	; 25 Undefined
+flag_trc_l_mask	= %00000001	; 24 On-screen trace enable (the mask's L=: shdlr.asm trace4)
+flag_trc_r_mask	= %00000010	; 25 Time: Reset Clock (alarm At1 sets it; i/lo.idle 4209 re-reads the clock, clears it)
 
 flag_bel_addr	= chktbl + 3
 flag_bel_l_mask	= %00000100	; 26 Local bells enabled
@@ -1190,9 +1265,10 @@ flag_h2e_r_mask	= %10000000	; 47 Undefined
 
 ; lightbar positions $3e-$6e are undefined
 
-flag_h38_addr	= chktbl + 7 	; Trb
+flag_h38_addr	= chktbl + 7 	; Dbg
 flag_h38_l_mask	= %00000001	; 56 ($38) On: Do not display BASIC variables
-flag_h38_r_mask	= %00000010	; 57 ($39) On: Enable VIC-II border color change on error
+flag_h38_r_mask	= %00000010	; 57 ($39) On: Border Color on Event: the VIC-II border
+			; changes on an error (red), a new user, feedback (im 24)
 
 flag_dcd_addr	= chktbl + 7 	; DCD
 flag_dcd_l_mask	= %00000100	; 58 ($3a) invert DCD: off=normal, on=inverted
@@ -1206,6 +1282,10 @@ flag_mhz_addr	= chktbl + 7 	; mHz (128; the lightbar's label, 11/05/2026)
 flag_mhz_l_mask	= %01000000	; 62 ($3e) 128: on = the CPU at 2 MHz ($d030 bit 0;
 			; setup.asm's speed_update sets it from the speed)
 flag_mhz_r_mask	= %10000000	; 63 ($3f) Undefined
+flag_prg_addr	= chktbl + 6	; Prg (page 4, label 1; was Em3; here, not in order, 11/16/2026)
+flag_prg_l_mask	= %00000001	; 48 ($30) Image 1.3 emulator: im 309 loads im.emul13
+flag_prg_r_mask	= %00000010	; 49 ($31) 40 columns: the mask's row 23 shows P= V=
+			; rather than V= L= (trace.asm; STATUS_LINE.md)
 
 ; editor input flags: &,1,x,y
 ; x:

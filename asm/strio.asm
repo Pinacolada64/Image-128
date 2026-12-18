@@ -126,16 +126,18 @@ convtbl:
 	byte <convan0,<convstr
 	byte <convstr,<convstr
 	byte <convstr,<newdate
-	byte <strscan
+	byte <strscan,<center	; 11/20/2026: 7, center.asm
+	byte <widest,<using	; 8, widest.asm; 11/24/2026: 9, using.asm
 convtbh:
 	byte >convan0,>convstr
 	byte >convstr,>convstr
 	byte >convstr,>newdate
-	byte >strscan
+	byte >strscan,>center
+	byte >widest,>using
 
 ;  manipluate an$
 convan:
-	cpx #7
+	cpx #10
 	bcs cjmp
 	lda convtbl,x
 	sta cjmp+1

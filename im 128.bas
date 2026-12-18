@@ -16,7 +16,7 @@
 
 ' 0 on peek(829) goto 3000,4000:goto 300
 0 on peek({sym:linflg}) goto 3000,4000:goto 300
-1 gosub 10:&,22,1:goto 10
+1 gosub 10:&,22,1:gosub 10:input#15,e%,e$,t%,s%:return
 2 dv%(.)=d1%:dr%(.)=d2%:dv%=dv%(dr):dr$=mid$(str$(dr%(dr)),2)+":":d3%=dr%(dr):return
 3 close 15:gosub 2:open 15,dv%,15:return
 4 close 2:gosub 3:open 2,dv%,2,dr$+a$
@@ -30,11 +30,15 @@
 7 &"{pound}g1":a$=an$:return
 ' i take it peek(17138) <c64 screen mask mode> is checked within &,69
 ' therefore eliminating it here:
-' 11/10/2026: begin/bend: the block runs when nt=0, and the line goes on after
-' bend either way, so one return does for both (was: ...:return:else return)
+' 11/25/2026: not begin/bend: in BASIC 7.0 a false "if ... then begin" whose
+' bend is on the same line doesn't go on after the bend, but at the next line
+' (tried: "24 if a then begin:print"block":bend:return" with a=0 ran line 28).
+' Here that was line 10 whenever nt wasn't 0 (11/10/2026's begin/bend). The
+' block is line 8, gone to when nt=0
 ' 21 spaces after the name (were 15), so the 22-column field is always filled and
 ' a shorter name leaves nothing of the one before
-9 if nt=. then begin:&,69,4,21,left$(" "+cm$+"                     ",22),$8c:bend:return
+8 &,69,4,21,left$(" "+cm$+"                     ",22),$8c:return
+9 on -(nt=.) goto 8:return
 ' rem print#15,"p{02}"chr$(xand255)chr$(x/256)"{01}":return
 ' record# lfn, record_num [, byte_num]
 10 record#2,x,1:return
@@ -51,7 +55,23 @@
 18 gosub 19:a$=a$+",s,w":goto 4
 19 gosub 3:print#15,"s"dr$a$:return
 ' "scratch(dr$+a$) on u dr%(dr)" doesn't seem to work in basic 7.0
-28 cm$=a$:gosub 9:dr=5:gosub 3:if "++ "+a$=ml$ then e%=.:return
+' 11/16/2026: the VIC-II border color on an event (an error, a new user,
+' feedback...): a = the color (0-15, as poke 53280 takes it), and only while
+' the lightbar's right Dbg is on (check 57, "Border Color on Event"; the
+' user's 3.1 addition, so an error's red border needn't be undone by hand at
+' $d020). Uses a%. BASIC 7's color 4 takes 1-16.
+' 11/25/2026: the border's color a (color 4,a+1), when check 57 is on. Not
+' "if a% then begin:...:bend:return": with a% 0, BASIC 7.0 went on at the
+' next line, 28, and loaded an overlay named whatever a$ held: i/lo.new's
+' first line (a=5:gosub 24) stopped every new user's login with ?load error
+' in 29, "++ 0" (a$ was gosub 61's blocks free). A plain if (the user's):
+' false, it skips the rest of line 24, and 25 returns
+24 &,52,57,3:if a% then color 4,a+1
+25 return
+' 11/26/2026 (the user's): not cm$=a$:gosub 9 here as well as on 29: the
+' Area window showed the overlay's name ("punter") and then, from 29,
+' "++ punter"
+28 dr=5:gosub 3:if "++ "+a$=ml$ then e%=.:return
 29 ml$="++ "+a$:cm$=ml$:gosub 9:a$=dr$+ml$:&,7,dv%,2:goto 5
 30 dr=3:a$="e.stats":goto 4
 31 dr=3:a$="e.access":goto 4
@@ -68,7 +88,7 @@
 42 a$="s."+a$:dr=1:goto 13
 43 dr=3:a$="e.say":gosub 4:on sgn(e%) goto 46:x=1:gosub 1:input#2,x
 44 a=rnd(-ti):x=int(rnd(1)*x)+2:gosub 1
-45 input#2,b$,c$,d$,f$:gosub 90:lp=1:&"{f6}{pound}$q{white} {pound}$b{f6}{pound}$q{cyan} {pound}$c{f6}{pound}$q{yellow} {pound}$d{f6}{pound}$q{orange} {pound}$f{f6}{pound}q0"
+45 input#2,b$,c$,d$,f$:&,15,7,0,b$:&,15,7,0,c$:&,15,7,0,d$:&,15,7,0,f$:lp=1:&"{f6}{white}"+b$+"{f6}{cyan}"+c$+"{f6}{yellow}"+d$+"{f6}{orange}"+f$+"{f6}{pound}q0"
 46 close 2:return
 ' 10/27/2026: read LFN 6 into tt$(kk) on, kk then the next free line (as 39
 ' writes them); stops at the end of the file, at tt$(253), or with under 100
@@ -108,14 +128,30 @@
 80 a$=z$:z$=mid$(p1$,3):gosub 72:a$=z$:dr=5:if lc<>1 then 77:else return
 82 for i=1 to 4:&,11,i:next
 83 &,11,.:return
-84 a=int(mn%/60):pt%=-(a>=p2% and a<p3%)*sgn(p1%):return
+' Prime Time (pt%) from the hour: from p2% until p3%; an end earlier than the
+' start runs past midnight (11/17/2026: 10P-2A, or 12P-12A, never came on)
+84 a=int(mn%/60):pt%=-((a>=p2% and a<p3%) or ((a>=p2% or a<p3%) and p3%<p2%))*sgn(p1%):return
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 93:if a=. then return:else dr=3:gosub 61
+' 12/04/2026: [Yes] (96), as 3.0's im; it was 93, which asked "Are You Sure"
+' too, on the next line
+85 &"{f6}Would You Like To Leave Feedback{question} ":gosub 96:if a=. then return:else dr=3:gosub 61
 86 x=2:if bf<35 then 390:else im=1:goto 444
-' FIXME: building the string like this is terribly inefficient
-90 q$="":if ll%>42 then q$=left$("{space:42}",(ll%-42)/2)
-' 90 q$="":if ll%>42 then for r=1 to int((ll%-42)/2):q$=q$+" ":next
-' else won't help above
+' 12/07/2026: a 40-column block centered on a wider screen: 89 sets the MCI
+' left margin ({pound}m<: spaces after each Return, to the screen and the
+' modem) to (ll%-40)/2, 0 at 40 columns or less; 88 sets it back to 0
+' ({pound}q0 does too, with the rest of the MCI settings). The block's own
+' tabs ({pound}{back arrow}nn) count from the margin (center_lo.asm's mtab)
+88 poke {sym:mleft},.:return
+89 poke {sym:mleft},-int((ll%-40)/2)*(ll%>40):return
+' 12/07/2026: q$ as a header bar: reversed from column 2 to ll%-3 (two
+' short of each edge, as ak$ is ll%-2 wide), the text centered for ll%
+' (&,15,7; centered in ll%-4 from column 2 is the same column). MCI tabs
+' ({pound}{back arrow}nn, absolute columns) place it: print it after a
+' color, e.g. &"{cyan}"+q$. It was q$ as a margin (spaces centering 40
+' columns on a wider screen), printed as {pound}$q by about 25 modules; a
+' tab after it did nothing once the margin had passed it, so 80-column
+' headers were off. Text centered without a bar: &,15,7,0,q$ alone
+90 &,15,7,0,q$:q$="{pound}{back arrow}02{rvrs on}"+q$+"{pound}{back arrow}"+right$(str$(98+ll%),2)+"{rvrs off}"
 91 return
 92 &"{f6}{lt. blue}>{cyan}>{white}Canceled!{f6}":return
 
@@ -140,10 +176,10 @@
 110 dr=5:gosub 2:im$=a$:cm$="sub."+a$:gosub 9:a$=dr$+"sub."+a$:load a$,dv%
 112 return
 ' 200 on tr%+1 goto 240:&,52,17,lf:&,52,20,em:poke 951,ll%:poke 971,mp%:poke 970,.
-200 on tr%+1 goto 240:&,52,17,lf:&,52,20,em:poke {sym:modclmn},ll%:poke {sym:usrlin},mp%:poke {sym:ptrlinm},0
+200 on tr%+1 goto 240:&,52,17,lf:&,52,20,em:poke {sym:modclmn},ll%:poke {sym:usrlinm},mp%:poke {sym:usrlin},0
 202 &,52,30,3:on a% gosub 330
 204 s=.:sh=.:gosub 12
-206 poke {sym:ptrlinm},0:&,52,30,3:an$=d1$:&,15:b$=right$(an$,7)
+206 poke {sym:usrlin},0:&,52,30,3:an$=d1$:&,15:b$=right$(an$,7)
 208 mm=2:gosub 3000:gosub 9:&"{f6} {blue}- {white}{pound}$bM{pound}q0":if tr%<100 then a%=tr%:&" {blue}- {white}{pound}%a {cyan}Min Left{pound}q0"
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 209 if zz then a%=usr(0):&"{f6} {blue}- {cyan}Stack Free{colon} {white}{pound}%a{pound}q0"
@@ -165,7 +201,11 @@
 236 &"{f6}Update Message/File Scan Date{question}{colon} ":gosub 96:if a then ld$=lt$
 238 goto 302
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-240 &"{f6}Sorry{comma} Time Limit Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
+' 12/08/2026: an idle caller hears so (the user's): the ML's idle check
+' (chrio.asm getchr8) ends the call by setting the time left to 0, as the
+' time limit does, and sets idleout
+240 a$="Time Limit":if peek({sym:idleout}) then a$="Idle Time":poke {sym:idleout},0
+241 &"{f6}Sorry{comma} "+a$+" Exceeded.{f6}":mm=3:gosub 3000:f1=1:goto 302
 242 f1=.:&"{f6} Aborted!{f6}":goto 200
 250 im=1:goto 436
 260 if ec%>. and cr-ec%<. then:&"{red}Not Enough Credits!{f6}":return
@@ -242,6 +282,8 @@
 429 a$="comm2":goto 74
 430 a$="param1":goto 74
 431 a$="param2":goto 74
+' 11/20/2026: sub.columns, a list in 1-4 columns for ll% (im=1)
+432 a$="columns":goto 74
 436 a$="menus":goto 74
 437 a$="sysdos":goto 74
 438 a$="stats":goto 74
@@ -424,6 +466,11 @@
 3075 &,69,0,1,"im 128 revision{colon} "+{usedef:__BuildDate}+" "+{usedef:__BuildTime},3
 ' a$="NTSC":if peek(678) then a$="PAL"
 3076 a$="NTSC":if peek({sym:ntscpal})=255 then a$="PAL"
+' 11/13/2026: booted from a Lt. Kernal, the boot disk is the LU logged in
+' then (setup's lockinit, in the sys 3074 made: ltkon, ltklu), not "0:",
+' which is LU 0 there. The boot device is the Lt. Kernal if it answers m-r
+' with its status line (as sub.sysdos finds it: it has no m-r)
+3077 if peek({sym:ltkon}) then open 15,dv%,15,"m-r"+chr$(187)+chr$(229)+chr$(16):get#15,a$,a$,a$:close 15:if a$="," then d1%=dv%:d2%=peek({sym:ltklu}):dr$=mid$(str$(d2%),2)+":":bd$=dr$
 3078 gosub 3400:z3$=a$+" System Detected.":gosub 3404
 ' 3080 &,18,.:poke 53248,1:am$="1"+"0001018600":dv%=z%
 3080 &,18,.:poke {sym:local},1:am$="1"+"0001018600":dv%=z%
@@ -438,7 +485,14 @@
 3093 gosub 33:for i=1 to 6:x=i+51:gosub 1:&,2,2:dv%(i)=val(a$)
 3094 &,2,2:dr%(i)=val(a$):next:close 2
 ' read rs232 interface type:
-3095 gosub 33:x=32:gosub 1:&,2,2:a=val(a$):close 2
+' 11/25/2026: the RS-232 driver (a: 0 user port, 1 SwiftLink). e.data's
+' record 32 is every station's; on a Lt. Kernal, this port's own modem setup
+' in e.i.modem (record port+1, as sub.modem 60110 reads it; the port is
+' ltkprt, lockinit's) decides: its flag 11 (mt$'s character 11) if it has a
+' modem, else the user port. Setting up port 1's SwiftLink in IM had made
+' port 0, with no SwiftLink, load that driver too, and its boot wait on a
+' modem that wasn't there (KNOWN_ISSUES.md)
+3095 gosub 33:x=32:gosub 1:&,2,2:a=val(a$):close 2:if peek({sym:ltkon}) then a=.:dr=3:a$="e.i.modem":gosub 4:x=peek({sym:ltkprt})+1:gosub 1:&,2,2:close 2:if val(a$) then a=val(mid$(a$,11,1))
 3096 dr=5:gosub 4:a$=dr$+"ml.rs232":&,7,dv%,2:&,16,a
 3097 z3$="Reading System Info...":gosub 3404
 3098 gosub 35:if e% then close 2:gosub 3240:goto 3097
@@ -480,6 +534,12 @@
 ' 10/20/2026: the password mask character is mask ($0ae2); 17136 ($42f0) is
 ' in im's program text (the C64 3.0's mask is $12f2; 17136 was 1.2's)
 3144 x=42:gosub 1:&,2,2:a=val(a$):if a then poke {sym:mask},a
+' 12/10/2026: the color theme, e.data record 22: four colors, two digits
+' each: the mask's values and labels, the lightbar's background and its
+' highlight (thmtbl, lbar2.asm; "^" or anything else, Image's own grays).
+' The chat page's flash from them: highlight, labels, values, background,
+' values, labels (pagecol). i/IM.lightbar 4600 edits it
+3145 x=22:gosub 1:&,2,2:if len(a$)=8 then for i=0 to 3:poke {sym:thmtbl}+i,val(mid$(a$,i*2+1,2))and 15:next:for i=0 to 5:poke {sym:pagecol}+i,peek({sym:thmtbl}+val(mid$("310201",i+1,1))):next
 ' system time zone string
 3146 x=45:gosub 1:&,2,2:tz$=a$
 ' BBS name
@@ -500,15 +560,22 @@
 ' clock (CMD, DS12C887, Ultimate, TeensyROM, the last AutoMaint date), where
 ' 3348-3366 knew only CMD and Lt. Kernal. "Clock Set." on the same line (3405).
 ' Manual (y%=0), or no clock read: from the date im was built, as before (3170)
-3155 if y% then z3$="Setting Clock...":gosub 3404:im=10:a$="clocks":gosub 74:if e%=. then z2$=left$(" "+z3$+" Clock Set."+s$,36):gosub 3405:goto 3158
+' 11/16/2026: d1$=z$, the time just read: 3153 left d1$ the build's date and
+' time (the IRQ keeps d1str, not d1$, up to date until the ML's logoff points
+' d1$ at it), and the DST check at 3158 (sub.clocks im=12) read that: on
+' daylight time it moved the clock by the build's date, not the clock's
+' 11/23/2026: c=$8f again before 3405: 3404 set it (the boot frame's colour),
+' but sub.clocks uses c as a temporary (the hour, the minute), so "Clock Set."
+' and the line above it came out in whatever colour that left
+3155 if y% then z3$="Setting Clock...":gosub 3404:im=10:a$="clocks":gosub 74:if e%=. then d1$=z$:z2$=left$(" "+z3$+" Clock Set."+s$,36):c=$8f:gosub 3405:goto 3158
 3156 z$={usedef:imdate}:gosub 3170
-' 10/20/2026: ptrlinm and usrlin (c64 970, 971): on the 128, 970 ($03ca)
+' 10/20/2026: usrlin and usrlinm (c64 970, 971): on the 128, 970 ($03ca)
 ' is in the routines BASIC 7 keeps in RAM, and poking it stopped the
 ' boot with ?SYNTAX ERROR
 ' 11/02/2026: then daylight saving time (sub.clocks im=12): the clock moved
 ' an hour if the BBS was off when DST started or ended, and the BBS's zone
 ' (tzoneh) with daylight time's hour in it
-3158 poke {sym:ptrlinm},.:poke {sym:usrlin},23:mp$=" ...More? (Y/n) "+"":im=5:gosub 447:im=12:a$="clocks":gosub 74:gosub 3250
+3158 poke {sym:usrlin},.:poke {sym:usrlinm},23:mp$=" ...More? (Y/n) "+"":im=5:gosub 447:im=12:a$="clocks":gosub 74:gosub 3250
 
 3160 gosub 30:for x=1 to 40:gosub 1:&,2,2:st(x)=val(a$):next:close 2
 3162 an$=am$:lt$=am$:tk$=left$(am$,1):gosub 3300
@@ -531,9 +598,18 @@
 
 ' get system disk names, read blocks free
 3186 restore 3504:for q=. to 6:bf(q)=-1:next
-3188 z3$="Reading Blocks Free...":gosub 3404:for q=1 to 6:dr=q:gosub 61
+' 11/23/2026: and each drive's device,drive and its type: sub.sysdos im=2
+' names every device on the bus from its ROM ("m-r": no reset, no disk
+' access) into tt$(8)-tt$(30) ("1581", "CMD HD", "Lt. Kernal", "?" for one
+' it doesn't know); tt$(1)-tt$(8), the f-keys, were copied out at 3124
+3188 z3$="Reading Blocks Free...":gosub 3404:im=2:a$="sysdos":gosub 74:for q=1 to 6:dr=q:gosub 61
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-3190 read b$:&"{f6}{rvs off}{lt. blue} {pound}$b Disk{pound}{back arrow}30{colon}{cyan}"+str$(a):next:q=.:return
+' 11/23/2026: Esc Q after the count clears the rest of its line (the 128
+' editor's, on the console: docs/prg-master.adoc), so a shorter count than what was
+' on that row leaves no old digits behind. Between the name and the count,
+' the device,drive (dv%, dr$: gosub 61 set them, through gosub 2) at 16 and
+' its type at 22, the count's colon at 33: a 40-column line
+3190 read b$:&"{f6}{rvs off}{lt. blue} {pound}$b Disk{pound}{back arrow}16{white}"+mid$(str$(dv%),2)+","+left$(dr$,len(dr$)-1)+"{pound}{back arrow}22"+tt$(dv%)+"{pound}{back arrow}33{lt. blue}{colon}{cyan}"+str$(a)+"{$1b}q":next:q=.:return
 
 ' new: from 3100- report ok/error
 3192 gosub 5:c$="{lt. green}":if e% then c$="{lt. red}"
@@ -578,7 +654,10 @@
 ' 3240 f$="i/setup 128":close 15:open 1,dv%,1,f$:s=ds:close15:ifsthen:&"{f6}Cannot find {quotation}{pound}$f{quotation}. Halting.{pound}w5":goto 4048
 ' ds=63: file exists
 ' the setup module (Image BBS 3.0's, ported): i/su.config
-3240 f$="i/su.config":close 15:rename (f$) to (f$):if ds<>63 then:&"{f6}Cannot find {quotation}{pound}$f{quotation}. Halting.{pound}w5":goto 4048
+' 11/13/2026: found by opening it on the boot disk (bd$), not BASIC 7's
+' "rename (f$) to (f$)" (63: it's there), which says drive 0: on a Lt. Kernal
+' that's LU 0, not the LU Image booted from (im 3077)
+3240 f$="i/su.config":close 15:open 15,dv%,15:close 1:open 1,dv%,2,bd$+f$+",p,r":input#15,e1:close 1:close 15:if e1 then:&"{f6}Cannot find {quotation}{pound}$f{quotation}. Halting.{pound}w5":goto 4048
 3242 new 4000:load f$,dv%:gosub 4000:return
 
 ' gosub from 3158
@@ -704,8 +783,8 @@
 4028 print#2,"Program: "pr$r$"Module: "p1$r$"Sub Module: "p2$
 4030 print#2,"ML File: "ml$r$"Protocol: "d4$r$
 4032 for i=1 to 10:a$=chr$(58-i):if hs$(i)<>"" then print#2," {uparrow}"a$": "hs$(i)
-' check right Dbg lightbar flag *before* color 4,3 to turn vic-ii border red
-4034 next:print#2,"^":close 2:rem &,52,57,3:if a% then color 4,3
+' a red border on an error, if the lightbar's right Dbg is on (line 24)
+4034 next:print#2,"^":close 2:a=2:gosub 24
 ' 10/27/2026: count the error: st(39) since the daily reset (i/lo.automaint
 ' 4064), st(40) since setup. e.stats has 40 records (i/su.config); 39 and 40
 ' were unused. sub.display shows them in 80 columns

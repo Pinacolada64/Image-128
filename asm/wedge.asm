@@ -77,6 +77,39 @@ openroo1:
 	bcc openroo1
 openroo2:
 	sty filename_len
+; the name for 80 columns' status area (status.asm's r80_mod): up to 16
+; characters of it, past a drive prefix ("5:", "10:": a ':' in the first
+; three). 11/25/2026: the prefix was counted in the 16, so a long name lost
+; its end: "5:i/emp.startturn" showed as i/emp.starttu (the user's)
+	ldx #0		; x: where the name starts in fbuf
+	ldy #0
+opr_pfx:
+	cpy filename_len
+	bcs opr_pfx2
+	lda fbuf,y
+	iny
+	cmp #':'
+	bne opr_pfx1
+	tya
+	tax		; after the ':'
+opr_pfx1:
+	cpy #3
+	bcc opr_pfx
+opr_pfx2:
+	ldy #0		; y: the place in modname
+opr_mod:
+	cpx filename_len
+	bcs opr_mod1
+	lda fbuf,x
+	sta modname,y
+	inx
+	iny
+	cpy #16
+	bcc opr_mod
+opr_mod1:
+	sty modlen
+	lda #1
+	sta modnew
 	lda fa		; $ba
 	sta fdev
 	lda sa		; $b9
@@ -447,11 +480,12 @@ arytab_hi = $0032	; dirty hack to assemble "lda arytab+1,y"
 ; stopped the program with ?out of memory (wgone). The reverse G on the
 ; status line while it runs is gc.asm's.
 collect:
-	lda #$c7	; reverse uppercase G
-	sta tdisp+31
+	lda #stat_gc
+	ldx #1
+	jsr draw_status_line
 	jsr glue	; farcall, the first thing in glue.asm (the wedge is
 	byte cfg_rom	; assembled on its own, without its label)
 	word k_garbag
-	lda #$a0
-	sta tdisp+31
-	rts
+	lda #stat_gc
+	ldx #0
+	jmp draw_status_line

@@ -260,6 +260,26 @@ still reaches its label (a `$ff` offset is the giveaway).
   `.a .x .y` and `$ff00` and switched to the ROMs; a handler ends with
   `jmp $ff33`. Image's IRQ runs in `cfg_ml` from `irq_far`, chained
   ahead of the KERNAL's.
+- **Code under I/O** (11/20/2026): bank 0's RAM at `$d000`-`$dfff`, under
+  the I/O chips, holds `ml.io`: `&,15,7`, `&,15,8` and their counting
+  (`center.asm`, `widest.asm`, `widest2.asm`; 725 bytes, the rest free).
+  - **Running it:** it runs in `cfg_io` (`$7f`), `cfg_ml` with RAM in
+    place of I/O. The shared top 16K makes that RAM bank 0's, and bank 1's
+    variables show as in `cfg_ml`. Each entry is reached by a `farcall`
+    stub that stays in ordinary RAM (`center_lo.asm`'s `center` and
+    `widest`). ROM calls go through romtab's stubs as anywhere, and
+    interrupts are safe (the KERNAL's entries save `$ff00` and switch to
+    `cfg_rom`).
+  - **What can't go there:** anything touching I/O: output, `local`
+    (`$d000` is the VIC there), the VDC. So the MCI tab's `mtab` stays in
+    `center_lo.asm`.
+  - **Loading:** `boot 128` loads `ml.io` with the rest (bank 0's load
+    writes the RAM under I/O). `split-ml.py` cuts it from `ml.prg`, and
+    `build.sh` writes it.
+  - **Checking it's free:** a console session with the area filled with
+    `$5a` left all 4096 bytes alone. After the stand-in test and two console
+    logons only `center.asm`'s own variables and self-modified operands had
+    changed.
 - **The VDC:** an interrupt can't touch it (the editor selects a
   register, then writes it), so the 80-column status lines are copied
   from the VIC screen by the main line (`vdcstat`).
@@ -322,7 +342,7 @@ still reaches its label (a `$ff` offset is the giveaway).
   counters, `++ 2`'s `BLKS:`) isn't seen in 80 columns: each cell it
   changes goes to the VDC through `&,72` (`vdccell`, `vdc.asm`), which
   `usetbl1` reaches by farcall from `&` code and `sys` code alike
-  (PROGRAMMING.md, "VIC screen cells to the VDC").
+  (docs/prg-master.adoc, "VIC screen cells to the VDC").
 
 ## Keys and the status line at the idle screen
 
@@ -379,6 +399,10 @@ still reaches its label (a `$ff` offset is the giveaway).
   can't use BASIC 7 keywords (i.edit idlecmds keeps to BASIC 2), and
   `im 128.bas` (4.06) uses neither;
   a jump to a line that's only there at run time is `{$36}0000`.
+- 4.06 alone can build everything (12/17/2026): `asm/build.sh` does it when
+  there's no 4.04. 4.06 takes `var+1` (`var = $0063`) as a word, 3 bytes
+  where 4.04 made 2, and the ML no longer fit: `tools/asm406.py` writes those
+  as the address, and the ML's parts end where 4.04's did.
 - C64List 4.06's `-def:name="text"` with `{usedef:name}` puts a string
   into the program (`build.sh`'s `imdate`).
 
@@ -402,6 +426,218 @@ still reaches its label (a `$ff` offset is the giveaway).
 - To find what takes a key out of the buffer, `watch store 00d0` in the
   monitor, put a key in, and read the stack when it stops: the editor's
   `dec $d0` at `$c252` and the return addresses above it.
+
+## How fast `&` output is (11/24/2026)
+
+`i.test calls` 77 prints the same 1000 characters (20 lines of 49 and a
+return) five ways and times each with `ti`, at 1 MHz (`slow`) and then at
+2 MHz (`fast`; in 40 columns it warns first, as the VIC's screen goes off).
+In x128 on a configured system, the sysop at the console, characters a
+second:
+
+| | 40 col, slow | 40 col, fast | 80 col, slow | 80 col, fast |
+|---|---|---|---|---|
+| `print` (the screen editor only) | 392 | 810 | 312 | 681 |
+| `&` plain | 281 | 582 | 199 | 437 |
+| `&`, a color before each word | 264 | 550 | 184 | 413 |
+| `&`, an MCI variable (`{pound}$b`) | 273 | 566 | 194 | 428 |
+| `&`, word wrap (`lp=1`) | 215 | 444 | 144 | 314 |
+
+(Two runs of each agreed within 1%.)
+
+- **The KERNAL's screen editor is most of it.** BASIC's own `print`, which
+  is only the editor, is 64% of the time of plain `&` in 80 columns, 72%
+  in 40. Image's own work for each character (`outstr`, `domci`,
+  `outchr`, `outscn`'s bookkeeping) is the rest; colors and MCI add
+  little.
+- **Word wrap costs about a third more** than plain `&` (holding each word
+  back, then printing it).
+- **It's all CPU.** 2 MHz is a little *over* twice as fast (x2.18-2.24),
+  so no time goes to waiting on the VDC: the extra is the VIC, which steals
+  cycles at 1 MHz to show its screen, and which `fast` turns off.
+- **80 columns is slower than 40** (199 against 281 for plain `&`): the
+  editor's VDC writes go through its registers, a byte at a time.
+- So: 2 MHz in 80 columns (where the VIC's screen isn't watched) would
+  double the console's output, and writing runs of plain characters to
+  the screen without the editor (`prtscn`, a `farcall` into ROM for each)
+  would cut most of the rest. Callers' output goes to the modem besides,
+  which the test doesn't measure (no caller).
+
+## Xmodem-1K: a possibility for the 128 (11/10/2026)
+
+**Done 11/20/2026** (branch xmodem-1k): `++ xmodem` is built
+(`asm/xmodem.asm`; its header lists what changed from the C64's), and
+`disk/s.m.protos.seq` offers `xmodem21 Xmodem-1K`. Code, the 1K buffer
+and the CRC tables end at `$2984`, below `protobuf`; `asm/build.sh`
+checks. `tools/xmodem_test.py` (with `tests/standin/xmodem.bas`) tries it
+against lrzsz in 40 and 80 columns at 19200: sending 1K to `rx -c`,
+falling back to 128-byte blocks for `rx` (checksums), receiving 1K from
+`sx -k`, receiving with checksums, and plain Xmodem/CRC; every file
+byte for byte, no block sent twice. What it took, beyond the plan below:
+
+- Three bugs the C64's has too: receiving with checksums compared the
+  check byte with the CRC (every block refused); a 1K block's second to
+  eighth pieces went astray (the byte index wasn't reset); a block sent
+  again was taken for one too many (the repeat test was +1, not -1).
+- 40 columns (1 MHz) at 19200: a 1K block overran the driver's 128-byte
+  buffer, which stops taking bytes at 120 (RTS; over ip232 the bytes are
+  lost). So the CRC goes by table (512 bytes after `xbuf`, made at setup),
+  and a block's bytes come straight from the buffer while 8 or more wait.
+- Sending through the driver's `rsout`, not `chkout`/`chrout`/`clrchn`:
+  the driver's `clrchn` turns receiving off and on, and a byte the other
+  side sent at once after an ACK was lost.
+
+Not tried yet: a whole BBS session (U/D section, `i/MM.ud-download`), a
+real SwiftLink with RTS/CTS, SyncTERM, the user port driver.
+
+`++ xmodem` (`asm/xmodem.asm`, from the C64 release) already has 1K blocks,
+but no `s.m.protos` line asks for them (DATA_FILES.md, "Transfer
+protocols"), and on the C64 they don't fit. On the 128 they would.
+
+**What the overlay does.** Its flag byte, set with `&,16,4,f` from column 7
+of `s.m.protos`, has two bits: 1 relaxed timing, 2 1K blocks. With 2 set,
+`setup` makes `kflag` 1 and `blocksiz` 1024, `sendblk` starts each block
+with STX (`$02`) instead of SOH (`$01`), and `fillbuf` reads eight 128-byte
+pieces into `xbuf`. Receiving takes either: `recvblk0` sets `kflag` from
+each block's first byte, and `recvbuf`/`savebuf` handle eight pieces, so a
+1K sender already works with the ordinary Xmodem lines.
+
+**Why not on the C64.** `xbuf` is the overlay's last label: the 1024 bytes
+after its code. The release `++ xmodem` loads at `$c000` and ends at
+`$c686`, so `xbuf` would run to `$ca85`, past the protocol area's end
+(`$ca80`, `protoend`). Nothing offers 1K there, so it has likely never run.
+
+**Room on the 128.** The protocol area is `protostart` `$1c00` to
+`protoend` `$2bff`, with `protobuf` (`$2b00`-`$2bff`) the ML's block area:
+`$f00`, 3840 bytes, below it. The code is about 1670 bytes on the C64;
+with `xbuf`'s 1024 that's about 2700, leaving some 1100 to spare.
+
+**To do it:**
+
+1. Port `asm/xmodem.asm` (and `asm/punter.asm`: neither is built now, and
+   `i.UD` etc. stop where they load one; modules/TODO.md). It doesn't
+   assemble yet: `* = protostart` should be `orig protostart`, as
+   `copier.asm` and `visual.asm` have it, and `ascii {usedef:version}` has
+   no `{def}` (`punter.asm` writes `ascii version`). Then the C64 parts:
+   its transfer display writes the VIC screen and colours directly
+   (`pbuf0`-`pbuf3` at `$400`-`$658`, `pbuf1+$d400`), so in 80 columns it
+   needs the VDC (`&,72`, as `++ copier` shows its counter line); `$dd08`
+   (CIA 2's clock) is the same on the 128; the modem goes through file 131
+   (`mfile`), as everywhere.
+2. Add `xmodem` (and `punter`) to `asm/build.sh`'s `overlays`, and check
+   the built size: code and 1024 must end below `$2b00`.
+3. 1K wants CRC: the sender uses CRC or a checksum by what the receiver
+   first sends (`C` or NAK, `xsendcrc`), but 1K by the flag alone, so a
+   receiver asking for checksums would get 1K blocks with an 8-bit
+   checksum, which strict receivers reject. Fall back to 128-byte blocks
+   then (clear `kflag` in `xsendcrc` when NAK comes).
+4. Offer it: an `s.m.protos` line `xmodem21 Xmodem-1K` (and perhaps
+   `xmodem31 Relaxed Xmodem-1K`). The 128's `s.m.protos` comes from the
+   release's Disk 2 now (`build/s_files.d81`); a changed one would go in
+   `disk/` and `asm/build.sh`, as `e.lightbar` does, for setup to copy to
+   the System drive.
+5. Test both ways through tcpser: `sx -k` (lrzsz) sending 1K to the BBS,
+   and the BBS sending to `rx` or SyncTERM; 40 and 80 columns; a receiver
+   asking for checksums.
+
+## ZMODEM: a possibility for the 128 (11/10/2026)
+
+Not started: notes on whether `++ zmodem` would fit, and where. Port
+`++ xmodem` and `++ punter` first (above): ZMODEM needs the same overlay
+framework, modem handling and 80-column transfer display.
+
+### What ZMODEM asks, and what a BBS can leave out
+
+| ZMODEM has | Costs | A BBS can |
+|---|---|---|
+| Streaming: no ACK after each subpacket | keeping up with the modem while writing to disk | limit it: receiving, its `ZRINIT` gives a small buffer size, so the sender stops and waits for `ZACK` every so many bytes, and a slow drive sets the pace |
+| ZDLE escaping of control characters (XON/XOFF, DLE, CR after `@`...) | a test on every byte, both ways | no choice: needed |
+| CRC-32 | a 1K table, or slow bit-by-bit sums | leave it out: CRC-32 is optional. Receiving, don't offer `CANFC32`, and the sender uses CRC-16; sending, use CRC-16 headers. CRC-16 is a 512-byte table, or `++ xmodem`'s bit-by-bit sum |
+| Hex and binary headers; a file header with the name, size, date | parsing | needed (the name goes to `an$`, as Punter's multi-file transfers have it) |
+| Crash recovery: `ZRPOS` to an offset | seeking in the file (SEQ files can't) | leave it out: always `ZRPOS 0` |
+| Batches | | fits the overlays' multi-file entries (`++ punter`'s multiup/multidn) |
+
+The receiver must hold a whole subpacket (up to 1024 bytes; the sender
+picks the size) until its CRC checks: data written to a SEQ file can't be
+taken back. So a 1K buffer is needed whatever the CRC.
+
+A rough size for receive and send, CRC-16 only, no recovery: 2.5-3.5K of
+code. Novaterm had ZMODEM on the C64, as far as we know, so it has been
+done on 8-bit Commodores (not looked at).
+
+### Where the buffer and table can go
+
+The protocol area is `protostart` `$1c00` to `$2aff` (3840 bytes; `protobuf`
+`$2b00`-`$2bff` is the ML's), so code, a 1K buffer and a 1K CRC-32 table
+(about 5K) don't fit there together. Options, best first:
+
+1. **Bank 0 above the BASIC program.** BASIC 7 keeps variables and strings
+   in bank 1, so bank 0 holds only the program text, from `$4000` to
+   `txtend` (`$1210`, TEXT_TOP); `txtend` to `$bfff` is unused. During a
+   transfer the program is `im 128`, the module that started it and
+   `sub.param1` (im=4/5, `im` 514/515, loaded after it), and BASIC isn't
+   running, so the text doesn't change:
+
+   | Transfer from | `im 128` + module + `sub.param1` (11/10/2026 builds) | Free below `$c000` |
+   |---|---|---|
+   | `i.UD` | 15135 + 10497 + 3559 = 29191 | about 3.5K |
+   | `i.UX` | 15135 + 10202 + 3559 = 28896 | about 3.8K |
+   | `i.t` | 15135 + 7839 + 3559 = 26533 | about 6.2K |
+
+   Enough for the buffer and a contiguous 1K CRC-32 table even in the worst
+   case. Image's ML runs in `cfg_ml` (`$7e`), where `$4000`-`$bfff` is bank
+   1, so each access saves `mmucr`, sets `cfg_bank0` (`$3f`, bank 0 all
+   RAM, no I/O), does its `lda`/`sta (ptr),y` and puts `mmucr` back, as
+   the wedge's `scan0` reads the program text: some 10 cycles a byte. The
+   overlay at `$1c00` and zero page stay visible (the shared bottom 16K,
+   `rcr_shared`). The modem must be read with I/O in, `cfg_ml`; an
+   interrupt that comes in `cfg_bank0` goes through the KERNAL's RAM entry
+   in the shared top 16K, which sets its own configuration (check this
+   against `scan0`, which runs with interrupts on). The overlay reads
+   `txtend` when it starts, uses from there to `$bfff`, and falls back
+   (CRC-16 only, or the VDC) if less than 2K is free; the numbers above
+   change as modules grow.
+2. **VDC memory.** Image's IRQ doesn't touch the VDC (`vdcstat` copies the
+   status rows from the main line, in `getchr` and `trace`; see also the
+   handshake note in `vdc.asm`), so an overlay can use it without masking
+   interrupts, as long as it doesn't call `vdcstat` in the middle of one of
+   its own accesses. On the usual 16K VDC Image uses `$0000`-`$0fcf`
+   (screen, attributes), `$1000`-`$127f` and `$1800`-`$1a7f` (`vdcsave`,
+   the mask's rows), `$1400`-`$16cf` and `$1c00`-`$1ecf` (`vdcright`, the
+   status area's right half) and `$2000`-`$3fff` (the character set). That
+   leaves four 256-byte pages, `$13xx`, `$17xx`, `$1bxx`, `$1fxx` (worked
+   out from those sizes: check the code before relying on it), which hold a
+   CRC-32 table split into four byte planes, one per byte of the entries: a
+   lookup is R18 = the plane's page, R19 = the index, read R31, four times
+   a byte, some 150-200 cycles. At 19200 baud a byte comes every 1040
+   cycles at 2 MHz (80 columns) or 520 at 1 MHz (40 columns). No 1K buffer
+   fits on a 16K VDC (the biggest gap is about 384 bytes). A 64K VDC (the
+   128DCR, or upgraded) has `$4000`-`$ffff` free, room for both, the table
+   in one piece; `vdc.asm` has TADA's `vdc_detect_ram`, not called yet.
+3. **Not bank 1:** `$4000`-`vartop` (`$9000`) is BASIC's variables and
+   strings, `$9000`-`$bfff` the swapped-out modules; a buffer there would
+   mean lowering `vartop` for the transfer.
+4. Small gaps elsewhere, too small: `$199f`-`$19ff` (97 bytes), the rest of
+   the `&` jump table's page (about 360), `$3581`-`$35ff` (128).
+
+The CRC-32 table needn't be in the overlay at all: build it at the start
+(256 entries, 8 shift-and-xor steps of 32 bits each, some 40-80 ms) straight
+into wherever it goes, so `++ zmodem` carries a few dozen bytes of code
+instead of 1K of table, and the space after its code can be the subpacket
+buffer if nothing better is free.
+
+### A plan
+
+1. Port `++ xmodem` and `++ punter` (above), and their display in 80
+   columns.
+2. `++ zmodem` receive (callers' uploads), CRC-16, a small `ZRINIT` buffer
+   size, no recovery, the buffer above the program text.
+3. Send (downloads), CRC-16 headers.
+4. CRC-32, the table built into bank 0 or the VDC, if it's worth it.
+5. An `s.m.protos` line (`zmodem00 ZMODEM`; column 7 for its flags, e.g. a
+   window size), in `disk/` as for Xmodem-1K.
+6. Test through tcpser with lrzsz (`sz`/`rz`) and SyncTERM, at 2400 to
+   19200 baud, on a 1581, a CMD HD and a 1541, in 40 and 80 columns.
 
 ## Open problems
 
