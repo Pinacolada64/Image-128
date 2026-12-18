@@ -60,7 +60,7 @@
 60088 gosub60086:gosub35:&,16:close2
 60090 i=a%:return
 60092 ifi%=.then:&"{f6}Sorry, Instant Mode Only...{f6:2}":return
-60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to (RETURN to Abort){f6}"
+60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to ("+ek$+" to Abort){f6}"
 60096 p$="Handle":poke53252,20:gosub6:ifan$=""thenreturn
 60098 i=val(an$):ifi<1ori>urthengosub60088:ifi=.then:&"{f6}Not found!{f6:2}":goto60094
 60100 gosub35:x=i:gosub1:&,2,2:ifa$="{^}"then:&"{f6}Deleted ID!{f6:2}":goto60094

@@ -149,7 +149,7 @@
 ' the filename field is always 14 bytes (wc%(2..8,x))
 	&,60,1,14,wc%(2,x),a$:&"[F]ilename..: {pound}$b{pound}$a{f6}"
 	&,60,1,16,wc%(10,x),a$:&"[T]ext......: {pound}$a{f6:2}"
-	&"[Return]....: Done{f6}"
+	&"["+ek$+"]: Done{f6}"
 	an$="":&"{f6}>{pound}i1":on -(an$="K")-2*(an$="C")-3*(an$="V")-4*(an$="F")-5*(an$="T") goto {:edit_keypress},{:edit_class},{:edit_value},{:edit_filename},{:edit_text}
 	if an$="" then {:3108}
 	goto {:edit}

@@ -55,7 +55,7 @@
 4090 mc=int(val(an$)):ifmc<1then4088
 4092 gosub4002
 4094 fori=2tomc:x%=i-1
-4096 &"{f6}RETURN On Blank Will End!{f6:2}"
+4096 &"{f6}"+ek$+" On Blank Will End!{f6:2}"
 4098 &"{f6}Enter Macro #{pound}%x (78 CHRS){f6:2}":pl=.:&,1,43:iftr%<1then4148
 4100 ifan$=""thenx=mc:goto4104
 4102 tt$=an$:gosub4004:x=i:gosub1:print#2,tt$

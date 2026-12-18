@@ -142,7 +142,7 @@
 {nice:100}
 {:edit}
 ' rule r (dn$), a field at a time; Return keeps each as it was
-	&"{clear}{lt. blue}Rule {white}{pound}!r{lt. blue}{colon} Return keeps a value.{f6:2}"
+	&"{clear}{lt. blue}Rule {white}{pound}!r{lt. blue}{colon} "+ek$+" keeps a value.{f6:2}"
 {:edit_letter}
 	b$=left$(dn$,1):p$="Letter (A-Z)"+"":c=1:gosub {:ask}:a$=an$:a=asc(a$+chr$(.))
 	if a<193 or a>218 then {:edit_letter}

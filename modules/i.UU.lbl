@@ -45,7 +45,7 @@
 {:prompt}
 	&"{clear}{f6}{blue}{pound}vj {white}{rvrs on}{pound}{back arrow}07 IMAGE User Account Editor {pound}{back arrow}39{rvrs off}{f6}{blue}{pound}vj{f6}{gray3} Built "+{usedef:__BuildDate}+" "+{usedef:__BuildTime}+"{f6}{cyan}":p$="User Edit"+""
 	a%=ur:&"{f6} Users{colon} {pound}%a{f6:2}Enter ID# or handle of user to edit{comma}{f6}or L for a list.{f6}"
-	&"Hit RETURN to exit.{f6:2}":gosub 6:if an$="L" then gosub {:list}:goto {:prompt}
+	&"Hit "+ek$+" to exit.{f6:2}":gosub 6:if an$="L" then gosub {:list}:goto {:prompt}
 	on -(an$="" or tr%<1) goto {:quit}:x=abs(int(val(left$(an$,4))))
 {:find}
 	if x<=ur and x>. then {:read}
@@ -170,7 +170,7 @@
 	b$=u$(i,0):if len(b$)<11 then b$=d1$
 	mo=val(mid$(b$,4,2)):dy=val(mid$(b$,6,2)):yr=val(mid$(b$,2,2)):mn=val(mid$(b$,10,2))
 	hr=val(mid$(b$,8,2)):ap=-(hr>79):hr=hr-80*ap:if hr=. then hr=12
-	&"{clear}{f6}{cyan}"+u$(i,3)+"{colon} Return keeps a value.{f6}"
+	&"{clear}{f6}{cyan}"+u$(i,3)+"{colon} "+ek$+" keeps a value.{f6}"
 {:date_month}
 	a=mo:a$="Month (1-12)":c$="":gosub {:date_input}:if tr%<1 then return
 	if a<1 or a>12 then gosub {:date_bad}:goto {:date_month}

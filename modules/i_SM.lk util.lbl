@@ -149,7 +149,7 @@
 4276 &,52,18,3:ifa%=.thenx=.:return
 4278 &,52,19,3:ifa%=.thenx=.:return
 4280 &"{f6}Display Control Codes in{f6}Expanded Form (BASIC ONLY)?: ":gosub94:x=a:return
-4282 a%=ll%:&"{f6}Screen Width (RETURN={pound}#0{pound}%a): {pound}i1":y=val(an$):ify<22ory>80theny=ll%
+4282 a%=ll%:&"{f6}Screen Width ("+ek$+"={pound}#0{pound}%a): {pound}i1":y=val(an$):ify<22ory>80theny=ll%
 4284 return
 4286 copr.1990 image 02/08/90
 4288 gosub4024:goto4064

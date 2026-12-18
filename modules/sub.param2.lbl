@@ -75,7 +75,7 @@
 60210 &"{f6} {rvrs on}{cyan} System Macro Editor {f6:3}"
 60212 fora=1to4:a%=a:an$=tt$(a):&"{white}{pound}%a> {lt. blue}{pound}v7{f6}":next
 60214 &"{f6}{lt. blue}Edit Which:{white} {pound}i1":on-(tr%<1)goto60222:a=val(an$):ifa<1ora>4then60220
-60216 w$=tt$(a):a%=a:&"{lt. blue}Return Alone = Old{f6:3}":p$="{lt. blue}Edit {pound}#0{pound}%a{white}":&,1,32:ifan$=""then60210
+60216 w$=tt$(a):a%=a:&"{lt. blue}"+ek$+" Alone = Old{f6:3}":p$="{lt. blue}Edit {pound}#0{pound}%a{white}":&,1,32:ifan$=""then60210
 60218 on-(tr%<1)goto60222:tt$(a)=an$:goto60210
 60220 x=id*4-4:fora=.to3:x=x+1:gosub1:print#2,tt$(a+1):next
 60222 close2:return

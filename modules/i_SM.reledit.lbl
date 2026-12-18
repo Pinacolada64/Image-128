@@ -40,7 +40,7 @@
 4060 on-(l+a<ll%)goto4010:&"{f6}":l=.:return
 4062 s=a:gosub4022:q=a:forx=stolen(an$):ifmid$(an$,x,1)<>"-"andmid$(an$,x,1)<>"{f1}"thennext:q=.:return
 4064 a=x+1:gosub4022:s=q:q=a:a=s:forx=1to1:next:return
-4066 &"{f6}(RETURN) To Keep The Same.{f6:2}"
+4066 &"{f6}("+ek$+") To Keep The Same.{f6:2}"
 4068 q=a:gosub4020:b$=w$:pl=b:&,1,32:&"{f6}"
 4070 ifan$=""thenan$=b$
 4072 ifbthena=val(an$)

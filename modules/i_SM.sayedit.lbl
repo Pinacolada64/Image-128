@@ -51,7 +51,7 @@
 4080 &"{f6:2}Edit Which Saying?: {pound}i1":x=int(val(an$)):if x<1 or x>a1+1 then 4014
 4082 if tr%<1 then 4100
 4084 x=x+1:gosub 4002
-4086 gosub 4008:&"{f6:2}Line# To Edit? (RETURN If OK){f6}: {pound}i1":if tr%<1 then 4100
+4086 gosub 4008:&"{f6:2}Line# To Edit? ("+ek$+" If OK){f6}: {pound}i1":if tr%<1 then 4100
 4088 if an$="" then gosub 4006:goto 4014
 4090 a=val(an$):if a<1 or a>4 then 4014
 4092 pl=.:poke 53252,38:w$=tt$(a):p$="{f6}Enter New Line. (Use 38 Characters){f6:2}"

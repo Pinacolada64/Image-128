@@ -97,7 +97,7 @@
 3160 close 15:open 15,a,15:print# 15,"i":poke {sym:sxreg},15:sys 65481:sys 65484:close 15:a=st:return
 3162 gosub 3282:if an$="Y" then 3204
 3164 goto 3006
-3166 a=16:gosub 3278:&"{f6}{cyan} Pattern (RETURN=*):  {white}":gosub 289:return
+3166 a=16:gosub 3278:&"{f6}{cyan} Pattern ("+ek$+"=*):  {white}":gosub 289:return
 3168 b%=8:f=8:gosub 3290:gosub 3292:gosub 3294:f%=.:l=.:if stthen 3006
 3170 gosub 3148:gosub 3166:gosub 290:if an$="" then an$="*"
 3172 close 1:open 1,s1,0,"$"+s1$+an$:get#1,a$,a$
@@ -144,14 +144,14 @@
 3256 gosub 3510:on-(rn=1) goto 3258:sys {sym:protostart}
 3258 for u1=2 to rn:sys {sym:protostart}+28:next:b$="{white}Ok":return
 3260 on-(u1$="C" or u1$="P") goto 3262:return
-3262 &"{f6}{cyan}RETURN = {f5}*{f5}":return
+3262 &"{f6}{cyan}"+ek$+" = {f5}*{f5}":return
 3263 d$="       "
 3264 &"{clear}{pound}n5":b%=8:f=8:gosub 3290:on abgoto 3264:gosub 3292:on abgoto 3264:gosub 3294:a=16:gosub 3278:&"{f6} {cyan}Filename?{white} ":gosub 3286
 3266 on-(an$="") goto 3368:f$=an$:dr=.:a$=f$+",s,r":gosub 4:if e%then 3388
 3268 gosub 3532:gosub 3282:&"{pound}f1":if an$<>"P" then 3272
 3270 &,18,1:&,52,12,1:close 4:open 4,4:close 4:on-(st<>.) goto 3016:gosub 3060:open 4,4,y
 3272 &,2,2:s=st:lp=-(len(a$)<>80):&:on-(rc+s=.) goto 3272:gosub 3548:&,52,12,0:goto 3006
-3274 &"{clear}{pound}n5":b%=8:gosub 3290:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}RETURN{rvrs off} {pound}g1":goto 3006
+3274 &"{clear}{pound}n5":b%=8:gosub 3290:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}"+ek$+"{rvrs off} {pound}g1":goto 3006
 3276 print# 14,"s" t1$c$:goto 3138
 3278 if ve>1.2 then:&,59,1,a:return
 3280 poke 53252,a:return
@@ -179,7 +179,7 @@
 3320 gosub 3282:y$=an$
 3322 on-(y$="A")-(y$="R")*2-(y$="M")*3-(y$="D")*4-(y$="C")*5 goto 3004,3306,3304,3308,3130
 3324 goto 3320
-3326 &"{f6}{pound}{back arrow}16{white}[{rvrs on}{cyan}RETURN{rvrs off}{white}]":goto 3282
+3326 &"{f6}{pound}{back arrow}16{white}[{rvrs on}{cyan}"+ek$+"{rvrs off}{white}]":goto 3282
 3328 lp=.:&"{clear}{pound}q0{yellow} {$b0}{pound}o{$c0:18}{$ae}{f6:2}"
 3330 &" {$ad}{pound}o{$c0:18}{$bd}{f6}"
 3332 &"{home}{f6}    {lt. blue}{pound}$b{home}{lt. green}{pound}n9{pound}n4":return
@@ -296,7 +296,7 @@
 3553 &"{pound}h4Total Files: {pound}#0{pound}%b{f6}":close 1
 3554 p$="{f6}{green}Device, Drive{lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
 3555 if athen:&"{f6}{orange}Device Not Present{f6}":goto 3554
-3556 &"{f6}{green}Pattern (RETURN=*){lt. blue}:":gosub 289:if an$="" then an$="*"
+3556 &"{f6}{green}Pattern ("+ek$+"=*){lt. blue}:":gosub 289:if an$="" then an$="*"
 3557 b%=-1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&"{f6}{white}0000":goto 3552
 3590 "Der Deutscher 950301"
 3592 rem "converted for Image 2.0 190604 x-tec"
