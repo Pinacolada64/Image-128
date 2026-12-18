@@ -3,6 +3,7 @@
 (12/17/2026).
 
     tools/up_bbs_test.py [--disk DISK] [--keep]
+    tools/up_bbs_test.py --ltk DIR [--keep]
 
 DISK is a configured BBS on one 1581 (tools/setup_test.py build/image128.d81
 --out build/up-base.d81 --cols 80 makes one: the default). It works on a copy,
@@ -11,6 +12,11 @@ as the sysop, updates, restores, then quits x128 and compares the files with
 what they should be. tools/up_test.py tries more cases, without the ML; this
 tries the module C64List built, the real & calls and the copier's screen.
 x128's monitor is on port 6598.
+
+--ltk: the BBS on a Lt. Kernal instead (device 8), Image on LU 5: DIR has its
+drive images, as tools/setup_test.py --ltk 5 leaves them in build/ltk. It works
+on a copy, build/up-ltk. c1541 can't read those, so the files are compared by
+updating again: the ones updated are then the same, and the restored one isn't.
 """
 import os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,6 +24,9 @@ from vmon import X128, _listening
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(REPO, 'build')
+LTK = os.path.expanduser(os.environ.get('LTK_DIR', '~/Documents/c64/ltkernal/ltk128-images'))
+LTKSRC = sys.argv[sys.argv.index('--ltk') + 1] if '--ltk' in sys.argv else None
+LTKWORK = os.path.join(B, 'up-ltk')
 PORT = 6598
 TEST, NINE, TMP = (os.path.join(B, n) for n in ('up-bbs.d81', 'up-bbs9.d81', 'up-bbs.tmp'))
 # typed letters: PETSCII's lowercase is ASCII's capitals, its capitals $c1-$da
@@ -45,8 +54,30 @@ class BBS:
     def __init__(self):
         if _listening(PORT):
             sys.exit(f'up_bbs_test.py: port {PORT} is in use')
-        self.v = X128(['-ntsc', '-drive8type', '1581', '-drive9type', '1581', '-ds12c887rtc', '-ds12c887rtcbase',
-                       '0xd700', '-ds12c887rtcrunning', '-warp', '-9', NINE, '-autostart', TEST + ':boot 128'], port=PORT)
+        args = ['-drive9type', '1581', '-9', NINE, '-ds12c887rtc', '-ds12c887rtcbase', '0xd700',
+                '-ds12c887rtcrunning', '-warp']
+        if not LTKSRC:
+            self.v = X128(['-ntsc', '-drive8type', '1581', *args, '-autostart', TEST + ':boot 128'], port=PORT)
+            return
+        self.v = X128(['-cartcrt', os.path.join(LTK, 'ltk.crt'), '-drive8type', '0', *args,
+                       *(a for i in range(3) for a in (f'-ltkimage{i}', os.path.join(LTKWORK, f'disk{i}.dlk')))], port=PORT)
+        t0 = time.time()
+        while 'c128 d#08' not in self.v.screen().lower():
+            if time.time() - t0 > 100:
+                raise SystemExit("FAIL  the Lt. Kernal didn't come up in 128 mode:\n" + self.v.screen())
+            time.sleep(2)
+        time.sleep(3)
+        # the prompt shows the LU: typed too early, the line can be lost
+        for _ in range(5):
+            self.v.type('\rLU 5\r')
+            time.sleep(3)
+            if 'lu05' in self.v.screen().lower():
+                break
+        else:
+            raise SystemExit('FAIL  no LU 5:\n' + self.v.screen())
+        self.v.type('LOAD"BOOT 128",8\r')
+        time.sleep(8)
+        self.v.type('RUN\r')
 
     def rows(self):
         """the screen above the lightbar"""
@@ -57,7 +88,8 @@ class BBS:
         t0, hits = time.time(), 0
         while time.time() - t0 < secs:
             rows = [r for r in self.rows() if r.strip()]
-            if 'SYSTEM ERROR' in ' '.join(rows).upper():
+            # (not the copier's rows: im 128 has that text in it)
+            if 'SYSTEM ERROR' in ' '.join(rows[-2:]).upper():
                 break
             hits = hits + 1 if re.search(want, (rows or [''])[-1], re.I) else 0
             if hits > 1:
@@ -109,10 +141,17 @@ def check(what, ok):
 
 
 def main():
-    base = sys.argv[sys.argv.index('--disk') + 1] if '--disk' in sys.argv else os.path.join(B, 'up-base.d81')
-    shutil.copyfile(base, TEST)
-    c1541(TEST, '-delete', 'i.UP', '-write', os.path.join(B, 'i.UP.prg'), 'i.UP')
-    files = {n: read(TEST, n) for n in ('i.ver', 'i/MM.ud-download', 'im 128', 'i.CP')}
+    disk = TEST
+    if LTKSRC:
+        os.makedirs(LTKWORK, exist_ok=True)
+        for i in range(3):
+            shutil.copyfile(os.path.join(LTKSRC, f'disk{i}.dlk'), os.path.join(LTKWORK, f'disk{i}.dlk'))
+        disk = os.path.join(B, 'image128.d81')	# what was installed
+    else:
+        base = sys.argv[sys.argv.index('--disk') + 1] if '--disk' in sys.argv else os.path.join(B, 'up-base.d81')
+        shutil.copyfile(base, TEST)
+        c1541(TEST, '-delete', 'i.UP', '-write', os.path.join(B, 'i.UP.prg'), 'i.UP')
+    files = {n: read(disk, n) for n in ('i.ver', 'i/MM.ud-download', 'im 128', 'i.CP')}
     new = {n: d + b' new' for n, d in files.items()}
     new['i.CP'] = files['i.CP']			# the same: left alone
     new['i.added'] = new['i.ver']
@@ -138,8 +177,8 @@ def main():
         check('the list says where each goes', 'i.ver (Module)' in scr and 'im 128 (boot disk)' in scr)
         b.type('A', r'a device\?')
         b.type('8\r', r'partition or LU\?')
-        b.type('0\r', r'files\?')
-        scr = b.type('Y', MENU, 300)
+        b.type('5\r' if LTKSRC else '0\r', r'files\?')
+        scr = b.type('Y', MENU, 900 if LTKSRC else 300)
         print(scr)
         check('4 updated, 1 the same, 0 failed', re.search(r'4 updated, +1 already the same, +0 failed', scr) is not None)
         scr = b.type('R', r'show all\)\?')
@@ -151,6 +190,15 @@ def main():
         scr = b.type('V', MENU)
         print(scr)
         check('the log is shown', 'restored 5 p up.' in scr)
+        if LTKSRC:
+            b.type('U', r'a device\?')
+            b.type('9\r', r'partition or LU\?')
+            b.type('0\r', r'\(Return: all\)\?')
+            b.type('\r', MENU)
+            b.type('A', r'files\?')
+            scr = b.type('Y', MENU, 900 if LTKSRC else 300)
+            print(scr)
+            check('updated again: only the restored one differs', re.search(r'1 updated, +4 already the same, +0 failed', scr) is not None)
         scr = b.type('Q', r'Main:$')
         check('it says to restart the BBS', 'Restart the BBS' in scr)
         check("the console's window is whole again", b.v.mem('ram00', 0xe5, 1)[0] == 0)
@@ -160,6 +208,9 @@ def main():
     finally:
         if '--keep' not in sys.argv and b.v.p.poll() is None:
             b.v.stop()
+    if LTKSRC:
+        print(f'{bad} failed' if bad else 'all passed')
+        return bool(bad)
     log = [l for l in text(read(TEST, 'update.log,s')).split('\n') if l]
     print('\n'.join('      ' + l for l in log))
     up = [(l[30:], l[13:29]) for l in log if l.startswith('updated ')]
