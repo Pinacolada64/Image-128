@@ -109,6 +109,7 @@
 {assign:375	=375	} '
 {assign:377	=377	} ' im: uf$'s flag b into a; 11/09/2026
 {assign:378	=378	} ' im: uf$'s flag b set to a; 11/09/2026
+{assign:380	=380	} ' im: ek$, RETURN or ENTER, by computer type co%; 12/18/2026
 
 ' TODO: 128, move to 3x-5x range
 {assign:390	=390	} ' im.open_e_text

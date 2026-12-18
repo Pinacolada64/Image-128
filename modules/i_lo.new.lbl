@@ -6,6 +6,7 @@
 
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
+{include:"..\asm\equates.asm"}
 ' 11/25/2026 (the user's): the messages word-wrapped (lp=1) to the caller's
 ' width, not broken for 40 columns with {f6} mid-sentence. With lp=1 the ML
 ' ends the line itself unless the string ends with a space, so a string that
@@ -22,11 +23,11 @@
 4010 tr%=10:&"{f6}":dr=5:a=1:gosub375
 4012 &,25,.,4:an$=dd$+" user login":&,15,1:cm$=an$:gosub9
 4014 dr=1:gosub3:open5,dv%,5,dr$+"s.new user,s,r":&,12,5:close5:gosub12
-4016 jn$="":l=l1:ac%=.:id=.:cr=nc:f$=cc$:ld$="1"+"1812161201":p$=""
+4016 jn$="":l5=l1:ac%=.:id=.:cr=nc:f$=cc$:ld$="1"+"1812161201":p$=""
 4018 gosub31:&,2,2:ag$=a$:&,2,2:fl$=a$:close2
 
 ' 4100: a RES account, reserved for this caller: its number and password
-4100 on-(dd$<>"RES")goto4202:e=1:&,25,.,2:b=.
+4100 on-(dd$<>"RES")goto4200:e=1:&,25,.,2:b=.
 4102 b=b+1:ifb=5then4502
 4104 close2:lp=1:&"{f6:2}Please enter your RES account number: ":&"{pound}i1":ontr%+1goto4502
 4106 id=int(abs(val(an$))):ifid<1orid>urthen4102
@@ -41,23 +42,29 @@
 ' prompt off, and the BBS's time zone, so i/lo.on never asked for theirs)
 4200 mp%=.:uf$="01000":&,52,44,.:&,52,34,1
 4202 na$="":rn$="":ct%=.:tc%=.:ll%=l9%:ifll%<22thenll%=40
-4204 lf=.:em=.:ul=.:co%=1:ff$="":ll$="":d5$=lt$
-4206 tr%=30:gosub4600:ontr%+1goto4502
-4208 ifpw$=""thenid=.:&"{f6}":ao%=ac%:im=14:gosub445:goto4310
-4210 im=1:gosub443:ifid<>.then4300
-4212 gosub35:&"{f6:2}Updating account info...":id=l1
-4214 l=l1+1:ifl1>urthene=.:goto4222
-4216 e=1:on-(l1=ur)goto4222:forx=ltour:ifx/3=int(x/3)then:&"."
-4218 gosub1:&,2,2:ifa$="{^}"thenl=x:x=ur:next:goto4222
-4220 next:l=x
-4222 close2
+' 12/18/2026: ek$ (im 380) is the key's name; until they say which computer it
+' is, an ASCII or ANSI caller is told both
+4204 lf=.:em=.:ul=.:co%=1:&,52,16,3:ifa%thenifpeek({sym:tblcta})=.thenco%=9
+4206 gosub380:co%=1:ff$="":ll$="":d5$=lt$
+4208 tr%=30:gosub4600:ontr%+1goto4502
+4210 ifpw$=""thenid=.:&"{f6}":ao%=ac%:im=14:gosub445:goto4310
+4212 im=1:gosub443:ifid<>.then4300
+' 12/18/2026: the next open ID is in l5, not l: sub.display, which redraws the
+' 80-column status area, uses l for its rows, so 19 or so was saved as the next
+' ID, whatever it was, and a later caller was given that account, used or not
+4214 gosub35:&"{f6:2}Updating account info...":id=l1
+4216 l5=l1+1:ifl1>urthene=.:goto4224
+4218 e=1:on-(l1=ur)goto4224:forx=l5tour:ifx/3=int(x/3)then:&"."
+4220 gosub1:&,2,2:ifa$="{^}"thenl5=x:x=ur:next:goto4224
+4222 next:l5=x
+4224 close2
 
 ' 4300: the ID and password shown, then Parts II to IV
 4300 a%=id:&"{clear}{f6}{pound}vj Your login ID --> {pound}$f{pound}%a"
 4302 b$=pw$:&"{f6} Your password --> {f5}{pound}$b{f5}{f6}{pound}vj"
 4304 &"{f6}{rvrs on} Write these down! "
 4306 lp=1:&"{f6:2}You will need them to sign back onto the system."
-4308 &"{f6}Press RETURN to continue.{f6:2}: {$07}{pound}i1"
+4308 &"{f6}Press "+ek$+" to continue.{f6:2}: {$07}{pound}i1"
 4310 gosub5200:ontr%+1goto4502
 4312 ifpw$=""then4500
 4314 gosub5300:ontr%+1goto4502
@@ -67,7 +74,7 @@
 
 ' 4400: the user record written, and the counts
 4400 dc=.:uc=.:bd=.:bu=.:ps=.:rp=.:ct%=.:tc%=.:im=1:gosub445
-4402 gosub33:x=31:gosub1:print#2,l:l1=l:onegoto4408
+4402 gosub33:x=31:gosub1:print#2,l5:l1=l5:onegoto4408
 4404 gosub33:x=12:gosub1:print#2,ur+2:close2:ur=ur+1:im=15:gosub445
 4406 gosub35:x=id+6:gosub1:print#2,"0"
 4408 close2:ontr%+1goto4502:return
@@ -82,7 +89,7 @@
 4604 iftr%<1then:return
 4606 b$=pw$:&"{clear}{f6}General information:{f6:2}1) Handle    : {pound}v2{f6}2) Password  : {f5}{pound}$b{f5}"
 4608 b$=ff$:c$=ll$:&"{f6}3) Email addr: {pound}v4{f6}4) First name: {pound}$b{f6}5) Last name : {pound}$c"
-4610 lp=1:&"{f6:2}Enter # of item to change, or press RETURN to continue:":&"{f6}> {pound}g1"
+4610 lp=1:&"{f6:2}Enter # of item to change, or press "+ek$+" to continue:":&"{f6}> {pound}g1"
 4612 a=val(an$):ifathenonagosub4700,5000,4800,4900,4902:goto4606
 4614 return
 
@@ -164,7 +171,7 @@
 5316 &"{f6}{pound}$a?{f6}":gosub6:&,15,1:ed$(i)=an$:return
 5318 &"{clear}{f6}Miscellaneous questions:{f6:2}"
 5320 fori=1tob:gosub5308:b$=ed$(i):a%=i:&"{cyan}{pound}%a> {pound}$a:{f6} {white}{pound}$b{f6}":next
-5322 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press RETURN if correct: ":&"{pound}g1{pound}v7{f6}"
+5322 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press "+ek$+" if correct: ":&"{pound}g1{pound}v7{f6}"
 5324 iftr%>.thena=val(an$):ifa>.anda<=btheni=a:gosub5308:gosub5316:goto5318
 5326 return
 
@@ -184,7 +191,7 @@
 5424 return
 5426 &"{clear}{f6}Image sysop questionnaire:{f6:2}"
 5428 fori=1tob:gosub5404:b$=dt$(i):&"{cyan}{pound}!i> {pound}$a:{f6} {white}{pound}$b{f6}":next
-5430 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press RETURN if correct: ":&"{pound}g1{pound}v7{f6}"
+5430 lp=1:&"{cyan}{f6}Enter # of item to re-enter, or press "+ek$+" if correct: ":&"{pound}g1{pound}v7{f6}"
 5432 iftr%>.thena=val(an$):ifa>.anda<=btheni=a:gosub5404:gosub5422:goto5426
 5434 return
 
@@ -206,13 +213,16 @@
 5610 print#2,r$"IMAGE SYSOP"r$r$"Board Name:  "dt$(1)r$"Board Phone: "dt$(2)
 5612 print#2,"Serial #:    "dt$(3)r$"Network:     "dt$(4)r$"Node ID:      "dt$(5)r$
 5614 &"{f6}":gosub39:&"{f6:2}"
-5616 dr=3:a$="e.sysop":gosub4:on-(e%<>.)gosub5800:x=id:gosub1
+' 12/18/2026 (the user's): with no e.sysop yet, only an Image BBS owner (q) has
+' it made. With one, the others still get their "n", so i/lo-sysop info
+' doesn't ask them
+5616 dr=3:a$="e.sysop":gosub4:on-(e%<>.andq=.)goto5628:on-(e%<>.)gosub5800:x=id:gosub1
 5618 w$="":w$=w$+d1$+r$+na$+r$+ff$+r$+ll$+r$+dt$(6)+r$
 5620 w$=w$+ed$(1)+r$+ed$(2)+r$+dt$(7)+r$+dt$(3)+r$+dt$(1)+r$+dt$(8)+r$
 5622 w$=w$+dt$(2)+r$+dt$(4)+r$+dt$(5)+r$
 5624 ifq=.thenw$="n"
 5626 gosub1:print#2,w$:close2
-5628 b$="new temp":a$="a":gosub36:ife%thena$="w":gosub36
+5628 close2:b$="new temp":a$="a":gosub36:ife%thena$="w":gosub36
 5630 print#2,na$+r$+ed$(1)+r$+ed$(2)
 5632 close2:an$=na$:im=8:gosub445:gosub30:i=1:x=19:gosub16:x=29:gosub16:close2
 ' 12/18/2026: with no e.macs yet (MX makes it, the first time it's used) this
@@ -225,15 +235,17 @@
 5700 on-(id=.)goto999:lp=1:&"{clear}{green}Thank you for filling out your new user application.":&"{f6}"
 5702 lp=1:&"{lt. blue}Please call back tomorrow to see if your application is approved."
 ' 12/18/2026: MX, the caller's four macros (the Extended Command Set has it, and
-' EP, for access groups 3 and up, so not for new callers yet); then a pause, as i/lo.on clears the
-' screen next
+' EP, for access groups 3 and up, so not for new callers yet); then a pause, as
+' i/lo.on clears the screen next
 5704 lp=1:&"{f6}{lt. green}Tip: once your account is approved, type MX at the main prompt to save up to four commands you use often. Then type 1, 2, 3 or 4 there to run one."
-5706 &"{f6}{white}Press RETURN to continue.{f6:2}: {pound}i1":return
+5706 &"{f6}{white}Press "+ek$+" to continue.{f6:2}: {pound}i1":return
 
 ' 5800: e.sysop made, if there is none
 5800 &"{f6:2}Creating sysop file...":close2:dr=3:a$="e.sysop,l,"+chr$(250):gosub4
-5802 &"{pound}h6ed...{f6:2}Filling: ":forx=1tour
-5804 &mid$("{white}{cyan}{purple}{green}{yellow}{lt. red}{lt. green}{lt. blue}{gray3}",int(rnd(1)*9)+1,1)+mid$("{^}*+{pound}=[]$#",int(rnd(1)*9)+1,1)
+5802 &" Done.{f6:2}Filling: ":forx=1tour
+' 12/18/2026 (the user's): a dot for each record; it was a random character in a
+' random color, which looked as if something was wrong
+5804 &"."
 5806 gosub1:print#2,"{^}":next:&"{f6:2}{lt. green}Finished!!":return
 
 ' 5900: copyright

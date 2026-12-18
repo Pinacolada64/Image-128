@@ -58,7 +58,7 @@
 60200 &"{clear}{f6}{white}Terminal Parameters{colon}{f6:2}":ifll%<80then60204
 60202 forx=1to5:onxgosub60210,60212,60214,60216,60218:&"{pound}{back arrow}40":onxgosub60220,60222,60224,60226,60228:&"{f6}":next:goto60206
 60204 forx=1to10:onxgosub60210,60212,60214,60216,60218,60220,60222,60224,60226,60228:&"{f6}":next
-60206 &"{f6:2}Enter # to change or RETURN if OK{f6}":return
+60206 gosub380:&"{f6:2}Enter # to change or "+ek$+" if OK{f6}":return
 60210 &"{white} 1) {lt. blue}Computer Type  {white}{pound}$b":return
 60212 &"{white} 2) {lt. blue}Translation    {white}{pound}$z":return
 60214 &"{white} 3) {lt. blue}Screen Columns {white}{pound}%a":return
@@ -230,13 +230,13 @@
 ' Terminal Parameters menu to check them all. Return takes each default
 62200 gosub62100:co%=val(mid$("195557",m,1)):ifm=1andll%>79thenco%=2
 62204 &"{f6}":forx=1to9:b$=co$(x):a%=x:&"{pound}%a> {pound}$b{f6}":next
-62206 b$=co$(co%):lp=1:&"{f6}Which type of computer are you using{question} (RETURN{equal}{pound}$b) ":&"{pound}g1":iftr%<1thenreturn
+62206 b$=co$(co%):lp=1:&"{f6}Which type of computer are you using{question} ("+ek$+"{equal}{pound}$b) ":&"{pound}g1":iftr%<1thenreturn
 62208 a=val(an$):ifa=.andan$>="!"then62204
 62210 ifathenco%=a
-62212 an$=co$(co%):co$=an$:&"{f6}{pound}v7{f6}":&,9:gosub62000:iftr%<1thenreturn
+62212 an$=co$(co%):co$=an$:gosub380:&"{f6}{pound}v7{f6}":&,9:gosub62000:iftr%<1thenreturn
 ' the U/D protocol (61000: Return, or a number not on the list, keeps it)
 62220 lp=1:&"{f6}To send or receive files here{comma} your terminal program and the BBS must use the same protocol. Choose one yours has.{f6}"
-62222 lp=1:&"{f6}It's set to {pound}$b. Press RETURN to keep it.{f6}":an$="":gosub61000:iftr%<1thenreturn
+62222 lp=1:&"{f6}It's set to {pound}$b. Press "+ek$+" to keep it.{f6}":an$="":gosub61000:iftr%<1thenreturn
 ' ++ visual and cursor menus need a cursor the BBS can move: C/G and ANSI
 62230 gosub61602:a=.:ifcthen62240
 62232 lp=1:&"{f6:2}You can write messages in a line editor{comma} or in a full-screen editor{comma} where the cursor keys move anywhere in the text. Use the full-screen editor{question} "
