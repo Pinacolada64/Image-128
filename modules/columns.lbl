@@ -21,13 +21,15 @@
 ' nearly full, less 3 rows for the prompt. The console: local (peek(53248) 1, the idle screen
 ' and setup) or the Loc checkmark (flag 4: the sysop logged on at the
 ' console, where local is 0). Output stopped (rc) stops it.
-' Uses a, a%, c7, c8, c9, d9, h9, i, j, k9, r9, w9, p9$, t9$; leaves n, x,
-' s and tt$() as they were. The host includes equates.asm (sareg, sctop,
+' 12/18/2026: its variables are its own (DEF: locals.asm, after Steve
+' Davison's modBASIC), so a caller's i, a... are as they were; only a% is
+' changed: &,52 answers in it, and {pound}%a prints it. n, x, s and tt$() stay.
+' The host includes equates.asm (sareg, sctop,
 ' scbot).
 
 ' the widest item (w9), the number's width (d9: digits + ") ")
 61800 if n<1 then return
-61802 if s<1 then s=1
+61802 def a,c7,c8,c9,d9,h9,i,j,k9,r9,s=s,w9,p9$,t9$:if s<1 then s=1
 61804 &,15,8,s,n:w9=peek({sym:sareg}):d9=.:if x then d9=len(str$(n))+1
 ' the columns (c9, 1-4), each c8 wide; r9 rows
 61806 c9=int((ll%+1)/(d9+w9+2)):if c9<1 then c9=1

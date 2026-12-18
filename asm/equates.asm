@@ -1003,6 +1003,11 @@
 	rs232_exec_address	= $2c00	; $2c00-$2eff (the KERNAL's RS-232
 					; buffers stay at $0c00-$0dff)
 	wedge_exec_address	= $2f00
+	loctos			= wedge_exec_address + 27 ; 12/18/2026: wedge.asm, after its
+					; jump table: where BASIC's stack ($7d) was
+					; at the GOSUB of the newest local
+					; variables; $ffff, none (locals.asm)
+	locals_exec		= $d300	; bank 0 under I/O (cfg_io): locals.asm
 	; 10/30/2026: the editor runs where it loads, in its bank 1 slot
 	; ($9000, seen in cfg_ml), not swapped in at protostart: swap1's
 	; useeditr, which calls it, runs at protostart itself, so swapping the
@@ -1101,8 +1106,13 @@
 ;
 	prgstart= $4001	; im: BASIC text in bank 0 starts here (txttab), $4000 = 0
 	textop	= $c000	; top of BASIC text in bank 0 ($1212), below the ML
-	varstart= $4000	; bank 1: BASIC's variables start (vartab); BASIC sets
-			; $0400 at power-up, which rcr_shared would put in bank 0
+	locbuf	= $4000	; 12/18/2026: bank 1: 2K for local variables (locals.asm),
+			; up to varstart. vartab moves down into it while a
+			; subroutine has some, so the ML finds BASIC's globals
+			; from varstart, not vartab
+	varstart= $4800	; bank 1: BASIC's variables start (vartab). c64: after the
+			; program. BASIC sets $0400 at power-up, which rcr_shared
+			; would put in bank 0. 12/18/2026: was $4000
 	vartop	= $c000	; bank 1: top of variables and strings ($39, $0a07).
 			; 11/29/2026: was $9000, with the swapped-out modules above it;
 			; they wait in bank 1's hidden top now (park_offset, hiswap.asm)
