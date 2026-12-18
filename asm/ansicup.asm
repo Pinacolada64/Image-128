@@ -17,11 +17,14 @@
 ;  (all of it here, then straight back to cursposn's caller). The counts
 ;  are in cursposn's own operands (cursp0+1 rows, cursp2+1 columns).
 
-;  12/16/2026: the console's cursor is put in place directly (poscrsr, as
-;  &,61), for a Commodore caller too, and no further down than the console's
+;  12/16/2026: the console's cursor is put in place directly, for a Commodore caller too, and no further down than the console's
 ;  last line (botline: row 15 with the screen mask on). It was Home, Downs
 ;  and Rights printed one at a time, and each Down past the last line
 ;  scrolled the console. What's printed below that line now goes over it.
+;  12/17/2026: by sline and scnpos, the screen's own row and column, as Home
+;  (schome) does; not poscrsr: the KERNAL's plot counts from the window's top,
+;  and setup's is row 6 (i/su.config), so &,70,0,6 went to row 12, what was
+;  above it wasn't cleared, and the Drives part scrolled.
 
 cursans:
 	pha
@@ -37,7 +40,9 @@ cursan1:
 	bcc cursan2
 	ldy botline
 cursan2:
-	jsr poscrsr
+	sty sline
+	stx scnpos
+	jsr sccrsr
 	pla
 	cmp #2
 	beq cursan8
