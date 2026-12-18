@@ -609,7 +609,7 @@
 ' on that row leaves no old digits behind. Between the name and the count,
 ' the device,drive (dv%, dr$: gosub 61 set them, through gosub 2) at 16 and
 ' its type at 22, the count's colon at 33: a 40-column line
-3190 read b$:&"{f6}{rvs off}{lt. blue} {pound}$b Disk{pound}{back arrow}16{white}"+mid$(str$(dv%),2)+","+left$(dr$,len(dr$)-1)+"{pound}{back arrow}22"+tt$(dv%)+"{pound}{back arrow}33{lt. blue}{colon}{cyan}"+str$(a)+"{$1b}q":next:q=.:return
+3190 read b$:&"{f6}{rvs off}{lt. blue} {pound}$b Disk{pound}{back arrow}16{white}"+mid$(str$(dv%),2)+","+left$(dr$,len(dr$)-1)+"{pound}{back arrow}22"+tt$(dv%)+"{pound}{back arrow}33{lt. blue}{colon}{cyan}"+str$(a)+es$+"q":next:q=.:return
 
 ' new: from 3100- report ok/error
 3192 gosub 5:c$="{lt. green}":if e% then c$="{lt. red}"
@@ -741,7 +741,7 @@
 ' 11/05/2026: one Esc @ (the 128 editor clears to the end of its window,
 ' botline: & output passes Esc sequences to it now, shdlr.asm), not 18 lines
 ' of spaces printed one at a time
-3414 &,70,0,6:&"{$1b}@":&,70,0,6:return
+3414 &,70,0,6:&es$+"@":&,70,0,6:return
 
 
 ' computer types:

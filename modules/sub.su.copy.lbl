@@ -27,8 +27,10 @@
 ' the same way: &,16,3 can't compare, as it's ++ copier's and ++ 2 is in
 ' its place. A REL file can't be copied as a stream, as the rest are.
 '
-' Esc Q (clear to the end of the line) written in the strings ({$1b}), not
-' es$: in the first try es$ came out empty here, and each "q" showed.
+' Esc Q (clear to the end of the line) and Esc @ (to the end of the screen)
+' are sent with es$ (Escape: im 3064, and i/su.config's init). 12/17/2026
+' (the user's): they were {$1b} in the strings, as es$ came out empty in the
+' first try, 11/07/2026, before im DIMmed it (3014, 11/10/2026).
 '
 ' The directory read into tt$() (free here: the drive scan fills it again
 ' when the Drives table is shown), each the type's letter then the name.
@@ -49,7 +51,7 @@
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
 	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
-	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at{$1b}q"
+	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at"+es$+"q"
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
 ' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
@@ -65,7 +67,7 @@
 ' 12/01/2026 (the user's): those drew over the boot frame (rows 2-5), so it
 ' goes first, the screen cleared from row 2 (rows 0-1, the boot's version
 ' lines, stay), and it's put back when the copies are done
-	&,70,0,2:&"{$1b}@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
+	&,70,0,2:&es$+"@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 ' 12/01/2026: no gotos (BASIC 7.0, the user's): {:mine} says if a file is
 ' copied; REL files are counted (y) and copied after, with ++ 2
@@ -88,7 +90,7 @@
 {:failed}
 	do
 	&,70,0,17:lp=1:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk)."
-	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}{$1b}q"
+	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}"+es$+"q"
 	do:gosub 7:a=instr("RVGB",a$):loop until a
 	&a$+"{f6}":if a=1 then gosub {:recopy}
 	if a=2 then gosub {:viewlog}
@@ -99,14 +101,14 @@
 ' with ++ 2 (each loaded over the other); the counts from 0. A file that
 ' fails again goes in xf$ (and setup.log) again
 {:recopy}
-	xo$=xf$:xf$="":q=.:w=.:x=.:y=.:&,70,0,2:&"{$1b}@"
+	xo$=xf$:xf$="":q=.:w=.:x=.:y=.:&,70,0,2:&es$+"@"
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	a$=b0$+"++ copier":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
 	if t$="r" then y=y+1:else gosub {:drive}:gosub {:one}
 	next:if y then gosub {:recrels}
 ' a 1: back to the menu; all copied: a 3, "Done!", and on as G
-	gosub {:screen}:a=1:if x=. then a=3:a$="G":&,70,0,17:&"{white}Done!{$1b}q{f6}"
+	gosub {:screen}:a=1:if x=. then a=3:a$="G":&,70,0,17:&"{white}Done!"+es$+"q{f6}"
 	return
 {:recrels}
 	a$=b0$+"++ 2":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
@@ -115,14 +117,14 @@
 
 ' setup.log, a line at a time (&,2 reads up to 80), then back to the menu (a 2)
 {:viewlog}
-	&,70,0,2:&"{$1b}@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
+	&,70,0,2:&es$+"@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
 	do:&,2,5:s=st:&"{white}"+a$+"{f6}":loop until s
 	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:a=2:return
 
 ' go on (G, or once a re-copy worked) or back to the review (B): setup.log
 ' kept, or scratched
 {:keeplog}
-	su%(8)=-(a$="B"):&,70,0,19:&"{lt. blue}Keep setup.log{question} {$1b}q":gosub 96
+	su%(8)=-(a$="B"):&,70,0,19:&"{lt. blue}Keep setup.log{question} "+es$+"q":gosub 96
 	if a=. then open 15,bv,15,"s"+b0$+"setup.log":close 15
 	return
 
@@ -130,7 +132,7 @@
 ' on), and the screen put back: the boot frame and its two lines (3400,
 ' 3405), the device line, the counts
 {:screen}
-	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
+	&,70,0,2:&es$+"@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":goto {:counts}
 
 ' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
@@ -156,7 +158,7 @@
 {:one}
 	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y$=",p":if t$="s" then y$=",s"
 	if t$="u" then y$=",u"
-	&,70,0,11:&"{white}"+n$+"{$1b}q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+"{$1b}q"
+	&,70,0,11:&"{white}"+n$+es$+"q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+es$+"q"
 ' the command channel (15) stays open until the files are closed: closing it
 ' closes every file open on that drive, so the first try (15 closed after
 ' reading the status) shut #2 before the copy, and nothing was written
@@ -168,8 +170,8 @@
 	if a% then x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:counts}
 	w=w+1
 {:counts}
-	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+"{$1b}q"
-	if y then:&,70,0,14:&"{lt. blue}REL files to copy{colon} {white}{pound}!y"+"{$1b}q"
+	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+es$+"q"
+	if y then:&,70,0,14:&"{lt. blue}REL files to copy{colon} {white}{pound}!y"+es$+"q"
 	return
 
 ' 11/24/2026: the REL files (y of them), each to its drive, with ++ 2 (the
@@ -178,7 +180,7 @@
 {:rels}
 	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
 	if t$="r" then gosub {:drive}:gosub {:mine}:if a then gosub {:rel}
-	next:for i=7 to 14:&,70,0,i:&"{$1b}q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
+	next:for i=7 to 14:&,70,0,i:&es$+"q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
 
 ' one REL file, n$, to drive k. h: the target's command channel, 15 when
 ' it's the boot disk's device (two lfns on one device's command channel
@@ -186,7 +188,7 @@
 ' rl the record length, rn the records; l, u, v scratch
 {:rel}
 	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y=y-1
-	&,70,0,11:&"{white}"+n$+" (REL)"+"{$1b}q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+"{$1b}q"
+	&,70,0,11:&"{white}"+n$+" (REL)"+es$+"q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+es$+"q"
 	close 2:close 3:close 14:close 15:open 15,bv,15:h=15:if d<>bv then open 14,d,15:h=14
 	print#h,"s"+g$+n$:input#h,e,e$
 	open 3,bv,3,b0$+n$:input#15,e,e$:if e>=20 then l$=n$+" on the boot disk:"+str$(e)+" "+e$:goto {:rel_fail}
@@ -241,7 +243,7 @@
 	close 2:return
 ' one entry (a$): shown, then its name and type taken
 {:dir1}
-	&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+"){$1b}q"
+	&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+")"+es$+"q"
 	an$=mid$(a$,8):&,15,6,34:n$=a$
 	do:&,15,6,32:loop while a$="" and an$<>""
 	if a$="" or left$(a$,1)="*" or nf>253 then return
