@@ -714,7 +714,10 @@
 3409 i=ti+30
 3410 on sgn(peek({sym:ndx})) goto 3412:if ti<i and ti>i-31 then 3410
 3411 c=278-c:gosub 3405:goto 3409
-3412 get an$:c=$8f:z1$="":z2$="":goto 3405
+' 12/17/2026 (the user's): both lines blank (s$, 3400's 36 spaces), not "":
+' &,69 with "" leaves what's on the row, so "Insert All System Disks..." stayed
+' as the frame's first line when setup started
+3412 get an$:c=$8f:z1$=left$(s$,36):z2$=z1$:goto 3405
 ' &,69,<column>,<row>,<text>,<color>
 
 ' color index
