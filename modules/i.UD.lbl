@@ -77,7 +77,7 @@
 3122 a%=rn:&"{f6}{blue} -{lt. blue} Total {pound}$js{blue}:{white} {pound}%a":return
 3124 b=-(rc<>0)*int(rc/254+.999):return
 3126 b$="Bk's":ifco%>2thenb$="Kb's"
-3128 poke{sym:ptrlinm},0:&"{pound}f1{white} ## {lt. red}{pound}$b   {green}Dl'd  {lt. blue}Name{f6}{orange}{pound}vj":return
+3128 poke{sym:usrlin},0:&"{pound}f1{white} ## {lt. red}{pound}$b   {green}Dl'd  {lt. blue}Name{f6}{orange}{pound}vj":return
 3130 &"{orange}{pound}vj":return
 3132 b=.:fori=.to9:a%=i:&"Group #{pound}%a?: ":gosub94:b=b+2^i*a:next:a=b:return
 3134 x=1000/qb/85/60

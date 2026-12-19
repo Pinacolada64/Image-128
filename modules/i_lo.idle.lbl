@@ -40,9 +40,9 @@
 ' after a message from 4043 (idlemsgt: when, in seconds; ti counts on from
 ' 4202's reset, and 4200 sets 65535 so a fresh idle screen isn't held)
 4040 ifti/60-peek({sym:idlemsgt})-256*peek({sym:idlemsgt}+1)<30andti/60>=peek({sym:idlemsgt})+256*peek({sym:idlemsgt}+1)thenreturn
-' TODO: clear Area line first
-4041 cm$="System Idle":&,69,5,21,cm$,$8a:return
-4042 cm$="Connected":&,69,5,21,cm$,$85:return
+' 12/18/2026: padded again (21 characters), in the text: no string made a pass
+4041 cm$="System Idle":&,69,5,21,"System Idle{space:10}",$8a:return
+4042 cm$="Connected":&,69,5,21,"Connected{space:12}",$85:return
 ' 10/27/2026: cm$ on the status line, held there 30 seconds (4040)
 4043 gosub{$39}:poke{sym:idlemsgt},(ti/60)and255:poke{sym:idlemsgt}+1,ti/15360:return
 4044 gosub{$38}4:&,52,7,3:ifa%thenpt%=1-pt%:ifp1%<1thenp1%=30
@@ -147,7 +147,7 @@
 4266 gosub4040:goto4204
 ' 10/27/2026: ? comes here from 4224 now, so no test for it (and no 4300)
 ' 10/29/2026: from ?'s block (4730) now, and from 4230 for a key not listed
-4270 poke53248,1:poke{sym:usrlin},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
+4270 poke53248,1:poke{sym:usrlinm},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
 ' 10/27/2026: the menu, two items to a row: each item ("key)text") through 4292,
 ' which puts it in the left column or the right by p. The built-in keys are
 ' lists in a$, each item ending in a comma (4288 takes them apart); then the

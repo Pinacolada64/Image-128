@@ -142,7 +142,7 @@ Image's variables live elsewhere on the 128 (the C64's cassette buffer
 at 828 is `+cassbuff+`, `+$1800+`), and C64 addresses land in the 128's own
 workspace:
 
-* `+poke 970,…+` (the C64's `+ptrlinm+`) is in BASIC 7's RAM routines at
+* `+poke 970,…+` (the C64's `+usrlin+`) is in BASIC 7's RAM routines at
 `+$0380+`: the next statement fails with `+?syntax error+`.
 * `+poke j,peek(j) or 128+` for `+j=217 to 242+` (unlinking the screen
 lines in the C64's link table) sets bit 7 in the 128 screen editor's
@@ -403,6 +403,7 @@ makes it number the whole file from 0, one by one: it ignores `+{number:}+`,
 can't use BASIC 7 keywords (i.edit idlecmds keeps to BASIC 2), and
 `+im 128.bas+` (4.06) uses neither;
 a jump to a line that's only there at run time is `+{$36}0000+`.
+* 4.06 alone can build everything (12/17/2026): `+asm/build.sh+` does it when there's no 4.04. 4.06 takes `+var+1+` (`+var = $0063+`) as a word, 3 bytes where 4.04 made 2, and the ML no longer fit: `+tools/asm406.py+` writes those as the address, and the ML's parts end where 4.04's did.
 * C64List 4.06's ``pass:c[-def:name="text"]`` with `+{usedef:name}+` puts a string
 into the program (``+build.sh+``{apos}s `+imdate+`).
 

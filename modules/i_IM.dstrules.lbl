@@ -27,7 +27,7 @@
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 {include:"..\asm\equates.asm"}
-{include:quoters.lbl}
+{include:..\quoters.lbl}
 {step:2}
 
 {:4000}
