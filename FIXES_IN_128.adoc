@@ -38,6 +38,11 @@ from where they are on the C64.
 
 === Logging on and off
 
+* *New users got an ID the logon then refused*, such as 19 with two users:
+`+i/lo.new+` keeps the next free ID in `+l+` while `+sub.display+` draws the status
+area, which used `+l+` for the screen row and left 19, 21 or 22 there, to be
+saved as the next ID. `+sub.display+` has its own `+l+` now. On a BBS that has
+had it, run Fix BA Count's `+5+` once (`+IM+`, `+N+`, `+B+`).
 * *Login modules were all skipped* *(3.0)* when the `+s.welcome+` screen
 was missing: its disk error was taken for that of `+e.loginmods+`.
 * *The More prompt never came up for callers,* even with More on: the
