@@ -34,6 +34,7 @@
 '   j5 j6 j7  updated, already the same, failed; j0 1: a boot file changed
 '   jd jt$ jb jn$   a file's drive (0-6), type, blocks, name
 '   jk$ jz$   its backup's name; what the new one is called until it's renamed
+'   jm        the lightbar's More prompt as it was
 '   j9        1: the target has one of that name
 '   jl$       a line for the log
 
@@ -272,11 +273,14 @@
 	print#2,jl$:close 2:gosub 5:return
 
 ' the copier shows its blocks on rows 2-8, and counts on row 15, whose text is
-' ours: the files are listed between, in a window (as i.PK's)
+' ours: the files are listed between, in a window (as i.PK's). The lightbar's
+' More prompt (34) is off meanwhile, so a long list doesn't stop to ask, and put
+' back after (12/18/2026, the user's)
 {:frame}
+	&,52,34,3:jm=a%:&,52,34,0
 	jw=peek({sym:scbot}):&"{clear}":&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	&,70,0,9:poke {sym:sctop},9:poke {sym:scbot},14:return
 {:unframe}
-	poke {sym:sctop},.:poke {sym:scbot},jw:&,70,0,16:&"{f6}":return
+	&,52,34,jm:poke {sym:sctop},.:poke {sym:scbot},jw:&,70,0,16:&"{f6}":return
 
 	rem "i.UP 2026-12-17 rs"
