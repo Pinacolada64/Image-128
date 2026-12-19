@@ -23,8 +23,12 @@
 	q$="{lt. blue} {rvrs on} Unknown Command. Enter {f5}?{f5} For Help. ":&,15,7,0,q$:&"{f6}{lt. red}{pound}vj"+q$+"{f6}{lt. red}{pound}vj":goto {:3002}
 {:3020}
 '	a%=val(an$):a$="{^}":if a%<1ora%>4then return
-	a%=val(an$):if a%<1 or a%>4 then return
-	dr=3:a$="e.macs":gosub 4:a$="{^}":if e%=0 then x=id*4-4+a%:gosub 1:&,2,2
+' 12/18/2026: a$ is the command to run, "" if none ({:3010} says "Unknown
+' Command"). Out of range, a$ still held the number typed, and a macro not
+' set is "{^}", which repeats the last command (im 311): the number again. So
+' either one ran itself for ever. val in a, not a%: 40000 doesn't fit in a%
+	a=val(an$):a$="":if a<1 or a>=5 then return
+	a%=a:dr=3:a$="e.macs":gosub 4:a$="":if e%=0 then x=id*4-4+a%:gosub 1:&,2,2:if a$="{^}" then a$=""
 	close 2:return
 {:3030}
 '	&,52,$30,3:on a%+1 goto {:3032}
