@@ -463,9 +463,42 @@ empties the stack), `locpop` moves `vartab` back up, and marks the strings as
 garbage for BASIC's collection. As `vartab` moves, the ML finds BASIC's
 globals from `varstart` instead.
 
-Used so far by `modules/columns.lbl` (the list in columns, whose 13 variables
-were the caller's to avoid) and `i/IM.misc` (`+{:sub.write_e_data}(x)+`,
-`+{:sub.hour_out}(pa)+`). Test: `tests/standin/locals.bas`.
+Test: `tests/standin/locals.bas`.
+
+[[local-modules]]
+==== Modules that use them
+
+Changed so far (12/18/2026):
+
+[cols="2,2,3",options="header",]
+|===
+|Module |Routine |Its own variables
+|`modules/columns.lbl`, so also `sub.columns`, `sub.info` and `sub.param1`, which include it |the list in columns, 61800 |`def`: `a`, `c7`, `c8`, `c9`, `d9`, `h9`, `i`, `j`, `k9`, `r9`, `s` (starts as the caller's: `s=s`), `w9`, `p9$`, `t9$`
+|`i/IM.misc` |`+{:sub.write_e_data}(x)+`: `an$` to ``e.data``'s record `x` |`fn x`
+|`i/IM.misc` |`+{:sub.hour_out}(pa)+`: hour `pa` (0-23) as 12-hour text, in `c$` |`fn pa`
+|`i/IM.misc` |`+{:sub.hour_in}+`: the hour typed, from `a` and `an$`, in `a` |`def a$`
+|===
+
+A call in `i/IM.misc`, before and after:
+
+[source,imagebasic]
+----
+if tz then x=39:gosub {:sub.write_e_data}:a%(2)=n
+if tz then:gosub {:sub.write_e_data}(39):a%(2)=n
+----
+
+and the subroutine:
+
+[source,imagebasic]
+----
+gosub 33:gosub 1:print#2,an$:close 2:return
+fn x:gosub 33:gosub 1:print#2,an$:close 2:return
+----
+
+To change a module: variables of the subroutine's own only need a `def` in it,
+and its calls stay as they are. For values handed over, put `fn` first in it,
+and change _every_ call, with `then:gosub`, not `then gosub`: a call left as
+it was stops at the `fn` with `?illegal quantity`.
 
 === Lists in columns: `sub.columns`
 
