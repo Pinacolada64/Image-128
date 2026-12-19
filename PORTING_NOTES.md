@@ -262,7 +262,13 @@ still reaches its label (a `$ff` offset is the giveaway).
   ahead of the KERNAL's.
 - **Code under I/O** (11/20/2026): bank 0's RAM at `$d000`-`$dfff`, under
   the I/O chips, holds `ml.io`: `&,15,7`, `&,15,8` and their counting
-  (`center.asm`, `widest.asm`, `widest2.asm`; 725 bytes, the rest free).
+  (`center.asm`, `widest.asm`, `widest2.asm`; 725 bytes), and from `$d300`
+  the local variables (`locals.asm`, 12/18/2026). Free: about
+  `$d6e0`-`$dfff`.
+  - **Keep `$d600` and `$d601` free** (12/18/2026): in 80 columns something,
+    not found yet, writes a VDC register while I/O is switched out, so the two
+    bytes land in this RAM. They hit `locals.asm`'s code and jammed the
+    machine; it now skips them (`addrcheck`, `orig`).
   - **Running it:** it runs in `cfg_io` (`$7f`), `cfg_ml` with RAM in
     place of I/O. The shared top 16K makes that RAM bank 0's, and bank 1's
     variables show as in `cfg_ml`. Each entry is reached by a `farcall`
@@ -276,7 +282,8 @@ still reaches its label (a `$ff` offset is the giveaway).
   - **Loading:** `boot 128` loads `ml.io` with the rest (bank 0's load
     writes the RAM under I/O). `split-ml.py` cuts it from `ml.prg`, and
     `build.sh` writes it.
-  - **Checking it's free:** a console session with the area filled with
+  - **Checking it's free** (11/20/2026, before `locals.asm`; it missed the
+    `$d600` writes above): a console session with the area filled with
     `$5a` left all 4096 bytes alone. After the stand-in test and two console
     logons only `center.asm`'s own variables and self-modified operands had
     changed.

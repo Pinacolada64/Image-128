@@ -2314,8 +2314,8 @@ This erases unnecessary variables after they're done being used.
 <<restore-variable-pointers,`&,28[,_level_]`>> puts them back, which drops every simple variable and array made since: a module ``dim``s its arrays after an `&,27` and gets their memory back with the `&,28`.
 The routines are Image 3.0's (`arraysv0`, `asm/wedge.asm`; `&,28` is `asm/arrays.asm`), at the same addresses.
 
-A level is two numbers, not a copy of the arrays: `arytab`-`vartab` and `strend`-`vartab`, 4 bytes at `$13d0`+4×_level_ (`arryptrs`, bank 0).
-They are offsets, not addresses, so a level still fits when a module of another length loads and the variables move.
+A level is two numbers, not a copy of the arrays: `arytab`-`varstart` and `strend`-`varstart`, 4 bytes at `$13d0`+4×_level_ (`arryptrs`, bank 0).
+They are offsets, not addresses, so on the C64 a level still fits when a module of another length loads and the variables move (on the 128 they always start at `varstart`, `$4800`).
 
 * *Levels 4-6 write over `daysofm`* (`$13e0`-`$13eb`, the days in each month, used by the time zone date change): only `$13d0`-`$13df` is set aside (`arryptrs`, 16 bytes, levels 0-3).
 Level 7 lands on `emptym2`, 4 spare bytes.
@@ -2324,6 +2324,7 @@ Image uses 0 (`im` 304), 1 (boot; the main prompt and the error trap restore it)
 * A level hides nothing: BASIC finds an array anywhere from `arytab` to `strend`.
 So `&,27,3:dim tt$(10):&,27,4:dim tt$(10)` does _not_ give two `tt$()` arrays: the second `dim` is `?redim'd array`.
 (And in `im`, `tt$()` is already ``dim``ensioned: any `dim tt$()` is that error.)
+* Levels 0 and 1 also drop every <<local-variables,local variable>> (12/18/2026); the others leave them.
 * Levels nest: `&,27,3`, ``dim``s, `&,27,4`, ``dim``s; `&,28,4` drops the second set, `&,28,3` the first.
 
 ==== Creating New Arrays
@@ -2370,7 +2371,7 @@ This causes a `?redim\'d array&#160;&#160;error in 306` (_i.e._, redimensioned a
 
 === `&,28` Restore Variable Pointers [[restore-variable-pointers]]
 
-`&,28[,_level_]` sets `strend` = `vartab` + the level's second offset and `arytab` = `vartab` + its first, then moves the saved arrays down to the new `arytab`, over the simple variables made since (each one moved the arrays up 7 bytes).
+`&,28[,_level_]` sets `strend` = `varstart` (`$4800`, where BASIC's globals start) + the level's second offset and `arytab` = `varstart` + its first, then moves the saved arrays down to the new `arytab`, over the simple variables made since (each one moved the arrays up 7 bytes).
 See <<save-variable-pointers,`&,27`>> for the levels.
 
 On the 128 it also marks the dropped variables`' and dropped string arrays`' strings as garbage, and links the moved string arrays`' strings to their new places (`arrmark`, `arrmarka`, `arrlink` in `asm/arrays.asm`): BASIC 7.0 keeps a link from each string back to the variable that holds it, and its garbage collection goes by those.
