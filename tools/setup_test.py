@@ -51,6 +51,10 @@ USAGE = """usage: tools/setup_test.py [disk.d81] [options]
                     one each time it waits (R re-copy, V view setup.log, G go
                     on, B back to the review): default G
   --keep-log Y|N    the answer to "Keep setup.log?" after it: default Y
+  --modem KEYS      the Modem part's answers: the modem (1 tcpser), then what
+                    it's connected to (1 user port, 2 SwiftLink; default as
+                    it comes): its test looks for it. Give x128 the modem
+                    with --vice (tools/vmon.py's Modem). Default: no modem
   --vice ARG        one more argument for x128 (repeat it for more)
   --keep            leave x128 running at the end (on its monitor port)
   --port N          the x128's remote monitor port: default 6537 (another
@@ -85,6 +89,9 @@ if '--ltk' in args:
 ltkdrives = None
 if '--ltk-drives' in args:
     i = args.index('--ltk-drives'); ltkdrives = args[i + 1]; del args[i:i + 2]
+modem = None
+if '--modem' in args:
+    i = args.index('--modem'); modem = args[i + 1]; del args[i:i + 2]
 vice = []
 while '--vice' in args:
     i = args.index('--vice'); vice.append(args[i + 1]); del args[i:i + 2]
@@ -235,7 +242,9 @@ press('1')
 # Prompts that need a key other than Return, by text on the screen; each
 # is answered once.
 # The clock: the DS12C887 at $d700, as start-image-128.sh runs x128 (11/06/2026)
-special = [('set the image bbs 128 system clock', '5', 'clock menu: 5 (DS12C887)'),
+special = [*([(q, k, 'modem: ' + k) for q, k in
+              zip(('which modem?', 'what is it connected to?'), modem)] if modem else []),
+           ('set the image bbs 128 system clock', '5', 'clock menu: 5 (DS12C887)'),
            ('ds12c887 base address', '1', 'DS12C887 base: 1 ($D700)'),
            ]
 # The sysop's password (11/06/2026): typed at the Sysop part's Password
@@ -265,6 +274,7 @@ while time.time() < deadline:
         # the parts' menus (su.pick, 11/06/2026): "1-5, D(one), Return=next item"
         if ('found:' in r or 'return=' in r or 'time zone....' in r or 'to change' in r
                 or 'copied' in r or "didn't copy" in r or 'nothing to copy' in r
+                or 'modem' in r or 'came back' in r or 'no answer' in r or 'no swiftlink' in r
                 or 'lt. kernal' in r or 'use it anyway' in r or 'boot disk' in r
                 or r.startswith('to device') or r.startswith('from device') or 'done!' in r) and r.strip() not in seen:
             seen.add(r.strip()); print(ts(), 'screen:', r.strip())
