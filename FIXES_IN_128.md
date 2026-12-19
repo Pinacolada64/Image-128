@@ -118,6 +118,10 @@ from (PULL_REQUESTS.md).
   their variables were read from the wrong addresses. The 128's own function
   key text ("graphic" on f1) no longer gets into Image's input either.
 
+- **The Area field** on the status area kept the end of the name or message
+  before it when the new one was shorter: after a name with color codes in
+  it, such as the User List's, and after "System Idle".
+
 - **C= + Ctrl** leaves Image Terminal's terminal mode again (#141).
 
 - **The boot frame** after "Clock Set." is in its own colour again (#31).
