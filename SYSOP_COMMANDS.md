@@ -528,6 +528,16 @@ stays there for 30 seconds before `System Idle` comes back:
 > screen clears `idletool` when it starts again (4200), so the same
 > module run from the main prompt works as it always did.
 
+### `r`: run a module
+
+Unshifted `r` (shifted `R` is Reload LO) runs a module without logging
+on, asked for as the main prompt's `R` does: its class (3 `i.`, 4 `i/`,
+5 `sub.`, 6 `i/lo-`), name, device and drive (RETURN: the Module disk),
+and a value for `mm`, `lm` or `im`. RETURN at the class or name goes
+back. The idle screen comes back when the module is done, also after an `i.`
+module that ends at the main prompt. Nobody is logged
+on, so it isn't for modules that work on the caller's record.
+
 ### `3`: blocks free
 
 `3` (View Blocks Free) lists the six system disks as boot does (The

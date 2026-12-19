@@ -150,6 +150,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   menu. Two to start with: `i/lo-online`, how long the caller was connected
   ("1 hour, 4 minutes and 9 seconds"), and `i/lo-stats`, the old logoff
   menu's activity readout (Sysop Commands, "Logoff Mods").
+- **`r` on the idle screen** runs a module, as the main prompt's `R` does,
+  and comes back to idle (SYSOP_COMMANDS.md, "The idle screen").
 - **Idle tools:** the idle screen's `5` (Garbage Collect) shows the memory
   figures (`i.MM`) after it collects, and a key goes back to the idle
   screen, as `F`, `C`, `D` and `I` do (Sysop Commands, "The idle screen").
