@@ -417,6 +417,8 @@ There are no new keywords, so C64List and `petcat` tokenize it as it is.
 `def fn` and `fn` in an expression are still BASIC's.
 
 * Numbers, integers (`a%`) and strings. Not arrays.
+* As anywhere in BASIC, only a name's first two characters count: `count` and
+`cost` are both `co`.
 * `fn` first, then `def`: after a `def`, the parameters can't be named.
 * A subroutine that's called from this one sees this one's variables (and
 changes them), unless it has its own. Recursion works.
@@ -441,6 +443,7 @@ in there uses. (MCI's `+{pound}!n+` and `+{pound}$a+` print the local.)
 |Error |Why
 |`?illegal quantity` |`fn` names more or fewer than were handed over (or none were)
 |`?type mismatch` |a string for a number, or the other way round
+|`?syntax error` |no `)` after the values, or something that isn't a variable's name after `fn` or `def`
 |`?return without gosub` |`def` outside a subroutine
 |`?out of memory` |more than 2K of locals: recursion too deep
 |===
