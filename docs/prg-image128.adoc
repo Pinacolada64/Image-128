@@ -478,6 +478,7 @@ Changed so far (12/18/2026):
 |`i/IM.misc` |`+{:sub.hour_out}(pa)+`: hour `pa` (0-23) as 12-hour text, in `c$` |`fn pa`
 |`i/IM.misc` |`+{:sub.hour_in}+`: the hour typed, from `a` and `an$`, in `a` |`def a$`
 |`sub.clocks` |`+{:sub.weekday}(d)+`: the weekday of day `d`, month `n`, year `y`, in `w` |`fn d`
+|`sub.clocks` |`+{:sub.build_z$}(h)+`: the date and time as `z$`, from `y`, `n`, `d`, `m` and the hour `h` (0-23) |`fn h`, `def w`
 |`i.UU` |`+{:edit_password}+`: ``e.text``'s record 3, for anyone but user 1 |`def x=3`
 |===
 
