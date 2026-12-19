@@ -29,11 +29,15 @@
 {:menu}
 	gosub {:look}
 	&"{f6}{white}T{lt. blue})est{comma} set for {white}5{lt. blue}) 50 or {white}6{lt. blue}) 60 Hz{comma} {white}Q{lt. blue})uit{colon} {white}{pound}g1{f6}"
-	if tr%<1 or an$="Q" then 300
+	if tr%<1 or an$="Q" then {:quit}
 	if an$="5" then poke 56334,peek(56334) or 128
 	if an$="6" then poke 56334,peek(56334) and 127
 	if an$="T" then gosub {:test}
 	goto {:menu}
+
+' back to i.tests if it ran this, else the main prompt
+{:quit}
+	a$="tests":on -(peek(5988)=165) goto 70:goto 300
 
 ' what it's set for, and if there's a DS12C887: its month must be 1-12 and its
 ' seconds 0-59 (register B, 11: bit 2 set is binary, else BCD)

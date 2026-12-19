@@ -1286,3 +1286,8 @@ speed. `T` counts 20 seconds and says which it is; `5` and `6` set the bit
 (until the next reset). With a DS12C887 at `$d700`, which keeps real time in
 VICE too, it also tells when the whole emulator is fast or slow; without one
 it can only compare the clock with `TI`.
+
+`i.tests` (`modules/i.tests.lbl`, also ported) is a menu of these modules:
+`R`, class 3, `tests`. Quitting a test it ran goes back to the menu (5988,
+`$1764`, is 165 meanwhile). To add one, put its name in the DATA lines and
+end it with `a$="tests":on -(peek(5988)=165) goto 70:goto 300`.

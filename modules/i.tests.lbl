@@ -1,0 +1,29 @@
+{uses:..\3_0-preface.lbl}
+' i.tests: a menu of the i.test programs (12/19/2026: ported from ImageBBS3's
+' core/tests; sub.lightbar draws the list, where 3.0 used "++ menu2", so a
+' plain ASCII caller gets it too)
+'
+' The one chosen is loaded as an i. module, which replaces this one, so first
+' $1764 (5988, emptym4: unused by Image) is set to 165. Each test's exit checks
+' it and loads i.tests again instead of going to the main prompt:
+'   a$="tests":on -(peek(5988)=165) goto 70:goto 300
+' Quitting the menu clears it.
+'
+' To add a test: a DATA line with its name (without "i.test "), and the exit
+' above in the test.
+' Run it as a module: R at the main prompt, class 3 (an i.* module), "tests".
+{alpha:alt}
+{include:..\quoters.lbl}
+{:3000}
+	pr$="i."+"tests":rem "i.tests" {usedef:__BuildDate} {usedef:__BuildTime}
+	restore {:list}:n=.
+	do:read a$:if a$<>"" then n=n+1:tt$(n)=a$
+	loop until a$=""
+	b$="Test Programs"+"":x=1:im=1:a$="lightbar":gosub 74
+	if tr%<1 or a<1 then poke 5988,.:&"{f6}":goto 300
+	poke 5988,165:a$="test "+tt$(a):goto 70
+
+' the tests, without "i.test "; "" ends the list
+{:list}
+	data "calls","clockrate","clocks","lightbar",""
+	rem "i.tests 2026-12-19 rs"
