@@ -700,7 +700,7 @@ press Return. Every submenu's last item goes back to the main menu.
 |`+K+` |Set Time |sets the clock: from the clock source chosen (CMD, Lt. Kernal, DS12C887, Ultimate, TeensyROM, or the last AutoMaint date), by hand, or chooses another source |`+sub.clocks+`
 |`+L+` |System Drives |each of Image's six drives (System, E-Mail, Etcetera, Directory, Module, User): its device and drive (or Lt. Kernal LU), e.data records 52-57 |`+i.IM+`
 |`+M+` |Netmail Config |a menu: local info, modem specs, calling hours, `+nm.create+`, connections, the forward list, Netwall/Grf |`+i/IM.netmail+`
-|`+N+` |Base Editors |System Maintenance's editors |`+i.SM+` (if it's on the Module drive)
+|`+N+` |Base Editors |System Maintenance's editors; Fix BA Count is below |`+i.SM+` (if it's on the Module drive)
 |`+Q+` |Quit |back to the main prompt, or the idle screen |
 |===
 
@@ -836,6 +836,42 @@ ANSI callers get Esc through since 11/15/2026 (#11: `+Esc[2J+`, `+Esc[1;1H+`,
 colour codes). That's safe with S2 at 27: each Esc is followed at once by
 `+[+` and the rest of its sequence, never three Escs on their own with
 silence around them. A module sending raw Escs (`+&,51+`) should do the same.
+
+==== `+N+`, `+B+`: Fix BA Count
+
+Image keeps running totals of posts, uploads and mail (the `+BA+` command and
+the idle screen show them) and the ID number the next new user gets.
+After a crash, or files deleted or copied by hand, they can be wrong.
+"Fix BA Count" (`+i/SM.fixer+`) counts again and stores what it finds.
+
+From ``+IM+``{apos}s main menu choose `+N+`, Base Editors, then `+B+`, Fix BA Count:
+
+[width="100%",cols="10%,45%,45%",options="header",]
+|===
+|Key |Item |What it stores
+|`+1+` |Count Posts/Resps |the posts and responses on all the subs (e.stats 26, 27)
+|`+2+` |Count Uploads |the files in all the U/D directories (28)
+|`+3+` |Count User Mail |the letters waiting for all users (25)
+|`+4+` |Count Sysop Mail/Feedback/New Users |each of the three (24, 23, 29)
+|`+5+` |Scan User List for First Empty Slot |the next new user's ID (e.data record 31)
+|`+A+` |Do ALL of the above |all of them
+|Return |Back to Base Editors |nothing
+|===
+
+Each count is shown as it's made. Type `+BA+` at the main prompt to see the
+new totals.
+
+*When a new user's ID is refused.* If `+NEW+` gives out an ID higher than the
+number of users, logging on with that ID number says "Login is not valid."
+before it asks for a password. The stored next ID is wrong.
+(`+NEW+` itself could do this: it stored a screen row, 17 to 21, instead of the
+ID. Where `+sub.display+` doesn't have its own `+l+` yet, choose `+5+` after every
+new user.) Choose `+5+`: the next ID becomes the first
+deleted account's, or, with none deleted, one more than the number of users
+(with 2 users, 3). It takes effect at once, without a reboot.
+
+`+5+` only sets the ID for the _next_ new user: an account already made with
+too high a number keeps it.
 
 === `+IM+` H: Lightbar/Alarms
 
