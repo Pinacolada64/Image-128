@@ -9,6 +9,10 @@
 ' im=3: Display user online mask, don't fill in user's information
 ' im=4: display file transfer mask. device=dv%(bn+6), drive=dr%(bn+6)
 ' im=5: display file transfer mask. device=d1%, drive=d2%, an$=filename
+' 12/18/2026: l, the screen row, is this module's own (DEF: locals.asm); the
+' routines below share it. It was the caller's: i/lo.new keeps the next free ID
+' in l while this runs, and stored row 17-21 as e.data record 31
+	def l
 	on im gosub {:sub.user_online_info}, {:sub.wait_for_call_blank}, {:sub.user_online_blank}, {:sub.file_xfer_1}, {:sub.file_xfer_2}
 	if sw=80 then gosub {:sub.system_box}
 	return
