@@ -22,6 +22,12 @@ asm/build.sh            # build/image128.d81: the ML, im 128 and the modules
 |the monitor port each x128 is driven through |each script has its own |`+VMON_PORT=...+`
 |===
 
+JiffyDOS doesn't work with the Lt. Kernal, so `+vmon.py+` gives x128
+`+tools/ltk.vicerc+` (stock ROMs) whenever the host adapter is attached, not
+your own `+vicerc+`. By hand: `+x128 -config tools/ltk.vicerc -cartcrt ...+`.
+It also uses `+~/vice-3.8/bin/x128+` if that's there (`+X128=...+` names another):
+3.7.1's x128 crashes at reset with the host adapter.
+
 The drive images hold every byte inverted (XOR `+$ff+`): search them for a
 file's bytes that way.
 
@@ -119,5 +125,10 @@ LTK DIR's images to `+build/ltk/+` again).
 * `+start-setup.sh+`: the new-system setup
 * `+start-desterm.sh+`: DesTerm 128, to call the BBS
 (`+atdt127.0.0.1:6128+`, or 6140 for ``+ltk_start.py+``{apos}s)
+* `+up_bbs_test.py+`: the same updater on a configured BBS, as built (first
+  `+tools/setup_test.py build/image128.d81 --out build/up-base.d81 --cols 80+`;
+  `+--ltk build/ltk-configured+`: on the Lt. Kernal)
+* `+up_test.py+`: the module updater's (`+UP+`, i.UP) disk work in x128, from its
+  source: needs no C64List and no built BBS, and doesn't try the ML's side
 * `+tools/standin.sh tests/standin/<name>.bas+`: a stand-in test disk
 (`+tests/standin/README.md+`)

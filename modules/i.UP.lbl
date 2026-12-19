@@ -1,0 +1,286 @@
+' i.UP: the module updater (12/17/2026): copies Image's own files from a disk
+' onto the drives they belong on, keeping each one it replaces so it can be
+' put back. (Add-ons are PK's: docs/packages.md.)
+'
+' Where a file goes, by its name ({:place}; sub.su.copy's rules, but for the
+' boot files, which are loaded from the boot disk):
+'   s.                                     1  System
+'   i. i/ sub. "++ " ml.rs232              5  Module
+'   im 128, boot 128, the other ml. files  0  the boot disk
+' Anything else (e., u., nm., bd.data...) is the sysop's own, and passed over.
+'
+' The old file is kept on its own drive as up.YYMMDDHHMM.nn: the time of the
+' update (24 hours) and a hex number. 16 characters, all a name can have, so
+' the file's name isn't in it: update.log, on the Etcetera drive, says which
+' it is. Its lines have fixed columns, as Restore reads them:
+'   updated  5 p up.2612171430.01 i.CP    (the old i.CP is up.2612171430.01)
+'   restored 5 p up.2612171430.01 i.CP    (and that has its name back)
+'   added    5 p i.new
+'   failed   i.CP: 72 disk full
+'   ---      a date, or where an update came from
+'
+' Each file is copied as up.tmp and compared before the old one is touched,
+' and "updated" is logged before the renaming, so stopping at any point
+' loses nothing: at worst the new one is up.tmp, the old one under its up. name.
+'
+' im's lines 3, 4, 18, 19 and 28 close 15, and the drive then closes its other
+' files: not called with #2 or #3 open.
+'
+' Variables (j names: im has none but j$ and j%):
+'   j1% j1$   the source's device, and drive prefix ("0:")
+'   j2% j2$   the target's; j8% j8$ the boot disk's (j8% 0: not asked yet)
+'   j3$ j3    the backups' time, and the last one's number
+'   j4        files in tt$(): type, blocks (4 wide), name
+'   j5 j6 j7  updated, already the same, failed; j0 1: a boot file changed
+'   jd jt$ jb jn$   a file's drive (0-6), type, blocks, name
+'   jk$ jz$   its backup's name; what the new one is called until it's renamed
+'   jm        the lightbar's More prompt as it was
+'   j9        1: the target has one of that name
+'   jl$       a line for the log
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{crunch:on}
+{step:1}
+
+{number:3000}
+	j0=.:j8%=.:j3$=""
+
+{:menu}
+	gosub {:closeall}:gosub 12
+	&"{f6:2}{lt. blue}Updater{colon} {white}U{lt. blue})pdate files{comma} {white}R{lt. blue})estore an old one{comma} {white}V{lt. blue})iew the log{comma} {white}Q{lt. blue})uit{colon} {white}{pound}g1"
+	if tr%<1 then {:quit}
+	a=instr("URVQ",an$):if a=. then {:menu}
+	&mid$("Update Restore View   Quit   ",a*7-6,7)+"{f6}"
+	on a goto {:update},{:restore},{:view}
+' what's in memory may be an old one: each module is loaded again when it's
+' next used
+{:quit}
+	gosub {:closeall}:pr$="":p1$="":p2$="":ml$="":for i=1 to 6:bf(i)=-1:next
+	if j0 then:&"{f6}{yellow}Restart the BBS to use the new system files.{f6}"
+	goto 300
+
+{:view}
+	dr=3:a$="update.log,s,r":gosub 4:close 2:if e%>=20 then gosub {:no_log}:goto {:menu}
+	a$="update.log":dr=3:gosub 13:goto {:menu}
+{:no_log}
+	&"{f6}{yellow}There's no update.log yet.{f6}":return
+
+' --- update ---
+{:update}
+	p$="Update from":gosub {:where}:if a=. then {:menu}
+	poke {sym:llen},16:&"{f6}{cyan}Which files (Return{colon} all){question} {white}":gosub 289:if tr%<1 then {:menu}
+	if an$="" then an$="*"
+	gosub {:dir}:if j4=. then:&"{f6}{yellow}Nothing there that UP updates.{f6}":goto {:menu}
+{:choose}
+	&"{f6}{white}"+str$(j4)+"{lt. blue} to look at{colon} {white}A{lt. blue})ll{comma} {white}P{lt. blue})ick{comma} {white}L{lt. blue})ist{comma} {white}Q{lt. blue})uit{colon} {white}{pound}g1"
+	if tr%<1 then {:menu}
+	a=instr("APLQ",an$):if a=. then {:choose}
+	&mid$("All  Pick List Quit ",a*5-4,5)+"{f6}"
+	if a=4 then {:menu}
+	if a=3 then for i=1 to j4:gosub {:parse}:gosub {:show}:&"{f6}":next:goto {:choose}
+	if a=2 then gosub {:pick}:if j4=. then gosub 92:goto {:menu}
+	gosub {:boot_files}:if a=. then gosub 92:goto {:menu}
+	&"{f6}{yellow}Update"+str$(j4)+" files{question} ":gosub 94:if a=. then {:menu}
+	a$="copier":gosub 28:if e% then:&"{f6}{lt. red}++ copier isn't there.{f6}":goto {:menu}
+	gosub {:stamp}:jl$="---      "+x$+" from device"+str$(j1%)+", "+j1$:gosub {:log}
+	if e%>=20 then:&"{f6}{lt. red}Can't write update.log{colon} "+e$+"{f6}":goto {:menu}
+	j5=.:j6=.:j7=.:gosub {:frame}
+	for i=1 to j4:gosub {:parse}:gosub {:one}:next
+	gosub {:closeall}:gosub {:unframe}
+	&"{white}"+str$(j5)+"{lt. blue} updated{comma} {white}"+str$(j6)+"{lt. blue} already the same{comma} {white}"+str$(j7)+"{lt. blue} failed.{f6}"
+	goto {:menu}
+
+' the files to update, one at a time: Y, N, S (start with those), A (none)
+{:pick}
+	&"{f6}{white}Y{lt. blue})es{comma} {white}N{lt. blue})o{comma} {white}S{lt. blue})tart{comma} {white}A{lt. blue})bort{f6}"
+	k=.:i=.:do while i<j4:i=i+1:gosub {:parse}:gosub {:show}
+	do:&"{question} {pound}g1":a=instr("YNSA",an$):if tr%<1 then a=4
+	loop until a:&mid$("Yes  No   StartAbort",a*5-4,5)+"{f6}"
+	if a=1 then k=k+1:tt$(k)=tt$(i)+""
+	loop until a>2:if a=4 then k=.
+	j4=k:return
+
+' the source's directory, pattern an$: what UP updates, in tt$(1-j4)
+{:dir}
+	j4=.:close 2:open 2,j1%,0,"$"+j1$+an$:get#2,a$,a$:&,8,2,1:k=.
+	do:&,8,2,1:s=st:if s or mid$(a$,7,1)="b" then exit
+	if mid$(a$,7,1)=chr$(34) and j4<250 then gosub {:dir1}
+	loop:close 2:if k then:&"{f6}{yellow}"+str$(k)+" are on their own drive already.{f6}"
+	return
+' one entry (a$). One closed by a fault (*), or a REL file, is passed over
+{:dir1}
+	jb=val(a$):an$=mid$(a$,8):&,15,6,34:jn$=a$+""
+	do:&,15,6,32:loop while a$="" and an$<>"":jt$=left$(a$,1)
+	if jt$<>"p" and jt$<>"s" then return
+	gosub {:place}:if jd<. then return
+	if jd then gosub {:target}:if j2%=j1% and j2$=j1$ then k=k+1:return
+	j4=j4+1:tt$(j4)=jt$+right$("   "+str$(jb),4)+jn$:return
+
+' tt$(i) into jt$, jb, jn$, and its drive
+{:parse}
+	jt$=left$(tt$(i),1):jb=val(mid$(tt$(i),2,4)):jn$=mid$(tt$(i),6):gosub {:place}
+' jd's device and prefix
+{:target}
+	if jd then j2%=dv%(jd):j2$=mid$(str$(dr%(jd)),2)+":":return
+	j2%=j8%:j2$=j8$:return
+
+' jd: the drive file jn$ belongs on (0 the boot disk, -1 not ours)
+{:place}
+	jd=-1:if left$(jn$,2)="s." then jd=1
+	if left$(jn$,2)="i." or left$(jn$,2)="i/" or left$(jn$,4)="sub." or left$(jn$,3)="++ " then jd=5
+	if left$(jn$,3)="ml." or jn$="im 128" or jn$="boot 128" then jd=.
+	if jn$="ml.rs232" then jd=5
+	return
+
+{:show}
+	a$="boot disk":if jd then a$=mid$("SystemModule",1-6*(jd=5),6)
+	&"{white}"+jn$+" {lt. blue}("+a$+") ":return
+
+' if there are boot files (im 128, the ML) in tt$(): the boot disk, which
+' can't be the one they come from. a 0: give up
+{:boot_files}
+	k=.:for i=1 to j4:gosub {:parse}:if jd=. then k=1
+	next:a=1:if k=. then return
+	gosub {:boot_disk}:if a and j8%=j1% and j8$=j1$ then a=.:&"{f6}{lt. red}im 128 and the ML can't be updated from the boot disk itself{colon} P)ick the others.{f6}"
+	return
+
+' j8% j8$: the boot disk, asked once: bootdev is 0 by now (i/su.config). a 0:
+' not found. Keeps j1% and j1$
+{:boot_disk}
+	a=1:if j8% then return
+	j9%=j1%:j9$=j1$:p$="The boot disk (im 128 is on it) is":gosub {:where}
+	j8%=j1%:j8$=j1$:j1%=j9%:j1$=j9$:if a=. then j8%=.:return
+	close 15:open 15,j8%,15:open 2,j8%,2,j8$+"bd.data,s,r":input#15,e,e$:close 2:close 15
+	if e>=20 then j8%=.:a=.:&"{f6}{lt. red}That isn't it{colon} no bd.data there.{f6}"
+	return
+
+' p$ where? a 1, and j1% j1$ its device and prefix; a 0: nowhere
+{:where}
+	poke {sym:llen},2:&"{f6}{cyan}"+p$+"{colon} {white}1{cyan}-{white}6{cyan} an Image drive{comma} {white}8{cyan}-{white}30{cyan} a device{question} {white}{pound}i1"
+	a=.:x=val(an$):if x<1 or x>30 or x=7 or tr%<1 then return
+	dr=x:if x>7 then poke {sym:llen},3:&"{cyan}Drive{comma} partition or LU{question} {white}{pound}i1":d1%=x:d2%=val(an$):dr=.
+	gosub 3:if st then:&"{f6}{lt. red}Device not present.{f6}":a=.:return
+	close 15:j1%=dv%:j1$=dr$+"":a=1:return
+
+' one file (i): compared with the old one, copied, compared, renamed
+{:one}
+	&"{f6}{cyan}"+jn$+" ":jy$=","+jt$:gosub {:channels}:jz$="up.tmp"
+	gosub {:source}:if e>=20 then {:failed}
+' is there one, and is it the same already?
+	open 2,j2%,2,j2$+jn$+jy$+",r":input#15,e,e$:j9=-(e<20):if e>=20 and e<>62 then {:failed}
+	if j9 then a%=9:&,16,3:if a%=. then j6=j6+1:&"{lt. blue}the same already":goto {:closeall}
+	gosub {:closeall}:dr=jd:d1%=j2%:d2%=val(j2$):gosub 62:gosub {:channels}
+	if a<jb+2 then e=72:e$="not enough room":goto {:failed}
+	print#15,"s"+j2$+jz$:input#15,e,e$
+	gosub {:source}:if e>=20 then {:failed}
+	open 2,j2%,2,j2$+jz$+jy$+",w":input#15,e,e$:if e>=20 then {:failed}
+	&,16,0:close 2:input#15,e,e$:if e>=20 then {:failed}
+	if jh=14 then input#14,e,e$:if e>=20 then {:failed}
+	close 3:gosub {:source}:if e>=20 then {:failed}
+	open 2,j2%,2,j2$+jz$+jy$+",r":input#15,e,e$:if e>=20 then {:failed}
+	a%=9:&,16,3:close 2:close 3:if a% then e=.:e$="the copy doesn't match":goto {:failed}
+	gosub {:swap}:if e then {:failed}
+	j5=j5+1:if jd=. then j0=1
+	if j9 then:&"{lt. green}updated":goto {:closeall}
+	&"{lt. green}added":jl$="added   "+str$(jd)+" "+jt$+" "+jn$:goto {:log}
+
+{:failed}
+	close 2:close 3:j7=j7+1:jl$="failed   "+jn$+":"+str$(e)+" "+e$:&"{lt. red}"+mid$(jl$,len(jn$)+12)
+	print#15,"s"+j2$+"up.tmp":input#15,e,e$:gosub {:log}:goto {:closeall}
+
+' the source on #3
+{:source}
+	open 3,j1%,3,j1$+jn$+jy$+",r":input#jh,e,e$:return
+
+' the target's command channel, 15, and the source's, jh (15 too if they're
+' one device: closing either would close the other's files)
+{:channels}
+	gosub {:closeall}:open 15,j2%,15:jh=15:if j1%<>j2% then open 14,j1%,15:jh=14
+	return
+{:closeall}
+	close 2:close 3:close 14:close 15:return
+
+' jz$ becomes jn$, and the old jn$ (j9 1) is kept as jk$. e 0: done; if not,
+' the old one has its name back. 15 is the target's; nothing else is open
+{:swap}
+	if j9=. then {:rename}
+	do:j3=j3+1:jk$="up."+j3$+"."+right$(hex$(j3),2):open 2,j2%,2,j2$+jk$:input#15,e,e$:close 2:loop until e
+	if e<>62 then return
+	jl$="updated "+str$(jd)+" "+jt$+" "+jk$+" "+jn$:gosub {:log}:if e%>=20 then e=e%:e$="can't write update.log":goto {:reopen}
+	gosub {:reopen}:print#15,"r"+j2$+jk$+"="+jn$:input#15,e,e$:if e then return
+{:rename}
+	print#15,"r"+j2$+jn$+"="+jz$:input#15,e,e$:if e=. or j9=. then return
+	x=e:x$=e$+"":print#15,"r"+j2$+jn$+"="+jk$:input#15,e,e$:e=x:e$=x$:return
+{:reopen}
+	close 15:open 15,j2%,15:return
+
+' --- restore ---
+{:restore}
+	poke {sym:llen},16:&"{f6}{cyan}Restore which file (Return{colon} show all){question} {white}":gosub 289:if tr%<1 then {:menu}
+	x$=an$+"":if x$="" then x$="*"
+	w=right$(x$,1)="*":if w then x$=left$(x$,len(x$)-1)
+' the last 99 that fit, each in tt$() from its drive on, a later one in the
+' place of one 99 before it
+	k=.:a$="update.log,s,r":dr=3:gosub 4:if e%>=20 then close 2:gosub {:no_log}:goto {:menu}
+	do:&,2,2:s=st:t$=a$+"":y$=mid$(t$,31):if w then y$=left$(y$,len(x$))
+	if left$(t$,8)="updated " and y$=x$ then k=k+1:j=k:gosub {:slot}:tt$(x)=mid$(t$,10)
+	if left$(t$,8)="restored" then gosub {:used}
+	loop until s:close 2:n=.:y=k:if y>99 then y=99
+	&"{f6}":for i=y to 1 step -1:j=k-i+1:gosub {:slot}:if tt$(x)<>"" then n=n+1:t$=tt$(x)+"":gosub {:old_one}
+	next:if n=. then:&"{yellow}No old files to restore.{f6}":goto {:menu}
+	poke {sym:llen},2:&"{f6}{cyan}Which{question} {white}{pound}i1":i=val(an$):if i<1 or i>y or tr%<1 then {:menu}
+	j=k-i+1:gosub {:slot}:t$=tt$(x)+"":if t$="" then {:menu}
+	jd=val(t$):jt$=mid$(t$,3,1):jz$=mid$(t$,5,16):jn$=mid$(t$,22)
+	if jd=. then gosub {:boot_disk}:if a=. then {:menu}
+	gosub {:target}:&"{f6}{yellow}Put back "+jn$+" (the one there now is kept too){question} ":gosub 94:if a=. then {:menu}
+	gosub {:stamp}:jl$="---      "+x$+" restoring":gosub {:log}:gosub {:reopen}
+	open 2,j2%,2,j2$+jz$:input#15,e,e$:close 2:if e then:&"{f6}{lt. red}"+jz$+" isn't there any more.{f6}":goto {:menu}
+	open 2,j2%,2,j2$+jn$:input#15,e,e$:close 2:j9=-(e<20)
+	gosub {:swap}:if e then:&"{f6}{lt. red}Not restored{colon} "+e$+"{f6}":goto {:menu}
+	jl$="restored"+str$(jd)+" "+jt$+" "+jz$+" "+jn$:gosub {:log}:if jd=. then j0=1
+	&"{f6}{lt. green}"+jn$+" is the old one again.{f6}":goto {:menu}
+
+' x: where the j-th is in tt$(1-99)
+{:slot}
+	x=j-int((j-1)/99)*99:return
+' one that was restored: its up. name is gone. The drive has to match too:
+' another drive can have the same up. name
+{:used}
+	y$=mid$(t$,10,20):for i=1 to 99:if i<=k then if left$(tt$(i),20)=y$ then tt$(i)=""
+	next:return
+' the list's line for t$: "3  i.CP  12/17/26 14:30"
+{:old_one}
+	&"{white}"+right$("  "+str$(i),3)+" {cyan}"+mid$(t$,22)+" {lt. blue}"+mid$(t$,10,2)+"/"+mid$(t$,12,2)+"/"+mid$(t$,8,2)+" "+mid$(t$,14,2)+"{colon}"+mid$(t$,16,2)+"{f6}":return
+
+' --- the log and the screen ---
+
+' j3$: now, YYMMDDHHMM in 24 hours, from d1$ (WYYMMDDHHMM, hours 1-12, 80 more
+' after noon); x$ the same to read
+{:stamp}
+	x=val(mid$(d1$,8,2)):y=.:if x>=80 then x=x-80:y=12
+	if x=12 then x=.
+	y$=mid$(d1$,2,6)+right$("0"+mid$(str$(x+y),2),2)+mid$(d1$,10,2):if y$<>j3$ then j3$=y$:j3=.
+	an$=d1$:&,15:x$=an$+"M":return
+
+' jl$ added to update.log (made if it isn't there). e% 20 up: it wasn't.
+' Closes everything first
+{:log}
+	gosub {:closeall}:dr=3:a$="update.log,s,a":gosub 4:if e%=62 then dr=3:a$="update.log,s,w":gosub 4
+	if e%>=20 then close 2:return
+	print#2,jl$:close 2:gosub 5:return
+
+' the copier shows its blocks on rows 2-8, and counts on row 15, whose text is
+' ours: the files are listed between, in a window (as i.PK's). The lightbar's
+' More prompt (34) is off meanwhile, so a long list doesn't stop to ask, and put
+' back after (12/18/2026, the user's)
+{:frame}
+	&,52,34,3:jm=a%:&,52,34,0
+	jw=peek({sym:scbot}):&"{clear}":&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
+	&,70,0,9:poke {sym:sctop},9:poke {sym:scbot},14:return
+{:unframe}
+	&,52,34,jm:poke {sym:sctop},.:poke {sym:scbot},jw:&,70,0,16:&"{f6}":return
+
+	rem "i.UP 2026-12-17 rs"

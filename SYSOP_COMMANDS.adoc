@@ -353,6 +353,70 @@ The new user application (`+i/lo.new+`) asks "Are You An IMAGE BBS
 Owner?", and writes the new caller's record (or `+n+`); it creates
 `+e.sysop+` if it isn't there.
 
+=== `+UP+`: Updating Image's files
+
+Copies newer versions of Image's own files onto the drives they belong on,
+and keeps each file it replaces so you can put it back. It's for the BBS
+itself, not add-ons.
+
+==== Updating: `+U+`
+
+. Say where the new files are: one of Image's drives (1-6), or a device
+   (8-30) and its drive, partition or LU.
+. Type a name (`+i.CP+`), a pattern (`+i/MM*+`), or Return for everything.
+. `+A+` takes all of them, `+P+` asks about each, `+L+` lists them with the drive
+   each goes to.
+. If `+im 128+`, `+boot 128+` or the ML is among them, `+UP+` asks where the boot
+   disk is. They can't be updated from the boot disk itself.
+. `+Update 12 files?+` starts it. A file that's the same already is left alone.
+
+[options="header"]
+|===
+|File |Goes to
+|`+s.+` |drive 1, System
+|`+i.+`, `+i/+`, `+sub.+`, ``pass:c[++]``, `+ml.rs232+` |drive 5, Module
+|`+im 128+`, `+boot 128+`, the other `+ml.+` files |the boot disk
+|===
+
+It passes over everything else (`+e.+`, `+u.+`, `+nm.+`, `+bd.data+`...): those hold
+your own settings and records. REL files are passed over too.
+
+Each file is copied under another name and compared with the original first.
+Only then is the old one renamed and the new one given its name, so a full
+disk or a bad copy leaves the old file in place.
+
+==== Restoring: `+R+`
+
+Type the file's name, or Return for all of them. Choose from the list, which
+shows when each was replaced (1 is the latest; the last 99 that match are
+shown). The file in use now is kept too, so a restore can be undone the same
+way.
+
+==== The log: `+V+`
+
+`+update.log+`, on the Etcetera drive, has a line for each file updated, added,
+restored or failed:
+
+----
+updated  5 p up.2612171430.01 i.CP
+----
+
+That's `+i.CP+` on drive 5, a PRG file, whose old version is now
+`+up.2612171430.01+` (2026, 12/17, 14:30, the first that time) on the same drive.
+
+==== What to keep in mind
+
+* Don't scratch `+update.log+`: it's the only record of which `+up.+` file is which.
+* The old files stay until you scratch them. `+CP+`'s Multi-Scratch with a
+  pattern does it: `+up.2612*+` is December 2026's.
+* Modules, `+im+` and the ML from one build go together. Update them all from the
+  same disk, not some of them.
+* After updating `+im 128+` or the ML, restart the BBS. Modules are used from the
+  next time each is loaded.
+* `+UP+` is in the `+e.ecs.main+` the build puts on a new system. A system set up
+  before 12/17/2026 keeps its own: add it with `+IM+`, then the ECS editor, for
+  the module `+UP+`.
+
 === `+LTK+`: Lt. Kernal Chat
 
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
