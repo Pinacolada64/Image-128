@@ -147,7 +147,7 @@ _Image 1.2/2.0:_ `gosub 1006`
 
 The input routine (<<amp-1-input-line,`&,1` Input Line>>, uppercase).
 
-. Stacked commands (`uu$`, _e.g._ `SB4\^R3^Q`) are checked for first: if any are pending, the next is taken from `uu$` (<<line-310,line 310>>) and echoed (<<line-314,line 314>>) instead of input.
+. Stacked commands (`uu$`, _e.g._ `SB4\^R3^Q`) are checked for first: if any are pending, the next is taken from `uu$` (<<line-310,line 310>>) and echoed (<<line-314,line 314>>) instead of input. Holding the space bar drops them.
 . Line 310 also checks for `^?` (show the command history) and `^` and a digit (run a command from it).
 
 _Enter:_
@@ -956,6 +956,9 @@ Line 313 then adds `an$` to the command history, `hs$()`, and ``return``s.
 ==== `gosub 314`: Echo command
 
 Prints the prompt in `p$` and `an$`, then ``return``s.
+
+If a space was typed while that printed (`kp%` is 32), lines 316-318 drop the stacked commands left in `uu$`, print "Commands Stopped.", wait for the key to be let go, and go to <<line-6,line 6>> for a new command (12/18/2026).
+So holding the space bar stops stacked commands, as Image 1.2's manual says, and also a loop at a prompt.
 
 [[line-315]]
 ==== `gosub 315`: Display command history
