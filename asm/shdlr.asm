@@ -226,51 +226,44 @@ scroll3:
 	rts
 
 ; scroll in 80 columns: rows 1-23 up a row, as above, but the VDC copies
-; them itself (one block copy for the characters, one for the
-; attributes), then row 23 is cleared. With the screen mask on, rows
-; 16-23 are in vdcsave, so a row at a time (scrollm).
+; them itself, then row 23 is cleared. 12/15/2026: as few block copies as
+; the rows allow (it was a row at a time with the screen mask on or a
+; window top: 46 copies). Mask off: one run. Mask on: rows 16-23 are in
+; vdcsave, at another address, so three: the rows on the screen, row 16 to
+; row 15, and the rest of vdcsave.
 scrollv:
-	lda scnmode
-	beq scrollm
-	lda sctop	; 128: a window top below row 0: a row at a time too
-	bne scrollm
-	lda vdcscrn
-	jsr scrollv1
-	lda vdcattr
-	jsr scrollv1
-	ldx #23
-	jsr vdcline
-	jmp scroll3
-; .a: high byte of the screen or attribute base
-scrollv1:
-	sta vdc_dst+1
-	sta vdc_src+1
-	lda #0
-	sta vdc_dst
-	lda #VDC_COLS	; from row 1
-	sta vdc_src
-	lda vdcrowlo+23	; 23 rows
-	sta vdc_count
-	lda vdcrowhi+23
-	sta vdc_count+1
-	jmp vdc_copy
-
-scrollm:
 	ldx sctop	; 128: from the window's top (c64 had no window)
-scrollm1:
+scrollv1:
 	stx vdcm_row
+	lda #23		; the run ends before row .a:
+	ldy scnmode
+	bne scrollv2	; mask off: all of them
+	cpx #16
+	bcs scrollv2	; in vdcsave: the rest of it
+	lda #16
+	cpx #15
+	beq scrollv2	; row 15, from row 16
+	lda #15		; on the screen: up to row 14, from row 15
+scrollv2:
+	sta scrollv_end
+	sec
+	sbc vdcm_row
+	sta vdcm_rows	; (0, a window top of 23: copies nothing)
 	jsr vdcrow	; destination: row .x
 	jsr vdcmcopy
 	inx
 	jsr vdcrow	; source: row .x+1
 	jsr vdcmswap
 	jsr vdcmcpy1
-	ldx vdcm_row
-	inx
+	ldx scrollv_end
 	cpx #23
-	bcc scrollm1
+	bcc scrollv1
+	lda #1
+	sta vdcm_rows
 	jsr vdcline	; row 23
 	jmp scroll3
+scrollv_end:
+	byte 0
 
 scline:
 	bit mode	; 80 columns?
@@ -1121,10 +1114,12 @@ vdcmcpy1:
 	sta vdc_dst
 	lda vdcr_atr+1
 	sta vdc_dst+1
+; 12/15/2026: vdcm_rows rows (1, but for scrollv's runs)
 vdccopy80:
-	lda #VDC_COLS
+	ldy vdcm_rows
+	lda vdcrowlo,y
 	sta vdc_count
-	lda #0
+	lda vdcrowhi,y
 	sta vdc_count+1
 	jmp vdc_copy
 
@@ -1306,6 +1301,7 @@ vdcr_atr:	word 0
 vdcm_scr:	word 0
 vdcm_atr:	word 0
 vdcm_row:	byte 0
+vdcm_rows:	byte 1	; how many rows vdcmcpy1 copies
 vdcs_row:	byte 0
 vdcs_a:		byte 0
 vdcs_b:		byte 0
