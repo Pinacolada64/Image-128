@@ -71,6 +71,14 @@ right), able to run past midnight, and `+PRIME+` down the screen's right
 edge while it's on.
 * *Alarms by weekday*, each checkmark shown with its label.
 
+=== The account editor
+
+* *`+ED+` rewritten,* from the improved one started for Image 3.0: dates and
+times in words, and an editor for them; access groups, computers, protocols,
+time zones and flags chosen from lists; the screen size and user flags can be
+changed; a deleted account brought back by giving it a handle (Sysop Commands,
+"`+ED+`").
+
 === The screen and the lightbar
 
 * *The status line reworked* for 40 and 80 columns: each indicator
