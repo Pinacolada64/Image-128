@@ -47,7 +47,10 @@
 3068 return
 3070 &"How Many Days Back? {pound}i1":a=val(an$):a$=d1$:ifa<1ora>99thenreturn
 3072 a=val(mid$(a$,6,2))-a:b=val(mid$(a$,4,2)):c=val(mid$(a$,2,2))
-3074 ifa<1thena=a+asc(mid$("{blue:2}{red}{blue}{green}{blue}{green}{blue:2}{green}{blue}{green}",b,1)):b=b-1:ifb<1thenb=12:c=c-1
+' 12/18/2026: a month back until there's a day: it went back one only, so over
+' about a month's days made a date like 11/88, and entries since it were killed.
+' A day more for February (b=3) in a leap year
+3074 do while a<1:a=a+asc(mid$("{blue:2}{red}{blue}{green}{blue}{green}{blue:2}{green}{blue}{green}",b,1))-(b=3 and (c and 3)=.):b=b-1:c=c+(b<1):b=b-12*(b<1):loop
 3076 tt$=right$(str$(100+c),2)+right$(str$(100+b),2)+right$(str$(100+a),2)
 3078 a$=tt$:&"Weed writings older than {pound}$a? ":gosub94:ifa=0thenreturn
 3080 dr=2:gosub3:print#15,"s"dr$"nm.temp"
