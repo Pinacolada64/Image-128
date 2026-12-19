@@ -199,24 +199,5 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 
 ## Fixes
 
-Bugs fixed on the way, besides those of this alpha (Known issues). Those
-marked 3.0 are in Image 3.0 on the C64 too.
-
-- **The Copier** (`&,16,0`) wrote one byte too many to a file 254, 508,
-  762...​ bytes long; it checks for the end of the file first now.
-- **`++ path` failing to load was missed** by NetMail's `i.EM` and
-  `i.NM_utils`, which then called whatever was at the overlay's address
-  (3.0: a second read of the drive's status hid the error).
-- **`&,20` and `&,21`** read and write the interface table as documented
-  (3.0's jump table sent `&,20` to the copyright notice).
-- **A boot at noon** showed 12:52 AM: writing hour 12 to the clock chip
-  flips its PM bit only when the byte changes.
-- **The boot frame** after "Clock Set." is in its own colour again.
-- **The idle screen's Off time** is in the BBS's time zone; after a caller
-  in another zone it was shown in theirs.
-- **`IM`'s DST Rules:** `C` (check the clock by the rule) after Time Zone
-  stopped with `?illegal quantity`: the rules' list is cleared before
-  they're loaded, so the time zone list left in `tt$()` isn't read as
-  rules.
-- **A DS12C887 at noon** (in VICE) read as 12 AM for the hour: `sub.clocks`
-  writes register B back, so VICE reads the hour in the chip's own mode.
+The bugs fixed on the way, many of them in Image 3.0 too, have a chapter
+of their own: FIXES_IN_128.md.
