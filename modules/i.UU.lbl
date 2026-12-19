@@ -216,7 +216,8 @@
 {:date_digits}
 	b$=b$+right$("0"+mid$(str$(a),2),2):return
 {:edit_password}
-	if id<>1 then h=x:x=3:gosub 390:&"{pound}w2":x=h:return
+' 12/18/2026: x is its own here (DEF: locals.asm), which needs then's colon
+	if id<>1 then:def x=3:gosub 390:&"{pound}w2":return
 	goto {:edit_text}
 {:edit_lines}
 	w$=mid$(str$((val(w$)+1)*10),2):&,1,32:if an$="" or tr%<1 then return

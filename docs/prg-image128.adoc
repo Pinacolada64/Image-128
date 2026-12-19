@@ -477,6 +477,8 @@ Changed so far (12/18/2026):
 |`i/IM.misc` |`+{:sub.write_e_data}(x)+`: `an$` to ``e.data``'s record `x` |`fn x`
 |`i/IM.misc` |`+{:sub.hour_out}(pa)+`: hour `pa` (0-23) as 12-hour text, in `c$` |`fn pa`
 |`i/IM.misc` |`+{:sub.hour_in}+`: the hour typed, from `a` and `an$`, in `a` |`def a$`
+|`sub.clocks` |`+{:sub.weekday}(d)+`: the weekday of day `d`, month `n`, year `y`, in `w` |`fn d`
+|`i.UU` |`+{:edit_password}+`: ``e.text``'s record 3, for anyone but user 1 |`def x=3`
 |===
 
 A call in `i/IM.misc`, before and after:
@@ -494,6 +496,28 @@ and the subroutine:
 gosub 33:gosub 1:print#2,an$:close 2:return
 fn x:gosub 33:gosub 1:print#2,an$:close 2:return
 ----
+
+*What to look for: a variable saved, changed for a call, and put back.* With a
+parameter, the caller's is never touched (`sub.clocks`):
+
+[source,imagebasic]
+----
+i=d:d=1:gosub {:sub.weekday}:d=i
+gosub {:sub.weekday}(1)
+----
+
+If the swap is itself in a subroutine, a `def` there does it, and the one
+called needs no change, as it sees its caller's variables (`i.UU`; `im` 390
+takes the record in `x`):
+
+[source,imagebasic]
+----
+if id<>1 then h=x:x=3:gosub 390:&"{pound}w2":x=h:return
+if id<>1 then:def x=3:gosub 390:&"{pound}w2":return
+----
+
+Not when the changed value is wanted back (`a=em:gosub 370:em=a`), nor for a
+name an `&` call reads or sets.
 
 To change a module: variables of the subroutine's own only need a `def` in it,
 and its calls stay as they are. For values handed over, put `fn` first in it,

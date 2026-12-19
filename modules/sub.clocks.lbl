@@ -549,7 +549,7 @@
 ' month, then a week on for each week after the first (5: the last)
 	b=val(mid$(dq$,dx,2)):a=.:if n<b then return
 	a=1:if n>b then return
-	i=d:d=1:gosub {:sub.weekday}:d=i
+	gosub {:sub.weekday}(1)
 	dw=val(mid$(dq$,dx+3,1))-w+7:dw=dw-int(dw/7)*7+1
 	dy=val(mid$(dq$,dx+2,1)):dw=dw+7*(dy-1)+7*(dy=5)
 	if dy=5 then gosub {:sub.month_days}:if dw+7<=b then dw=dw+7
@@ -584,7 +584,7 @@
 {nice:100}
 {:sub.build_z$}
 ' y (0-99), n (month), d (date), h (0-23), m (minute) -> z$ (w yr mo dt hr mi)
-	gosub {:sub.weekday}
+	gosub {:sub.weekday}(d)
 ' hour: 12 = 12 AM, 1-11 AM, 92 = 12 PM, 81-91 PM
 	c=h-12*(h=.):if h=12 then c=92
 	if h>12 then c=h+68
@@ -592,9 +592,10 @@
 	z$=z$+right$(str$(100+c),2)+right$(str$(100+m),2):return
 
 {:sub.weekday}
-' y, n, d -> w, the weekday (1=Sun...7=Sat), by Zeller's congruence (dj, dl:
-' its own, since the DST code keeps the hour in j)
-	dj=n:dl=y+2000:if y>79 then dl=y+1900
+' gosub {:sub.weekday}(d): y, n, d -> w, the weekday (1=Sun...7=Sat), by
+' Zeller's congruence (dj, dl: not j, where the DST code keeps the hour)
+' 12/18/2026: d is its own (FN: locals.asm, after Steve Davison's modBASIC)
+	fn d:dj=n:dl=y+2000:if y>79 then dl=y+1900
 	if dj<3 then dj=dj+12:dl=dl-1
 	w=d+int(13*(dj+1)/5)+(dl-int(dl/100)*100)+int((dl-int(dl/100)*100)/4)+int(dl/400)+5*int(dl/100)
 	w=w-int(w/7)*7:if w=. then w=7
