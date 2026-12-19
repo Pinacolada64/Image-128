@@ -47,9 +47,6 @@ from (PULL_REQUESTS.md).
 - **The minutes a call used** **(3.0)** came out wrong when the call went
   past midnight.
 
-- **"Would You Like To Leave Feedback?"** asked "Are You Sure" as well, with
-  No as the default. It asks once, and the default is Yes (#100).
-
 - **The caller's computer type** was blank in the status window after logon:
   `&,9` showed a different variable (#34).
 
