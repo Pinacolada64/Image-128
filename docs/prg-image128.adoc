@@ -389,6 +389,27 @@ today five modules have accidents and no uses (`i.CM`, `i.GF`,
 space), so they build
 with 4.04 as before.
 
+=== Long text: word wrap with `lp=1`
+
+Print any text that can be longer than a caller's line with word wrap, rather
+than breaking it by hand with `+{f6}+` (a rule since 12/15/2026). A line broken
+for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
+40:
+
+[source,imagebasic]
+----
+4400 lp=1:&"A ticket is 10 credits, and you can play five on each call."
+----
+
+* `lp=1` is for the next `&` only: set it again before each one.
+* The `&` ends the line itself, so the text needs no `+{f6}+` at its end. If the
+  text ends with a space, it doesn't: a prompt can follow on the same line.
+* It wraps at the caller's width (`ll%`). It doesn't allow for a centering
+  margin (`gosub 89`), so start wrapped text at the left, after `gosub 88`.
+* Titles, menus, tables and boxes keep their own line breaks, with each line
+  under 40 columns. A list of options can use
+  <<_lists_in_columns_sub_columns,`sub.columns`>>.
+
 === Lists in columns: `sub.columns`
 
 `sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
