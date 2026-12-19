@@ -36,6 +36,14 @@ from (PULL_REQUESTS.md).
 - **The 60th sub-board in a NetSub list** **(3.0)** lost half of its number:
   `++ netlist` saved one byte too few.
 
+- **NetMail calls could fail** **(3.0)** when the files were on a slow
+  drive, such as a 1581: the caller got its files ready after connecting,
+  about 30 seconds' work, and the other node hung up first. It does that
+  before dialing now.
+
+- **The NetSub list** (`i/lo/ns`) showed the wrong nodes: it read their IDs
+  from where they are on the C64.
+
 ## Logging on and off
 
 - **Login modules were all skipped** **(3.0)** when the `s.welcome` screen
@@ -98,6 +106,9 @@ from (PULL_REQUESTS.md).
   and Perrins was filed under August 38th, and Rudi Gernreich's line (8/8)
   was a character too long to read.
 
+- **Alarms** (`IM` H) **(3.0):** a time entered as `-`, for never, was taken
+  as 12:00 AM, and Off Time was asked without its own prompt.
+
 ## Setting up, files and drives
 
 - **The Copier** (`&,16,0`) wrote one byte too many to a file 254, 508, 762…​
@@ -111,6 +122,11 @@ from (PULL_REQUESTS.md).
 
 - **A 128 without a Lt. Kernal** was taken to have one at boot, because of a
   branch too long for C64List, which gave no error.
+
+- **Setup's Drives part** took a device number out of range as the boot
+  device. It keeps the one shown.
+
+- **The boot screen** counted "15 User"; it says "15 Users".
 
 ## The console
 
@@ -130,6 +146,14 @@ from (PULL_REQUESTS.md).
   printed random characters, and text could be typed past the editor's line
   limit (#102).
 
+- **Keys pressed at the idle screen** were mostly lost: the clock and the
+  messages drawn there took them first.
+
+- **The Net Log's "Scan Another?"** **(3.0):** No went back to a menu where
+  N started another scan. It goes back to the idle screen.
+
+- **`VL`** couldn't be stopped: Space or `/` ends the list.
+
 ## Programming
 
 - **`&,20` and `&,21`** **(3.0)** read and write the interface table as
@@ -142,3 +166,7 @@ from (PULL_REQUESTS.md).
 
 - **`&,70`** to a row below the console's window scrolled the sysop's screen
   (#152, #161).
+
+- **A value typed at a prompt** could change later: after `c$=an$`, the next
+  input changed `c$` too. `an$` is a string of its own now, so `c$=an$` is
+  enough.
