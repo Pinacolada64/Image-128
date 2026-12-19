@@ -696,7 +696,7 @@ press Return. Every submenu's last item goes back to the main menu.
 |`+G+` |Function Keys |what the function keys type (`+e.fkeys+`) |`+i/IM.macros+`
 |`+H+` |Lightbar/Alarms |the lightbar's checkmarks, labels, alarms and color theme: below |`+i/IM.lightbar+`
 |`+I+` |Misc. Features |the settings below |`+i/IM.misc+`
-|`+J+` |Modem Config |the modem's profile (`+nimodem.dat+`) |`+i/IM.modem+`
+|`+J+` |Modem Config |the modem's profile (`+nimodem.dat+`). With no modem, choose *B* Setup/Import, then *5* No Modem: the BBS then starts without waiting for one |`+i/IM.modem+`
 |`+K+` |Set Time |sets the clock: from the clock source chosen (CMD, Lt. Kernal, DS12C887, Ultimate, TeensyROM, or the last AutoMaint date), by hand, or chooses another source |`+sub.clocks+`
 |`+L+` |System Drives |each of Image's six drives (System, E-Mail, Etcetera, Directory, Module, User): its device and drive (or Lt. Kernal LU), e.data records 52-57 |`+i.IM+`
 |`+M+` |Netmail Config |a menu: local info, modem specs, calling hours, `+nm.create+`, connections, the forward list, Netwall/Grf |`+i/IM.netmail+`
