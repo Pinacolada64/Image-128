@@ -1,0 +1,204 @@
+' i.PK: the package manager (12/14/2026; docs/packages.md): installs, lists
+' and removes add-ons, each a .pkg file tools/mkpkg.py makes. Its parts:
+'   i/PK.check    shows a package and checks every file in it
+'   i/PK.plan     what's in the way, what's needed, the room: every question
+'   i/PK.copy     copies the files, and starts the receipt
+'   i/PK.reg      adds the hooks (ECS, login, logoff, AutoMaint), or removes
+'   i/PK.remove   scratches an add-on's files
+'   i/PK.make     asks what's in a new package
+'   i/PK.pack     writes it
+' A receipt, e.pk.<id> on the Etcetera drive, has the package's manifest, then
+' a line for each thing done, and "ok" last; installer.log has them all.
+'
+' The package stays open on #3 through a part, so nothing may close a command
+' channel meanwhile (the drive closes its other files): not im's 3, 4, 18 or
+' 19. {:cmd} opens one a device, and {:closeall} closes them at the end.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{crunch:on}
+{step:1}
+
+{number:3000}
+	if id>1 then:&"{f6}{lt. red}Only the sysop can do that.{f6}":goto 300
+' ak: this system's API level (packages/api.txt; tools/mkpkg_test.py checks)
+	&,28,1:dim jb$(254),jc%(7),jq%(7),jb%(7):ak=1
+
+{:menu}
+	gosub {:closeall}:gosub 12
+	&"{f6:2}{lt. blue}Packages{colon} {white}I{lt. blue})nstall {white}V{lt. blue})iew {white}L{lt. blue})ist {white}R{lt. blue})emove {white}C{lt. blue})reate {white}S{lt. blue})how log {white}Q{lt. blue})uit{colon} {white}{pound}g1"
+	if tr%<1 then 300
+	a=instr("IVLRSCQ",an$):if a=. then {:menu}
+	&mid$("Install  View     List     Remove   Show log Create   Quit     ",a*9-8,9)+"{f6}"
+	on a goto {:install},{:view},{:list},{:remove},{:show_log},{:create}
+	goto 300
+
+{:view}
+	gosub {:pick}:if jo=. then a$="PK.check":gosub 72
+	goto {:menu}
+
+{:install}
+	gosub {:pick}:if jo then {:menu}
+	a$="PK.check":gosub 72:if jo then {:menu}
+	a$="PK.plan":gosub 72:if jo then {:menu}
+	a$="PK.copy":gosub 72:if jo then {:menu}
+	jm=1:a$="PK.reg":gosub 72
+{:forget}
+' a module of the add-on's may be in memory from before: load it again
+	p1$="":p2$="":ml$="":lm$="":for i=1 to 6:bf(i)=-1:next:goto {:menu}
+
+' a new package: its manifest's lines are jb$(1-jh) until i/PK.pack writes it;
+' if it can't, back to the questions with them
+{:create}
+	jh=.
+	do:a$="PK.make":gosub 72:if jo then exit
+	a$="PK.pack":gosub 72:loop while jo and tr%>.
+	if jo=. then a$="PK.check":gosub 72
+	goto {:menu}
+
+{:show_log}
+	a$="installer.log":dr=3:gosub 13:goto {:menu}
+
+{:list}
+	gosub {:receipts}:goto {:menu}
+
+{:remove}
+	gosub {:receipts}:if k=. then {:menu}
+	poke {sym:llen},2:&"{f6}{cyan}Remove which{question} {white}{pound}i1":x=val(an$):if x<1 or x>k or tr%<1 then {:menu}
+' another add-on that needs it
+	jn$=tt$(x):y$="u "+jn$+" ":z$="":for i=1 to k:if i=x then {:next_receipt}
+	a$="e.pk."+tt$(i)+",s,r":dr=3:gosub 4:do:&,2,2:s=st:if left$(a$,len(y$))=y$ then z$=tt$(i)
+	loop until s:close 2
+{:next_receipt}
+	next:if z$<>"" then:&"{f6}{lt. red}"+z$+" needs it{colon} remove that first.{f6}":goto {:menu}
+	&"{f6}{yellow}Remove "+jn$+"{question} ":gosub 94:if a=. then {:menu}
+	jm=2:a$="PK.reg":gosub 72:a$="PK.remove":gosub 72:goto {:forget}
+
+' the receipts on the Etcetera drive: k of them, their ids in tt$(), each shown
+{:receipts}
+	dr=3:gosub 3:k=.:close 2:open 2,dv%,0,"$"+dr$+"e.pk.*":get#2,a$,a$:&,8,2,1
+	do:&,8,2,1:s=st:if s or mid$(a$,7,1)="b" then exit
+	if mid$(a$,7,1)=chr$(34) and k<99 then an$=mid$(a$,13):&,15,6,34:k=k+1:tt$(k)=a$+""
+	loop:close 2:if k=. then:&"{f6}{cyan}No add-ons are installed.{f6}":return
+	&"{f6}"
+	for i=1 to k:a$="e.pk."+tt$(i)+",s,r":gosub 4:x$="":y$="":z$=""
+	do:&,2,2:s=st:t$=a$+"":if x$="" and left$(t$,2)="t " then x$=mid$(t$,3)
+	if y$="" and left$(t$,2)="v " then y$=mid$(t$,instr(t$," ",3)+1)
+	if t$<>"" then z$=t$
+	loop until s:close 2:a%=i:&"{white}{pound}#2{pound}%a {cyan}"+x$+" {lt. blue}"+y$
+	if z$<>"ok" then:&" {lt. red}(not finished{colon} remove it{comma} then install it again)"
+	&"{f6}":next:return
+
+' choose a package: jo 0, and j1% j1$ j3% j2$ say where it is
+{:pick}
+	p$="The package is on":gosub {:where}:if jo then return
+	jo=1:k=.
+	close 2:open 2,dv%,0,"$"+dr$+"*":get#2,a$,a$:&,8,2,1:&"{f6}"
+	do:&,8,2,1:s=st:if s or mid$(a$,7,1)="b" then exit
+	if mid$(a$,7,1)=chr$(34) then an$=mid$(a$,8):&,15,6,34:n$=a$+"":if right$(n$,4)=".pkg" and k<99 then k=k+1:tt$(k)=n$:a%=k:&"{white}{pound}#2{pound}%a {cyan}"+n$+"{f6}"
+	loop:close 2:if k=. then:&"{lt. red}No packages (.pkg) there.{f6}":return
+	poke {sym:llen},2:&"{f6}{cyan}Which{question} {white}{pound}i1":x=val(an$):if x<1 or x>k or tr%<1 then return
+	j2$=tt$(x):jo=.:return
+
+' --- for the parts too (pk_helpers.lbl has these numbers) ---
+
+' the package open on #3, its first line in jl$
+{number:3800}
+	close 3:open 3,j1%,3,j1$+j2$:&,2,3:jl$=a$+"":return
+
+' h: the command channel of drive jd (0: the package's own), left open; one a
+' device. dv% and dr$ are the drive's
+{number:3810}
+{:cmd}
+	dr=jd:d1%=j1%:d2%=j3%:gosub 2:h=jc%(jd):if h then return
+	for i9=. to 7:if h=. and jc%(i9)>. and jq%(i9)=dv% then h=jc%(i9)
+	next:if h=. then h=20+jd:open h,dv%,15
+	jc%(jd)=h:jq%(jd)=dv%:return
+
+{number:3820}
+{:closeall}
+	close 2:close 3:for i9=. to 7:if jc%(i9)=20+i9 then close 20+i9
+	jc%(i9)=.:next:return
+
+' an f line (jl$): "f p 5 - 008374 e044 i/GF.wordle"
+{number:3830}
+	jy$=mid$(jl$,3,1):jd=val(mid$(jl$,5,1)):jg$=mid$(jl$,7,1):jz=val(mid$(jl$,9,6)):jc$=mid$(jl$,16,4):jx$=mid$(jl$,21):return
+
+' t$ added to the receipt, then to installer.log (#2 closed before and after)
+{number:3840}
+	j8=jd:jd=3:gosub {:cmd}:open 2,dv%,2,dr$+"e.pk."+jn$+",s,a":input#h,e,e$:if e<20 then print#2,t$
+	close 2:jd=j8
+{number:3845}
+	j8=jd:jd=3:gosub {:cmd}:open 2,dv%,2,dr$+"installer.log,s,a":input#h,e,e$:if e=62 then close 2:open 2,dv%,2,dr$+"installer.log,s,w":input#h,e,e$
+	if e<20 then print#2,t$
+	close 2:jd=j8:return
+
+' a = 1 if the CRC just taken (a%, b%) is jc$
+{number:3850}
+	c=b%:if c<. then c=c+65536
+	a=-(a%=. and hex$(c)=jc$):return
+
+' the copy's screen: the copier shows its blocks on rows 2-8 and counts on
+' row 15, whose text is ours; everything else in a window between, rows 9-14
+{number:3860}
+	j7%=peek({sym:scbot}):&"{clear}":&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
+	&,70,0,9:poke {sym:sctop},9:poke {sym:scbot},14:return
+{number:3870}
+	poke {sym:sctop},.:poke {sym:scbot},j7%:&,70,0,16:&"{f6}":return
+
+{number:3880}
+	a$=mid$("System   E-Mail   Etcetera DirectoryModule   User     ",jd*9-8,9):return
+
+' w$: the next word of t$, and t$ what's after it
+{number:3885}
+{:word}
+	j9=instr(t$," "):if j9=. then w$=t$+"":t$="":return
+	w$=left$(t$,j9-1):t$=mid$(t$,j9+1):return
+
+' jp$: what a hook (t$: a package's "r" or a receipt's "h" line, less its
+' letter) adds, in words: "the command PKDEMO (sysop only)". Uses t$, w$
+{number:3890}
+	gosub {:word}:j9$=w$:if j9$="ecs" then gosub {:word}:jp$="the command "+w$:gosub {:word}:gosub {:word}:goto {:who}
+	if left$(j9$,3)="log" then gosub {:word}:gosub {:word}:jp$=" (asks the caller first)":if w$="f" then jp$=" (always runs)"
+	if left$(j9$,3)="log" then gosub {:word}:jp$="a "+j9$+" module{comma} "+t$+jp$:return
+	if j9$="maint" then gosub {:word}:jp$="an AutoMaint module{comma} "+t$+" (every night)":if val(w$) then jp$="an AutoMaint module{comma} "+t$+" (on certain dates)"
+	if j9$="maint" then return
+	if j9$="gf" then gosub {:word}:jp$="a General Files entry{comma} "+t$+" (file "+w$+")":return
+	jp$=j9$+" "+t$:return
+{:who}
+	j9=val(w$):if j9=1023 then jp$=jp$+" (everyone)":return
+	if j9=512 then jp$=jp$+" (sysop only)":return
+	if j9 then jp$=jp$+" (some access groups)"
+	return
+
+' ask p$, with w$ if only Return is pressed, ln characters at most, pl 1 for
+' capitals: an$, its punctuation as itself (typed, it comes as function keys).
+' The input routine uses w$ for its word wrap: j6$ keeps it
+{number:3910}
+	j6$=w$+"":&"{f6}{cyan}"+p$:if w$<>"" then:&" ["+w$+"]"
+	poke {sym:llen},ln:&"{question} {white}{pound}i"+chr$(48+pl):&,15,4:if an$="" then an$=j6$+""
+	do while right$(an$,1)=" ":an$=left$(an$,len(an$)-1):loop
+	j9=instr(an$,chr$(13)):if j9 then an$=left$(an$,j9-1)
+	return
+
+' n$, a file's name: a package can't have the BBS's own files, nor a name that
+' would mean more than one file to the drive. jp 1: it's not allowed
+{number:3920}
+	x=(n$="" or len(n$)>16 or left$(n$,3)="ml." or left$(n$,3)="++ " or left$(n$,5)="e.pk.")
+	if instr("/im 128/boot 128/bd.data/e.data/e.access/e.stats/u.config/u.index/installer.log/pk.tmp/","/"+n$+"/") then x=1
+	for j9=1 to 9:if instr(n$,mid$("*?,:=@$^"+chr$(34),j9,1)) then x=1
+	next:if x then jp=1:&"{f6}{lt. red}Not allowed{colon} "+n$+"{f6}"
+	return
+
+' p$ where? jo 0, and j1% j1$ j3% are its device, prefix and drive
+{number:3930}
+{:where}
+	jo=1:poke {sym:llen},2:&"{f6}{cyan}"+p$+"{colon} {white}1{cyan}-{white}6{cyan} an Image drive{comma} {white}8{cyan}-{white}30{cyan} a device{question} {white}{pound}i1"
+	x=val(an$):if x<1 or x>30 or x=7 or tr%<1 then return
+	dr=x:if x>7 then poke {sym:llen},3:&"{cyan}Drive{comma} partition or LU{question} {white}{pound}i1":d1%=x:d2%=val(an$):dr=.
+	gosub 3:if st then:&"{f6}{lt. red}Device not present.{f6}":return
+	j1%=dv%:j3%=dr%(dr):j1$=dr$:jo=.:return
+
+	rem "i.PK 2026-12-14 rs"
