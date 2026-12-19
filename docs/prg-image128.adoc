@@ -386,9 +386,9 @@ with its `(`, or `using` after `print`; any other is an accident, letters
 to 4.04 but a keyword to 4.06. A module that uses BASIC 7.0 and has
 accidents stops the build, naming their lines: put a space in each
 (`cd or b`). `+tools/basic7.py check modules/*.lbl+` lists both kinds;
-today five modules have accidents and no uses (`i.CM`, `i.GF`,
-`+i_IM.logon+`, `+i_MM.subop+`, `sub.protos`; ``sub.param1``'s was given its
-space), so they build
+today four modules have accidents and no uses (`i.CM`,
+`+i_MM.subop+`, `sub.misc2`, `sub.protos`; ``sub.param1``'s, ``i.GF``'s and
+``+i_IM.logon+``'s were given their spaces), so they build
 with 4.04 as before.
 
 [[local-variables]]

@@ -15,7 +15,7 @@
 3003 &,5:v=1.2:ifpeek({sym:idletool})thena=16:gosub3218
 3004 gosub3118:&"{f6:2} {white}[C]{cyan}opy Files{f6} {white}[D]{cyan}irectory"
 3006 &"{f6} {white}[M]{cyan}ulti-Scratch{f6} {white}[S]{cyan}end Disk Command{f6} {white}[Q]{cyan}uit{f6:2}"
-3008 p$="Copy":gosub6:on-(an$="C")-(an$="D")*2-(an$="S")*3goto3024,3012,3120
+3008 p$="Copy":gosub6:if len(an$)=1 then on instr("CDS",an$)goto3024,3012,3120
 3010 on-(an$="M")-(an$="Q"oran$="")*2goto3140,3221:goto3004
 3012 f=8:d$="":b%=8:gosub3134:ifb%>6andb%<33thenf=b%
 3014 f$="0:":gosub3136:a=val(an$):ifa>.thenf$=mid$(str$(a),2)+":"
@@ -59,7 +59,7 @@
 3092 &"{f6}":a=f:gosub3132:on-(a<>.)goto3116:a=g:gosub3132:on-(a<>.)goto3116
 3094 gosub3202
 3096 &"{f6}[C]opy  [A]bort  [R]e-Select{f6}[S]elect More Files{f6}[D]elete Some Files :"
-3098 &"{pound}g1{pound}v7":on-(an$="C")-(an$="A")*2-(an$="R")*3goto3100,3184,3186:goto3192
+3098 &"{pound}g1{pound}v7":on instr("CAR",an$)goto3100,3184,3186:goto3192
 3100 close15:open15,f,15:open14,g,15
 3102 fori=1tot:c$=tt$(i):ifc$="[Deleted]"then3112
 3104 &"{f6}Copying:{f5}{pound}$c{f5}..."
@@ -99,7 +99,7 @@
 3174 &"{f6:2}Correct?: ":gosub96:ona+1goto3004:fori=1tof%:b$=tt$(i):close15
 3176 &"{f6}Scratching {f5}{pound}$b{f5}....":close15:open15,dv%,15,"s"+dr$+b$:gosub5:&
 3178 next:&"{f6}":goto3022
-3180 on-(an$="S")-(an$="A")*2goto3112,3182:goto3214
+3180 on instr("SA",an$)goto3112,3182:goto3214
 3182 i=t:goto3112
 3184 &"{f6}Copying Aborted.":goto3004
 3186 gosub3118:goto3040

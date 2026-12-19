@@ -20,7 +20,7 @@
 4012 gosub4068:ifqthena$="/(K)ill Old Resp."
 4014 &"(E)dit/(D)el/(Q)uit/(#x) Go To Resp. #x/(N)ext/(R)ead{pound}$a{f6:2}Edit: "
 4016 &"{pound}i1":iftr%=.thenreturn
-4018 on-(an$="Q")-2*(an$="E")-3*(an$="N")-4*(an$="K")goto4026,4050,4072,4084
+4018 if len(an$)=1 then on instr("QENK",an$)goto4026,4050,4072,4084
 4020 on-(an$="D")-2*(an$="")goto4028,4012
 4021 ifan$="R"thenx=xx:gosub1:&"{f6:2}":gosub4078:goto4012
 4022 a=abs(int(val(an$))):ifa>xx%then:&"{f6}{pound}q0Out of Range!{f6}":goto4012

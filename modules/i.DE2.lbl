@@ -27,8 +27,8 @@
 3030 &"{f6} {rvrs on}{blue}  {cyan}  [Q]uit To Main Prompt{pound}{back arrow}36{rvrs off} {rvrs on}{blue}{pound}{back arrow}39{rvrs off}"
 3032 &"{f6} {rvrs on}{blue}  {cyan}{pound}{back arrow}36{rvrs off} {rvrs on}{blue}{pound}{back arrow}39{rvrs off}{f6} {rvrs on}{blue}   {rvrs off}{pound}{back arrow}37{rvrs on}{blue}{pound}{back arrow}39{rvrs off}{f6} {rvrs on}{blue}{pound}{back arrow}39{rvrs off}{f6:2}   {white}Direct Maint:  {lt. blue}"
 3034 &"{pound}g1":iftr%<1then3280
-3036 on-(an$="A")-(an$="D")*2-(an$="E")*3-(an$="L")*4goto3040,3216,3136,3200
-3038 on-(an$="W")-(an$="Q")*2-(an$="R")*3goto3254,3280,3418:goto3034
+3036 on instr("ADEL",an$)goto3040,3216,3136,3200
+3038 on instr("WQR",an$)goto3254,3280,3418:goto3034
 3040 nf=.:&"{clear}{f6:2}  {green}Add a File to be Downloaded{f6}":gosub3042:on-(fl<>.)goto3012:goto3068
 3042 hq$="":pd$="":p$="":&"{f6:2}{lt. green}Enter The User Handle or ID#.{f6:2}"
 3044 nn$="":poke53252,20:gosub6:gosub3284:ifan$=""then3064

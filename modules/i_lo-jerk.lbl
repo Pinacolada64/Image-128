@@ -21,7 +21,7 @@
 4520 ifn$<>"{^}"then4514
 4522 &"{f6:2}{gray3}V)ote, A)dd A New Nominee Or Q)uit?{f6}15 Name Maximum.{f6}> {pound}g1{lt. green}{pound}v7{f6}"
 4524 iftr%<1then4600
-4526 on-(an$="V")-(an$="A")*2-(an$="Q")*3goto4528,4554,4600:goto4522
+4526 on instr("VAQ",an$)goto4528,4554,4600:goto4522
 4528 c=1:a$="e.jvoters,s,r":dr=3:gosub4:ife%then4600
 4530 onqgoto4534:forx=1tod:&,2,2:ifna$=a$thenx=d:c=.
 4532 next:on-(c<>.)goto4534:&"{f6:2}Sorry, You've Already Voted{pound}w2":goto4600

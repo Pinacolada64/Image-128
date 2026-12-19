@@ -20,7 +20,7 @@
 3014 &"[S]equential Reader{f6}"
 3016 &"[Q]uit{f6:2}"
 3018 &"Read: {pound}g1"
-3020 on-(an$="D")-2*(an$="P")-3*(an$="R")-4*(an$="S")gosub3118,3028,3060,3132
+3020 on instr("DPRS",an$)gosub3118,3028,3060,3132
 3022 ifan$<>"Q"andtr%>1then3006
 3024 poke53252,ll%:onpeek({sym:idletool})goto3025:goto300
 3025 poke53252,40:&,28,1:&,18,1:f1=3:a$="lo":goto70

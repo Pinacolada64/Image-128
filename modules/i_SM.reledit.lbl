@@ -258,8 +258,8 @@
 4494 s=z-1:q=z+2:goto4154
 4496 gosub4548
 4498 q=8:gosub4020:a%=bn:a$=sy$:&"{pound}#0{pound}%a {pound}$as In This {pound}$z.{f6:2}Edit (? = Menu): {pound}i1"
-4500 a$=left$(an$,1):a=2:gosub4062:on-(a$="{f2}")-2*(a$="A")-3*(a$="D")goto4658,4508,4536
-4502 on-(a$="S")-2*(a$="I")-3*(a$="M")goto4530,4558,4586
+4500 a$=left$(an$,1):a=2:gosub4062:on instr("{f2}AD",a$)goto4658,4508,4536
+4502 on instr("SIM",a$)goto4530,4558,4586
 4504 ifa$="L"thengosub4532:&"{f6}Press A Key {pound}g1":s=bn-9:q=.:goto4496
 4506 goto4614
 4508 on-(a<>.)goto4512:on-(bn=>z%)goto4534:a$=sy$:&"{f6}Add Which{f6}(L = List {pound}$as): {pound}i1"

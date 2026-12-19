@@ -27,7 +27,7 @@
 3026 &"{f6}Go To {pound}v7 {pound}$js Mode!{f6}":return
 3028 b=abs(val(a$)):b=int(-10*b*(b<1)):return
 3030 print# 15,"s" dr$b$:goto 62
-3032 on-(a$="N")-(a$="L")*2 goto 3218,3234:if a$="{f2}" then im=1:goto 436
+3032 on instr("NL",a$) goto 3218,3234:if a$="{f2}" then im=1:goto 436
 3033 return
 3034 close 2:close 3:close 14:close 15:return
 3036 on-(s$=d2$) goto 3070:a$=" "+d2$:gosub 50:s$=d2$:goto 3070
@@ -102,9 +102,9 @@
 3168 if z$=">>" or z$="<<" or z$="SG" then gosub 3430:on lmgoto 3154,3192:goto 3134
 3170 lm=-(z$="AS")-2*(z$="MS")-3*(z$="AC")-4*(z$="ID")-5*(z$="VS"):if lmthen 3436
 3174 if a$=">" or a$="<" or a$="{f4}" or a$=";" then r=bn+(a$="<" or a$=";")*2+1:goto 3138
-3178 on-(a$="U")-(a$="M")*2-(a$="Q")*3 goto 3372,3452,3192
-3180 x=2:on-(a$="V")-(a$="Z")*2 goto 3256,3434:if a$="O" then im=7:goto 429
-3182 on-(a$="R")-(a$="D")*2-(a$="$" or a$="S")*3 goto 3236,3264,3194:gosub 3032:goto 3154
+3178 on instr("UMQ",a$) goto 3372,3452,3192
+3180 x=2:on instr("VZ",a$) goto 3256,3434:if a$="O" then im=7:goto 429
+3182 on instr("RD$S",a$) goto 3236,3264,3194,3194:gosub 3032:goto 3154
 3184 on-(sg=.or tz=1) goto 3192:sg=.:an$="":goto 3128
 3186 lm$="":s$="":sg=-sg*(z$="SB" or z$="UD"):os=sg:sb$=left$(sb$,-2*(sg<>.))
 3188 on-(z$="O" or z$="O%") goto 234:on-(it=.) goto 216:tr%=it:goto 216
@@ -185,7 +185,7 @@
 3336 b%=.:for i=1 to a%:b$=tt$(i):c%=i:b%=b%+a%(i):&"{f6}{pound}#2{pound}# {pound}%c-{pound}$b":next
 3338 &"{f6:2}":bb=1:bl=a%:gosub 3092:a%=bl
 3340 &"{f6}S)can C)lear D)load K)ill A)dd Q)uit: {pound}g1{pound}v7{f6}":if an$="Q" then 3154
-3342 on-(an$="C")-2*(an$="A")-3*(an$="D")-4*(an$="K") goto 3310,3312,3344,3362:goto 3336
+3342 on instr("CADK",an$) goto 3310,3312,3344,3362:goto 3336
 3344 gosub 3366:f%=a%:&"{f6:2}You Now Have 20 Seconds To":an$=m$+"Receive":gosub 3026
 3346 close 2:close 3:gosub 3004:gosub 3:&,22,200:&"{clear}"
 3347 gosub 3290:&,22,20:if bb%then gosub 92:jm=.:goto 3350

@@ -26,7 +26,7 @@
 3010 &"{f6}Online:{f6}":&,16,2:if peek(p+3)=. then:&"Nobody else.{f6}"
 3012 if tr%<1 then 3030
 3014 &"{f6}C)hat, T)ranscript, W)ho, Q)uit: {pound}g1{f6}"
-3016 on -(an$="C")-2*(an$="T")-3*(an$="W")-4*(an$="Q") goto 3020,3026,3010,3030:goto 3012
+3016 on instr("CTWQ",an$) goto 3020,3026,3010,3030:goto 3012
 3020 a$=na$:&,16,3:a%=peek(p):if a%=1 then 3030
 3022 if a%=5 then:&"{f6}The chat room is full.{f6}"
 3024 goto 3012
