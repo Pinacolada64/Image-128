@@ -16,8 +16,10 @@ class X128:
         self.port = port   # another for each x128 run at once (tools/netpair.py)
         # 12/17/2026: JiffyDOS and the Lt. Kernal don't work together: with the
         # host adapter, settings of its own (the stock ROMs), not your vicerc
+        # 12/19/2026: which made it a PAL 128 on 50 Hz: the BBS's clock ran at 0.83
         if '-cartcrt' in args and '-config' not in args:
-            args = ['-config', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ltk.vicerc'), *args]
+            args = ['-config', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ltk.vicerc'),
+                    '-ntsc', '-power60', *args]
         # and VICE 3.8 or later (3.7.1's x128 crashes at reset with it): the
         # one in ~/vice-3.8 if it's there. X128=... names another, for any run
         x128 = os.environ.get('X128')
