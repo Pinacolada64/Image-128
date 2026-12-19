@@ -85,4 +85,6 @@
 60108 return
 60110 &"{f6}Incorrect password entered {pound}w2{f6}":return
 60150 rem "sub.info (c)nissa 230406 lh"
+' columns.lbl's first line: the rest count on from it (its notes say why)
+61800 if n<1 then return
 {include:columns.lbl}

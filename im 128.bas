@@ -35,9 +35,10 @@
 ' (tried: "24 if a then begin:print"block":bend:return" with a=0 ran line 28).
 ' Here that was line 10 whenever nt wasn't 0 (11/10/2026's begin/bend). The
 ' block is line 8, gone to when nt=0
-' 21 spaces after the name (were 15), so the 22-column field is always filled and
-' a shorter name leaves nothing of the one before
-8 &,69,4,21,left$(" "+cm$+"                     ",22),$8c:return
+' 12/18/2026: the 22-column field cleared, then the name. Padded to 22 instead, a
+' name with color codes in it (the User List's, U/D's) left the end of the one
+' before: left$ counts the codes, but &,69 doesn't draw them
+8 &,69,4,21,"{space:22}",$8c:&,69,5,21,left$(cm$,21),$8c:return
 9 on -(nt=.) goto 8:return
 ' rem print#15,"p{02}"chr$(xand255)chr$(x/256)"{01}":return
 ' record# lfn, record_num [, byte_num]

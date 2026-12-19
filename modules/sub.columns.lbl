@@ -13,4 +13,6 @@
 
 60000 on im gosub 61800:return
 60990 rem "sub.columns 11/23/2026"
+' columns.lbl's first line: the rest count on from it (its notes say why)
+61800 if n<1 then return
 {include:columns.lbl}

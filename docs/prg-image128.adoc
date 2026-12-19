@@ -473,7 +473,7 @@ Changed so far (12/18/2026):
 [cols="2,2,3",options="header",]
 |===
 |Module |Routine |Its own variables
-|`modules/columns.lbl`, so also `sub.columns`, `sub.info` and `sub.param1`, which include it |the list in columns, 61800 |`def`: `a`, `c7`, `c8`, `c9`, `d9`, `h9`, `i`, `j`, `k9`, `r9`, `s` (starts as the caller's: `s=s`), `w9`, `p9$`, `t9$`
+|`modules/columns.lbl`, so also `sub.columns`, `sub.info`, `sub.param1` and `i.t`, which include it |the list in columns, 61800 (`i.t`: 3800) |`def`: `a`, `c7`, `c8`, `c9`, `d9`, `h9`, `i`, `j`, `k9`, `r9`, `s` (starts as the caller's: `s=s`), `w9`, `p9$`, `t9$`
 |`i/IM.misc` |`+{:sub.write_e_data}(x)+`: `an$` to ``e.data``'s record `x` |`fn x`
 |`i/IM.misc` |`+{:sub.hour_out}(pa)+`: hour `pa` (0-23) as 12-hour text, in `c$` |`fn pa`
 |`i/IM.misc` |`+{:sub.hour_in}+`: the hour typed, from `a` and `an$`, in `a` |`def a$`
@@ -525,20 +525,45 @@ and its calls stay as they are. For values handed over, put `fn` first in it,
 and change _every_ call, with `then:gosub`, not `then gosub`: a call left as
 it was stops at the `fn` with `?illegal quantity`.
 
+=== Long text: word wrap with `lp=1`
+
+Print any text that can be longer than a caller's line with word wrap, rather
+than breaking it by hand with `+{f6}+` (a rule since 12/15/2026). A line broken
+for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
+40:
+
+[source,imagebasic]
+----
+4400 lp=1:&"A ticket is 10 credits, and you can play five on each call."
+----
+
+* `lp=1` is for the next `&` only: set it again before each one.
+* The `&` ends the line itself, so the text needs no `+{f6}+` at its end. If the
+  text ends with a space, it doesn't: a prompt can follow on the same line.
+* It wraps at the caller's width (`ll%`). It doesn't allow for a centering
+  margin (`gosub 89`), so start wrapped text at the left, after `gosub 88`.
+* Titles, menus, tables and boxes keep their own line breaks, with each line
+  under 40 columns. A list of options can use
+  <<_lists_in_columns_sub_columns,`sub.columns`>>.
+
 === Lists in columns: `sub.columns`
 
 `sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
 fit the caller's width, 1 to 4, down the first column and then the next.
 An `i.` or `i/` module calls it through `im` 432: `im=1:gosub 432`.
 
-The routine itself is `modules/columns.lbl` (11/23/2026), lines
-61800-61830, an `+{include:}+`: `sub.columns` includes it, and so do
+The routine itself is `modules/columns.lbl` (11/23/2026), an
+`+{include:}+`: `sub.columns` includes it, and so do
 `sub.info` (time zones) and `sub.param1` (protocols), which call it as
-`gosub 61800` themselves. A `sub.` module that called `im` 432 had
+`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
 `sub.columns` load in its place, and `im` 75 load it again afterwards: two
-disk loads a list. Another `sub.` module that lists in columns can include
-it the same way, if 61800-61830 are free in it (its host must include
-`equates.asm` too: `sareg`, `sctop`, `scbot`).
+disk loads a list. Another module that lists in columns can include
+it the same way. The include has no line numbers: the host has its first
+line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
+lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
+it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
+of any `sub.` module loaded after it. The host must include
+`equates.asm` too (`sareg`, `sctop`, `scbot`).
 
 [cols=",",options="header",]
 |===
