@@ -38,10 +38,12 @@
 3106 im=1:gosub446:gosub3010:gosub3242
 3108 gosub3400:tz=.
 3120 poke53252,40:&,18,1
-3122 a$="s.menu t1":dr=1:gosub14
+' 12/15/2026: the four menus are in here (3700-3744), not read from s.menu t1-t4:
+' without those files 3122 went round forever, as the key prompt was in them too
+3122 gosub3700
 3124 gosub3006:onagoto3014,3150,3200,3350,3300,3474,3476,3502,3554
 3126 on-(an$="0")goto3566:goto3122
-3150 a$="s.menu t2":dr=1:gosub14
+3150 gosub3710
 3152 gosub3006:onagoto3164,3166,3168,3182:goto3120
 3164 gosub349:&"(@=DOS Status){f6}":gosub540:goto3150
 3166 &"{lt. blue}":gosub349:gosub557:x=5:gosub3004:goto3150
@@ -58,16 +60,17 @@
 3188 a%=d2%:&"U/D Drive#  : {pound}%a{f6}New Drive#? : {pound}i1":a=val(an$)
 3190 ifan$<>""anda=>.thend2%=val(an$)
 3192 goto3150
-3200 a$="s.menu t3":dr=1:gosub14
+3200 gosub3720
 3202 gosub3006:onagoto3214,3224,3228,3230,3234,3238,3256:goto3120
-3214 &"{f6}{lt. blue}Available Modes:{f6:2} 1. PETASCII{f6} 2. ASCII{f6} 3. ANSI{f6:2}Which?: {pound}g1{pound}v7{f6}":gosub3006
+3214 b$="Translation":p$="Translation":c$="No Change":gosub3752:gosub3740:gosub3006
 3216 ifa<1ora>3then3200
 3218 gosub3660:goto3200
 3224 &"{f6}{lt. blue} (C)BM Or (I)BM Graphics?: {pound}g1{pound}v7{f6}":a=-(an$="I")
 3226 &,52,19,a:goto3200
 3228 im=4:gosub430:x=4:gosub3004:goto3200
-3230 a$=str$(qb):&"{f6}{lt. blue}System Baud Rate Set at{pound}$a{f6}":a$="s.menu t4":dr=1:gosub14
-3232 gosub3006:&,41,a:print#131,"at":gosub3278:goto3200
+3230 a$=str$(qb):&"{f6}{lt. blue}System Baud Rate Set at{pound}$a{f6}":gosub3730
+3232 gosub3006:ifa<1ora>7then3200
+3233 &,41,a:print#131,"at":gosub3278:goto3200
 3234 a=-(tt$="t"):b$=mid$("Tone Pulse",a*5+1,5):tt$="t":ifathentt$="p"
 3236 &"{f6}{lt. blue}Dial Mode: {pound}$b{f6}":x=5:gosub3004:goto3200
 3238 &,52,17,2:&,52,17,3:b$=mid$("ffn ",a%*2+1,2):&"{f6}Linefeeds: O{pound}$b{f6}"
@@ -233,13 +236,15 @@
 3660 &,52,16,0:&,52,18,0:on-(a=3)goto3664:&,52,16,a-1:on-(a=2)goto3666:&,52,19,0:return
 3664 &,52,16,1:&,52,18,1
 3666 return
-' 3670: edit entry a's settings (from 3348); Return keeps the one shown
-3670 n%=s%(24,a):x=n%and15:a%=x
-3672 &"{f6}Graphics Mode:{f6} 0)Not Set 1)PETASCII 2)ASCII 3)ANSI{f6}Which? [{pound}%a]: {pound}g1{pound}v7{f6}"
-3674 ifan$>="0"andan$<="3"thenx=val(an$)
-3676 a%=int(n%/16):b=a%:&"BPS Rate:{f6} 0)Not Set 1)300 2)1200 3)2400 4)4800{f6} 5)9600 6)19200 7)38400{f6}Which? [{pound}%a]: {pound}g1{pound}v7{f6}"
+' 3670: edit entry pk's settings (from 3348); Return keeps the one shown
+' 12/15/2026: the choices through columns.lbl (3800), which uses a, a% and x: so pk, not
+' a, for the entry; w: the graphics mode, b: the rate
+3670 n%=s%(24,pk):w=n%and15:b=int(n%/16)
+3672 &"{f6}{cyan}Graphics Mode:{f6:2}":gosub3752:a%=w:gosub3758
+3674 ifan$>="0"andan$<="3"thenw=val(an$)
+3676 &"{f6}{cyan}BPS Rate:{f6:2}":gosub3754:a%=b:gosub3758
 3678 ifan$>="0"andan$<="7"thenb=val(an$)
-3680 a%=x+16*b:ifa%<>n%thens%(24,a)=a%:tz=1
+3680 a%=w+16*b:ifa%<>n%thens%(24,pk)=a%:tz=1
 3682 return
 ' 3684: draw phone book row pn (1-10): entry pn in columns 0-17, entry pn+10 in 22-39, and
 ' between them, in 18-21, an arrow pointing at the chosen entry pk if it's on this row.
@@ -264,3 +269,35 @@
 3694 c$=mid$("Not Set300    1200   2400   4800   9600   19200  38400  ",b*7+1,7)
 3695 &,69,.,14,left$(" Graphics: "+b$+"  BPS: "+c$+pb$,pw),3:return
 3699 rem "i.t (c)nissa 230310 lh"
+' 12/15/2026: Image Term's menus, as s.menu t1-t4 had them, the options in columns for
+' the screen's width. b$: the title; tt$(1)-tt$(n): the options; x: 1 to number them;
+' c$: option 0, if there is one; p$: the prompt. The key is in an$
+3700 b$="Terminal Options":p$="Term":c$="Return to BBS":n=9:x=1
+3702 tt$(1)="{lt. blue}Terminal Mode":tt$(2)="{lt. blue}DOS Options":tt$(3)="{lt. blue}Term Parameters"
+3704 tt$(4)="{lt. blue}Phone Book":tt$(5)="{lt. blue}Disconnect":tt$(6)="{lt. blue}Upload"
+3706 tt$(7)="{lt. blue}Download":tt$(8)="{lt. blue}Multi-Upload":tt$(9)="{lt. blue}Multi-Download":goto3740
+3710 b$="DOS Options":p$="DOS":c$="Terminal Menu":n=4:x=1
+3712 tt$(1)="{lt. blue}Send Disk Command":tt$(2)="{lt. blue}View Disk Directory"
+3714 tt$(3)="{lt. blue}Read/View File":tt$(4)="{lt. blue}Set Device/Drive":goto3740
+3720 b$="Parameter Options":p$="Param":c$="Terminal Menu":n=7:x=1
+3722 tt$(1)="{lt. blue}Translation":tt$(2)="{lt. blue}Graphics Mode":tt$(3)="{lt. blue}U/D Protocol"
+3724 tt$(4)="{lt. blue}Baud Rate":tt$(5)="{lt. blue}Pulse/Tone Dial":tt$(6)="{lt. blue}Line Feeds"
+3726 tt$(7)="{lt. blue}Function Keys":goto3740
+3730 b$="Set Baud Rate":p$="Baud":c$="":gosub3754
+3734 gosub3746:lp=1:&"{white}This lasts only while you use Image Term. Set the virtual modem to the same rate, and back to its usual one when you leave.{f6}":goto3742
+3740 gosub3746
+3742 s=1:gosub3800:ifc$<>""then:&"{white}0) {lt. blue}{pound}$c{f6}"
+3744 &"{f6} {cyan}{pound}$p Option: {pound}g1{pound}v7{f6}":return
+' 3746: the title, b$, centered on a reversed bar between two lines, ll%-2 wide
+3746 w=ll%-2:a=int((w-len(b$))/2):w$="{space:39}":w$=w$+w$:l$="{$ef:39}"
+3748 &"{f6} {cyan}"+left$(l$+l$,w)+"{f6} {rvrs on}{yellow}"+left$(left$(w$,a)+b$+w$,w)+"{rvrs off}{f6}"
+3750 l$="{$f7:39}":&" {cyan}"+left$(l$+l$,w)+"{f6}":return
+' 3752: the graphics modes, for 3740 or 3758
+3752 n=3:x=1:tt$(1)="{lt. blue}PETASCII":tt$(2)="{lt. blue}ASCII":tt$(3)="{lt. blue}ANSI":return
+' 3754: the BPS rates, as &,41 numbers them
+3754 n=7:x=1:fori=1ton:tt$(i)="{lt. blue}"+mid$(str$(val(mid$("300  1200 2400 4800 9600 1920038400",i*5-4,5))),2)+" Baud":next:return
+' 3758: the list, 0 (not set), and which, with a%, the one now
+3758 b%=a%:s=1:gosub3800:a%=b%:&"{white}0) {lt. blue}Not Set{f6:2}{cyan}Which? [{pound}%a]: {pound}g1{pound}v7{f6}":return
+' columns.lbl's list in columns, at 3800-3815: the first line, then the rest count on from it
+3800 if n<1 then return
+{include:columns.lbl}

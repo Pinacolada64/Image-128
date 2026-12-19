@@ -416,14 +416,18 @@ for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
 fit the caller's width, 1 to 4, down the first column and then the next.
 An `i.` or `i/` module calls it through `im` 432: `im=1:gosub 432`.
 
-The routine itself is `modules/columns.lbl` (11/23/2026), lines
-61800-61830, an `+{include:}+`: `sub.columns` includes it, and so do
+The routine itself is `modules/columns.lbl` (11/23/2026), an
+`+{include:}+`: `sub.columns` includes it, and so do
 `sub.info` (time zones) and `sub.param1` (protocols), which call it as
-`gosub 61800` themselves. A `sub.` module that called `im` 432 had
+`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
 `sub.columns` load in its place, and `im` 75 load it again afterwards: two
-disk loads a list. Another `sub.` module that lists in columns can include
-it the same way, if 61800-61830 are free in it (its host must include
-`equates.asm` too: `sareg`, `sctop`, `scbot`).
+disk loads a list. Another module that lists in columns can include
+it the same way. The include has no line numbers: the host has its first
+line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
+lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
+it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
+of any `sub.` module loaded after it. The host must include
+`equates.asm` too (`sareg`, `sctop`, `scbot`).
 
 [cols=",",options="header",]
 |===
