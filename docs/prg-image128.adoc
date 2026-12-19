@@ -1276,3 +1276,13 @@ the clock saved in e.data record 37, `U` to an Ultimate; `I` talks to
 the Ultimate's Command Interface itself (its ID, the DOS target's
 identify string, ``+GET_TIME+``'s raw reply). In VICE, which has no
 Ultimate, try it with the DS12C887 (`-ds12c887rtc -ds12c887rtcbase 0xd700`).
+
+`i.test clockrate` (`modules/i.test clockrate.lbl`) checks that the BBS's
+clock runs at the right speed, mostly for a BBS in an emulator: `R`, class
+3, `test clockrate`. The clock is CIA #1's time-of-day clock, which counts
+the mains' cycles; bit 7 of `$dc0e` (56334) says which mains: 0 for 60 Hz,
+1 for 50 Hz. Set wrong, the clock runs 1.2 times too fast or at 0.83 of its
+speed. `T` counts 20 seconds and says which it is; `5` and `6` set the bit
+(until the next reset). With a DS12C887 at `$d700`, which keeps real time in
+VICE too, it also tells when the whole emulator is fast or slow; without one
+it can only compare the clock with `TI`.
