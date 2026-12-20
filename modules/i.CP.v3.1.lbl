@@ -98,22 +98,9 @@
 3162 gosub 3282:if an$="Y" then 3204
 3164 goto 3006
 3166 a=16:gosub 3278:&"{f6}{cyan} Pattern (RETURN=*):  {white}":gosub 289:return
-3168 b%=8:f=8:gosub 3290:gosub 3292:gosub 3294:f%=.:l=.:if stthen 3006
-3170 gosub 3148:gosub 3166:gosub 290:if an$="" then an$="*"
-3172 close 1:open 1,s1,0,"$"+s1$+an$:get#1,a$,a$
-3174 &"{f6}{lt. blue} [{yellow}Y{lt. blue}]es [{yellow}N{lt. blue}]o [{yellow}S{lt. blue}]tart [{yellow}A{lt. blue}]bort{pound}q0{f6}{white}{pound}vj"
-3176 &,8,1,1:lp=1:&a$+"{f6}"
-3178 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{white} {pound}$b{f6}":goto 3192
-3180 b=val(a$):z$=mid$(str$(b),2):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
-3184 &"{white} {pound}#4{pound}# {pound}$z{pound}{back arrow}11{pound}$f{pound}{back arrow}30{pound}$g ? ":gosub 3282:a$=an$:lp=1
-3186 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):&"{lt. green}"+mid$("No   Yes  StartAbort",x*5+1,5)
-3188 on x+1 goto 3194,3190,3192,3192
-3190 f%=f%+1:a%(f%)=b%:tt$(f%)=f$:a%(f%)=b%:l=l+b%:goto 3194
-3192 s=1:if x=3 then f%=.:gosub 92
-3194 on-(s=.and f%<100) goto 3178:close 1:on-(f%=.) goto 3006
-3196 for i=1 to f%:c=len(tt$(i)):b$=left$(tt$(i),c-2):b%=i:x$=right$(tt$(i),1)
-3198 &"{white}{f6}{pound}#2{pound}# {pound}%b{pound}{back arrow}08{pound}$b{pound}{back arrow}27{pound}$x":next
-3200 &"{f6:2}Correct? {lt. green}":gosub 94:gosub 3288:on a+1 goto 3006:goto 3130
+' 12/19/2026: 3168-3200, a second file picker, went: nothing jumped there. The
+' one at 3090 stays, not sub.sysdos im=3: Jump 8, R for the last answer, and
+' each file against the room on the target
 3202 gosub 93:gosub 3288:on a+1 goto 3006
 3204 &"{pound}f1":close 15:open 15,s1,15:print# 15,"i":u2=.
 3206 for i=1 to t:c=len(tt$(i)):c$=left$(tt$(i),c-2):gosub 3520
