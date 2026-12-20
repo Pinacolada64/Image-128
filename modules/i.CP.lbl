@@ -82,8 +82,8 @@
 3138 &"{f6}{cyan} Pattern{white}(*): {pound}i0":return
 3140 gosub349:gosub350:ontr%+1goto3221:f%=.:l=.:gosub3:close15:ifstthen3004
 3142 &"{lt. blue}{f6}Pattern: ":gosub3220:b$="*"
-3144 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-3146 next:an$=an$+b$
+3144 if instr(an$,"*")thenb$=""
+3146 an$=an$+b$
 3148 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$
 3150 &"{f6}{yellow} [Y]es [N]o [S]tart [A]bort{pound}q0{f6}{pound}vj"
 3152 &,8,1,1:lp=1:&a$+"{f6}"
