@@ -46,14 +46,16 @@
 4094 gosub4024:goto4064
 4096 rem **** copy files ****
 4098 &"{f6}{white}Copy File"
-4100 &"{f6}From (dev,lu,user): {pound}i1":on-(tr%<1)goto4080
+' 12/19/2026: Return alone goes back to the menu, here, at 4110 and at 4174:
+' they asked again for ever unless the device was dv%
+4100 &"{f6}From (dev,lu,user): {pound}i1":on-(tr%<1)goto4080:ifan$=""then4064
 4102 f=val(left$(an$,1)):c$=mid$(an$,3,1):d$=mid$(an$,5)
-4104 iff<>dv%then:&"{f6}Illegal Device{f6}":goto4100
+4104 iff<>dv%thena%=dv%:&"{f6}Illegal Device (use {pound}#0{pound}%a){f6}":goto4100
 4106 &"          Filename: {pound}i0":on-(tr%<1)goto4080:g$=an$:ifg$=""then4064
 4108 f$=c$+":"+d$+":"+g$
-4110 &"  To (dev,lu,user): {pound}i1":on-(tr%<1)goto4080
+4110 &"  To (dev,lu,user): {pound}i1":on-(tr%<1)goto4080:ifan$=""then4064
 4112 t=val(left$(an$,1)):c$=mid$(an$,3,1):d$=mid$(an$,5)
-4114 ift<>dv%then:&"{f6}Illegal Device{f6}":goto4110
+4114 ift<>dv%thena%=dv%:&"{f6}Illegal Device (use {pound}#0{pound}%a){f6}":goto4110
 4116 &"          Filename: {pound}i0":on-(tr%<1)goto4080:t$=an$:ift$=""thent$=g$
 4118 t$=c$+":"+d$+":"+t$
 4120 ift<>fthen:&"{f6}Sorry, must be same device{f6}":goto4096
@@ -83,9 +85,9 @@
 4168 dr$=mid$(an$,5)+":":fd$=dr$+e$+":"
 4170 gosub4021
 4172 c$="":gosub4026:ifkk=0then4196
-4174 &"{f6}{lt. blue} To (dev,lu,user): {pound}i1":on-(tr%<1)goto4080
+4174 &"{f6}{lt. blue} To (dev,lu,user): {pound}i1":on-(tr%<1)goto4080:ifan$=""then4196
 4176 t=val(left$(an$,1)):c$=mid$(an$,3,1):d$=mid$(an$,5):td$=c$+":"+d$+":"
-4178 ift<>dv%then:&"{f6}Illegal Device{f6}":goto4174
+4178 ift<>dv%thena%=dv%:&"{f6}Illegal Device (use {pound}#0{pound}%a){f6}":goto4174
 4180 fori=1tokk:t$=td$+tt$(i):f$=fd$+tt$(i):ft$="c"+t$+"="+f$
 4182 close15:open15,dv%,15,ft$:gosub5:&:ife%thenon-(e%=63)goto4192
 4184 close15
