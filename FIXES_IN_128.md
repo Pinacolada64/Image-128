@@ -120,6 +120,10 @@ from (PULL_REQUESTS.md).
 - **The Copier** (`&,16,0`) wrote one byte too many to a file 254, 508, 762…​
   bytes long; it checks for the end of the file first now (#45).
 
+- **`CP`'s Multi-Scratch**, run from the idle screen, restarted the BBS at the
+  11th file picked: it kept the files' sizes in an array that isn't set up
+  there, and never used them (#180).
+
 - **`setup.log` was never written:** it was opened to append to a file that
   had just been scratched (#122).
 
