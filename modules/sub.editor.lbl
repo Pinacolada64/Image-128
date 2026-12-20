@@ -96,8 +96,8 @@
 60122 &,40:goto48
 60126 pl=.:poke53249,pl:lp=.:&,1:return
 60130 gosub350:onagoto60134:&"{f6}Pattern: ":gosub289:b$="*"
-60132 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-60133 next:close1:open1,dv%,.,"$"+dr$+an$+b$:&"{f6}":&,8,1:close1:return
+60132 if instr(an$,"*")thenb$=""
+60133 close1:open1,dv%,.,"$"+dr$+an$+b$:&"{f6}":&,8,1:close1:return
 60134 x=6:goto390
 60136 gosub350:onagoto60134:&"{f6}Disk Command?: ":poke53252,58
 60138 gosub289:z$=an$:ifz$=""orz$="@"thengosub3:gosub5:&:return

@@ -179,8 +179,8 @@
 3500 x=3:gosub3004:gosub3656:goto3014
 3502 dr=0:gosub3
 3504 &"{f6}{lt. blue}Pattern: ":gosub289:b$="*"
-3506 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-3508 next:an$=an$+b$:&"{f6}"
+3506 if instr(an$,"*")thenb$=""
+3508 an$=an$+b$:&"{f6}"
 3510 close1:open1,dv%,0,"$"+dr$+an$:s=.:bl=.:f%=1:c%=.:sh=.:rc=.
 3512 &"{f6:2} [Y]es [N]o [E]very [S]tart [A]bort{f6}{pound}vj{f6}":get#1,a$,a$:&,8,1,1:lp=1:&"{pound}$a{f6}"
 3514 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3528

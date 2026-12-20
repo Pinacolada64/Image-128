@@ -132,7 +132,7 @@
 3230 gosub3012:ifathenr=a:goto3198
 3232 ifz$=">>"orz$="<<"orz$="SG"thengosub3394:onlmgoto3214,3264:goto3194
 3234 lm=-(z$="AS")-2*(z$="MS")-3*(z$="AC")-4*(z$="ID")-5*(z$="VS"):iflmthen3398
-3238 ifa$=">"ora$="<"ora$="{f4}"ora$=";"thenr=bn+(a$="<"ora$=";")*2+1:goto3198
+3238 if instr("><{f4};",a$)thenr=bn+(a$="<"ora$=";")*2+1:goto3198
 3242 on-(z$="SA")-(a$="U")*2-(a$="M")*3-(z$="Q")*4goto3276,3346,3360,3264
 3244 x=2:on instr("VZO",a$)goto3352,3396,3494
 3246 gosub3036:ifrn=.thengosub3018:goto3214
@@ -251,7 +251,7 @@
 3474 ona%(i)goto3478:a$=tt$(i):gosub3004:gosub19
 3476 gosub3058:ifa$=nn$(i)andq=.thena=2:gosub11:cr=cr-c%(i)*a:ifcr<1thencr=.
 3478 next:gosub62:rn=rn-tz:goto3150
-3480 on-(tr%<1)goto3264:bl=-(an$="E"oran$="M"oran$="U"oran$="V"oran$="R"oran$="D")
+3480 on-(tr%<1)goto3264:bl=-(instr("EMUVRD",an$)>.)
 3482 ifkkandq=1andan$="V"thenkk=a:gosub3356:a=kk:jm=.:goto3296
 3484 goto3306
 3485 &,40

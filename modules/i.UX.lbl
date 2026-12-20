@@ -101,7 +101,7 @@
 3166 gosub 220:on f4goto 3186:on rsgoto 3154:gosub 3012:if athen r=a:goto 3138
 3168 if z$=">>" or z$="<<" or z$="SG" then gosub 3430:on lmgoto 3154,3192:goto 3134
 3170 lm=-(z$="AS")-2*(z$="MS")-3*(z$="AC")-4*(z$="ID")-5*(z$="VS"):if lmthen 3436
-3174 if a$=">" or a$="<" or a$="{f4}" or a$=";" then r=bn+(a$="<" or a$=";")*2+1:goto 3138
+3174 if instr("><{f4};",a$) then r=bn+(a$="<" or a$=";")*2+1:goto 3138
 3178 on instr("UMQ",a$) goto 3372,3452,3192
 3180 x=2:on instr("VZ",a$) goto 3256,3434:if a$="O" then im=7:goto 429
 3182 on instr("RD$S",a$) goto 3236,3264,3194,3194:gosub 3032:goto 3154

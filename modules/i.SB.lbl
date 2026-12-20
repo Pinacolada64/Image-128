@@ -230,7 +230,7 @@
 	if z$=">>"orz$="<<"orz$="SG"then gosub{:3408}:onlmgoto {:3228},{:3276}:goto {:3194}
 	lm=-(z$="AS")-2*(z$="MS")-3*(z$="AC")-4*(z$="ID")-5*(z$="VS"):if lmthen {:3412}
 {number:3246}
-	if a$=">"ora$="<"ora$="{f4}"ora$=";"then {:3198}
+	if instr("><{f4};",a$)then {:3198}
 ' 3248: FIXME: no line 3384. SG already handled by 3242, so remove this duplicate
 '	if z$="SG"then gosub{:3384}:onlm+1goto {:3194},{:3228},{:3270},{:3276}
 ' 10/29/2026: its on lm+1 goto went too: left on a line of its own it ran for

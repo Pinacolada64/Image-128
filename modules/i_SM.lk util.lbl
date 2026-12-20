@@ -21,8 +21,8 @@
 4022 close15:open15,dv%,15:print#15,m$:close15:return
 4024 close15:open15,dv%,15:print#15,"l800":close15:return
 4026 &"{lt. blue}{f6}Pattern: ":gosub289:b$="*":&"{f6:2}     [Y]es [N]o [S]tart [A]bort{f6}"
-4028 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-4030 next:an$=an$+b$:&"{f6}"
+4028 if instr(an$,"*")thenb$=""
+4030 an$=an$+b$:&"{f6}"
 4032 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&,8,1,1:lp=1:&a$+"{f6}":kk=0
 4034 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto4050
 4036 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:ifmo=1thenifg$<>"s"then4034
