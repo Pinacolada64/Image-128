@@ -23,8 +23,7 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **Local variables and parameters** for subroutines, after Steve Davison's
   (AgentFriday's) modBASIC for the C64: `gosub 3100(5,a$)`, `fn n,b$`,
   `def i,c$` (Programming, "Local variables and parameters").
-- **30K for variables and strings,** and 2K for local ones (3.0 on the C64,
-  and Image 128 until 11/2026: 20K). The swapped-out ML modules (editor, garbage collection,
+- **30K for variables and strings,** and 2K for local ones (3.0 on the C64: 20K). The swapped-out ML modules (editor, garbage collection,
   ECS, struct) wait in bank 1's own top, which the common RAM hides
   (Programming, "Memory: banks 0 and 1", with a map).
 - **Error names from BASIC 7.0's own `err$()`,** not a table of Image's,

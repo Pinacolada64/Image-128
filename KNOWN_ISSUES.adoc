@@ -30,7 +30,7 @@ columns, console or a caller) when it comes up again.
 
 ==== An MCI tab printed as text
 
-Seen once (12/14/2026; not sure where): an MCI tab, `+{pound}{back arrow}nn+`
+Seen once, not sure where: an MCI tab, `+{pound}{back arrow}nn+`
 in the source, showed on the screen as its characters, a pound sign, a
 back arrow and the column, instead of moving to the column.
 

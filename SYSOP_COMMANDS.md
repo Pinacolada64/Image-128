@@ -181,7 +181,7 @@ flags:
 |---|---|---|
 | 1 | In Feedback List | the account is offered at "Feedback To Whom", by its handle and description; `A` sends to all of them |
 | 2 | Feedback To `e.fback` | feedback for this account is filed in `e.fback` (VF's Feedback); without it, it's sent to the account as e-mail |
-| 3 | Feedback Shadow | not used: no module reads it (10/27/2026) |
+| 3 | Feedback Shadow | not used: no module reads it |
 | 4 | Remote Instant Logon | Instant Login offers the account to a caller |
 | 5 | Console Instant Logon | Instant Login offers the account at the console |
 | 6-8 | Flag #6-8 | not used |
@@ -316,10 +316,6 @@ Each time, it writes the record back with today's date. When the caller
 has changed something, it also sends "Changed Sysop Data", with the new
 information, to Feedback.
 
-Until 10/29/2026 it was `i/lo-question`. The release also had
-`i/lo-sysop.quest`, an older copy with 12 fields (a "Board No." where
-the telnet address is, and no network); it's gone.
-
 ### `SF`: Sysop File Maintenance
 
 `SF` at the main prompt (an Extended Command Set command) runs `i.SF`:
@@ -342,7 +338,7 @@ Owner?", and writes the new caller's record (or `n`); it creates
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
 16 computers (stations) share one drive. Callers at different stations
 talk to each other, and the sysop can come in at any station. It's a proof
-of concept (11/2026).
+of concept.
 
 ### What it needs
 
@@ -352,8 +348,9 @@ of concept (11/2026).
 - `++ chatmode` and `i.ltk chat` on the system disk. `asm/build.sh` puts
   both on `build/image128.d81`.
 - The `LTK` entry in the Extended Command Set. The `e.ecs.main` the build
-  writes has it (any access group may use it). A BBS set up before
-  11/14/2026 keeps its own `e.ecs.main`: add it with `IM`, then the ECS
+  writes has it (any access group may use it). If `LTK` is an unknown command
+  on your BBS, its `e.ecs.main` is an older one: add the entry with `IM`, then
+  the ECS
   editor: command `LTK` (a long command), module `ltk chat`, and the
   access groups who may use it.
 
@@ -466,7 +463,7 @@ lines: the step before on the first, and what it's doing now under it
 ### The blocks-free list
 
 Each of the six drives gets a line: its name, its device and drive, the
-kind of drive, and its blocks free (11/23/2026). The drive is the drive
+kind of drive, and its blocks free. The drive is the drive
 number on a dual drive, the partition on a CMD HD, FD or RAMLink, and
 the LU (logical unit) on a Lt. Kernal:
 
@@ -491,7 +488,7 @@ What the BBS shows while nobody is connected (`i/lo.idle`). `?` lists
 its keys. Most of them load another module, some as idle tools (the
 sidebar below), which come back to the idle screen when they're done.
 `5` (Garbage Collect) shows `Garbage Collecting` on the status line, then
-the memory figures (`i.MM`, an idle tool, 11/30/2026; a key goes back).
+the memory figures (`i.MM`, an idle tool; a key goes back).
 These report on the status line's Area field instead, and their message
 stays there for 30 seconds before `System Idle` comes back:
 
@@ -532,7 +529,7 @@ stays there for 30 seconds before `System Idle` comes back:
 
 `3` (View Blocks Free) lists the six system disks as boot does (The
 blocks-free list, above): one to a line, with the device and drive
-(partition or LU), the kind of drive, and the blocks free (11/26/2026):
+(partition or LU), the kind of drive, and the blocks free:
 
 ```
   Blocks Free On System Disks
@@ -598,7 +595,7 @@ With `Dsr` off the BBS reads that unchanging bit 5, and no setting of
 time; inverted, it never sees one. The second is the easy one to miss.
 The idle screen looks right, the BBS even answers a call (tcpser rings,
 the BBS sends `ATA`), but the caller gets only `AT` and no logon prompt,
-and the BBS goes back to idle (11/18/2026, the Lt. Kernal system). tcpser's
+and the BBS goes back to idle. tcpser's
 `-I` (invert DCD) isn't needed: with `Dsr` on, the carrier comes through
 the right way round.
 
@@ -625,9 +622,7 @@ reads never changes, and no call gets through. With `Dsr` on, the right
 answer in VICE is `DCD Normal: OK`.
 
 The settings are the lightbar checkmarks themselves, so they can be
-changed there too. Until 10/28/2026 the ML put `Dcd` back off every few
-moments (the `mxor_compat` bug, `PORTING_NOTES.md`), so it couldn't be
-left on.
+changed there too.
 
 **To keep them:** `T` and the lightbar change the checks only until the
 BBS restarts, which sets them from `e.lightdefs` (`im 128` line 3250).
@@ -692,8 +687,7 @@ Some modules to start with:
 | `Lotto` (`i/lo-Lotto`) | Last Chance Lotto: guess 1-4 digits for credits |
 | `online` (`i/lo-online`) | how long the caller has been connected: "1 hour, 4 minutes and 9 seconds" |
 
-Before 11/27/2026, `i/lo.logoff` was a fixed menu (the stats, then
-Disconnect, Feedback, Lotto, Return to BBS). A module that sets `f1` to
+A module that sets `f1` to
 anything but 1 ends the list; 5 takes the caller back to the BBS.
 
 ### `I`: Misc. Features
@@ -768,12 +762,6 @@ in them (30 minutes a call, if Minutes/Call is 0).
 So after the hours or the `Tsr` checkmark change, the idle screen's
 `PRIME` can take up to 10 minutes to appear or go.
 
-Until 11/15/2026 the screen showed noon as `12AM` and midnight as `0AM`,
-and a typed `12P` was stored as 24, which never matched; the Misc.
-Features line showed the setting as the module last loaded it. Until
-11/17/2026 Prime Time couldn't run past midnight: an End Time earlier
-than the Start Time never turned it on.
-
 ### `J`: the modem's escape character (S2)
 
 `IM` J's flag 13 sets the Hayes escape character, the modem's register
@@ -792,7 +780,7 @@ The hang-up method (flag 2): `E`, ESCape Code Hang-Up, sends three escape
 characters with the guard times, then (flag 4) `ATH`; `D`, DTR Hang-Up,
 drops DTR instead.
 
-ANSI callers get Esc through since 11/15/2026 (#11: `Esc[2J`, `Esc[1;1H`,
+ANSI callers get Esc through (`Esc[2J`, `Esc[1;1H`,
 colour codes). That's safe with S2 at 27: each Esc is followed at once by
 `[` and the rest of its sequence, never three Escs on their own with
 silence around them. A module sending raw Escs (`&,51`) should do the same.
@@ -1284,8 +1272,7 @@ A caller chooses a protocol in Terminal Parameters, option 7 (`U/D
 Protocol`); going to a transfer area loads the one chosen (`sub.param1`
 61102), or the list's first, Punter, for a caller who hasn't chosen. The
 list is `s.m.protos` on the System drive (its format: DATA_FILES.md, "Transfer
-protocols"); each line loads an overlay, `++ punter` or `++ xmodem`
-(built for the 128 since 11/20/2026):
+protocols"); each line loads an overlay, `++ punter` or `++ xmodem`:
 
 | Line | Protocol | Use it for |
 |---|---|---|
@@ -1309,7 +1296,7 @@ copy it off with c1541, edit it, and write it back as `s.m.protos,s`).
 The idle screen's `←` loads Image Terminal (`i.t`), for calling out with
 the BBS's modem. Its phone book (`e.phone` on the Etcetera drive) holds
 20 entries, shown in two columns as a lightbar, as in CCGMS's dialing
-directory (12/03/2026): entries 1-10 on the left, 11-20 on the right, an
+directory: entries 1-10 on the left, 11-20 on the right, an
 arrow (`<-` or `->`) between the columns pointing at the highlighted one,
 and its number, graphics mode and BPS rate below them.
 
@@ -1331,7 +1318,7 @@ details are 80 wide.
 ## Image Terminal: phone book settings
 
 Each phone book entry keeps, with its name and number, a graphics mode
-and a speed (11/18/2026, #12):
+and a speed:
 
 - **Edit** (`E` at the phone book's prompt) asks, after the number, for
   the graphics mode (`0` not set, `1` PETASCII, `2` ASCII, `3` ANSI) and
