@@ -17,24 +17,13 @@
 4014 ifd$="14"thend$="e"
 4016 ifd$="15"thend$="f"
 4018 return
-4020 m$="l"+mid$(str$(dv%),2)+mid$(str$(dr),2)+d$
+4020 gosub4021:goto4022
+4021 m$="l"+mid$(str$(dv%),2)+mid$(str$(dr),2)+d$:return
 4022 close15:open15,dv%,15:print#15,m$:close15:return
 4024 close15:open15,dv%,15:print#15,"l800":close15:return
-4026 &"{lt. blue}{f6}Pattern: ":gosub289:b$="*":&"{f6:2}     [Y]es [N]o [S]tart [A]bort{f6}"
-4028 if instr(an$,"*")thenb$=""
-4030 an$=an$+b$:&"{f6}"
-4032 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&,8,1,1:lp=1:&a$+"{f6}":kk=0
-4034 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto4050
-4036 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:ifmo=1thenifg$<>"s"then4034
-4038 ifmo=2thenifg$<>"p"then4034
-4040 &,15,6,34:f$=a$
-4042 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
-4044 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):&mid$("No   Yes  StartAbort",x*5+1,5)
-4046 &"{f6}":onx+1goto4052,4048,4050,4050
-4048 kk=kk+1:tt$(kk)=f$:goto4052
-4050 s=1:ifx=3thenkk=.
-4052 on-(s=.andkk<250)goto4034:close1:ifkk=0thenreturn
-4054 &"{f6:2}":fori=1tokk:b$=tt$(i):b%=i:&"{pound}#2{pound}# {pound}%b-{pound}$b{f6}":next
+' 12/19/2026: the files picked in sub.sysdos (im=3, its notes say what it
+' takes), which sends m$ (4021: the user's files) itself, once it's loaded
+4026 o=dr:o%=dv%:o$=dr$:x=.:n=250:im=3:gosub437:kk=n:ifkk=.thenreturn
 4056 &"{f6:2}Correct?: ":gosub94:ifa=0thenkk=0
 4058 return
 4060 rem **** main menu ****
@@ -92,8 +81,8 @@
 4164 &"{f6:2}{white} Multi-Copy"
 4166 &"{f6} From (user#): {pound}i0":on-(tr%<1)goto4080:d$=an$:e$=d$:gosub4004:gosub349
 4168 dr$=mid$(an$,5)+":":fd$=dr$+e$+":"
-4170 gosub4020
-4172 gosub4026:ifkk=0then4196
+4170 gosub4021
+4172 c$="":gosub4026:ifkk=0then4196
 4174 &"{f6}{lt. blue} To (dev,lu,user): {pound}i1":on-(tr%<1)goto4080
 4176 t=val(left$(an$,1)):c$=mid$(an$,3,1):d$=mid$(an$,5):td$=c$+":"+d$+":"
 4178 ift<>dv%then:&"{f6}Illegal Device{f6}":goto4174
@@ -110,8 +99,8 @@
 4200 &"{f6:2}{white} Multi-Scratch"
 4202 &"{f6} From (user#): {pound}i0":on-(tr%<1)goto4080:d$=an$:e$=d$:gosub4004:gosub349
 4204 dr$=mid$(an$,5)+":":fd$=dr$+e$+":"
-4206 gosub4020
-4208 gosub4026:ifkk=0then4220
+4206 gosub4021
+4208 c$="":gosub4026:ifkk=0then4220
 4210 fori=1tokk:f$=fd$+tt$(i):fs$="s"+f$
 4212 close15:open15,dv%,15,fs$:gosub5:&
 4214 close15
@@ -122,8 +111,8 @@
 4224 &"{f6:2}{white} Multi-Read Sequential"
 4226 &"{f6} From (user#): {pound}i0":on-(tr%<1)goto4080:d$=an$:e$=d$:gosub4004:gosub349
 4228 gosub350
-4230 gosub4020
-4232 mo=1:gosub4026:mo=.:ifkk=0then4242
+4230 gosub4021
+4232 c$="s":gosub4026:ifkk=0then4242
 4234 fori=1tokk:&"{f6}{rvrs on} "+tt$(i)+" {rvrs off}{f6}":a$=tt$(i)+",s,r":gosub4:ife%then:&:goto4240
 4236 &,2,2:s=st:lp=-(len(a$)<>80):&:on-(rc+s=.)goto4236
 4237 poke144,sand255:a=rc:gosub12:rc=a
@@ -136,8 +125,8 @@
 4250 &"{f6:2}{white} Multi-Read Program"
 4252 &"{f6} From (user#): {pound}i0":on-(tr%<1)goto4080:d$=an$:e$=d$:gosub4004:gosub349
 4254 gosub350
-4256 gosub4020
-4258 mo=2:gosub4026:mo=.:ifkk=0then4288
+4256 gosub4021
+4258 c$="p":gosub4026:ifkk=0then4288
 4260 fori=1tokk
 4262 a$=tt$(i)+",p,r":&"{f6}{rvrs on} "+tt$(i)+" {rvrs off}{f6}"
 4264 dr=.:gosub4:ife%then:&:goto4270

@@ -80,23 +80,10 @@
 3134 a=2:gosub3216:&"{f6}{cyan}{pound}$d Device {white}({pound}%b): {pound}i1":b%=val(an$):a=38:goto3216
 3136 a=4:gosub3216:&"{cyan}{pound}$d Drive  {white}(0): {pound}i1":a=38:goto3216
 3138 &"{f6}{cyan} Pattern{white}(*): {pound}i0":return
-3140 gosub349:gosub350:ontr%+1goto3221:f%=.:l=.:gosub3:close15:ifstthen3004
-3142 &"{lt. blue}{f6}Pattern: ":gosub3220:b$="*"
-3144 if instr(an$,"*")thenb$=""
-3146 an$=an$+b$
-3148 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$
-3150 &"{f6}{yellow} [Y]es [N]o [S]tart [A]bort{pound}q0{f6}{pound}vj"
-3152 &,8,1,1:lp=1:&a$+"{f6}"
-3154 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3168
-3156 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
-3160 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
-3162 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):lp=1:&mid$("No   Yes  StartAbort",x*5+1,5)
-3164 &"{f6}":onx+1goto3170,3166,3168,3168
-3166 f%=f%+1:a%(f%)=b%:tt$(f%)=f$:a%(f%)=b%:l=l+b%:goto3170
-3168 s=1:ifx=3thenf%=.:gosub92
-3170 on-(s=.andf%<100)goto3154:close1:on-(f%=.)goto3004
-3172 fori=1tof%:b$=tt$(i):b%=i:&"{lt. blue}{f6}{pound}#2{pound}# {pound}%b-{pound}$b":next
-3174 &"{f6:2}Correct?: ":gosub96:ona+1goto3004:fori=1tof%:b$=tt$(i):close15
+3140 gosub349:gosub350:ontr%+1goto3221:gosub3:close15:ifstthen3004
+' 12/19/2026: the files picked in sub.sysdos (im=3, its notes say what it takes)
+3142 o=dr:o%=dv%:o$=dr$:c$="":m$="":x=.:n=100:im=3:gosub437:on-(n=.)goto3004
+3174 &"{f6:2}Correct?: ":gosub96:ona+1goto3004:fori=1ton:b$=tt$(i):close15
 3176 &"{f6}Scratching {f5}{pound}$b{f5}....":close15:open15,dv%,15,"s"+dr$+b$:gosub5:&
 3178 next:&"{f6}":goto3022
 3180 on instr("SA",an$)goto3112,3182:goto3214
