@@ -13,23 +13,20 @@
 
 4000 rem "i/ออ.ud-local"
 4002 onlmgoto4004,4064
-4004 f%=.:l=.:gosub{$33}004:gosub3:close15:ifstthen{$33}214
-4006 &"{lt. blue}{f6}Pattern: ":gosub289:b$="*"
-4008 if instr(an$,"*")thenb$=""
-4010 an$=an$+b$:&"{f6}"
-4012 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$
-4014 gosub{$33}072:&,8,1,1:lp=1:&a$+"{f6}"
-4016 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto4034
-4018 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:if instr("ruc",g$)then4016
-4020 &,15,6,34:f$=a$
-4022 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
-4024 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):lp=1:&mid$("No   Yes  StartAbort",x*5+1,5)
-4026 &"{f6}":onx+1goto4036,4028,4034,4034
-4028 f%=f%+1:a%(f%)=b%:tt$(f%)=f$+"{f1}"+g$:a%(f%)=b%:l=l+b%
-4030 forkk=1torn:gosub{$33}060:ifb$=tt$(f%)thenf%=f%-1:kk=rn:&"{pound}{back arrow}33{up}Exists{f6}":l=l-b%
-4032 next:goto4036
-4034 s=1:ifx=3thenf%=.
-4036 on-(s=.andf%+rn<60)goto4016:on-(f%+rn=60)gosub{$33}032:close1:on-(f%=.)goto{$33}214
+' 12/19/2026: the files picked in sub.sysdos (im=3, its notes say what it takes),
+' then those in this library already left out. Not r, u or c types, as before.
+' A full library (60) stops before it asks. 4018: m$ is i.UD's word (3051,
+' "Multi-"), so the picker's is the subroutine's own
+4004 l=.:ifrn>59thengosub{$33}032:goto{$33}214
+4005 gosub{$33}004:gosub3:close15:ifstthen{$33}214
+4006 gosub4018:f%=.:ifn=.then{$33}214
+4008 fori=1ton:b$=tt$(i):b%=a%(i):f$=left$(b$,len(b$)-2)+"{f1}"+right$(b$,1):a=.
+4010 forkk=1torn:gosub{$33}060:ifb$=f$thena=1:kk=rn
+4012 next:ifa=.thenf%=f%+1:a%(f%)=b%:tt$(f%)=f$:l=l+b%:goto4016
+4014 a$=left$(f$,len(f$)-2):&"{f6}{f5}{pound}$a{f5} Exists"
+4016 next:on-(f%+rn=60)gosub{$33}032:on-(f%=.)goto{$33}214
+4017 goto4038
+4018 def c$,m$:o=dr:o%=dv%:o$=dr$:c$="psd":x=6:n=60-rn:im=3:gosub437:return
 4038 fori=1tof%:c%=a%(i):b$=tt$(i):b%=i:&"{lt. blue}{f6}{pound}#2{pound}# {pound}%b-{pound}$b ({pound}#0{pound}%c blks.)":next
 4040 &"{f6:2}Correct?: ":gosub94:ona+1goto{$33}214
 4042 f4=.:poke53252,78:&"{f6}{lt. blue}[{yellow}A{lt. blue}]uto or [{yellow}M{lt. blue}]anual Descriptions: {pound}g1":ontr%+1goto{$33}214

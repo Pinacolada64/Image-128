@@ -178,20 +178,8 @@
 3498 gosub3016:a=rc:&"{f6}{pound}!a Bytes{f6}{pound}%a Good Blks{f6}{pound}%b Bad Blks{f6}"
 3500 x=3:gosub3004:gosub3656:goto3014
 3502 dr=0:gosub3
-3504 &"{f6}{lt. blue}Pattern: ":gosub289:b$="*"
-3506 if instr(an$,"*")thenb$=""
-3508 an$=an$+b$:&"{f6}"
-3510 close1:open1,dv%,0,"$"+dr$+an$:s=.:bl=.:f%=1:c%=.:sh=.:rc=.
-3512 &"{f6:2} [Y]es [N]o [E]very [S]tart [A]bort{f6}{pound}vj{f6}":get#1,a$,a$:&,8,1,1:lp=1:&"{pound}$a{f6}"
-3514 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3528
-3516 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
-3520 &" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":onblgoto3526:&"{pound}{back arrow}32?: {pound}g1":a$=an$
-3522 x=-(a$="Y")-2*(a$="S")-3*(a$="A")-4*(a$="E"):&mid$("No   Yes  StartAbortEvery",x*5+1,5)
-3524 bl=-(a$="E"):onx+1goto3530,3526,3528,3528,3526
-3526 b$=f$+","+t$:tt$(f%)=b$:c%=c%+b%:f%=f%+1:goto3530
-3528 s=1:ifx=3thenf%=1
-3530 &"{f6}":ifrcorshthenbl=.
-3532 on-(s=.andf%<101)goto3514:close1:f%=f%-1:on-(f%<1)goto3120
+' 12/19/2026: the files picked in sub.sysdos (im=3, its notes say what it takes)
+3504 o=dr:o%=dv%:o$=dr$:c$="":m$="":x=11:n=100:im=3:gosub437:f%=n:ifn=.then3120
 3534 bl%=mn%:bl=.:&"{f6:2}Ready To Send {pound}#0{pound}%f Files.{f6}"
 3536 &"{f6} Press {white}{rvrs on}RETURN{rvrs off}{lt. blue} To Begin: {pound}g1{f6}":f=1:bb%=0:gosub3540:gosub3016:gosub3012
 3538 x=4:gosub3004:goto3014
