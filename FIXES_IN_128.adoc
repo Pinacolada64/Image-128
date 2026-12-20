@@ -105,6 +105,10 @@ character, which is flag 13's question (#14).
 branch too long for C64List, which gave no error.
 * *Setup's Drives part* took a device number out of range as the boot
 device. It keeps the one shown.
+* *The Lt. Kernal File Utility's device prompts* *(3.0)* couldn't be left:
+Copy File's From and To and Multi-File Copy's To repeated "Illegal Device"
+until the current device's number was typed. Return alone goes back to the
+menu, and the message says which device to use (#181).
 * *The boot screen* counted "15 User"; it says "15 Users".
 
 === The console
