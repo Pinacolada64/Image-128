@@ -90,7 +90,8 @@
 
 ' capital letters must be in this range for Image to compare properly:
 '	{$d1} Q   {$cc} L   {$c5} E
-	on -(an$="Q")-2*(an$="L")-3*(an$="E") goto {:menu_quit},{:menu_list},{:menu_edit}:goto {:3110}
+	if len(an$)=1 then on instr("QLE",an$) goto {:menu_quit},{:menu_list},{:menu_edit}
+	goto {:3110}
 {:menu_quit}
 	&"Quit{f6:2}"
 
@@ -150,7 +151,7 @@
 	&,60,1,14,wc%(2,x),a$:&"[F]ilename..: {pound}$b{pound}$a{f6}"
 	&,60,1,16,wc%(10,x),a$:&"[T]ext......: {pound}$a{f6:2}"
 	&"[Return]....: Done{f6}"
-	an$="":&"{f6}>{pound}i1":on -(an$="K")-2*(an$="C")-3*(an$="V")-4*(an$="F")-5*(an$="T") goto {:edit_keypress},{:edit_class},{:edit_value},{:edit_filename},{:edit_text}
+	an$="":&"{f6}>{pound}i1":if len(an$)=1 then on instr("KCVFT",an$) goto {:edit_keypress},{:edit_class},{:edit_value},{:edit_filename},{:edit_text}
 	if an$="" then {:3108}
 	goto {:edit}
 

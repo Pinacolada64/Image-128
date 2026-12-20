@@ -105,7 +105,7 @@
 4308 fori=1tobr:gosub4384:next
 4310 &"{lt. red}{pound}vj{f6}{lt. green} Add Delete Edit Insert Move Quit: {pound}i1":iftr%<1thenreturn
 4312 a=val(an$):on-(a>.anda<=br)goto4340
-4314 on-(an$="A")-(an$="D")*2-(an$="E")*3-(an$="I")*4goto4324,4332,4338,4344
+4314 if len(an$)=1 then on instr("ADEI",an$)goto4324,4332,4338,4344
 4316 on-(an$="M")goto4358:iffl=.thenreturn
 4318 &"{f6}{gray3}Save Changes?:{white} ":gosub96:ifa=.thenreturn
 4320 a$="e.maintmods":dr=3:gosub18:print#2,br
@@ -134,7 +134,7 @@
 4366 fori=brtoa+1step-1:tt$(i)=tt$(i-1):ed$(i)=ed$(i-1):dt$(i)=dt$(i-1):next
 4368 tt$(a)=b$:ed$(a)=c$:dt$(a)=d$:fl=1:goto4306
 4370 c$="":&"{f6}{lt. green}Days To Activate? (1-7/RETURN=ALL){f6}>{white} {pound}i1":f=.
-4372 ifan$<>""then:&,15,6,133:x=val(a$):ifx>.andx<8thenf=2^xorf:goto4372
+4372 ifan$<>""then:&,15,6,133:x=val(a$):ifx>.andx<8thenf=2^x or f:goto4372
 4374 c$=right$(str$(f+1000),3)
 4376 &"{f6}{green}Month To Activate? (1-12/RETURN=ALL){f6}>{white} {pound}i1":f=val(an$)
 4378 f=-f*(f>.andf<13):c$=c$+right$(str$(f+100),2)
@@ -154,7 +154,8 @@
 4510 &"{f6}{lt. green}There Are Currently {white}{pound}#0{pound}%a{lt. green} Adds.{f6}"
 4512 fori=1tobr:b%=i:b$=tt$(i):c$=ed$(i):&"{f6} {pound}#0{pound}%b. {pound}$b{f6} {pound}$c":next
 4514 &"{f6:2} {white}A){lt. green}dd {white}D){lt. green}elete {white}E){lt. green}dit {white}Q){lt. green}uit:{white} {pound}i1"
-4516 on-(an$="A")-(an$="D")*2-(an$="E")*3goto4526,4532,4538:iffl=.thenreturn
+4516 if len(an$)=1 then on instr("ADE",an$)goto4526,4532,4538
+4517 iffl=.thenreturn
 4518 &"{f6}{gray3}Save Changes?:{white} ":gosub96:ifa=.thenreturn
 4520 a$="e.walladds":dr=3:gosub4
 4522 x=1:gosub1:print#2,br:fori=1tobr:x=i+1:gosub1

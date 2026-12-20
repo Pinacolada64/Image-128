@@ -42,7 +42,7 @@
 3058 ifnntheno$="nm.G.temp":gosub3032:gosub3026
 3060 &"{pound}h6ed on the NetWall.{f6}":return
 3062 &"{f6:2} (E)dit (K)ill (V)iew (W)eed: {pound}g1{pound}v7{f6}":iftr%<1oran$=chr$(13)thenreturn
-3064 on-(an$="V")-2*(an$="E")-3*(an$="K")-4*(an$="W")gosub3008,3096,3066,3070:goto3062
+3064 on instr("VEKW",an$)gosub3008,3096,3066,3070:goto3062
 3066 &"{f6}Are You Sure? ":gosub94:ifathendr=2:gosub3:print#15,"s"dr$"nm.wall"
 3068 return
 3070 &"How Many Days Back? {pound}i1":a=val(an$):a$=d1$:ifa<1ora>99thenreturn
