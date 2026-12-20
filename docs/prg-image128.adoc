@@ -478,6 +478,8 @@ Changed so far (12/18/2026):
 |`i/IM.misc` |`+{:sub.hour_out}(pa)+`: hour `pa` (0-23) as 12-hour text, in `c$` |`fn pa`
 |`i/IM.misc` |`+{:sub.hour_in}+`: the hour typed, from `a` and `an$`, in `a` |`def a$`
 |`sub.display` |the whole module, from its first line (`im` 1-5): the routines it calls share its `l`, the screen row |`def l`
+|`sub.sysdos` |im=3, picking files: all it changes but `a`, `a$`, `an$`, `rc`, `sh`, which `&` calls set |`def b$,b%,f$,g$,i,k%,s,t$,y`
+|`+i/MM.ud-local+` |4018, picking files: `m$` is `i.UD`'s "Multi-" |`def c$,m$`
 |`sub.clocks` |`+{:sub.weekday}(d)+`: the weekday of day `d`, month `n`, year `y`, in `w` |`fn d`
 |`sub.clocks` |`+{:sub.build_z$}(h)+`: the date and time as `z$`, from `y`, `n`, `d`, `m` and the hour `h` (0-23) |`fn h`, `def w`
 |`i.UU` |`+{:edit_password}+`: ``e.text``'s record 3, for anyone but user 1 |`def x=3`
@@ -1237,8 +1239,8 @@ it; tried in x128 with a 1541, 1571 and 1581, and a CMD FD-4000
 
 `im=3:gosub 437` asks for a pattern (`*` is added if it has none), shows
 the directory a file at a time with [Y]es [N]o [S]tart [A]bort, then lists
-the files picked (12/19/2026; it was in `i.CP` and `+i/SM.lk util+`, line
-for line). `im` loads `sub.sysdos` from drive 5, which changes `dr`, `dv%`
+the files picked (12/19/2026; it was in `i.CP`, `+i/SM.lk util+`, `i.t`
+and `+i/MM.ud-local+`). `im` loads `sub.sysdos` from drive 5, which changes `dr`, `dv%`
 and `dr$`, so the drive is given in variables of its own:
 
 ....
@@ -1249,7 +1251,13 @@ c$="s":m$="":x=0:n=60:im=3:gosub 437:if n=0 then 300
 * `o`, `o%`, `o$`: the drive, as `gosub 3` leaves `dr`, `dv%` and `dr$`; they're put back there
 * `c$`: the file types to show, by first letter (`"s"`, `"sp"`), `""` for all
 * `n`: the most files to pick (up to 253)
-* `x`: 1 for [E]very too, which takes the rest without asking
+* `x`: 0, or any of these added together:
+** 1: [E]very too, which takes the rest without asking, until a key is pressed
+** 2: the names with their types (`"name,s"`), and no list of them after
+** 4: their blocks too, in `a%(1)` to `a%(n)`: only where `a%()` is DIMmed
+   (not from the idle screen), and `n` up to 61
+** 8: go on when `tr%` is 0, as it is in Image Term from the idle screen
+   (without it, the pattern's answer is ignored: the caller's time is up)
 * `m$`: a command sent to the drive before its directory is read, or `""`
 
 `n` comes back as the number of files (0: none, or Abort), their names in
