@@ -14,7 +14,7 @@ The left half stays on the VIC screen in 80 columns too: the IRQ writes
 its indicators, the clock and the lightbar there, and the VDC can't be
 written from an interrupt. `vdcstat` copies a row that changed, every 8
 jiffies. Text `&,69` puts on one of these rows (16-24, columns 0-39) is
-copied at once since 11/30/2026 (`dispstr` calls `vdcsrow` for its row:
+copied at once (`dispstr` calls `vdcsrow` for its row:
 24, and 16-23 with the mask on), not up to 8 jiffies later; on console
 rows and the right half `&,69` draws straight on the VDC.
 
@@ -86,7 +86,7 @@ screen, `I=`/`A=` (the caller's idle time and access) while a caller is on.
 
 ## Colors: the color theme
 
-The status area's colors come from the color theme (12/10/2026), which
+The status area's colors come from the color theme, which
 the sysop sets in `IM` H, Color Theme (SYSOP_COMMANDS.md), and `im 128`
 reads from `e.data` record 22 at boot. A theme is four colors:
 
@@ -117,7 +117,8 @@ purple (`vdccolor`, `asm/vdc.asm`), and so does Image.
 
 `&,9` prints a variable, centered, in a 16-character window at the
 right of row 22 (a number as text, as `str$` gives it without its leading
-space: 11/27/2026; it was garbage before), while the screen mask is on: the caller's computer type when they log on (`co$`,
+space), while the screen mask is on: the caller's computer type when they log
+on (`co$`,
 `sub.display`); chat mode uses it too. Its own text is `Image BBS 128`. In 40 columns it is
 columns 24-39; in 80 columns, columns 64-79 (`btmvar` writes `btmwin`, and
 the ML copies it there), as 24-39 hold `P=` and `V=`.
@@ -161,9 +162,9 @@ SwiftLink's only.
 
 In 80 columns `draw_status_line` only marks an indicator; `stat_vdc`, from
 `vdcstat` on the main line, draws the label later. One turned on and off
-between two of its passes doesn't show: `Swp` never did, until
-11/30/2026, when the swapper (`asm/hiswap.asm`) started calling
-`stat_vdc` itself after turning it on. It shows while a module is swapped
+between two of its passes doesn't show, so the swapper (`asm/hiswap.asm`)
+calls `stat_vdc` itself after turning `Swp` on. It shows while a module is
+swapped
 in from bank 1's hidden top, and costs no measurable time
 (`tests/standin/swaptime.bas`).
 

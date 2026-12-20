@@ -135,7 +135,7 @@ review (then "Keep setup.log?": No deletes it). The boot frame comes
 back after the copy.
 +
 RELative (REL) files can't be copied as a stream of bytes, so they're
-copied after the rest, as Copier 3.0 copies them (12/01/2026): the
+copied after the rest, as Copier 3.0 copies them: the
 original's record length and number of records found by positioning in it
 a bit at a time, the copy made with the same, and its records copied one
 at a time with ``pass:c[++ 2]``, Copier 3.0's copier. Each copy is checked
