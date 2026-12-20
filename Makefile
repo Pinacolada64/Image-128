@@ -14,6 +14,9 @@
 #   make prg                    the Programmer's Reference Guide,
 #                               build/docs/Image128-Programmers-Reference.pdf
 #                               and .html (docs/prg-master.adoc)
+#   make prg-lua                the same guide by lualatex instead of
+#                               asciidoctor-pdf,
+#                               build/docs/Image128-Programmers-Reference-lua.pdf
 #   make clean-docs
 #
 # Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
@@ -89,6 +92,7 @@ PRG_DOCS := IM_ROUTINES.adoc PRINT_USING.adoc DATA_FILES.adoc BASIC_VARIABLES.ad
 	DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
 PRG_SRC := $(wildcard docs/prg-*.adoc docs/includes/*.adoc docs/images/*.svg) $(PRG_DOCS)
 PRG_PDF := $(OUT)/Image128-Programmers-Reference.pdf
+PRG_LUA_PDF := $(OUT)/Image128-Programmers-Reference-lua.pdf
 PRG_HTML := $(OUT)/Image128-Programmers-Reference.html
 PRG_FLAGS := -r asciidoctor-lists -a docdate="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
 MANUALS := $(SYSOP_MANUAL) $(PRG_PDF)
@@ -103,7 +107,7 @@ define book_adoc
 	  for d in $^; do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
 endef
 
-.PHONY: docs manual prg clean-docs
+.PHONY: docs manual prg prg-lua clean-docs
 
 manual: $(MANUALS)
 
@@ -128,6 +132,21 @@ $(PRG_HTML): $(PRG_SRC) tools/pygments/imagebbs_lexer.py
 	@mkdir -p $(dir $@)
 	PYTHONPATH=tools/pygments asciidoctor $(PRG_FLAGS) docs/prg-master.adoc -o $@
 
+# the guide typeset by lualatex too, like the sysop's manual (as ImageBBS3's
+# "make lua-pdf"). Its listings aren't highlighted: pandoc doesn't know the
+# Image BBS BASIC lexer. They're a size smaller than the text, so the longest
+# line stays on the page.
+PRG_LISTINGS := tools/pdf-listings.tex
+prg-lua: $(PRG_LUA_PDF)
+
+$(XML)/prg-master.xml: $(PRG_SRC) $(TODOCBOOK)
+	@mkdir -p $(dir $@)
+	$(TODOCBOOK) docs/prg-master.adoc $@ $(PRG_FLAGS)
+
+$(PRG_LUA_PDF): $(XML)/prg-master.xml $(PREAMBLE) $(PRG_LISTINGS) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
+	@echo "Rendering the programmer's guide with lualatex -> $@"
+	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -H $(PRG_LISTINGS) -M subtitle="Programmer's Reference Guide" -o $@
+
 docs: $(PDFS)
 
 $(PDFS): $(FIGS) $(SVGFILTER)
@@ -151,4 +170,4 @@ $(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
 clean-docs:
-	rm -rf $(PDFS) $(MANUALS) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML)
+	rm -rf $(PDFS) $(MANUALS) $(PRG_LUA_PDF) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML)
