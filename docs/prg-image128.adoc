@@ -361,6 +361,7 @@ connected as well, the border colors show there while the BBS runs in 80
 columns (SYSOP_COMMANDS.adoc, "The border color on events: ``+Dbg+``{quot}).
 ****
 
+[#basic7-keywords]
 === BASIC 7.0 keywords in a 4.04 module: `tools/basic7.py`
 
 C64List 4.04, which builds the modules that use the preface

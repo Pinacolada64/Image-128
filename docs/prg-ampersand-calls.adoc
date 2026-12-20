@@ -393,7 +393,7 @@ The lightbar's `Mac` right checkmark (MCI Disable in Editor) stops callers typin
 | `£W__n__` | waits about _n_ seconds
 | `£X1` | ends the file being read (as an abort does)
 | `£Y__n__` | asks yes or no, for `£D` and `£E`
-| `£#__n__` | how many digits `£%` prints, with leading zeroes (`£#0`: as many as the number has); `£#` and a space: leading spaces
+| `pass:[£#]__n__` | how many digits `£%` prints, with leading zeroes (`+£#0+`: as many as the number has); `+£#+` and a space: leading spaces
 | `£%__x__` | prints the integer variable `__x__%` (one letter)
 | `£!__x__` | prints the floating point variable _x_ (one letter: <<_floating_point>>)
 | `£$__x__` | prints the string variable `__x__$` (one letter)
@@ -468,7 +468,7 @@ This outputs as expected:
 [source,imagebasic]
 a%=5:&"You have {pound}%a new messages.{f6}"
 
-`£#__n__` before it sets how many digits: `£#3£%a` prints `005` for 5, and `£#` followed by a space pads with spaces instead (`£# £%a`).
+`pass:[£#]__n__` before it sets how many digits: `+£#3£%a+` prints `005` for 5, and `+£#+` followed by a space pads with spaces instead (`+£# £%a+`).
 `£#0` goes back to as many digits as the number has.
 A negative number gets its minus sign.
 
