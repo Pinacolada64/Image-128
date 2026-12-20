@@ -46,6 +46,8 @@ OUT := build/docs
 XML := $(OUT)/xml
 # PULL_REQUESTS.adoc: the catalog of PRs and feature branches
 DOCS += PULL_REQUESTS.adoc
+# the sysop manual's appendix: what changed, with dates (CLAUDE.md)
+DOCS += CHANGELOG.adoc
 TODOCBOOK := tools/adoc2docbook.sh
 PREAMBLE := tools/pdf-preamble.tex
 FILTER := tools/autowidth.lua
@@ -71,7 +73,7 @@ FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/
 # new, setting up and running the BBS. build/docs/sysop-manual.adoc
 # includes them, as a book.
 SYSOP_DOCS := NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
-	VISUAL_EDITOR.adoc STATUS_LINE.adoc
+	VISUAL_EDITOR.adoc STATUS_LINE.adoc CHANGELOG.adoc
 SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
 BOOK_ADOCS := $(OUT)/sysop-manual.adoc
 

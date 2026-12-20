@@ -1181,6 +1181,164 @@ A local end time is asked and shown as the clock reads it then, on daylight
 time (2:00 AM for the US). When a country changes its dates, this is where
 to change them.
 
+=== Working with files
+
+Sooner or later you'll want to tidy up a disk, put some new files in a
+library, or leave a program for one caller. Each has its own command, but
+they all let you choose files the same way, so learn it once and you know
+it everywhere.
+
+[width="100%",cols="50%,22%,28%",options="header",]
+|===
+|You want to |Use |Module
+|scratch files you don't need |`+CP+`, Multi-Scratch |`+i.CP+`
+|add files on a library's disk to its list |`+UM+` in a U/D library |`+i/MM.ud-local+`
+|send several files to another system |Image Terminal, Multi-Upload |`+i.t+`
+|download several files from a U/D exchange |`+DM+` in `+UX+` |`+i.UX+`
+|leave a file for one caller |`+DE+` |`+i.DE+`, `+i.DE2+`
+|copy, scratch or read files on a Lt. Kernal |`+SM+`, Lt.K Utils |`+i/SM.lk util+`
+|===
+
+==== Choosing the files
+
+First you're asked for a pattern. Type the start of the names you're after,
+and Image adds the `+*+` for you: `+s.+` finds every file starting with `+s.+`.
+Press Return by itself to see everything.
+
+The files then come up one at a time, with their size in blocks, name and
+type, and Image waits for you at each one:
+
+....
+Pattern: zq0
+ [Y]es [N]o [S]tart [A]bort
+
+    1: "zq01,s"              ?: Yes
+    1: "zq02,p"              ?: No
+    1: "zq03,s"              ?: Yes
+    1: "zq04,p"              ?: Start
+
+ 1-zq01
+ 2-zq03
+Correct?:
+....
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|Key |What it does
+|`+Y+` |takes this file
+|`+N+` |skips it (so does any other key)
+|`+S+` |you've got what you came for: stop looking and carry on with the files you took
+|`+A+` |forget the whole thing; you'll see `+>>Canceled!+`
+|`+E+` |takes this one and all the rest. Image Terminal and `+UX+` offer it. Changed your mind? Press a key while they go by, and it starts asking again
+|===
+
+Where a list comes up with "Correct?", nothing has happened yet: say No and
+your files are just as they were.
+
+The choosing itself is done by `+sub.sysdos+`, on the Module drive. If you
+update one of the modules in the table above, update `+sub.sysdos+` along
+with it, since they're made to work together.
+
+==== Cleaning up a disk: `+CP+`
+
+Type `+CP+` at the main prompt, or press `+C+` at the idle screen, then `+M+`
+and Return for Multi-Scratch. At `+Device, Drive:+` type where the disk is,
+such as `+8,0+`. On a Lt. Kernal the second number is the LU, and a number
+from 1 to 6 by itself means one of Image's own drives (3 is Etcetera).
+
+Choose the files, look over the list, and answer Yes to "Correct?". They're
+scratched one by one, with the drive's answer after each:
+`+01:files scratched+` is what you want to see. There's no undo, so it's worth a second
+look at that list.
+
+==== Putting files in a U/D library: `+UM+`
+
+This is how you fill a library from your own disks, with no modem involved.
+
+. Get the files onto the library's own drive first. `+CP+`, Copy Files, will
+do it.
+. At the console, choose `+Copier+` as your U/D protocol (Terminal Parameters,
+option 7). It's only in the list at the console. With any
+other protocol, `+UM+` waits for files from the modem.
+. Go to the library (`+UD+`) and type `+UM+`.
+. Choose the files. Ones the library has already are left out, and named with
+"Exists".
+. Answer Yes to "Correct?", then pick how to describe them: `+A+` (Auto) asks
+once and gives them all the same description, `+M+` (Manual) asks for each.
+
+A library holds 60 files. When it's full it says "Sorry, Library Full", and
+you'll need to kill a few entries before adding more. The library's list is
+kept on the Directory drive. While it's being saved, the new one is called
+`+d.temp+` with the library's number; if you ever find one of those left
+over, the save was interrupted.
+
+==== Sending several files: Image Terminal
+
+When you're calling another system with Image Terminal (`+i.t+`, the idle
+screen's `+←+`), `+8+` on its menu is Multi-Upload. Choose the drive they're on
+first: `+2+`, DOS Options, then Set Device/Drive.
+
+Once you've chosen your files you'll see "Ready To Send 9 Files". Get the
+other end ready to receive several, then press Return to start. Both ends
+need the same protocol, and one that can send a batch, which means Punter;
+Xmodem sends one file at a time.
+
+==== Downloading several files from an exchange: `+UX+`
+
+Your callers can do this one too, with a protocol that sends batches (Punter,
+not Xmodem). In the U/D exchange, `+DM+` lets you choose
+a batch of files from the library's disk and then shows what they add up
+to, with the time they'll take:
+
+....
+ 1-zq01,s
+ 2-zq03,s
+2 Blocks Total, Transfer Time: 00:19
+
+S)can C)lear D)load K)ill A)dd Q)uit:
+....
+
+`+A+` adds more files to the batch, and if you change your mind halfway, Abort
+leaves the ones you had. `+K+` takes one out, `+C+` starts over, `+S+` shows the
+list again, and `+D+` sends them.
+
+A caller needs enough time and credits for the whole batch. If they're short,
+Image says so and keeps as many files as they can have, from the top of the
+list.
+
+==== Leaving a file for one caller: `+DE+`
+
+Have a program for just one person? `+DE+`, the Direct Transfer Editor, puts
+it aside for them with no library involved.
+
+Press `+A+` to add a record and give the caller's handle or ID. Then say which
+device and drive the file is on, and go through the files until you reach the
+right one: the first `+Y+` is it, and Image takes it from there. The caller
+gets e-mail with the file's name and password, telling them to type `+DX+` at
+the main prompt to fetch it.
+
+The records are in `+e.direct+`, on the Etcetera drive, which has room for 20.
+`+L+` shows who has picked theirs up. `+W+` weeds out the finished ones, and
+asks whether to scratch each file from the disk too.
+
+==== Lt. Kernal files: `+SM+`
+
+On a Lt. Kernal, the files can belong to different users (0-15) on each LU.
+The Lt. Kernal File Utility works with any of them: type `+SM+`, then `+F+`
+(Lt.K Utils) and `+B+` (Lt.K File Utils).
+
+Multi-File Copy, Multi-File Scratch and the two Read choices ask for the
+user number first, then `+Device, Drive:+` (the device and the LU), and then
+you choose the files as above.
+
+The two copy choices also ask where the files go `+To+`, and Copy File asks
+for `+From+` the same way. Type the device, LU and user together: `+8,6,0+` is
+device 8, LU 6, user 0. Each is a single digit except the user, so this
+works with LUs 0 to 9. The Lt. Kernal copies within itself, so it has to be
+the same device throughout; with another you'll see `+Illegal Device (use
+8)+`, naming the one it wants. If you'd rather not go on, Return by itself
+takes you back to the menu.
+
 === File transfer protocols
 
 A caller chooses a protocol in Terminal Parameters, option 7 (`+U/D Protocol+`); going to a transfer area loads the one chosen (`+sub.param1+`
