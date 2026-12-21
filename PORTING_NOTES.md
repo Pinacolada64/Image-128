@@ -312,7 +312,7 @@ still reaches its label (a `$ff` offset is the giveaway).
   (`$1000`: ten lengths, then the text). `intro` zeroes the lengths;
   Image's `fkeybuf` is at `$100a`, where the text began.
 - **RS-232:** BASIC 7's `GET#` treats carry set from GETIN as an error
-  (`?break error`); the drivers' `ngetin` returns "" for "nothing
+  (`?break error`); the drivers' `ngetin` returns `""` for "nothing
   waiting". The 128 KERNAL's `findfn`, `devnum` and "file not open" are
   at `$f202`, `$f212` and `$f682` (C64 `$f30f`, `$f31f`, `$f701`).
 - **`&` calls' results:** the C64's `usetbl0` follows the call with
