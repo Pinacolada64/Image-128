@@ -270,6 +270,7 @@ swap3_pages = (* - swap3_load_address) / 256
 	addrcheck locals_exec
 	orig locals_exec
 {include:"locals.asm"}	; 12/18/2026: local variables (the wedge calls it)
+{include:"widest3.asm"}	; 12/21/2026: &,15,8,s,w,a$
 	addrcheck $e000
 
 	orig resident_hi

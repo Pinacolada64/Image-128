@@ -178,17 +178,21 @@ _Exit:_
 
 This routine exits via `return`.
 
-[[line-8]]
-==== `gosub 8`: Show cm$ in the Area line
-
-Shows `cm$` in the `Area` line of the sysop's screen mask (<<display-string-on-console,`&,69` Display String on Console>>), and ``return``s.
-
 [[line-9]]
 ==== `gosub 9`: Display cm$ in Area line of screen mask
 
 _Image 1.2/2.0:_ `gosub 1360`
 
-Shows `cm$` in the `Area` line of the sysop's screen mask (<<line-8,line 8>>), unless a network transfer is on (`nt=1`): `+on -(nt=.) goto 8:return+`.
+Shows `cm$` in the `Area` line of the sysop's screen mask (<<display-string-on-console,`&,69` Display String on Console>>), unless a network transfer is on (`nt=1`).
+It clears the 22-column field, then draws as much of `cm$` as fits in 21 columns after a space.
+`cm$` may have colors in it (the User List's and U/D's names do), which `&,69` doesn't draw, so `left$(cm$,21)` would cut such a name short; <<widest,`&,15,8,0,21,cm$`>> counts what fits instead:
+
+[source,imagebasic]
+----
+9 if nt then return:else:&,69,4,21,"{space:22}",$8c:&,15,8,0,21,cm$:cv=peek({sym:sareg}):&,69,4,21," "+left$(cm$,cv),$8c:return
+----
+
+Line 8 is free.
 
 3.0 showed it on line 9 itself, and jumped to <<line-999,line 999>> to skip it.
 
