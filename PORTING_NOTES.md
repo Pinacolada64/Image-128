@@ -447,7 +447,7 @@ second:
 | `print` (the screen editor only) | 392 | 810 | 312 | 681 |
 | `&` plain | 281 | 582 | 199 | 437 |
 | `&`, a color before each word | 264 | 550 | 184 | 413 |
-| `&`, an MCI variable (`{pound}$b`) | 273 | 566 | 194 | 428 |
+| `&`, an MCI variable (`£$b`) | 273 | 566 | 194 | 428 |
 | `&`, word wrap (`lp=1`) | 215 | 444 | 144 | 314 |
 
 (Two runs of each agreed within 1%.)

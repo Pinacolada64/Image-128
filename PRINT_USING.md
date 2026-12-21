@@ -146,8 +146,8 @@ character is printed as it is, so one format can make a whole line:
 
 Note the last one: the fill is a space, so 5 is ` 5`, not `05`. For times
 and dates, make the fill a zero with `pudef "0"` (below), or use Image's
-MCI: `{pound}#2` then
-`{pound}%m` prints `m%` two places wide with zeros (`05`), as the
+MCI: `£#2` then
+`£%m` prints `m%` two places wide with zeros (`05`), as the
 manual's MCI chapter has it.
 
 ## String fields
@@ -265,7 +265,7 @@ same. The minus sign of -50.00 takes one of the field's spaces.
   your module.
 - **No £ in `PUDEF` or in a format's text.** `a$` is printed with `&`,
   where £ starts an MCI command.
-- **No zeros in front** (`05`) unless `pudef "0"` is on; or use MCI's `{pound}#`.
+- **No zeros in front** (`05`) unless `pudef "0"` is on; or use MCI's `£#`.
 - **Commas between values**, not semicolons.
 - **Writing it in a module**: write `print using` and `pudef` as they are.
   A module built with C64List 4.04 (one with `{uses:..\3_0-preface.lbl}`)

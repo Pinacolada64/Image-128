@@ -170,7 +170,7 @@ This routine exits via `return` on either:
 
 _Image 1.2/2.0:_ `gosub 1007`
 
-Waits for a key (MCI `+{pound}g1+`).
+Waits for a key (MCI `+£g1+`).
 
 _Exit:_
 
@@ -262,7 +262,7 @@ h| 19 | Time Per Day Allowed (second digit)
 
 _Image 1.2/2.0:_ `gosub 1914`
 
-Resets the output to its defaults: clears `flag`, `mjump`, `mci` and `mupcase`, and the MCI settings (`+{pound}u0+`, `+{pound}q+` and the default color, `df%`).
+Resets the output to its defaults: clears `flag`, `mjump`, `mci` and `mupcase`, and the MCI settings (`+£u0+`, `+£q+` and the default color, `df%`).
 
 [[line-13]]
 ==== `gosub 13`: Clear the screen
@@ -666,12 +666,12 @@ Call it before the block's last Return: the margin's spaces go out when a Return
 [[line-89]]
 ==== `gosub 89`: MCI left margin for 40 columns
 
-Centers a block drawn for 40 columns on a wider screen (12/07/2026): sets the MCI left margin (`mleft`, what `+{pound}m<nn+` sets) to `(ll% - 40) / 2`, 0 at 40 columns or less.
+Centers a block drawn for 40 columns on a wider screen (12/07/2026): sets the MCI left margin (`mleft`, what `+£m<nn+` sets) to `(ll% - 40) / 2`, 0 at 40 columns or less.
 
 * After each Return, output sends that many spaces to the screen, the modem and the printer.
-* The block's own tabs (`+{pound}{back arrow}nn+`) count from the margin (`mtab`, `asm/center_lo.asm`), so a second column at a tab moves with the block; `+{pound}{back arrow}00+` moves a line that started without a Return to the margin.
-* `+{pound}q0+` clears the margin too, with the rest of the MCI settings: call 89 again after one in the block.
-* Turn it off (<<line-88,line 88>>) before a full-width line (`+{pound}vj+`), which would start at the margin and wrap, and around text centered with <<_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
+* The block's own tabs (`+£←nn+`) count from the margin (`mtab`, `asm/center_lo.asm`), so a second column at a tab moves with the block; `+£←00+` moves a line that started without a Return to the margin.
+* `+£q0+` clears the margin too, with the rest of the MCI settings: call 89 again after one in the block.
+* Turn it off (<<line-88,line 88>>) before a full-width line (`+£vj+`), which would start at the margin and wrap, and around text centered with <<_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
 
 ....
 4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}..."
@@ -707,7 +707,7 @@ _Exit:_
 For centered text without a bar, use `+&,15,7,0,q$+` alone.
 Used by `i/lo.login`, `i/lo.instant` and `i/lo.on` (its greetings).
 
-Before 12/07/2026, line 90 made `q$` a margin: spaces centering 40 columns on a wider screen, which about 25 modules printed as `+{pound}$q+`.
+Before 12/07/2026, line 90 made `q$` a margin: spaces centering 40 columns on a wider screen, which about 25 modules printed as `+£$q+`.
 A tab after it did nothing once the spaces had passed its column, so headers came out off center in 80 columns.
 
 [[line-92]]
@@ -880,7 +880,7 @@ Called by the prompt routine (<<line-200,line 200>>) to check for ECS commands.
 [[line-289]]
 ==== `gosub 289`: Input a filename
 
-Inputs a line (MCI `+{pound}i0+`); if one was typed, decodes its function keys (<<_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
+Inputs a line (MCI `+£i0+`); if one was typed, decodes its function keys (<<_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
 
 _Exit:_
 

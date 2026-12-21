@@ -1617,7 +1617,7 @@ Image 3.0 shortened `an$` by moving its pointer past the first characters, which
 ****
 ==== `&,15,7` Center a String [[_15_7]]
 
-`&,15,7` puts the MCI tab (`+{pound}{back arrow}nn+`) to column
+`&,15,7` puts the MCI tab (`+£←nn+`) to column
 `(width - visible) / 2` in front of a string (11/20/2026, `asm/center.asm`):
 
 [cols=",,",options="header",]
@@ -1637,12 +1637,12 @@ The visible length is what the string prints. Colors, reverse and the
 other control characters ($00-$1f, $80-$9f, and Image's return, $8b)
 count nothing, but Image's encoded punctuation (`+{comma}+`, `+{colon}+`,
 `+{quotation}+`, `+{asterisk}+`, `+{question}+`, `+{equal}+`, `+{uparrow}+`: $85-$8a,
-$8c) one each, as it prints. MCI commands count what they print: `+{pound}$x+`
-and `+{pound}vX+` the variable's length, `+{pound}%x+` the integer's digits
-and sign (at least the width of an earlier `+{pound}#n+` in the same
-string), `+{pound}o+` 19, `+{pound}h+` back its number, `+{pound}a+` (a compare)
-nothing up to the next `+{pound}+`, the rest nothing. `+{pound}!x+`, a
-floating point number, counts nothing. Two ``+{pound}+``s print one.
+$8c) one each, as it prints. MCI commands count what they print: `+£$x+`
+and `+£vX+` the variable's length, `+£%x+` the integer's digits
+and sign (at least the width of an earlier `+£#n+` in the same
+string), `+£o+` 19, `+£h+` back its number, `+£a+` (a compare)
+nothing up to the next `+£+`, the rest nothing. `+£!x+`, a
+floating point number, counts nothing. Two ``+£+``s print one.
 
 [source,imagebasic]
 ----
@@ -1676,9 +1676,9 @@ Test program: `i.test calls`, items 71 (`&,15,7`) and 73 (the MCI tab).
 |===
 
 They replace line 90's old `q$`: a row of spaces, set at logon, that
-about 25 modules printed as `+{pound}$q+` to center a 40-column layout on a
+about 25 modules printed as `+£$q+` to center a 40-column layout on a
 wider screen. A tab after it did nothing once the spaces had passed its
-column (`+{pound}{back arrow}nn+` is a column, not a distance), so headers came
+column (`+£←nn+` is a column, not a distance), so headers came
 out off center in 80 columns. Modules that use `q$` for their own text
 (`i.BB`, `i_SM.netfile`, `i_MM.ud-misc`) also left that text in the
 margin. `q$` is a scratch variable now.
@@ -1718,14 +1718,14 @@ users: `i/lo.login`, `i/lo.instant` and `i/lo.on` (4090, its greetings).
 
 A layout drawn for 40 columns (a table, a box, two columns of figures) is
 centered on a wider screen with the MCI left margin, `mleft` (what
-`+{pound}m<nn+` sets): after each Return, output sends that many spaces to
+`+£m<nn+` sets): after each Return, output sends that many spaces to
 the screen, the modem and the printer. Line 89 sets it for `ll%`, line 88
-sets it back to 0. `+{pound}q0+` clears it too, with the rest of the MCI
-settings, so call 89 after a `+{pound}q0+` in the block (`sub.editor` 60011).
+sets it back to 0. `+£q0+` clears it too, with the rest of the MCI
+settings, so call 89 after a `+£q0+` in the block (`sub.editor` 60011).
 
 Tabs in the block count from the margin: `mtab` adds `mleft` to `nn`, so the
-second column in `sub.editor`, `+{pound}{back arrow}20+`, is at column 40 behind a
-margin of 20. `+{pound}{back arrow}00+` moves a line that started without a
+second column in `sub.editor`, `+£←20+`, is at column 40 behind a
+margin of 20. `+£←00+` moves a line that started without a
 Return to the margin (the box in `i/lo-last`, 4620). The tab that
 `&,15,7` puts in counts from the margin too, so turn the margin off around centered text
 (`i.JA` 3010).
@@ -1740,13 +1740,13 @@ last Return, or the next line starts indented:
 4514 gosub 88:&"{f6:2}{pound}w3":f1=1:return
 ----
 
-* A full-width line (`+{pound}vj+`) in the block starts at the margin and
+* A full-width line (`+£vj+`) in the block starts at the margin and
 wraps: turn the margin off before it (`sub.editor` 60014).
 * The margin goes to the console's screen as well as the modem: on a
 40-column console with an 80-column caller, the console's lines wrap.
 * Left set (a lost carrier, say), it stays until line 88 or a
-`+{pound}q0+`.
-* `i.GF` shows files with a margin of 2 (`+{pound}m<2+`): tabs in them move 2
+`+£q0+`.
+* `i.GF` shows files with a margin of 2 (`+£m<2+`): tabs in them move 2
 with it.
 
 Line 89's users: `i/lo-stats`, `i/lo-anagram`, `i/lo-last` (its 40-column
