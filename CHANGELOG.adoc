@@ -9,8 +9,8 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 * *The test modules* (`+i.test calls+`, `+i.test clocks+`, `+i.test lightbar+`
 and the pages of `+i.test calls+`) moved from `+image128.d81+` to
-`+features.d81+`, which leaves the BBS disk more room. Copy them to the Plus
-Files drive to use them (Setting up, "Today in History" and "The test
+`+features.d81+`, which leaves the BBS disk more room. Copy them to the Module
+drive to use them (Setting up, "Today in History" and "The test
 modules").
 
 === December 19, 2026
