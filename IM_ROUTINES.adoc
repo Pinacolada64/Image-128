@@ -884,7 +884,7 @@ Inputs a line (MCI `+£i0+`); if one was typed, decodes its function keys (<<_15
 
 _Exit:_
 
-`an$`: what was typed ("" for nothing)
+`an$`: what was typed (`""` for nothing)
 
 Used for file names and patterns: `i.RF`, `i/SM.lk util`, `i/MM.ud-local`.
 

@@ -14,7 +14,10 @@
 # anchor inside a code span, so links to them would go nowhere: each gets an
 # anchor in front (as ImageBBS3's tools/pandoc/fix-docbook.sed), and a link
 # with no text of its own gets the title (pandoc would write
-# "anchor_title"). asciidoctor-lists leaves the code in a list of tables'
+# "anchor_title"). A key on its own (kbd:["]) is a bare <keycap>, which
+# pandoc reads as plain text, so tools/quotes.lua would curl a " key: each
+# gets a <keycombo> around it, which pandoc keeps as a Span of its own.
+# asciidoctor-lists leaves the code in a list of tables'
 # titles as escaped tags.
 set -e
 in=$1
@@ -23,6 +26,7 @@ shift 2
 asciidoctor -b docbook5 -a experimental "$@" -o - "$in" |
 perl -0pe '
 	s{<info>.*?</info>\n?}{}s;
+	s{(<keycombo>.*?</keycombo>)|(<keycap>.*?</keycap>)}{$1 // "<keycombo>$2</keycombo>"}gse;
 	s{&lt;(/?literal)&gt;}{<$1>}g;
 	my %title;
 	$title{$2} = $3 while m{<(sidebar|table|formalpara)(?: [^>]*)? xml:id="([^"]*)"[^>]*>\s*<title>(.*?)</title>}gs;
