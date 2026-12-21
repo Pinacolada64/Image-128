@@ -200,7 +200,7 @@
 	if an$<>"" and an$<>w$ then:&,60,0,14,wc%(2,x),an$:tz=1
 	goto {:edit}
 
-' $: the modules disk (drive 5) with this class's prefix, then a key
+' $: the Module disk (drive 5) with this class's prefix, then a key
 {:directory}
 	&"{f6}":dr=5:gosub 3:close 2:open 2,dv%,0,"$"+dr$+b$+"*":get#2,a$,a$:&,8,2,0:close 2
 	&"{f6}Any key: {pound}g1":return

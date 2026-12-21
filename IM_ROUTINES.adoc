@@ -71,7 +71,7 @@ _Enter:_
 | 2 | E-mail/NetMail | ``m.``, ``nm.``
 | 3 | Etcetera Files | ``e.``
 | 4 | Directory Files | ``d.``
-| 5 | Plus Files | ``i.``, ``i/``, ``sub.``, ``{plus}{plus}``
+| 5 | Module Disk | ``i.``, ``i/``, ``sub.``, ``{plus}{plus}``
 | 6 | User Files | ``u.``
 |===
 
@@ -348,7 +348,7 @@ If lightbar check 57 is set, sets the border color to `a+1` (`color 4`).
 
 _Image 1.2/2.0:_ `gosub 1750`
 
-Loads a `{plus}{plus}` (protocol or ML) file from the Plus File drive, if it isn't the one loaded already, and reads the DOS status.
+Loads a `{plus}{plus}` (protocol or ML) file from the Module drive, if it isn't the one loaded already, and reads the DOS status.
 
 _Enter:_
 
@@ -545,7 +545,7 @@ _Exit:_
 Loads an `i.` module and runs it from line 3000.
 These are the "`main`" modules.
 
-Sets `dr=5`, the Plus File drive.
+Sets `dr=5`, the Module drive.
 The module isn't loaded again if it's already the one in memory (`pr$`); otherwise <<line-76,line 76>> loads it.
 
 _Enter:_
@@ -558,7 +558,7 @@ _Enter:_
 Loads an `i/` "`mini-module`" and runs it from line 4000.
 These are the equivalent of 1.2's `{plus}.MM.*` files.
 
-Sets `dr=5`, the Plus File drive.
+Sets `dr=5`, the Module drive.
 The module isn't loaded again if it's already the one in memory (`p1$`); otherwise <<line-77,line 77>> loads it.
 
 _Enter:_
@@ -573,7 +573,7 @@ Loads a `sub.` module and runs it from line 60000.
 
 Every module except `sub.modem` goes to <<line-100,line 100>>, which loads it, runs it, and loads the previous `sub.` module again afterwards.
 
-`sub.modem` stays here: it's loaded (<<line-78,line 78>>) only if it isn't already the one in memory (`p2$`), from the Plus File drive (`dr=5`).
+`sub.modem` stays here: it's loaded (<<line-78,line 78>>) only if it isn't already the one in memory (`p2$`), from the Module drive (`dr=5`).
 Its name is pushed on the module stack (`is` is the stack depth, `im$(is)` the name), and it runs with `gosub 60000`.
 When it ``return``s, its name is popped, and the module that was on the stack before it, if any, is loaded again (line 78).
 
@@ -785,7 +785,7 @@ Prints `+Are You Sure [Y/N]?:+`, without the `+[Y/N]+` when `em` is 1.
 
 _Image 1.2/2.0:_ `gosub 1013`
 
-Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Plus File drive (`dr=5`, <<line-110,line 110>>), runs it from line 60000, and ``return``s.
+Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Module drive (`dr=5`, <<line-110,line 110>>), runs it from line 60000, and ``return``s.
 It also puts the name in `cm$` and shows it (<<line-9,line 9>>).
 
 The name goes on a "`module stack`", so that if a `sub.` module loads another, the first is loaded again when the second ``return``s.
@@ -796,7 +796,7 @@ Like <<line-79,line 79>>, it doesn't read the DOS status afterwards.
 [[line-110]]
 ==== `gosub 110`: Load a sub. module
 
-Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Plus File drive (`dr=5`), without the module stack: the previous module isn't loaded again when it ``return``s.
+Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Module drive (`dr=5`), without the module stack: the previous module isn't loaded again when it ``return``s.
 
 [[line-200]]
 ==== `200`: Prompt routine
@@ -929,7 +929,7 @@ Image 1.2 Emulation Mode.
 [[line-309]]
 ==== `gosub 309`: 1.3 emulator
 
-Loads the Image 1.3 emulator, `im.emul13`, from the Plus File drive, then goes to <<line-304,line 304>>.
+Loads the Image 1.3 emulator, `im.emul13`, from the Module drive, then goes to <<line-304,line 304>>.
 Lines 300 and 302 call it when lightbar check 48 is set.
 
 [[line-310]]
