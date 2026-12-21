@@ -1268,6 +1268,21 @@ c$="s":m$="":x=0:n=60:im=3:gosub 437:if n=0 then 300
 `tt$(1)` to `tt$(n)`. A `sub.` module can't use it: loading `sub.sysdos`
 takes its place.
 
+=== The distribution disk sets: `tools/disksets.py`
+
+`asm/build.sh` ends by running `tools/disksets.py`, which writes the sets the sysop installs from (INSTALLING.md, "The disk sets"), and `build/disksets.txt`, what's on each disk:
+
+* two 1581 disks: `image128-disk-1-of-2.d81`, a copy of `build/image128.d81` renamed, and `image128-disk-2-of-2.d81`, Image BBS 3.0's `s.`, `e.` and `nm.` files from its release's `MASTER D2` disk that `image128.d81` hasn't got (its `e.lightbar`, `e.ecs.main` and the rest are the 128's own). `today.`, `read me` and `e.errmsg` aren't taken: the first are on `features.d81`, and nothing opens `e.errmsg`;
+* 1541 disks, `image128-disk-N-of-X.d64`, by group, in this order: boot and setup, networking, login (`i/lo`), sysop (`i/IM.`, `i/SM.`), the main modules (`i.`), the other `i/` modules, then 3.0's `s.` and `e.` files. `GROUPS` and `NET` in the script say which file is in which. A group goes on the disk in use if it fits, else on a new one; networking has a disk of its own; a group bigger than a disk goes on as far as it needs. A disk holds 664 blocks and 144 files.
+
+Every disk has `++ copier` and `++ 2`: `sub.su.copy` loads them from the disk in the boot drive. The release is read from `~/Documents/c64/image30-231231.zip` (`--release` for another); without it the sets have only Image 128's files.
+
+c1541 can't read or write a REL file (`e.say` and `e.text` are), so the files are copied with `tools/cbmdisk.py`: it reads any file of a `.d64` or `.d81` (a REL file with its record length) and writes it onto a disk c1541 formatted, allocating blocks in the BAM as the DOS does and writing a REL file's side sectors (and on a 1581 its super side sector). The 1541 set's REL files are checked by setup itself, which positions in each to copy it.
+
+How setup knows a set: each disk is named `image 128 n/x`. `sub.su.copy`'s `{:hname}` takes `n` and `x` from the header line `{:dir}` reads, into `su%(55)` and `su%(56)` (`i/su.config` DIMs `su%()`); any other name is a set of one. After a disk's files (and its REL files, and the failed files' menu), `{:askdisk}` asks for disk `n`: `{:header}` initializes the drive and reads only the header line, and the question comes back until the disk is `n` of the same set (`m`, kept from the first disk). Disk 1 is asked for again at the end: `sub.su.write` writes `bd.data` on the boot drive, and the BBS boots from it. `{:mine}` copies `++ copier` and `++ 2` from disk 1 only.
+
+`tools/setup_test.py --set D1,D2,...` runs a whole setup from a set: a copy of each disk, the first booted (drive 8 a 1541 for `.d64`), and at each "Put disk n of x" disk `n` attached to drive 8 through the monitor. `--drive9` with `--hd-drives 1,2,3,4,5,6` puts every drive on device 9, so every file is copied; `--minutes` gives the slow 1541 copy more time.
+
 === Test programs
 
 `tests/standin/` programs are petcat source, not C64List: `+\+` is the `£`

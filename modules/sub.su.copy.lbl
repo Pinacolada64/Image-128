@@ -30,6 +30,16 @@
 ' Esc Q (clear to the end of the line) written in the strings ({$1b}), not
 ' es$: in the first try es$ came out empty here, and each "q" showed.
 '
+' 12/21/2026 (the user's): a distribution set (tools/disksets.py: two 1581
+' disks, or 1541 disks) is named "image 128 n/x" on each disk. {:hname}
+' takes n and x (su%(55), su%(56)) from the name {:dir} reads; after a
+' disk's files are copied, {:askdisk} asks for the next one, checks its
+' name, and reads its directory; after the last, disk 1 again, as
+' sub.su.write writes bd.data on it and the BBS boots from it. ++ copier
+' and ++ 2 are on every disk (loaded from the disk in the drive), and
+' copied from disk 1 only. setup.log goes on the disk in the drive. A
+' disk that isn't named so is a set of one, as before.
+'
 ' The directory read into tt$() (free here: the drive scan fills it again
 ' when the Drives table is shown), each the type's letter then the name.
 ' su%(8) = 1 when a file failed and the sysop chose not to go on: the
@@ -48,8 +58,11 @@
 	gosub 3414:z3$="Copying System Files...":gosub 3404:su%(8)=.
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
-	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
-	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at{$1b}q"
+	b=bv:su%(55)=1:su%(56)=1:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
+' 12/21/2026: a disk set (the comment at the top): each disk's files, then
+' the next disk, until the last, or B at the failed files' menu
+	do
+	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at"+mid$(" on disk "+mid$(str$(su%(55)),2)+" of"+str$(su%(56)),1,-20*(su%(56)>1))+"{$1b}q"
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
 ' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
@@ -73,8 +86,13 @@
 	if a and t$="r" then y=y+1
 	if a and t$<>"r" then gosub {:one}
 	next:if y then gosub {:rels}
-	gosub {:screen}
-	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
+	gosub {:screen}:&,70,0,17:if x then gosub {:failed}:if su%(8) then exit
+	if su%(55)>=su%(56) then exit
+	n=su%(55)+1:gosub {:askdisk}:loop
+' disk 1 back: the BBS boots from it, and sub.su.write writes bd.data there
+	if su%(55)<>1 then n=1:gosub {:askdisk}
+	if su%(8)=. and x=. then:&,70,0,17:&"{white}Done!{$1b}q{f6}"
+	return
 
 ' 12/01/2026 (the user's): files failed (x of them, xf$): R)e-copy them,
 ' V)iew setup.log, G)o on, or B)ack to the review (su%(8) 1, as "No" to the
@@ -82,7 +100,8 @@
 ' BASIC 7.0 (instr, do...loop: the user's), so the build makes this module
 ' with C64List 4.06 (tools/basic7.py)
 ' the menu until G or B (or a re-copy that worked: a 3); R and V come back
-' to it (each sets a again: what they call uses a)
+' to it (each sets a again: what they call uses a). 12/21/2026: a gosub, for
+' each disk of a set
 {:failed}
 	do
 	&,70,0,17:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{$1b}q{f6}"
@@ -135,6 +154,7 @@
 ' drive, isn't a d. file, and that drive isn't the boot disk's own
 {:mine}
 	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
+	if su%(55)>1 and (n$="++ copier" or n$="++ 2") then a=.
 	return
 
 ' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
@@ -231,7 +251,7 @@
 ' far, so a long listing (a Lt. Kernal LU's 217 files) shows progress; for
 ' the distribution disks later too. BASIC 7.0: do...loop, exit
 {:dir}
-	nf=.:close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:s=st
+	nf=.:close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:s=st:gosub {:hname}
 	do until s
 	&,8,2,1:s=st:if mid$(a$,7,1)="b" then exit
 	if mid$(a$,7,1)=chr$(34) then gosub {:dir1}
@@ -244,5 +264,37 @@
 	do:&,15,6,32:loop while a$="" and an$<>""
 	if a$="" or left$(a$,1)="*" or nf>253 then return
 	nf=nf+1:tt$(nf)=left$(a$,1)+n$:return
+
+' 12/21/2026: the disk's name, from its directory's header line (a$, which
+' {:dir} and {:header} read): "image 128 n/x" sets su%(55) to n and su%(56)
+' to x; any other name, 1 and 1
+{:hname}
+	su%(55)=1:su%(56)=1:i=instr(a$,chr$(34)):if i=. then return
+	h$=mid$(a$,i+1,16):i=instr(h$,chr$(34)):if i then h$=left$(h$,i-1)
+	if left$(h$,10)<>"image 128 " then return
+	i=instr(h$,"/"):if i<12 then return
+	a=val(mid$(h$,11)):i=val(mid$(h$,i+1)):if a<1 or i<a then return
+	su%(55)=a:su%(56)=i:return
+
+' just the disk's name: the drive initialized (a disk was changed), then
+' the directory's header line
+{:header}
+	close 15:open 15,b,15,"i"+mid$(str$(su%(20)),2):close 15
+	close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:close 2:goto {:hname}
+
+' 12/21/2026 (the user's): disk n of the set in the boot drive (device b):
+' asked for until the disk there is named so (m: the disks in the set,
+' kept when a disk from elsewhere is put in), then its directory read into
+' tt$() for the copy (not disk 1's: it's wanted back only at the end)
+{:askdisk}
+	m=su%(56)
+	do
+	&,70,0,19:&"{yellow}Put disk {pound}!n of {pound}!m in device {pound}!b{lt. blue}{comma} then hit a key{colon} {$1b}q"
+	gosub 7:gosub {:header}:a=su%(55)=n and su%(56)=m:su%(56)=m
+	if a=. then:&,70,0,20:&"{lt. red}That's not disk {pound}!n of {pound}!m.{$1b}q"
+	loop until a
+	&,70,0,19:&"{$1b}@"
+	if n=1 then return
+	&,70,0,7:&"{lt. blue}Reading disk {pound}!n ({pound}!b)...{$1b}q":gosub {:dir}:return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"

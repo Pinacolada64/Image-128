@@ -7,6 +7,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **Disk sets.** The build makes Image 128 on two 1581 disks or seven 1541
+  disks (`image128-disk-1-of-2.d81`, `image128-disk-1-of-7.d64` and so on),
+  the second 1581 disk and the last 1541 disks with Image BBS 3.0's System and
+  Etcetera files. Setup copies each disk in turn and asks for the next
+  (Setting up, "The disk sets").
 - **The status area's Area field** shows a name with colors in it, such as
   the User List's or a U/D library's, up to its full 21 columns. The colors
   used to count as characters, so such a name was cut short.
