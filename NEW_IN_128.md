@@ -190,7 +190,7 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **`columns.lbl`**, the list-in-columns routine, as an include for `sub.`
   modules (Programming, "Lists in columns").
 - **Testing:** `i.test calls` and `i.test clocks` try the `&` calls and the
-  clock sources on a running BBS; `tools/` runs the BBS, setup and the
+  clock sources on a running BBS (they're on `features.d81`); `tools/` runs the BBS, setup and the
   overlays in VICE's x128 from scripts (Debugging techniques).
 - **`tools/ltk_start.py`** starts the BBS on VICE's Lt. Kernal, with tcpser
   as the modem; `ltk_copy.py` copies modules onto its LUs (tools/README).

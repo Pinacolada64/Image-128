@@ -5,6 +5,14 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+## December 21, 2026
+
+- **The test modules** (`i.test calls`, `i.test clocks`, `i.test lightbar`
+  and the pages of `i.test calls`) moved from `image128.d81` to
+  `features.d81`, which leaves the BBS disk more room. Copy them to the Plus
+  Files drive to use them (Setting up, "Today in History" and "The test
+  modules").
+
 ## December 19, 2026
 
 - **Choosing files is the same everywhere.** Multi-Scratch in `CP`, the

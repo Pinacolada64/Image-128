@@ -171,3 +171,9 @@ protocols"), which copies files between two of the BBS's drives.
 own, `build/features.d81` (they'd leave `image128.d81` too full). An
 Optional Features part to copy them is planned, not written: copy them to
 the Etcetera drive by hand the same way.
+
+**The test modules**: `i.test calls`, `i.test clocks` and
+`i.test lightbar` are on `build/features.d81` too, with the four pages
+`i.test calls` loads (`i/test calls 0`, `20`, `40` and `60`). The BBS
+runs without them. To try the `&` calls or your clocks, copy all seven to
+the Plus Files drive the same way, then `R` at the main prompt runs them.
