@@ -18,7 +18,7 @@ So `&,4`, `&,20,_x_,1`, `&,23` and `&,48` leave their result in `peek(6)`.
 * Most of Image's memory locations moved.
 This chapter gives the 128's, as names from `asm/equates.asm` with the number after: in a `.lbl` listing, write the name, `+poke {sym:mask},42+`, and the build puts the number in (see <<pokes>>).
 * `&,16` and `&,17` run the overlay at `protostart`, `$1c00` (7168), not 49152.
-* New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
+* New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, or how much of a string fits, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
 * `&,13` is the Lt. Kernal lock, working since 11/12/2026: <<arbit>>.
 * The 128 screen editor's Esc sequences work in `&` output on the console: <<writing-amp-output>>.
 * Source files are `+asm/*.asm+` in the Image BBS 128 repository where 3.0's guide names `+source/*.s+`; `modules/i.test calls.lbl` is the test program: R at the main prompt, `test calls`, then an item's number, which for `&,1`-`&,70` is the call's (items 71-77 are the 128's own); each call's "`Test program`" line here gives it (<<trying-the-amp-calls>>).
@@ -1755,7 +1755,7 @@ box), `i.JA`, `sub.editor` (the line count) and `sub.menus`.
 '''
 
 [[widest]]
-==== `&,15,8` The widest of `tt$()`
+==== `&,15,8` The widest of `tt$()`, or how much of a string fits
 
 `&,15,8,s,n` gives the widest visible width among `tt$(1)` to `tt$(n)`,
 each from its character `s` (0 or 1: all of it), counted as `&,15,7`
@@ -1769,6 +1769,17 @@ column width:
 ----
 
 Test program: `i.test calls`, item 72.
+
+With a string variable after the two numbers, `&,15,8,s,w,a$` gives instead how many characters of `a$`, from its character `s` (0 or 1: all of it), fit in `w` columns as <<display-string-on-console,`&,69`>> draws them (`asm/widest3.asm`): colors and control characters take no room, every other character one, MCI commands included, since `&,69` doesn't do MCI.
+So `left$(a$,peek({sym:sareg}))`, or `mid$(a$,s,peek({sym:sareg}))`, fits in `w` columns, with any colors right after the last character that fits.
+A number in place of `a$` gives 0.
+Read `peek({sym:sareg})` in a statement of its own, before the next `&` call: each `&` call puts `.a` there as it starts, so `&,69,4,21,left$(a$,peek({sym:sareg}))` would read `&,69`'s instead.
+`im`'s <<line-9,line 9>> uses it for the `Area` line:
+
+[source,imagebasic]
+----
+&,15,8,0,21,cm$:cv=peek({sym:sareg}):&,69,4,21," "+left$(cm$,cv),$8c
+----
 
 '''
 

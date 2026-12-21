@@ -7,6 +7,9 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **The status area's Area field** shows a name with colors in it, such as
+  the User List's or a U/D library's, up to its full 21 columns. The colors
+  used to count as characters, so such a name was cut short.
 - **The test modules** (`i.test calls`, `i.test clocks`, `i.test lightbar`
   and the pages of `i.test calls`) moved from `image128.d81` to
   `features.d81`, which leaves the BBS disk more room. Copy them to the Module
