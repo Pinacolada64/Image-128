@@ -291,7 +291,7 @@ name bytes, then five of value. The name bytes' high bits give the type:
 |===
 
 The name goes out a character at a time with `+&chr$()+`, then MCI's tab
-(`+{pound}{back arrow}04+`) lines up the `=`.
+(`+£←04+`) lines up the `=`.
 
 *Strings* are read through their own descriptor, one character at a
 time, not copied:
@@ -310,8 +310,8 @@ the address alone doesn't say which bank; outside the string area it's
 shown as `(static string in program text)` instead of bank 1's bytes.
 * Each character goes out with its own `&`, nothing is added to a
 string, so there's no `?string too long`. Printable characters go out
-as they are, control codes in reverse as `+{pound}r1+`, the character plus 64,
-`+{pound}r0+`, and `£` as `+{pound:2}+` so MCI doesn't take it.
+as they are, control codes in reverse as `+£r1+`, the character plus 64,
+`+£r0+`, and `£` as `+££+` so MCI doesn't take it.
 
 *Arrays* follow, from `arytab` up to `strend`, each one:
 
@@ -435,7 +435,7 @@ colon, `gosub` ignores the values, and the `fn` there stops with `?illegal
 quantity`.
 * *What `&` reads and sets is global*: `&,1` takes `p$` and `w$` and answers in
 `an$`, `&,2` in `a$`, `&,52` in `a%`. Don't make a local of a name an `&` call
-in there uses. (MCI's `+{pound}!n+` and `+{pound}$a+` print the local.)
+in there uses. (MCI's `+£!n+` and `+£$a+` print the local.)
 * `def fn z(x)` while `x` is local: `fn z(5)` works with the local `x`, not 5.
 
 .Errors
@@ -597,8 +597,8 @@ is 0). Output stopped (`rc`) stops the list. It changes `a%` only: its other
 variables are <<local-variables,its own>> (12/18/2026).
 
 Its speed (11/23/2026, the time zone list in x128): the column tabs
-(`t9$`) and the number's MCI (`p9$`, `+{pound}#w{pound}# {pound}%a)+`:
-`+{pound}#+` and a figure sets the width and fills with 0, so the space fill
+(`t9$`) and the number's MCI (`p9$`, `+£#w£# £%a)+`:
+`+£#+` and a figure sets the width and fills with 0, so the space fill
 comes after it; both last one string) are built once a list, and each item
 is printed with its own ``&``s. Joining a row into one string to print with
 one `&` was slower: BASIC's string joins (and the garbage they leave)
