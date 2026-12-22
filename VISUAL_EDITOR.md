@@ -96,6 +96,7 @@ tries, with the End of Text marker)
 | `&,16,0` (or `&,16`) | a new text: `tt$()` emptied, page 1 |
 | `&,16,1` | the text so far (`tt$(1)` to `tt$(mline-1)`) shown, page 1 |
 | `&,16,2` | back where it left off: the same page, cursor, colour and reverse |
+| `&,16,255` | nothing: it only answers who it is, `a%` = 11, as each overlay does (`i.SB` asks before it files a post) |
 
 It leaves with the page stored packed in `tt$()` (a colour or reverse
 code only where it changes, no trailing blanks), `mline` the line after

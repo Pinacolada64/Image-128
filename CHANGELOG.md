@@ -7,6 +7,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **Posts written in the visual editor were filed blank.** After Ctrl-X the
+  message base asked the loaded overlay who it was, and `++ visual`
+  took the question for "start a new text": the editor opened again, empty,
+  and that is what was filed. It answers the question now. Copy the new
+  `++ visual` to the Module drive.
 - **`IM`, Base Editors, Editor Utils, B Run Sigedit** runs the SIG editor
   (`i/SM.sigedit`). It used to say "This function for future use", as in
   Image 3.0. Copy the new `i.SM` to the Module drive.
