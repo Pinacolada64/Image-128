@@ -1788,7 +1788,7 @@ commands marked *SubOp* below.
 | `V` *n*, `VN`, `VA` | *SubOp:* validates files, here or in every library. The uploader is paid their credits then, if the lightbar says to wait for validation |
 | `M` *n* | *SubOp:* moves a file to another library |
 | `AC` | *SubOp:* gives a user up to 500 credits |
-| `Z` | *SubOp:* the library's settings: its entry screens, name, access groups, open or closed, type, password, SubOp, and where its files are (device and drive) |
+| `Z` | *SubOp:* the library's settings: its entry screens, name, access groups, open or closed, type, password, SubOp, and where its files are (device and drive). The sysop can change every library's in `IM`: **N** Base Editors, **G** Editor Utils, **A** Reledit |
 
 **Downloading** checks the caller's credits (one a block, unless the library
 is free or they have Unlimited D/Ls), their time, and how many downloads
