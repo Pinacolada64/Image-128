@@ -25,8 +25,8 @@
 3022 &" {$dd} {white}T    Tone:  {rvrs on} {pound}$t {rvrs off}{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd}{pound}{back arrow}38{$dd}{f6} {$dd} {white}@    DOS Command{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd}{pound}{back arrow}38{$dd}{f6}"
 3024 &"{lt. blue} {$ad}{$c0:36}{$bd}{f6:2}{white}   CP:  "
 3026 gl=.:gosub 3282:u1$=an$:if u1$="H" and cm=1 then 3040
-3028 on-(an$="C")-(an$="D")*2-(an$="@")*3-(an$="T")*4 goto 3070,3070,3070,3054
-3030 on-(an$="R")-(an$="B")*2-(an$="S")*3-(an$="G")*4 goto 3263,3274,3070,3008
+3028 on instr("CD@T",an$) goto 3070,3070,3070,3054
+3030 on instr("RBSG",an$) goto 3263,3274,3070,3008
 3032 on-(an$="F")-(an$=r$or an$="Q")*2 goto 3550,3036:goto 3026
 3034 for x=1 to 15:close x:next:gosub 82:gosub 3544:return
 3036 gosub 3034:&,18,1:goto 300
@@ -50,7 +50,7 @@
 3070 a$="2":gosub 28:u1$=an$:ev%=.:t=.:&"{pound}f1{pound}n5"
 3072 &r$:d$=" Source":b%=8:f=8:y=.:gosub 3290:on abgoto 3070:if b%>6 and b%<33 then f=b%
 3074 s1=f:dn=f:on-(u1$="H") goto 3040:gosub 3292:on abgoto 3070:a=c%:f$=mid$(str$(a),2)+":":gosub 3434
-3076 s1$=f$:on-(u1$="@")-(u1$="S")*2-(u1$="D")*3 goto 3150,3086,3066:if u1$="P" then g=f:&r$:d$=" Target":goto 3080
+3076 s1$=f$:on instr("@SD",u1$) goto 3150,3086,3066:if u1$="P" then g=f:&r$:d$=" Target":goto 3080
 3078 &"{home}{pound}n8":d$=" Target":b%=8-(f=8):g=b%:gosub 3290:if b%>6 and b%<33 then g=b%
 3080 on abgoto 3078:dn=g:t9=g:g$="0:":gosub 3292:a=val(an$)
 3081 if a>.then g$=mid$(str$(a),2)+":"
@@ -98,22 +98,9 @@
 3162 gosub 3282:if an$="Y" then 3204
 3164 goto 3006
 3166 a=16:gosub 3278:&"{f6}{cyan} Pattern (RETURN=*):  {white}":gosub 289:return
-3168 b%=8:f=8:gosub 3290:gosub 3292:gosub 3294:f%=.:l=.:if stthen 3006
-3170 gosub 3148:gosub 3166:gosub 290:if an$="" then an$="*"
-3172 close 1:open 1,s1,0,"$"+s1$+an$:get#1,a$,a$
-3174 &"{f6}{lt. blue} [{yellow}Y{lt. blue}]es [{yellow}N{lt. blue}]o [{yellow}S{lt. blue}]tart [{yellow}A{lt. blue}]bort{pound}q0{f6}{white}{pound}vj"
-3176 &,8,1,1:lp=1:&a$+"{f6}"
-3178 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{white} {pound}$b{f6}":goto 3192
-3180 b=val(a$):z$=mid$(str$(b),2):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:&,15,6,34:f$=a$
-3184 &"{white} {pound}#4{pound}# {pound}$z{pound}{back arrow}11{pound}$f{pound}{back arrow}30{pound}$g ? ":gosub 3282:a$=an$:lp=1
-3186 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):&"{lt. green}"+mid$("No   Yes  StartAbort",x*5+1,5)
-3188 on x+1 goto 3194,3190,3192,3192
-3190 f%=f%+1:a%(f%)=b%:tt$(f%)=f$:a%(f%)=b%:l=l+b%:goto 3194
-3192 s=1:if x=3 then f%=.:gosub 92
-3194 on-(s=.and f%<100) goto 3178:close 1:on-(f%=.) goto 3006
-3196 for i=1 to f%:c=len(tt$(i)):b$=left$(tt$(i),c-2):b%=i:x$=right$(tt$(i),1)
-3198 &"{white}{f6}{pound}#2{pound}# {pound}%b{pound}{back arrow}08{pound}$b{pound}{back arrow}27{pound}$x":next
-3200 &"{f6:2}Correct? {lt. green}":gosub 94:gosub 3288:on a+1 goto 3006:goto 3130
+' 12/19/2026: 3168-3200, a second file picker, went: nothing jumped there. The
+' one at 3090 stays, not sub.sysdos im=3: Jump 8, R for the last answer, and
+' each file against the room on the target
 3202 gosub 93:gosub 3288:on a+1 goto 3006
 3204 &"{pound}f1":close 15:open 15,s1,15:print# 15,"i":u2=.
 3206 for i=1 to t:c=len(tt$(i)):c$=left$(tt$(i),c-2):gosub 3520
@@ -177,7 +164,7 @@
 3316 if i/20=int(i/20) then gosub 3326
 3318 next:return
 3320 gosub 3282:y$=an$
-3322 on-(y$="A")-(y$="R")*2-(y$="M")*3-(y$="D")*4-(y$="C")*5 goto 3004,3306,3304,3308,3130
+3322 on instr("ARMDC",y$) goto 3004,3306,3304,3308,3130
 3324 goto 3320
 3326 &"{f6}{pound}{back arrow}16{white}[{rvrs on}{cyan}RETURN{rvrs off}{white}]":goto 3282
 3328 lp=.:&"{clear}{pound}q0{yellow} {$b0}{pound}o{$c0:18}{$ae}{f6:2}"
@@ -189,7 +176,7 @@
 3340 gosub 5:close 15:b$=e$:gosub 3216:gosub 3328:goto 3006
 3342 c=len(c$):t$=right$(c$,2):c$=left$(c$,c-2)
 3344 on-(gl=1) goto 3350:&"{f6:2}[N]ew Name   [S]kip   [R]eplace{f6:2}Old:  {pound}$c{pound}{back arrow}38"
-3346 gosub 3282:on-(an$="S")-(an$="R")*2 goto 3142,3350
+3346 gosub 3282:on instr("SR",an$) goto 3142,3350
 3348 close 2:&"{f6}{yellow}New:  ":a=16:gosub 3286:c$=an$+t$:goto 3138
 3350 close 2:c$=c$+t$:goto 3276
 3352 if an$="" then an$=mid$(str$(b%),2)

@@ -99,6 +99,7 @@ area's right half ("Errors today/total"). `i/su.config` has always created
 Code that reads all of `st()` reads 40 records: im line 3160,
 `i/lo.automaint` line 4032 and `sub.bar` line 60006.
 
+[[image-stack]]
 === BASIC 7.0's stack
 
 FOR, GOSUB and DO keep their frames on BASIC 7.0's own stack at
@@ -213,7 +214,8 @@ image::images/memory-map.svg[Banks 0 and 1: the common RAM, the program, the var
 |0 |``+$4001+``-``+$bfff+`` |32K |the program: `+im+` and the module loaded (`+txttab+` to `+txtend+`), then free up to `+maxmem0+` |intro: `+prgstart+`, `+textop+`
 |0 (common) |``+$c000+``-``+$feff+`` |16K |the resident ML (`+ml.res1+`, `+ml.res2+`; ``+$d000+``-``+$dfff+``, under the I/O chips, `+ml.io+`) |
 |1 |``+$0000+``-``+$3fff+`` |16K |hidden: the common bottom is seen here |
-|1 |``+$4000+``-``+$bfff+`` |32K |variables (`+vartab+`), arrays (`+arytab+` to `+strend+`), free, strings (`+fretop+` to `+memsiz+`) |intro: `+varstart+`, `+vartop+`
+|1 |``+$4000+``-``+$47ff+`` |2K |<<local-variables,local variables>> (`+vartab+` moves down into it) |`+locbuf+`
+|1 |``+$4800+``-``+$bfff+`` |30K |variables (`+vartab+`), arrays (`+arytab+` to `+strend+`), free, strings (`+fretop+` to `+memsiz+`) |intro: `+varstart+`, `+vartop+`
 |1 (hidden) |``+$c000+``-``+$efff+`` |12K |the ML modules waiting swapped out (`+ml.mod+`: editor, gc, ecs, struct, swap1-3) |boot (``+ml.mod+``{apos}s load address)
 |1 (hidden) |``+$f000+``-``+$ffff+`` |4K |unused (``+$ff00+``-``+$ff04+``: the MMU's registers, in every bank) |
 |===
@@ -235,7 +237,7 @@ there with the KERNAL, the shared top turned off first (`+boot.asm+`).
 `+strend+`: between the arrays and the strings, before a garbage collection
 (strings nothing uses any more still count as strings). `+i.MM+` shows
 each bank's parts, which add up to its whole room: 32,767 bytes in bank 0
-(`+$c000+` - `+$4001+`) and 32,768 in bank 1 (`+$c000+` - `+$4000+`). A reading
+(`+$c000+` - `+$4001+`) and 30,720 in bank 1 (`+$c000+` - `+$4800+`). A reading
 at `+i.main+` (11/30/2026): program 8,494 and free 24,273; variables 1,715,
 arrays 1,330, free 27,452 and strings 2,271. Image's module loader
 (`+wedge.asm+`) keeps `+txtend+` right: after each load it sets `+$1210+` to the
@@ -244,7 +246,7 @@ end the KERNAL gives and relinks the program.
 === Reading the variables: `bank`
 
 BASIC 7.0 keeps its variables, arrays and strings in bank 1; here they
-start at `$4000` (`vartab`). `peek` and `poke` see bank 15 unless told
+start at `$4800` (`vartab`). `peek` and `poke` see bank 15 unless told
 otherwise, and from `$4000` up bank 15 is BASIC's ROM; a `poke` there goes
 to bank 0's RAM, under the ROM, which is where ``im``'s program text is.
 
@@ -289,7 +291,7 @@ name bytes, then five of value. The name bytes' high bits give the type:
 |===
 
 The name goes out a character at a time with `+&chr$()+`, then MCI's tab
-(`+{pound}{back arrow}04+`) lines up the `=`.
+(`+£←04+`) lines up the `=`.
 
 *Strings* are read through their own descriptor, one character at a
 time, not copied:
@@ -308,8 +310,8 @@ the address alone doesn't say which bank; outside the string area it's
 shown as `(static string in program text)` instead of bank 1's bytes.
 * Each character goes out with its own `&`, nothing is added to a
 string, so there's no `?string too long`. Printable characters go out
-as they are, control codes in reverse as `+{pound}r1+`, the character plus 64,
-`+{pound}r0+`, and `£` as `+{pound:2}+` so MCI doesn't take it.
+as they are, control codes in reverse as `+£r1+`, the character plus 64,
+`+£r0+`, and `£` as `+££+` so MCI doesn't take it.
 
 *Arrays* follow, from `arytab` up to `strend`, each one:
 
@@ -359,6 +361,7 @@ connected as well, the border colors show there while the BBS runs in 80
 columns (SYSOP_COMMANDS.adoc, "The border color on events: ``+Dbg+``{quot}).
 ****
 
+[#basic7-keywords]
 === BASIC 7.0 keywords in a 4.04 module: `tools/basic7.py`
 
 C64List 4.04, which builds the modules that use the preface
@@ -384,10 +387,169 @@ with its `(`, or `using` after `print`; any other is an accident, letters
 to 4.04 but a keyword to 4.06. A module that uses BASIC 7.0 and has
 accidents stops the build, naming their lines: put a space in each
 (`cd or b`). `+tools/basic7.py check modules/*.lbl+` lists both kinds;
-today five modules have accidents and no uses (`i.CM`, `i.GF`,
-`+i_IM.logon+`, `+i_MM.subop+`, `sub.protos`; ``sub.param1``'s was given its
-space), so they build
+today four modules have accidents and no uses (`i.CM`,
+`+i_MM.subop+`, `sub.misc2`, `sub.protos`; ``sub.param1``'s, ``i.GF``'s and
+``+i_IM.logon+``'s were given their spaces), so they build
 with 4.04 as before.
+
+[[local-variables]]
+=== Local variables and parameters: `gosub` _line_``(``...``)``, `fn`, `def`
+
+A subroutine can have variables of its own, and be handed values
+(12/18/2026). This is *Steve Davison's* (AgentFriday's) *modBASIC*, v0.9 for
+the C64's BASIC 2.0 (2013), brought to BASIC 7.0: the idea, the syntax and
+the trick that makes it quick are Steve's. `asm/locals.asm` is the 128's
+version.
+
+[source,imagebasic]
+----
+3000 gosub 3100(5,"x"+a$,b+c) <1>
+...
+3100 fn n,a$,t <2>
+3102 def i,b$,w=40 <3>
+3104 for i=1 to n:b$=b$+a$:next:&b$:return <4>
+----
+<1> hand over three values: any expressions, in parentheses right after the line number
+<2> name them, in order: `n`, `a$` and `t` here are the subroutine's own
+<3> more of its own: `i` is 0, `b$` is empty, `w` is 40
+<4> after RETURN, the caller's `n`, `a$`, `t`, `i`, `b$` and `w` are as they were
+
+There are no new keywords, so C64List and `petcat` tokenize it as it is.
+`def fn` and `fn` in an expression are still BASIC's.
+
+* Numbers, integers (`a%`) and strings. Not arrays.
+* As anywhere in BASIC, only a name's first two characters count: `count` and
+`cost` are both `co`.
+* `fn` first, then `def`: after a `def`, the parameters can't be named.
+* A subroutine that's called from this one sees this one's variables (and
+changes them), unless it has its own. Recursion works.
+* To give a value back, set a variable that isn't local.
+* GOTO out of the subroutine (to `im` 300) is safe: `&,28` and `&,28,1` drop
+every local, and the main prompt runs `&,28,1`. An error does, too.
+
+*What to look out for*
+
+* *`then` and `else` need a colon:* `if a then:gosub 3100(5)`, as for `&`. BASIC
+runs what follows THEN itself, where the wedge doesn't see it: without the
+colon, `gosub` ignores the values, and the `fn` there stops with `?illegal
+quantity`.
+* *What `&` reads and sets is global*: `&,1` takes `p$` and `w$` and answers in
+`an$`, `&,2` in `a$`, `&,52` in `a%`. Don't make a local of a name an `&` call
+in there uses. (MCI's `+£!n+` and `+£$a+` print the local.)
+* `def fn z(x)` while `x` is local: `fn z(5)` works with the local `x`, not 5.
+
+.Errors
+[cols=",",options="header",]
+|===
+|Error |Why
+|`?illegal quantity` |`fn` names more or fewer than were handed over (or none were)
+|`?type mismatch` |a string for a number, or the other way round
+|`?syntax error` |no `)` after the values, or something that isn't a variable's name after `fn` or `def`
+|`?return without gosub` |`def` outside a subroutine
+|`?out of memory` |more than 2K of locals: recursion too deep
+|===
+
+*How it works.* BASIC looks for a variable from `vartab` up, and takes the
+first with the right name. So a local is an ordinary variable put just
+_below_ `vartab`, with `vartab` moved down to it. There are 2K for that in bank
+1, `locbuf` (`+$4000+`) to `varstart` (`+$4800+`): 7 bytes a variable, and 7 more for
+each subroutine that has any. Locals are found first, so they're also the
+quickest variables to use.
+
+modBASIC hooks RETURN to drop them. Here that isn't needed: BASIC 7.0 keeps
+its GOSUBs on <<image-stack,a stack of its own>>, so `loctos` notes where the
+subroutine's GOSUB is there, and before each statement the wedge compares the
+stack pointer with it. When the GOSUB is gone (a RETURN, or an error, which
+empties the stack), `locpop` moves `vartab` back up, and marks the strings as
+garbage for BASIC's collection. As `vartab` moves, the ML finds BASIC's
+globals from `varstart` instead.
+
+Test: `tests/standin/locals.bas`.
+
+[[local-modules]]
+==== Modules that use them
+
+Changed so far (12/18/2026):
+
+[cols="2,2,3",options="header",]
+|===
+|Module |Routine |Its own variables
+|`modules/columns.lbl`, so also `sub.columns`, `sub.info`, `sub.param1` and `i.t`, which include it |the list in columns, 61800 (`i.t`: 3800) |`def`: `a`, `c7`, `c8`, `c9`, `d9`, `h9`, `i`, `j`, `k9`, `r9`, `s` (starts as the caller's: `s=s`), `w9`, `p9$`, `t9$`
+|`i/IM.misc` |`+{:sub.write_e_data}(x)+`: `an$` to ``e.data``'s record `x` |`fn x`
+|`i/IM.misc` |`+{:sub.hour_out}(pa)+`: hour `pa` (0-23) as 12-hour text, in `c$` |`fn pa`
+|`i/IM.misc` |`+{:sub.hour_in}+`: the hour typed, from `a` and `an$`, in `a` |`def a$`
+|`sub.display` |the whole module, from its first line (`im` 1-5): the routines it calls share its `l`, the screen row |`def l`
+|`sub.sysdos` |im=3, picking files: all it changes but `a`, `a$`, `an$`, `rc`, `sh`, which `&` calls set |`def b$,b%,f$,g$,i,j,k%,s,t$,y`
+|`+i/MM.ud-local+` |4018, picking files: `m$` is `i.UD`'s "Multi-" |`def c$,m$`
+|`i.UX`, `i.DE2` |3334, 3078, picking files |`def c$,m$,x`
+|`sub.clocks` |`+{:sub.weekday}(d)+`: the weekday of day `d`, month `n`, year `y`, in `w` |`fn d`
+|`sub.clocks` |`+{:sub.build_z$}(h)+`: the date and time as `z$`, from `y`, `n`, `d`, `m` and the hour `h` (0-23) |`fn h`, `def w`
+|`i.UU` |`+{:edit_password}+`: ``e.text``'s record 3, for anyone but user 1 |`def x=3`
+|===
+
+A call in `i/IM.misc`, before and after:
+
+[source,imagebasic]
+----
+if tz then x=39:gosub {:sub.write_e_data}:a%(2)=n
+if tz then:gosub {:sub.write_e_data}(39):a%(2)=n
+----
+
+and the subroutine:
+
+[source,imagebasic]
+----
+gosub 33:gosub 1:print#2,an$:close 2:return
+fn x:gosub 33:gosub 1:print#2,an$:close 2:return
+----
+
+*What to look for: a variable saved, changed for a call, and put back.* With a
+parameter, the caller's is never touched (`sub.clocks`):
+
+[source,imagebasic]
+----
+i=d:d=1:gosub {:sub.weekday}:d=i
+gosub {:sub.weekday}(1)
+----
+
+If the swap is itself in a subroutine, a `def` there does it, and the one
+called needs no change, as it sees its caller's variables (`i.UU`; `im` 390
+takes the record in `x`):
+
+[source,imagebasic]
+----
+if id<>1 then h=x:x=3:gosub 390:&"{pound}w2":x=h:return
+if id<>1 then:def x=3:gosub 390:&"{pound}w2":return
+----
+
+Not when the changed value is wanted back (`a=em:gosub 370:em=a`), nor for a
+name an `&` call reads or sets.
+
+To change a module: variables of the subroutine's own only need a `def` in it,
+and its calls stay as they are. For values handed over, put `fn` first in it,
+and change _every_ call, with `then:gosub`, not `then gosub`: a call left as
+it was stops at the `fn` with `?illegal quantity`.
+
+=== Long text: word wrap with `lp=1`
+
+Print any text that can be longer than a caller's line with word wrap, rather
+than breaking it by hand with `+{f6}+` (a rule since 12/15/2026). A line broken
+for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
+40:
+
+[source,imagebasic]
+----
+4400 lp=1:&"A ticket is 10 credits, and you can play five on each call."
+----
+
+* `lp=1` is for the next `&` only: set it again before each one.
+* The `&` ends the line itself, so the text needs no `+{f6}+` at its end. If the
+  text ends with a space, it doesn't: a prompt can follow on the same line.
+* It wraps at the caller's width (`ll%`). It doesn't allow for a centering
+  margin (`gosub 89`), so start wrapped text at the left, after `gosub 88`.
+* Titles, menus, tables and boxes keep their own line breaks, with each line
+  under 40 columns. A list of options can use
+  <<_lists_in_columns_sub_columns,`sub.columns`>>.
 
 === Lists in columns: `sub.columns`
 
@@ -395,14 +557,18 @@ with 4.04 as before.
 fit the caller's width, 1 to 4, down the first column and then the next.
 An `i.` or `i/` module calls it through `im` 432: `im=1:gosub 432`.
 
-The routine itself is `modules/columns.lbl` (11/23/2026), lines
-61800-61830, an `+{include:}+`: `sub.columns` includes it, and so do
+The routine itself is `modules/columns.lbl` (11/23/2026), an
+`+{include:}+`: `sub.columns` includes it, and so do
 `sub.info` (time zones) and `sub.param1` (protocols), which call it as
-`gosub 61800` themselves. A `sub.` module that called `im` 432 had
+`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
 `sub.columns` load in its place, and `im` 75 load it again afterwards: two
-disk loads a list. Another `sub.` module that lists in columns can include
-it the same way, if 61800-61830 are free in it (its host must include
-`equates.asm` too: `sareg`, `sctop`, `scbot`).
+disk loads a list. Another module that lists in columns can include
+it the same way. The include has no line numbers: the host has its first
+line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
+lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
+it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
+of any `sub.` module loaded after it. The host must include
+`equates.asm` too (`sareg`, `sctop`, `scbot`).
 
 [cols=",",options="header",]
 |===
@@ -427,14 +593,12 @@ prompt doesn't run, so `sub.columns` pauses itself with `+<Hit any key>+`
 whenever the editor window (`sctop` to `scbot`) is nearly full. "The
 console" is `local` (`peek(53248)`, at the idle screen and in setup) or
 the Loc checkmark (flag 4, a sysop logged on at the console, where `local`
-is 0). Output stopped (`rc`) stops the list. It uses `a`, `a%`, `c7`-`c9`,
-`d9`, `h9`, `i`, `j`, `k9`, `r9`, `w9`, `p9$` and `t9$`, and leaves `n`,
-`x`, `s` and `tt$()` as they were. `j` is ``+{:sub.comma_value}+``'s
-right-justify flag in Empire 6: a caller there sets `j=.` after the list.
+is 0). Output stopped (`rc`) stops the list. It changes `a%` only: its other
+variables are <<local-variables,its own>> (12/18/2026).
 
 Its speed (11/23/2026, the time zone list in x128): the column tabs
-(`t9$`) and the number's MCI (`p9$`, `+{pound}#w{pound}# {pound}%a)+`:
-`+{pound}#+` and a figure sets the width and fills with 0, so the space fill
+(`t9$`) and the number's MCI (`p9$`, `+£#w£# £%a)+`:
+`+£#+` and a figure sets the width and fills with 0, so the space fill
 comes after it; both last one string) are built once a list, and each item
 is printed with its own ``&``s. Joining a row into one string to print with
 one `&` was slower: BASIC's string joins (and the garbage they leave)
@@ -1073,6 +1237,37 @@ About 0.1 s an absent device, 2-3 s a drive. The setup's Drives part uses
 it; tried in x128 with a 1541, 1571 and 1581, and a CMD FD-4000
 (`-drive9type 4000 -dos4000 ROMs/dos4000`, the ROM not in the repo).
 
+=== Picking files from a directory: `sub.sysdos` im=3
+
+`im=3:gosub 437` asks for a pattern (`*` is added if it has none), shows
+the directory a file at a time with [Y]es [N]o [S]tart [A]bort, then lists
+the files picked. `i.CP`, `+i/SM.lk util+`, `i.t`, `+i/MM.ud-local+`, `i.UX`
+and `i.DE2` use it. `im` loads `sub.sysdos` from drive 5, which changes `dr`, `dv%`
+and `dr$`, so the drive is given in variables of its own:
+
+....
+dr=3:gosub 3:o=dr:o%=dv%:o$=dr$
+c$="s":m$="":x=0:n=60:im=3:gosub 437:if n=0 then 300
+....
+
+* `o`, `o%`, `o$`: the drive, as `gosub 3` leaves `dr`, `dv%` and `dr$`; they're put back there
+* `c$`: the file types to show, by first letter (`"s"`, `"sp"`), `""` for all
+* `n`: the most files to pick (up to 253)
+* `x`: 0, or any of these added together:
+** 1: [E]very too, which takes the rest without asking, until a key is pressed
+** 2: the names with their types (`"name,s"`), and no list of them after
+** 4: their blocks too, in `a%(1)` to `a%(n)`: only where `a%()` is DIMmed
+   (not from the idle screen), and `n` up to 61
+** 8: go on when `tr%` is 0, as it is in Image Term from the idle screen
+   (without it, the pattern's answer is ignored: the caller's time is up)
+** 16: add to the `a` files in `tt$()` (and `a%()`) already: `n` counts them, in
+   and out, and Abort leaves them as they were
+* `m$`: a command sent to the drive before its directory is read, or `""`
+
+`n` comes back as the number of files (0: none, or Abort), their names in
+`tt$(1)` to `tt$(n)`. A `sub.` module can't use it: loading `sub.sysdos`
+takes its place.
+
 === Test programs
 
 `tests/standin/` programs are petcat source, not C64List: `+\+` is the `£`
@@ -1084,7 +1279,9 @@ Image's trap off; call `&,37` to try it. See `tests/standin/README.md`.
 
 `i.test calls` (`modules/i.test calls.lbl`, ported from Image BBS 3's
 core/tests, #26) shows Image's `&` calls ten to a page, each with a test
-or a demo. Run it as a module: `R` at the main prompt, class 3, `test calls`.
+or a demo. It's on `build/features.d81`, not `image128.d81`: copy it and its
+pages (`i/test calls 0`, `20`, `40`, `60`) to the Module drive, then run
+it as a module: `R` at the main prompt, class 3, `test calls`.
 Each line of a page is an item's number and what it tries
 (`+1) &,1  Input an$+`): type the number to run it (for `&,1` to `&,70`, the call's own); `P1`
 to `P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image

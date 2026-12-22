@@ -91,7 +91,7 @@
 	if a$="{left}" then k1=k1-k3:if k1<1 then k1=1
 	if a$="{clear}" then k1=1
 	if a$=chr$(13) then a=k1:goto {:sub.done}
-	if a$="Q" or a$="q" or a$="{back arrow}" then {:sub.done}
+	if instr("Qq{back arrow}",a$) then {:sub.done}
 	if k1=k5 then {:sub.key}
 ' another page: draw it all; on this one, only the rows the bar left and is on
 	if k1<k2 or k1>=k2+k3 then {:sub.draw}

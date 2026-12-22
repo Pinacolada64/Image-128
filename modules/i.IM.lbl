@@ -156,7 +156,7 @@
 3218 for i=1 to n:a%=i:b%=val(left$(tt$(i),3)):c%=val(mid$(tt$(i),5))
 3220 &"{lt. green}{pound}#2{pound}# {pound}%a{blue}) {lt. green}ID{white}{pound}#0{pound}%b{pound}{back arrow}17{pound}#4{pound}# {pound}%c {lt. green}Credits{f6}":i=i+rc*n:next
 3222 &"{white}{pound}vjA{green}dd{blue}/{white}D{green}elete{blue}/{white}E{green}dit{blue}/{white}Q{green}uit{blue}: {white}{pound}g1"
-3224 on-(an$="A")-2*(an$="D")-3*(an$="E") goto 3236,3246,3254
+3224 on instr("ADE",an$) goto 3236,3246,3254
 3226 &"Quit{f6}":if cf=.then 3234
 3228 &"{f6}{white}Save Changes? ":gosub 96:if a=.then 3234
 3230 dr=6:a$="u.payroll":gosub 18

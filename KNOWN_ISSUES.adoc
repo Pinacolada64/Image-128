@@ -23,6 +23,26 @@ with the sysop's `+Copier+` (INSTALLING.md). Asking for each distribution
 disk in turn is planned (modules/TODO.md, "setup's copy from several
 disks").
 
+=== Unconfirmed
+
+Reported but not reproduced yet. Add what you saw (where, 40 or 80
+columns, console or a caller) when it comes up again.
+
+==== An MCI tab printed as text
+
+Seen once, not sure where: an MCI tab, `+£←nn+`
+in the source, showed on the screen as its characters, a pound sign, a
+back arrow and the column, instead of moving to the column.
+
+Not reproduced on master (cba4536): `+tests/standin/center.bas+` passes in
+40 columns (the tab at the idle screen and for 40- and 80-column
+callers), `+tools/banners.py+` puts every bar in its columns in 40 and 80,
+and every built module has its tabs as `+$5c $5f+` (`+i.VF+`, built through
+`+tools/basic7.py+` for C64List 4.06, too). Things that do print one as
+text on purpose: two pounds (`+££←+`, as `+i.test
+calls+` item 71 shows the tab it put in), and output that doesn't go
+through `+&+`{apos}s MCI (`+print+`, or MCI turned off).
+
 === Fixed
 
 ==== After any error on the Lt. Kernal, recording it failed too

@@ -88,7 +88,7 @@
 4146 &"{f6:2}Would you like to:{f6:2} (A) Enter a password{f6}
 4148 &" (B) Generate a random password{f6} (C) Have no password, and have only a{f6}"
 4150 &"     TEMPORARY account on this BBS{f6:2}> {pound}g1"
-4152 iftr%>.thenon-(an$="A")-2*(an$="B")-3*(an$="C")goto4158,4168,4154:goto4146
+4152 iftr%>.thenon instr("ABC",an$)goto4158,4168,4154:goto4146
 4154 &"C{f6:2}"
 4156 pw$="":return
 4158 poke53252,14:&"A{f6:2}Please enter a password to use{f6}"

@@ -199,9 +199,9 @@
 	if an$<>"" then on -(an$<>"A" and an$<>"P") goto {:date_ampm}:ap=-(an$="P")
 ' day of the week (Sakamoto's method), then the new value
 	y=2000+yr+(mo<3):a=y+int(y/4)-int(y/100)+int(y/400)+val(mid$("032503514624",mo,1))+dy
-	b$=chr$(49+a-int(a/7)*7):a=yr:gosub {:date_digits}:a=mo:gosub {:date_digits}:a=dy:gosub {:date_digits}
-	a=hr+80*ap
-	gosub {:date_digits}:a=mn:gosub {:date_digits}
+' 12/18/2026: in one print using, caught in b$ by &,15,9, with pudef's fill a 0
+' for "05" (and a space again after: it's the whole BBS's)
+	pudef "0":&,15,9:print using "#";1+a-int(a/7)*7;:print using "##";yr,mo,dy,hr+80*ap,mn;:&,15,9,1,b$:pudef " "
 	u$(i,0)=b$+mid$(u$(i,0),12):return
 
 ' print a$ [a], then c$, and take two digits; a = new value (same on Return)
@@ -212,11 +212,9 @@
 	return
 {:date_bad}
 	&"{f6}Out of range.":return
-' add a as two digits to b$
-{:date_digits}
-	b$=b$+right$("0"+mid$(str$(a),2),2):return
 {:edit_password}
-	if id<>1 then h=x:x=3:gosub 390:&"{pound}w2":x=h:return
+' 12/18/2026: x is its own here (DEF: locals.asm), which needs then's colon
+	if id<>1 then:def x=3:gosub 390:&"{pound}w2":return
 	goto {:edit_text}
 {:edit_lines}
 	w$=mid$(str$((val(w$)+1)*10),2):&,1,32:if an$="" or tr%<1 then return

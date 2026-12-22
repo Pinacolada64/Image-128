@@ -29,8 +29,8 @@
 3038 p$="Vote!":gosub6:on-(tr%<1)goto3030:remgosub1850:onf4goto1842:ifrsthen3038
 3040 b=abs(int(val(an$))):ifb=>1andb<=brthengosub3100:goto3038
 3042 a$=left$(an$,1):b=abs(int(val(mid$(an$,2)))):ifb<1orb>brthenb=1
-3044 ifbrthenon-(a$="L")-2*(a$="R")-3*(a$="V")gosub3052,3064,3100
-3046 ifqthenon-(a$="A")-2*(a$="D")gosub3144,3170
+3044 ifbrthenon instr("LRV",a$)gosub3052,3064,3100
+3046 ifqthenon instr("AD",a$)gosub3144,3170
 3048 ifa$="{f2}"thengosub3082:goto3034
 3050 on-(a$="Q")goto300:goto3038
 3052 &"{f6}{white}  Topic{pound}{back arrow}22Date":ifqthen:&"{pound}{back arrow}35Accs"

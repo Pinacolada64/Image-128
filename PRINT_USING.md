@@ -144,9 +144,10 @@ character is printed as it is, so one format can make a whole line:
 | `"##) ########## #,###"` | 3,"bob",1234 | `[ 3) bob        1,234]` |
 | `"time ##:##"` | 12,5 | `[time 12: 5]` |
 
-Note the last one: `PRINT USING` doesn't fill with zeros, so 5 is ` 5`,
-not `05`. For times and dates, use Image's MCI instead: `{pound}#2` then
-`{pound}%m` prints `m%` two places wide with zeros (`05`), as the
+Note the last one: the fill is a space, so 5 is ` 5`, not `05`. For times
+and dates, make the fill a zero with `pudef "0"` (below), or use Image's
+MCI: `£#2` then
+`£%m` prints `m%` two places wide with zeros (`05`), as the
 manual's MCI chapter has it.
 
 ## String fields
@@ -177,6 +178,8 @@ the third the decimal point:
 | `pudef " .,"` | `"#,###.##"` | 1234.5 | `[1.234,50]` |
 | `pudef "  "` | `"#,###"` | 1234 | `[1 234]` |
 
+- `pudef "0"` fills with zeros: 5 in `"##"` is `05`. `sub.clocks` makes its
+  date and time string (`z$`) so: `print using "##";y,n,d,h,m;` is ten figures.
 - `pudef "*"` is a check writer's fill: no room to add digits in front.
 - `pudef " .,"` swaps the comma and the point, the way most of Europe
   writes numbers.
@@ -262,7 +265,7 @@ same. The minus sign of -50.00 takes one of the field's spaces.
   your module.
 - **No £ in `PUDEF` or in a format's text.** `a$` is printed with `&`,
   where £ starts an MCI command.
-- **No zeros in front** (`05`): use MCI's `{pound}#` for that.
+- **No zeros in front** (`05`) unless `pudef "0"` is on; or use MCI's `£#`.
 - **Commas between values**, not semicolons.
 - **Writing it in a module**: write `print using` and `pudef` as they are.
   A module built with C64List 4.04 (one with `{uses:..\3_0-preface.lbl}`)

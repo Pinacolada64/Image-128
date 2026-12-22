@@ -135,7 +135,7 @@ review (then "Keep setup.log?": No deletes it). The boot frame comes
 back after the copy.
 +
 RELative (REL) files can't be copied as a stream of bytes, so they're
-copied after the rest, as Copier 3.0 copies them (12/01/2026): the
+copied after the rest, as Copier 3.0 copies them: the
 original's record length and number of records found by positioning in it
 a bit at a time, the copy made with the same, and its records copied one
 at a time with ``pass:c[++ 2]``, Copier 3.0's copier. Each copy is checked
@@ -178,3 +178,9 @@ protocols"), which copies files between two of the BBS's drives.
 own, `+build/features.d81+` (they'd leave `+image128.d81+` too full). An
 Optional Features part to copy them is planned, not written: copy them to
 the Etcetera drive by hand the same way.
+
+*The test modules*: `+i.test calls+`, `+i.test clocks+` and
+`+i.test lightbar+` are on `+build/features.d81+` too, with the four pages
+`+i.test calls+` loads (`+i/test calls 0+`, `+20+`, `+40+` and `+60+`). The BBS
+runs without them. To try the `+&+` calls or your clocks, copy all seven to
+the Module drive the same way, then `+R+` at the main prompt runs them.

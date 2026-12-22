@@ -33,7 +33,9 @@ bank 0
 $4000-$bfff	BASIC program text (im at $4001; top $c000 in $1212)
 
 bank 1
-$4000-$8fff	BASIC variables and strings (vartab $4000, top $9000)
+$4000-$47ff	local variables (locbuf; locals.asm, 12/18/2026)
+$4800-$bfff	BASIC variables and strings (varstart, vartop). (Older:
+		from $4000 to $9000, with the modules above it)
 $9000-$bfff	swapped-out modules: editor $9000, gc $a000, ecs $a400,
 		struct $ae00, swap1 $b400, swap2 $b800, swap3 $bc00
 
@@ -41,7 +43,8 @@ bank 0 (and every bank: shared)
 $c000-$cfff	romtab.asm, then resident ML (strio ... varbl)
 $d000-$dfff	I/O; under it, bank 0 RAM: ml.io at $d000 (11/20/2026), run in
 		cfg_io ($7f) through farcall: &,15,7, &,15,8 (center.asm,
-		widest*.asm); $d2d5-$dfff free
+		widest*.asm); at $d300 locals.asm; $d600/$d601 kept free
+		(stray VDC writes); about $d6e0-$dfff free
 $e000-$feff	resident ML (irqhn ... calls, ex-c64 $cb00-$cdff code)
 $ff00-$ffff	MMU registers, KERNAL interrupt code in RAM
 

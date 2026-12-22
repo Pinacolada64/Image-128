@@ -203,7 +203,7 @@
 
 {:amp_9_prompt}
 	h=49:&"{f6}[0-{pound}!h{comma} A)ll{comma} M)ain Menu{comma} {question}{equal}List]{f6}":p$="Display variable"+"":&,1:op$=an$
-	on -(op$="A")-2*(op$="M")-3*(op$="{question}") goto {:amp_9_all}, {:amp_9_quit}, {:amp_9_help}
+	if len(op$)=1 then on instr("AM{question}",op$) goto {:amp_9_all}, {:amp_9_quit}, {:amp_9_help}
 	an=int(val(op$)):if an<0 or an>h then gosub 3010:goto {:amp_9_prompt}
 	gosub {:sub.amp_9_display}:goto {:amp_9_prompt}
 {:amp_9_all}

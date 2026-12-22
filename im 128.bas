@@ -33,12 +33,15 @@
 ' 11/25/2026: not begin/bend: in BASIC 7.0 a false "if ... then begin" whose
 ' bend is on the same line doesn't go on after the bend, but at the next line
 ' (tried: "24 if a then begin:print"block":bend:return" with a=0 ran line 28).
-' Here that was line 10 whenever nt wasn't 0 (11/10/2026's begin/bend). The
-' block is line 8, gone to when nt=0
-' 21 spaces after the name (were 15), so the 22-column field is always filled and
-' a shorter name leaves nothing of the one before
-8 &,69,4,21,left$(" "+cm$+"                     ",22),$8c:return
-9 on -(nt=.) goto 8:return
+' 12/18/2026: the 22-column field cleared, then the name. Padded to 22 instead, a
+' name with color codes in it (the User List's, U/D's) left the end of the one
+' before: left$ counts the codes, but &,69 doesn't draw them
+' 12/21/2026 (the user's): one line, if/else ("else:&": BASIC runs what follows else itself, where the &
+' wedge doesn't see it: ?syntax error); &,15,8,0,21,cm$ gives how many of
+' cm$'s characters fit in 21 columns as &,69 draws them (peek(sareg)), so a name
+' with colors in it isn't cut short. cv keeps it: every & call puts .a in sareg as
+' it starts, so &,69's own peek(sareg) would read that instead. Line 8 is free
+9 if nt then return:else:&,69,4,21,"{space:22}",$8c:&,15,8,0,21,cm$:cv=peek({sym:sareg}):&,69,4,21," "+left$(cm$,cv),$8c:return
 ' rem print#15,"p{02}"chr$(xand255)chr$(x/256)"{01}":return
 ' record# lfn, record_num [, byte_num]
 10 record#2,x,1:return

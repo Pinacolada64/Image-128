@@ -458,10 +458,10 @@ setp1:
 	tay
 	sec
 	lda varpnt	; c64: $47
-	sbc vartab	; c64: $2d
+	sbc #<varstart	; c64: $2d
 	sta vars,y
 	lda varpnt+1	; c64: $48
-	sbc vartab+1	; c64: $2e
+	sbc #>varstart	; c64: $2e
 	sta vars+1,y
 	dec tmp1
 	bpl setp1
@@ -474,10 +474,10 @@ setp1:
 	jsr findvar1
 	sec
 	lda varpnt
-	sbc vartab
+	sbc #<varstart
 	sta lloff
 	lda varpnt+1
-	sbc vartab+1
+	sbc #>varstart
 	sta lloff+1
 	rts
 

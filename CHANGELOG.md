@@ -1,0 +1,147 @@
+# Appendix: Changelog
+
+What changed and when, newest first. The chapters before this describe
+Image BBS 128 as it is now. A number such as #180 is the pull request a
+change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
+fixed, are in New in Image 128 and Fixes in Image 128, without dates.
+
+## December 21, 2026
+
+- **`FG` is `GC` now** (force a garbage collection, a local command), in
+  `e.ecs.main` and the local help menu (`s.menu 4`). On a BBS set up before
+  this, `FG` keeps working until you change it in `IM`'s ECS editor (Find
+  `FG`, Edit its command to `GC`, Save) and copy the new `s.menu 4`.
+- **`FM`** (Forced Mail) works at the main prompt, as the local help menu
+  said: it's in `e.ecs.main` now, for the sysop in pseudo-local mode, and runs
+  `i.FM`. On a BBS set up before this, add it in `IM`'s ECS editor: Add, Command
+  `FM`, Location 1 (File), Method 1 (GOTO), Filename `FM`, Access group 9,
+  ZZ Locked yes; then Save.
+- **`ME` is gone**: it was `SH` (switch to another handle or ID) under a
+  second name. `e.ecs.main` no longer has it, and the local help menu
+  (`s.menu 4`, `??`) lists `SH` instead. On a BBS set up before this,
+  `ME` still works until you take it out: in `IM`'s ECS editor, use Find,
+  Delete and Save. Copy the new `s.menu 4` to the System drive
+  too.
+- **The status area's Area field** shows a name with colors in it, such as
+  the User List's or a U/D library's, up to its full 21 columns. The colors
+  used to count as characters, so such a name was cut short.
+- **The test modules** (`i.test calls`, `i.test clocks`, `i.test lightbar`
+  and the pages of `i.test calls`) moved from `image128.d81` to
+  `features.d81`, which leaves the BBS disk more room. Copy them to the Module
+  drive to use them (Setting up, "Today in History" and "The test
+  modules").
+
+## December 19, 2026
+
+- **Choosing files is the same everywhere.** Multi-Scratch in `CP`, the
+  Lt. Kernal File Utility, a U/D library's `UM`, Image Terminal's
+  Multi-Upload, `UX`'s Multi-Download and one version of `DE` (`i.DE2`) now
+  share one file picker, in `sub.sysdos` (#180, #182, #183). Update
+  `sub.sysdos` together with `i.CP`, `i/SM.lk util`, `i/MM.ud-local`,
+  `i.t`, `i.UX` and `i.DE2`.
+- **`CP`:** Multi-Scratch from the idle screen restarted the BBS at the 11th
+  file. It takes up to 100 (#180).
+- **Lt. Kernal File Utility:** Return by itself leaves the From and To
+  prompts, which had no way out, and "Illegal Device" says which device to use
+  (#181).
+- **U/D library `UM`:** the files it has already are named after you've
+  chosen, not beside each one. A full library says so before asking for a
+  pattern. It offers PRG, SEQ and DEL files only (#182).
+- **`UX` Multi-Download:** time and credits are checked once you've chosen,
+  not at each file. Abort in A)dd keeps the files you had. Sizes are in blocks
+  in every library (#183).
+- **`CP.v3.1`** (Copier 3.0) lost some unused code; it works as before (#183).
+
+## December 14, 2026
+
+- **Known Issues:** a tab code printed as text was seen, once.
+
+## December 10, 2026
+
+- **The status area's colors** come from a color theme, which you choose in
+  `IM` H.
+
+## December 3, 2026
+
+- **Image Terminal's phone book** shows its 20 entries in two columns, as a
+  lightbar.
+
+## December 1, 2026
+
+- **Setting up:** REL files are copied too, a record at a time, as Copier 3.0
+  does it.
+
+## November 30, 2026
+
+- **Idle screen:** `5` (Garbage Collect) goes on to show the memory figures.
+- **80-column status area:** text a module puts there shows at once, and the
+  `Swp` indicator, which never lit, does.
+
+## November 27, 2026
+
+- **Logging off:** what a caller sees is a list of modules you can edit in
+  `IM`, Logoff Mods. `i/lo.logoff` had a fixed menu: the stats, then
+  Disconnect, Feedback, Lotto and Return to BBS.
+- **Status area:** a number shown in the window at the right of row 22 is
+  readable; it was garbage.
+
+## November 26, 2026
+
+- **Idle screen:** `3` (View Blocks Free) lists the six system disks as the
+  boot screen does, with the kind of drive each is on.
+
+## November 23, 2026
+
+- **Boot screen:** the blocks-free list shows each drive's kind.
+
+## November 20, 2026
+
+- **Transfer protocols:** Punter and Xmodem are built for the 128.
+
+## November 18, 2026
+
+- **Image Terminal's phone book** keeps a graphics mode and a speed for each
+  entry (#12).
+
+## November 17, 2026
+
+- **Prime Time** can run past midnight. An End Time earlier than the Start Time
+  never turned it on.
+
+## November 15, 2026
+
+- **Prime Time:** noon and midnight show as they should. They showed as `12AM`
+  and `0AM`, and a typed `12P` never matched. The Misc. Features line shows the
+  setting as it is now.
+- **ANSI callers** get the Esc codes sent to them, for colors and moving the
+  cursor (#11).
+
+## November 14, 2026
+
+- **`LTK`** (Lt. Kernal Chat) is in the command set a new system starts with,
+  `e.ecs.main`. A BBS set up before then needs the entry added in `IM`.
+
+## November 11, 2026
+
+- **Known problem:** the visual editor crashed starting from `WF`, once in two
+  tries.
+
+## November 8, 2026
+
+- **The visual editor** came to the 128, with pages, word wrap and a help
+  screen added.
+
+## November 2026
+
+- **Memory:** 30K for variables and strings; it was 20K, as on the C64.
+
+## October 29, 2026
+
+- **The login module `i/lo-question`** is now `i/lo-sysop info`. The release's
+  `i/lo-sysop.quest`, an older copy with 12 fields (a "Board No." instead of the
+  telnet address, and no network), is gone.
+
+## October 28, 2026
+
+- **Carrier detect:** the `Dcd` checkmark stays on once you set it. It went back
+  off every few moments.

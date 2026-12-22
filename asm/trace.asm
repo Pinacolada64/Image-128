@@ -226,11 +226,11 @@ llget:
 	ora lloff+1
 	beq llget9
 	clc
-	lda vartab
+	lda #<varstart
 	adc lloff
 	sta akll1+1
 	sta akll2+1
-	lda vartab+1
+	lda #>varstart
 	adc lloff+1
 	sta akll1+2
 	sta akll2+2

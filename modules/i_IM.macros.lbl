@@ -9,8 +9,8 @@
 
 4000 onlmgoto4012,4108
 4002 dr=3:a$="e.macros":goto4
-4004 fort=1tolen(tt$):ifmid$(tt$,t,1)="{back arrow}"thentt$=left$(tt$,t-1)+"{f6}"+mid$(tt$,t+1)
-4006 next:return
+4004 do:t=instr(tt$,"{back arrow}"):if t thentt$=left$(tt$,t-1)+"{f6}"+mid$(tt$,t+1)
+4006 loop while t:return
 4008 gosub4002:ife%then:&:close2:fl=1:return
 4010 x=1:&,2,2:mc=val(a$):return
 4012 &"{f6:2}{rvrs on}   <>-   IMAGE 128 V1.0   -<>   {rvrs off}{f6}{rvrs on}   <>-Macro Editor/Creator-<>   {rvrs off}{f6:2}"
@@ -20,8 +20,8 @@
 4020 &"{f6:2}You Must [C]reate The File First"
 4022 fl=.:&"{f6:2}C)reate, E)dit, L)ist, A)dd, Q)uit {f6:2}MC-]: {pound}g1{pound}v7{f6}"
 4024 iftr%<1then4148
-4026 on-(an$="C")-(an$="E")*2goto4082,4030
-4028 on-(an$="L")-(an$="A")*2-(an$="Q")*3goto4062,4048,4148:goto4022
+4026 on instr("CE",an$)goto4082,4030
+4028 on instr("LAQ",an$)goto4062,4048,4148:goto4022
 4030 gosub4008:onflgoto4020
 4032 z%=mc:&"{f6:2}There Are {pound}%z Macros, Edit Which?: {pound}i1":x=val(an$)+1
 4034 ifan$=""orx=.orx>mc+1thenclose2:goto4022

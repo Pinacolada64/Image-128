@@ -28,9 +28,9 @@
 4034 n%=n:&"{clear}{f6:2}ECS EDITOR:{pound}%n Commands{f6:2}":poke 53252,40
 4036 lp=1:&"Add Delete Edit Load Save Get Put Find View Quit > "
 4038 &"{pound}g1":if tr%<1 then an$="Q"
-4040 on-(an$="L")-2*(an$="S")-3*(an$="G")-4*(an$="P") goto 4012,4014,4006,4008
-4042 on-(an$="A")-2*(an$="D")-3*(an$="E")-4*(an$="F") goto 4100,4072,4146,4084
-4044 on-(an$="V")-2*(an$="{f2}")-3*(an$="Q") goto 4048,4038,4096:goto 4038
+4040 on instr("LSGP",an$) goto 4012,4014,4006,4008
+4042 on instr("ADEF",an$) goto 4100,4072,4146,4084
+4044 on instr("V{f2}Q",an$) goto 4048,4038,4096:goto 4038
 4046 &"Make Active{f6:2}":&,42,3,n:goto 4034
 4048 &"View{f6}Start at? {pound}i1":z=val(an$):if z<1 or z>nthen 4034
 4050 &"{f6}{white}{pound}vj":for z=zto n:a%=z

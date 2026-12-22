@@ -18,6 +18,10 @@
 # "im 128.bas" (4.04 ignores {tokenizer}, so BASIC 7.0 keywords wouldn't be
 # tokenized). Override where they are with C64LIST and C64LIST_406.
 #
+# 12/17/2026: with no 4.04, 4.06 builds it all, from copies converted for it: the
+# assembly in build/asm406 (tools/asm406.py), and each module's (tools/basic7.py
+# convert ... all). The ML comes out the same size as 4.04's.
+#
 # 11/19/2026: the compiles run in parallel, JOBS at a time (default: the
 # number of CPUs; JOBS=1 builds one file at a time, as before). Each wine
 # run took a second or more to start, ~240 of them one after another (about
@@ -41,10 +45,22 @@ for d in "$@"; do
 done
 C64LIST=${C64LIST:-$HOME/bin/c64list4_04.exe}
 C64LIST_406=${C64LIST_406:-$HOME/bin/C64List4.06/c64List.exe}
+convert_all=
+if [ ! -f "$C64LIST" ]; then
+	[ -f "$C64LIST_406" ] || { echo "build.sh: no C64List: neither $C64LIST nor $C64LIST_406" >&2; exit 1; }
+	echo "build.sh: no C64List 4.04 ($C64LIST): building everything with 4.06"
+	C64LIST=$C64LIST_406
+	convert_all=all
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$here")
 build="$repo/build"
 mkdir -p "$build"
+if [ -n "$convert_all" ]; then
+	python3 "$repo/tools/asm406.py" "$here" "$build/asm406"
+	asm=$here
+	here=$build/asm406
+fi
 
 JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 jobdir=$(mktemp -d "${TMPDIR:-/tmp}/image128-build.XXXXXX")
@@ -115,6 +131,10 @@ done
 spawn "$here" boot.asm "$C64LIST" boot.asm -prg:boot.prg -ovr
 
 modwrites=()
+# the test modules (i.test*, and the pages i.test calls loads, i/test*) go
+# on features.d81, not image128.d81: they're for trying the BBS, not
+# running it, and they'd make a package of their own (modules/TODO.md)
+featwrites=()
 if [ $mode = all ]; then
 	# imdate: the build's date and time as im's clock strings have it (z$,
 	# d1$): the weekday (1 = Sunday), YYMMDD, the hour 1-12 plus 80 after
@@ -153,15 +173,19 @@ if [ $mode = all ]; then
 		# the preface's jumps by number. Exit 1: no BASIC 7.0 ("|| r=$?": set -e);
 		# 2: keywords in its crunched code that 4.06 would tokenize too
 		# (basic7.py says where): stop
-		if [ "$list" = "$C64LIST" ]; then
-			r=0; python3 "$repo/tools/basic7.py" convert "$src" ".406.$f" || r=$?
+		# (with no 4.04, the modules that use none are converted too)
+		if ! grep -qi 'Basic70\.bas' "$f"; then
+			r=0; python3 "$repo/tools/basic7.py" convert "$src" ".406.$f" $convert_all || r=$?
 			case $r in
 			0) src=.406.$f; list=$C64LIST_406 ;;
 			2) exit 1 ;;
 			esac
 		fi
 		spawn "$repo/modules" "modules/$f" "$list" "$src" "-prg:..\\build\\$m.prg" $crunch -ovr
-		modwrites+=(-write "$m.prg" "$disk")
+		case $disk in
+		i.test*|i/test*) featwrites+=(-write "$m.prg" "$disk") ;;
+		*) modwrites+=(-write "$m.prg" "$disk") ;;
+		esac
 	done
 fi
 finish
@@ -190,6 +214,8 @@ done
 xsize=$(( $(stat -c %s xmodem.prg) - 2 ))
 [ $xsize -le 2304 ] || { echo "build.sh: ++ xmodem is $xsize bytes: with its 1K buffer and CRC tables it runs past protobuf" >&2; exit 1; }
 python3 "$repo/tools/split-ml.py" ml.prg ml.sym "$build"
+# (the tools read the symbols and the .prg files from asm/)
+[ -z "$convert_all" ] || cp ./*.prg ml.sym "$asm/"
 cp boot.prg "$build/boot 128.prg"
 
 if [ $mode = ml ]; then
@@ -243,6 +269,7 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/s.visual.seq" "s.visual,s" \
 	-write "$repo/disk/s.visual 80.seq" "s.visual 80,s" \
 	-write "$repo/disk/s.m.protos.seq" "s.m.protos,s" \
+	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null
@@ -250,7 +277,8 @@ c1541 image128.d81 -list
 # 11/05/2026: the optional features' files on a disk of their own, which
 # setup's Optional Features part copies from (Today in History's 12 files
 # are ~550 blocks; on image128.d81 they left 84 free, and a 1581 with that
-# little room hangs extending a REL file: setup's u.config write)
+# little room hangs extending a REL file: setup's u.config write), and the
+# test modules (featwrites, above)
 rm -f features.d81
-c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" >/dev/null
+c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1
