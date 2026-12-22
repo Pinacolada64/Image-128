@@ -48,7 +48,7 @@ command typed without it is an unknown command.
 | `CP3` | Copier 3.0, the older file copier (`i.CP.v3.1`): blocks free, copy, directory and more | yes |
 | `VER` | the BBS's version, and when each overlay was built (`i.ver`) | yes |
 | `SE` | SigEdit: the SIGs, the groups the message bases are in (`i.sigedit`) | no |
-| `MENU` | the menu editor, for the cursor menus (`i.menuedit`) | no |
+| `MENU` | the menu editor, for the `e.menu` files (`i.menuedit`) | no |
 | `RELRD` | reads a relative (REL) file one record at a time (`i.relread`) | no |
 | `STK` | lists what's on BASIC's stack, and offers to clear it (`sub.stack`): for module writers | no |
 | `ZZ` | turns pseudo-local mode on and off ([Pseudo-local mode: `ZZ`](#pseudo-local-mode-zz)) | no |
@@ -71,6 +71,14 @@ comma and a drive (`DC10,3`). With nothing after it, the command asks.
 | `CA` | adds credits to the account you're logged on as |
 | `SH` | switches to another user's handle or ID, in Instant Mode only |
 | `R` | runs a module ([`R`: Running a module](#r-running-a-module)) |
+
+The sysop and local commands that don't have a section of their own are
+grouped here: [users' accounts](#users-accounts-ed-uu-rs-sh-and-ca),
+[forced mail](#fm-forced-mail), [message bases and
+menus](#message-bases-and-menus-mu-se-and-menu), [drives and
+files](#drives-and-files-dr-bf-dc-rd-rp-rf-relrd-wf-and-cp3), [memory and
+the system](#memory-and-the-system-mm-gc-stk-and-ver) and
+[Mini-Term](#mt-mini-term).
 
 ### Everyone's commands
 
@@ -212,6 +220,293 @@ Stacked commands go into the history one at a time, as each runs; one
 run from the history isn't added again. Each entry in the error log
 (`e.errlog`) has the history too, which helps you see what a caller was
 doing when something went wrong.
+
+## Users' accounts: `ED`, `UU`, `RS`, `SH` and `CA`
+
+All five are sysop commands that work only in pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
+The accounts are in `u.config` on the User drive (drive 6).
+
+### `ED`: the account editor
+
+Type `ED`, then a handle or an ID number. You'll see the account's
+fields, numbered, two pages of them (`N` turns the page):
+
+- the handle, password, real name and email address;
+- the access group, calls today and total calls;
+- the computer type, line length, upper/lower case, line feeds and expert mode;
+- downloads, uploads, the blocks of each, credits, posts and responses;
+- the last call, and the account's flags: non-weed status, credit ratio,
+  local maintenance, post/respond, U/D access, unlimited downloads, remote
+  maintenance, Submaint, Files Maint, MCI access, the limits per call and per
+  day, and more.
+
+Type a field's number to change it. Return by itself leaves the account,
+and the BBS asks "Save Changes?". Only the sysop on account 1 can see or
+change a password: anyone else sees "Not Available".
+
+- **To delete an account,** change its handle to `↑` (the up-arrow key;
+  `^` from a PC). The BBS asks "Are You Sure?" first. A deleted account's
+  handle is `↑`, and its number can be used again (see `RS`).
+- **To reserve an account** for someone who hasn't called yet, change its
+  handle to `RES`, and give a password (Return makes it `PASS`).
+  `RS` does the same from the start.
+
+Type `ED` and an ID together (`ED12`) to go straight to that account.
+
+### `UU`: the account editor on cursor menus
+
+`UU` shows the same account on five menu pages: User Information, User
+Statistics, Terminal Parameters, User Flags and User Maint Flags. Move to
+a field with the cursor keys and press Return to change it; a changed
+field gets a `*`. Pick another page from the menu, or Quit, and the BBS
+asks whether to save.
+
+At its first prompt, type a handle, an ID, or `L` for a list of the users
+(it asks where to start). `UU` with an ID (`UU12`) goes straight there.
+
+`UU` can't delete or reserve an account: for that it sends you to `ED`.
+
+### `RS`: reserving an account
+
+`RS` keeps an account for a new user you're expecting, so they get the
+number and access you choose:
+
+1. **Start From What Account Number?** `RS` looks from there for an account
+   that was deleted, to use again; `E` puts the new one at the end of the
+   user file.
+1. **Account *n* Is Open. Use?** `Y` takes it, `N` looks further on.
+1. **Password?**, **Access?** and **Credits?** for the new account.
+
+The handle is `RES` until the new user logs on with that number and
+password, and fills in the rest.
+
+### `SH`: switching to another account
+
+`SH` works only from Instant Mode, while a caller is online and you're
+at the console: anywhere else it says "Sorry, Instant Mode Only". Give a
+handle or an ID, and the rest of the call goes on as that account. Return
+by itself changes nothing. A deleted account can't be picked.
+
+### `CA`: adding credits
+
+`CA` asks "Credits?" and adds that number to the account that's logged
+on (a minus number takes them away), then shows the new total. In Instant
+Mode, that's the caller's account.
+
+## `FM`: Forced Mail
+
+Forced mail is a message a user can't skip: they read it as soon as they
+log on, before the main prompt. You can also decide what happens once
+they've read it. It's a sysop command that works only in pseudo-local mode
+([`ZZ`](#pseudo-local-mode-zz)).
+
+### Sending it
+
+1. Type `FM`, then `S` for Send.
+1. Give the user's handle or ID, and say yes to "Is That Correct?".
+1. Answer the questions about what happens after they read it:
+   - **Auto-Delete Message after Read?** (otherwise they'll see it at every logon);
+   - **Auto Logoff After Read?**;
+   - **Delete User After Read?**;
+   - **Suspend User's Account?**, and until when (*YYMMDD*);
+   - **Change User's Handle After Read?**, and the new handle;
+   - **Change Access Group After Read?**, and the new group.
+1. Write the message in the editor, and save it.
+
+Each user can have one forced mail waiting. It's kept on the E-Mail drive
+(drive 2) as `f.` and the user's handle, and the login module
+`i/lo-fmail` shows it.
+
+### Taking it back
+
+Type `FM`, then `E` for Erase, and give the user's handle or ID. The
+BBS says "Mail Erased!".
+
+## Message bases and menus: `MU`, `SE` and `MENU`
+
+`MU` works only in pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)); `SE` and
+`MENU` work anywhere, as long as you're the sysop.
+
+### `MU`: moving messages
+
+`MU` moves posts from one message base to another. It works like picking
+things up and putting them down:
+
+1. At **Which Sub**, pick the message base to take posts from (`L` lists them).
+1. At **Which Message**, pick a post and say yes to "Grab". It leaves that base
+   at once, and `MU` holds it. Grab as many as you like; `L` lists the posts.
+1. Type `D` to drop, then pick the base the posts go to. At **Drop Which**,
+   pick a grabbed post: it's added at the end of that base.
+
+Return goes back a step. `MU` won't quit while it still holds posts, as
+they'd be lost: drop them somewhere first. Press `?` at any prompt for help.
+
+### `SE`: SigEdit
+
+The message bases and the upload/download areas are grouped into SIGs
+(special interest groups). `SE` lists the SIGs: pick one to edit, or
+`A` to add one. For each SIG you can change:
+
+1. its **Name**;
+1. **Accs**, the access groups that can see it;
+1. **Oper**, the user who runs it;
+1. **Subs**, **U/Ds** and **U/Xs**: the message bases, the upload/download areas
+   and the exchanges ([`UX`](#downloading-several-files-from-an-exchange-ux)) in it. For each of those, Add, Delete or Insert
+   one by its number.
+
+When you leave, it asks "Save changes?".
+
+### `MENU`: the menu editor
+
+`MENU` edits the BBS's menus, the `e.menu` files on the Etcetera drive
+(drive 3). Give the menu's number. Then `L` lists its items, and `E`
+and a number edits one:
+
+1. **Access**, the access groups that see the item;
+1. **Flags**;
+1. **Text**, the words on the menu.
+
+`Q` quits, and asks "Save?" if you changed anything.
+
+## Drives and files: `DR`, `BF`, `DC`, `RD`, `RP`, `RF`, `RELRD`, `WF` and `CP3`
+
+### Naming a drive
+
+`DR`, `BF`, `DC`, `RD` and `RP` take the drive right after the
+command:
+
+- a number from 1 to 6 is one of the BBS's own drives: 1 System, 2
+  E-Mail, 3 Etcetera, 4 Directory, 5 Module, 6 User. `DR5` lists the
+  Module Disk, wherever it is;
+- a device, a comma and a drive or partition: `DR8,0`, `DR10,3`. On a
+  Lt. Kernal the drive is the LU: `DR8,5`.
+
+If the drive isn't there, the BBS says so and goes back to the main prompt.
+These five work only in pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
+
+### `DR`, `BF`, `DC`, `RD` and `RP`
+
+- **`DR`, the directory.** It asks for a pattern: Return lists every file,
+  `i.*` only the modules.
+- **`BF`, blocks free.** It shows the device, the drive and the free blocks.
+- **`DC`, a disk command.** Type a DOS command (`s:old file`,
+  `r:new=old`, `cp3`) and the BBS shows the drive's answer. Return by
+  itself, or `@`, just reads the drive's status. Scratching (`s`) and
+  formatting (`n`) ask "Are you sure?" first.
+- **`RD`, read a SEQ file.** Give its name: it's shown on the screen.
+- **`RP`, read a PRG file.** Give its name: a BASIC program is listed, as
+  with `LIST`.
+
+### `RF`: the file readers
+
+`RF` reads any kind of file. Pick a reader from its menu:
+
+- **Directory**, a drive's directory;
+- **Program**, a BASIC program listed, with the control codes spelled out if
+  you like, at the screen width you pick;
+- **Relative**, a REL file, record by record: give a record number, or `A`
+  for all of them, and you can edit the fields of a record;
+- **Sequential**, a SEQ file;
+- **Quit**.
+
+Each asks for a filename (`$` gets a directory) and the drive. `RF`
+needs pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
+
+### `RELRD`: reading a REL file
+
+`RELRD` is a quicker way to look into a relative file, such as
+`u.config`. Give the filename, the device and the drive, then a record
+number: it shows that record. It works without pseudo-local mode.
+
+### `WF`: writing a file
+
+`WF` opens the message editor with nothing in it, so you can write a SEQ
+file: a screen, a help file, a note. In pseudo-local mode the editor has
+some extra dot commands for files:
+
+| Type | Does |
+|---|---|
+| `.g` | Get: loads a file into the editor |
+| `.p` | Put: writes the editor's text to a file. If the file is there, it asks: Append, New Name, Replace or Quit |
+| `.&` | reads a file to the screen |
+| `.$` | a drive's directory |
+| `.@` | a disk command |
+
+Each asks for a filename. Save your text with `.p`: `.s` doesn't write
+a file.
+
+### `CP3`: Copier 3.0
+
+`CP3` is the older file copier, kept for sysops who know it. Its menu:
+
+| Key | Does |
+|---|---|
+| `B` | blocks free |
+| `C` | copies files from one drive to another |
+| `D` | a directory |
+| `F` | counts the files on a drive |
+| `H` | a hard drive or 1581 partition directory |
+| `R` | reads a file |
+| `S` | scratches files, several at once |
+| `T` | turns the tone on or off |
+| `@` | a DOS command |
+| `Q` | quits |
+
+For most jobs, [`CP`](#cleaning-up-a-disk-cp) is easier. `CP3` needs
+pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
+
+## Memory and the system: `MM`, `GC`, `STK` and `VER`
+
+### `MM` and `GC`: memory
+
+BASIC keeps the BBS's text in memory, and as it changes, old copies pile
+up until BASIC clears them out: a *garbage collection*. That takes a
+moment, so it's best done while no one's waiting.
+
+- **`GC`** does a garbage collection now.
+- **`MM`** does one, then shows how much memory is left in each bank:
+  Bank 0 holds the program, Bank 1 the variables and text. Press a key to
+  go on.
+
+Both work only in pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)). In the message editor,
+pseudo-local mode also shows the free memory along with the lines left.
+
+### `STK`: the stack
+
+`STK` is for module writers. It looks at BASIC's stack for `gosub` calls
+and loops that were never finished. If there are none, it says "No Garbage on
+the Stack". If there are, it says how many and how many bytes, and offers
+to clear them by forcing an error: the BBS logs the error in `e.errlog`
+and goes back to the main prompt. It works without pseudo-local mode.
+
+### `VER`: the version
+
+`VER` shows the BBS's version and when each of its overlays (the `+`
+files) was built. An overlay that's missing shows as "Not on the disk".
+It needs pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
+
+## `MT`: Mini-Term
+
+`MT` turns the BBS into a small terminal program, straight to the modem,
+so you can talk to the modem or call another BBS. It works only at the
+console: you need pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)), and the `Loc`
+checkmark on the lightbar has to be on. Without it, `MT` shows a
+message and goes back to the main prompt, so it can't be used from a
+remote call.
+
+When it starts, it sets the modem up (`ATE1V1M1`: echo on, word answers,
+speaker on) and shows the speed and mode. Then:
+
+| Key | Does |
+|---|---|
+| `T` | Term: whatever you type goes to the modem, and what comes back is on the screen. Hold C= and press Ctrl to go back to the menu. |
+| `B` | Baud: picks the speed, 300 to 38400 bits per second |
+| `M` | Mode: switches between C/G (Commodore graphics) and ASCII |
+| `Q` | Quit: back to the main prompt |
+
+To call another BBS, press `T` and dial (`ATDT` and the number). Hang up
+before you quit, or the BBS will still be connected when it next waits
+for a call.
 
 ## `VL`: Variable List
 
