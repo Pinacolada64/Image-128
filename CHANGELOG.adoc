@@ -7,6 +7,9 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 21, 2026
 
+* *`+IM+`, Base Editors, Editor Utils, B Run Sigedit* runs the SIG editor
+(`+i/SM.sigedit+`). It used to say "This function for future use", as in
+Image 3.0. Copy the new `+i.SM+` to the Module drive.
 * *`+FG+` is `+GC+` now* (force a garbage collection, a local command), in
 `+e.ecs.main+` and the local help menu (`+s.menu 4+`). On a BBS set up before
 this, `+FG+` keeps working until you change it in ``+IM+``{apos}s ECS editor (Find
