@@ -50,8 +50,9 @@
 	gosub 3414:z3$="Copying System Files...":gosub 3404:su%(8)=.
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
-	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
+	for k=. to 6:bf(k)=.:next:b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
 	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at"+es$+"q"
+	gosub {:room}:if su%(8) then return
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
 ' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
@@ -71,7 +72,7 @@
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 ' 12/01/2026: no gotos (BASIC 7.0, the user's): {:mine} says if a file is
 ' copied; REL files are counted (y) and copied after, with ++ 2
-	q=.:w=.:x=.:y=.:xf$="":lf$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}:gosub {:mine}
+	q=.:w=.:x=.:y=.:xf$="":lf$="":fl$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}:gosub {:mine}
 	if a and t$="r" then y=y+1
 	if a and t$<>"r" then gosub {:one}
 	next:if y then gosub {:rels}
@@ -102,7 +103,7 @@
 ' with ++ 2 (each loaded over the other); the counts from 0. A file that
 ' fails again goes in xf$ (and setup.log) again
 {:recopy}
-	xo$=xf$:xf$="":lf$="":q=.:w=.:x=.:y=.:&,70,0,2:&es$+"@"
+	xo$=xf$:xf$="":lf$="":fl$="":q=.:w=.:x=.:y=.:&,70,0,2:&es$+"@"
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	a$=b0$+"++ copier":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
@@ -161,6 +162,10 @@
 	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y$=",p":if t$="s" then y$=",s"
 	if t$="u" then y$=",u"
 	&,70,0,11:&"{white}"+n$+es$+"q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+es$+"q"
+' 12/22/2026 (the user's): a drive that said 72 (disk full) this pass (fl$:
+' chr$(255), its device and drive, for each) isn't tried again: the file
+' just counts as failed (one line in setup.log said so, {:one_fail})
+	if instr(fl$,chr$(255)+chr$(d)+chr$(r)) then x=x+1:xf$=xf$+chr$(f):goto {:counts}
 ' the command channel (15) stays open until the files are closed: closing it
 ' closes every file open on that drive, so the first try (15 closed after
 ' reading the status) shut #2 before the copy, and nothing was written
@@ -183,7 +188,7 @@
 ' looks for a free one on track 81, and every file after it, however small,
 ' fails with 67 (illegal track or sector) until an "i" (plain BASIC does too)
 {:one_fail}
-	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:log}
+	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:full}:gosub {:log}
 {:one_scr}
 	close 15:open 15,d,15,"i"+g$:input#15,e,e$:print#15,"s"+g$+n$:input#15,e,e$:close 15
 {:counts}
@@ -206,6 +211,7 @@
 {:rel}
 	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y=y-1
 	&,70,0,11:&"{white}"+n$+" (REL)"+es$+"q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+es$+"q"
+	if instr(fl$,chr$(255)+chr$(d)+chr$(r)) then x=x+1:xf$=xf$+chr$(f):goto {:counts}
 	close 2:close 3:close 14:close 15:open 15,bv,15:h=15:if d<>bv then open 14,d,15:h=14
 	print#h,"s"+g$+n$:input#h,e,e$
 	open 3,bv,3,b0$+n$:input#15,e,e$:if e>=20 then l$=n$+" on the boot disk:"+str$(e)+" "+e$:goto {:rel_fail}
@@ -227,7 +233,7 @@
 	if l=rl and v=rn then w=w+1:goto {:counts}
 	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:one_scr}
 {:rel_fail}
-	close 2:close 3:close 14:close 15:x=x+1:xf$=xf$+chr$(f):gosub {:log}:goto {:one_scr}
+	close 2:close 3:close 14:close 15:x=x+1:xf$=xf$+chr$(f):gosub {:full}:gosub {:log}:goto {:one_scr}
 
 ' a REL file's size, file c on the drive whose command channel is a: l its
 ' record length (the last offset in record 1 the drive takes), v its
@@ -236,6 +242,12 @@
 	l=.:for u=7 to 0 step -1:l=l+2^u:print#a,"p"+chr$(c)+chr$(1)+chr$(0)+chr$(l):input#a,e,e$:if e then l=l-2^u
 	next:v=.:for u=15 to 0 step -1:v=v+2^u:i=int(v/256):print#a,"p"+chr$(c)+chr$(v-i*256)+chr$(i)+chr$(0):input#a,e,e$:if e then v=v-2^u
 	next:return
+
+' 12/22/2026: e 72 (disk full): drive d, r marked full (fl$), and the log line
+' says the rest of its files aren't tried
+{:full}
+	if e=72 then fl$=fl$+chr$(255)+chr$(d)+chr$(r):l$=l$+"; the rest for it not tried"
+	return
 
 ' a line (l$) added to setup.log on the boot disk (each failure: no file
 ' of the copy is open then). lf$: the first, which the menu shows
@@ -264,10 +276,48 @@
 	close 2:return
 ' one entry (a$): shown, then its name and type taken
 {:dir1}
-	&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+")"+es$+"q"
+	bl=val(a$):&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+")"+es$+"q"
 	an$=mid$(a$,8):&,15,6,34:n$=a$
 	do:&,15,6,32:loop while a$="" and an$<>""
 	if a$="" or left$(a$,1)="*" or nf>253 then return
-	nf=nf+1:tt$(nf)=left$(a$,1)+n$:return
+	nf=nf+1:tt$(nf)=left$(a$,1)+n$:t$=left$(a$,1):gosub {:drive}:gosub {:mine}:if a then bf(k)=bf(k)+bl
+	return
+
+' 12/22/2026 (the user's): room on each drive checked before anything is
+' copied, so a disk that's too small is caught first, not after files fail.
+' bf(k): the blocks drive k's files take on the boot disk ({:dir1}; im's
+' blocks-free array, which im sets to -1 again after setup, 3186: put back
+' here too). A drive that holds several of Image's drives (d, r the same)
+' needs their sum (nb), checked once. Its room: its blocks free (fr), plus
+' what its files with names that belong there take (rb), as those old copies
+' are scratched first (any such file, so a guess on the high side). Short:
+' "Copy anyway?" [No]; No (rm 0) goes back to the review (su%(8) 1). A drive
+' whose directory can't be read isn't checked: its copies say why they fail
+{:room}
+	t$="x":rm=1:for k=1 to 6:gosub {:mine}:if a and rm then gosub {:room1}
+	next:for k=. to 6:bf(k)=-1:next:&,70,0,10:&es$+"@":if rm=. then su%(8)=1
+	return
+{:room1}
+	d=su%(10+k):r=su%(20+k):nb=.:for j=1 to 6:if su%(10+j)=d and su%(20+j)=r then nb=nb+bf(j):if j<k then nb=-1e9
+	next:if nb<=. then return
+	&,70,0,10:&es$+"@":&"{lt. blue}Room on device {pound}!d{comma} drive {pound}!r..."
+	fr=.:rb=.:m=k:close 15:open 15,d,15:close 2:open 2,d,0,"$"+mid$(str$(r),2):input#15,e,e$
+	if e>=20 then close 2:close 15:return
+	get#2,a$,a$:&,8,2,1:s=st
+	do until s
+	&,8,2,1:s=st:if mid$(a$,7,1)="b" then fr=val(a$):exit
+	if mid$(a$,7,1)=chr$(34) then gosub {:room2}
+	loop
+	close 2:close 15:k=m:&"{f6}":if nb<=fr+rb then return
+	lp=1:&"{yellow}Device {pound}!d drive {pound}!r{colon} the files need"+str$(nb)+" blocks{comma} and it has"+str$(fr+rb)+" (counting old copies). Copy anyway{question} "
+	gosub 94:rm=a:return
+' one of its entries (a$): its blocks counted in rb if the name belongs on
+' this drive (not a d. file, and not one left unclosed)
+{:room2}
+	bl=val(a$):an$=mid$(a$,8):&,15,6,34:n$=a$
+	do:&,15,6,32:loop while a$="" and an$<>""
+	if left$(a$,1)="*" then return
+	gosub {:drive}:if k<>4 and su%(10+k)=d and su%(20+k)=r then rb=rb+bl
+	return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"
