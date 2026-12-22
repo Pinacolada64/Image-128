@@ -128,6 +128,10 @@ comma and a drive (`DC10,3`). With nothing after it, the command asks.
 | `1` to `4` | runs one of the caller's macros (`MX`) |
 | `^?`, `^` and a number | the command history ([Stacked commands and the command history](#stacked-commands-and-the-command-history)) |
 
+The help menus also list two commands that aren't in the command set
+yet, so typing them gives "Unknown Command": `FM` (Forced Mail, in the
+local menu) and `JN` (Join Network Application, in the main menu).
+
 ## Pseudo-local mode: `ZZ`
 
 Pseudo-local mode gives you the local commands (above) from wherever

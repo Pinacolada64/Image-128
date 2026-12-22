@@ -137,6 +137,10 @@ comma and a drive (`+DC10,3+`). With nothing after it, the command asks.
 |`+^?+`, `+^+` and a number |the command history (<<_stacked_commands_and_the_command_history,Stacked commands and the command history>>)
 |===
 
+The help menus also list two commands that aren't in the command set
+yet, so typing them gives "Unknown Command": `+FM+` (Forced Mail, in the
+local menu) and `+JN+` (Join Network Application, in the main menu).
+
 [[zz]]
 === Pseudo-local mode: `+ZZ+`
 
