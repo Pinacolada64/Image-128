@@ -1424,6 +1424,12 @@ area and SIG in one place. It first says how many of each there are, then
 asks which kind: `+S+` Sub, `+U+` U/D, `+X+` U/X, `+G+` SIG, and `+N+`
 NetSubs if the BBS is on a network. Give a number, or `+L+` for a list.
 
+*`+M+`, Minutes,* sets the extra minutes a caller gets in the message
+bases: going into `+SB+` adds them to the time left, and leaving takes
+them back, so reading messages doesn't use up a call. Give 0 to 100 (0 for
+none); Return keeps what's there. With none set, it's 20. They're kept in
+`+e.Sub+`.
+
 * *A message base, U/D or U/X:* 1 Title, 2 Access (the groups that can
 use it), 3 SubOp, 4 Device, 5 Drive, 6 Status (open or closed), 7 Type, 8
 Password, 9 Screens.

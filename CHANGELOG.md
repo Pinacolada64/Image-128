@@ -7,6 +7,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **Extra minutes in the message bases:** set them in `IM`, Base Editors,
+  Editor Utils, Reledit, `M` (0 to 100; 20 until you do). They were
+  always 20. `IM`'s Run Sigedit no longer has its unfinished message base
+  part: add and edit message bases in Reledit. Copy the new `i.SB`,
+  `i/SM.reledit` and `i/SM.sigedit` to the Module drive.
 - **`IM`, Base Editors, Editor Utils, B Run Sigedit** runs the SIG editor
   (`i/SM.sigedit`). It used to say "This function for future use", as in
   Image 3.0. Copy the new `i.SM` to the Module drive.

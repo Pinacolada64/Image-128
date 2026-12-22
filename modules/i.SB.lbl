@@ -9,7 +9,7 @@
 ' Left Sub: Message Bases Closed
 	&,52,$26,3:ona%goto {:3534}
 {:3001}
-	gosub {:3528}:gosub {:3504}:pr$="":gosub {:3020}:on-(f1=3)goto {:3228}:it=20:goto {:3188}
+	gosub {:3528}:gosub {:3504}:pr$="":gosub {:3020}:on-(f1=3)goto {:3228}:gosub {:extra_minutes}:goto {:3188}
 {:3002}
 	&"{f6} - Filing {pound}$a...{f6}":return
 {:3004}
@@ -463,5 +463,12 @@
 	&"{f6:2}":gosub 6:cm$=left$(p$,17)+":"+left$(an$,4):gosub 9:cm$=p$:return
 ' 2020-10-30 size:  9901 bytes
 ' 2021-08-02 size: 10025 bytes
+{:extra_minutes}
+' 12/21/2026: the extra minutes a caller gets here (3188 adds them, 260 and 264
+' take them back), from e.Sub's record 1, field 3 (IM's Reledit, M): 20 when
+' it isn't there or isn't a number. It was always 20.
+	it=20:dr=3:a$="e.Sub":gosub 4:if e%then close 2:return
+	x=1:gosub 1:&,2,2:if st=.then:&,2,2:if st=.then:&,2,2:if a$<>"" and a$<":" then it=int(val(a$))
+	close 2:return
 {number:3999}
 	rem "i.SB" (c)nissa 201030 lh-ad, 2021-07-31 rs
