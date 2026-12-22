@@ -40,7 +40,9 @@
 4050 x=xx:gosub1:kk=.:&,11,.:gosub4100:&"{f6}{pound}q0Reading Text Into Editor..."
 4052 &,2,2:kk=kk+1:ifa$<>"{^}"thentt$(kk)=a$:gosub4066:onagoto4064:goto4052
 4054 &"{f6:2}":gosub{$33}422:ww=k:gosub4068:im=2:gosub440:ifkk=.thengosub92:a=br:goto4006
-4056 tt$(kk)="{^}":a$=ed$(br):gosub{$33}024:gosub{$33}004:gosub{$33}470:xx=zz%:ifrsthenxx=rs:gosub{$33}478:xx=a%+1
+' 12/21/2026: {$33}464 first: the editor left ++ visual loaded, and 3470's
+' &,16,8 went to it (a new, empty text), so the edit was saved blank
+4056 tt$(kk)="{^}":a$=ed$(br):gosub{$33}024:gosub{$33}004:gosub{$33}464:gosub{$33}470:xx=zz%:ifrsthenxx=rs:gosub{$33}478:xx=a%+1
 4058 ifrs=.thenk=ww:gosub{$33}426:gosub{$33}428:zz%=x:gosub{$33}446:goto4048
 4060 b%=rs:&,16,5:x=xx-1:gosub1:&,2,2:b$=a$:&,2,2:c$=a$:&,2,2:d$=a$:gosub4080
 4061 k=ww:gosub{$33}426
@@ -66,4 +68,4 @@
 4098 &,16,10:xx%=a%:on-(xx%>=rs)goto4090:goto4046
 4100 &,40:a$=chr$(1):z%=(peek({sym:fretop}+1)-peek({sym:strend}+1))*256+peek({sym:fretop})-peek({sym:strend}):return
 4102 copr.1990 new image 07/04/90
-4104 rem "i/ออ.sb-edit (c)nissa 210307 lh"
+4104 rem "i/ออ.sb-edit (c)nissa 210307 lh, 2026-12-21 rs"
