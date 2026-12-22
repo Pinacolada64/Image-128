@@ -32,6 +32,7 @@ command typed without it is an unknown command.
 |---|---|---|
 | `IM` | the configuration editor: logon and logoff modules, the lightbar, alarms, Prime Time, the ECS editor and more ([`IM`: Configuration Editor](#im-configuration-editor)) | yes |
 | `ED` | the user account editor (`i.ED`) | yes |
+| `FM` | forced mail (`i.FM`): a message a user reads at their next logon (the login module `i/lo-fmail`), and what happens after: log them off, suspend the account, a new handle or access group; or erases it | yes |
 | `UU` | a cursor-driven view of the user accounts (`i.UU`) | yes |
 | `RS` | reserves an account for a new user (`i.RS`) | yes |
 | `CP` | the file copier ([Cleaning up a disk: `CP`](#cleaning-up-a-disk-cp)) | yes |
@@ -66,7 +67,7 @@ comma and a drive (`DC10,3`). With nothing after it, the command asks.
 | `DR` *dv,dr* | the drive's directory; it asks for a pattern (Return for all) |
 | `RD` *dv,dr* | reads a SEQ file to the screen |
 | `RP` *dv,dr* | reads a PRG file (`++ read`) |
-| `FG` | forces a garbage collection, which tidies BASIC's string memory |
+| `GC` | forces a garbage collection, which tidies BASIC's string memory |
 | `CA` | adds credits to the account you're logged on as |
 | `SH` | switches to another user's handle or ID, in Instant Mode only |
 | `R` | runs a module ([`R`: Running a module](#r-running-a-module)) |
@@ -128,9 +129,8 @@ comma and a drive (`DC10,3`). With nothing after it, the command asks.
 | `1` to `4` | runs one of the caller's macros (`MX`) |
 | `^?`, `^` and a number | the command history ([Stacked commands and the command history](#stacked-commands-and-the-command-history)) |
 
-The help menus also list two commands that aren't in the command set
-yet, so typing them gives "Unknown Command": `FM` (Forced Mail, in the
-local menu) and `JN` (Join Network Application, in the main menu).
+The main help menu also lists `JN` (Join Network Application), which
+isn't in the command set yet, so typing it gives "Unknown Command".
 
 ## Pseudo-local mode: `ZZ`
 

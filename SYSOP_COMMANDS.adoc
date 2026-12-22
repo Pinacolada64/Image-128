@@ -34,6 +34,7 @@ command typed without it is an unknown command.
 |Command |Does |Local
 |`+IM+` |the configuration editor: logon and logoff modules, the lightbar, alarms, Prime Time, the ECS editor and more (<<_im_configuration_editor,`+IM+`: Configuration Editor>>) |yes
 |`+ED+` |the user account editor (`+i.ED+`) |yes
+|`+FM+` |forced mail (`+i.FM+`): a message a user reads at their next logon (the login module `+i/lo-fmail+`), and what happens after: log them off, suspend the account, a new handle or access group; or erases it |yes
 |`+UU+` |a cursor-driven view of the user accounts (`+i.UU+`) |yes
 |`+RS+` |reserves an account for a new user (`+i.RS+`) |yes
 |`+CP+` |the file copier (<<_cleaning_up_a_disk_cp,Cleaning up a disk: `+CP+`>>) |yes
@@ -70,7 +71,7 @@ comma and a drive (`+DC10,3+`). With nothing after it, the command asks.
 |`+DR+` _dv,dr_ |the drive's directory; it asks for a pattern (Return for all)
 |`+RD+` _dv,dr_ |reads a SEQ file to the screen
 |`+RP+` _dv,dr_ |reads a PRG file (``pass:c[++ read]``)
-|`+FG+` |forces a garbage collection, which tidies BASIC's string memory
+|`+GC+` |forces a garbage collection, which tidies BASIC's string memory
 |`+CA+` |adds credits to the account you're logged on as
 |`+SH+` |switches to another user's handle or ID, in Instant Mode only
 |`+R+` |runs a module (<<_r_running_a_module,`+R+`: Running a module>>)
@@ -137,9 +138,8 @@ comma and a drive (`+DC10,3+`). With nothing after it, the command asks.
 |`+^?+`, `+^+` and a number |the command history (<<_stacked_commands_and_the_command_history,Stacked commands and the command history>>)
 |===
 
-The help menus also list two commands that aren't in the command set
-yet, so typing them gives "Unknown Command": `+FM+` (Forced Mail, in the
-local menu) and `+JN+` (Join Network Application, in the main menu).
+The main help menu also lists `+JN+` (Join Network Application), which
+isn't in the command set yet, so typing it gives "Unknown Command".
 
 [[zz]]
 === Pseudo-local mode: `+ZZ+`
