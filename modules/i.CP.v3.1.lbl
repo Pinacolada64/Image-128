@@ -3,6 +3,7 @@
 ' line numbers are kept as they were; jumps to lines in im (gosub 3, goto 5, ...)
 ' resolve through 3_0-preface.lbl. unchanged, this builds a program identical
 ' to the original, except that capitals in rem text are $61-$7a, not $c1-$da.
+' 12/22/2026: not identical any more: each prompt shows what Return does.
 
 ' Image BBS 128 (10/21/2026): C64 addresses in peek/poke/sys are the 128's,
 ' as {sym:...} names from asm/equates.asm (included below).
@@ -31,8 +32,8 @@
 3034 for x=1 to 15:close x:next:gosub 82:gosub 3544:return
 3036 gosub 3034:&,18,1:goto 300
 3038 gl=1:an$="C":goto 3070
-3040 d$="CMD":gosub 3290:dp=a:if a<8 or a>29 or ab=1 then:&"{f6}":goto 3040
-3041 &"{clear}{white}":open 2,dp,0,"$=p":&,8,2:close 2:gosub 3326:goto 3006
+3040 d$="CMD":b%=dp:gosub 3290:if a<8 or a>29 or ab=1 then:&"{f6}":goto 3040
+3041 dp=a:&"{clear}{white}":open 2,dp,0,"$=p":&,8,2:close 2:gosub 3326:goto 3006
 3042 y=1:for dn=8 to 30:close 2:open 2,dn,3:close 2:s=st:if st=>.then e$="":close 8:goto 3046
 3044 next:return
 3046 open 8,dn,15:print# 8,"m-r" chr$(160) chr$(254) chr$(6):for i=1 to 3:get#8,a$
@@ -52,13 +53,13 @@
 3074 s1=f:dn=f:on-(u1$="H") goto 3040:gosub 3292:on abgoto 3070:a=c%:f$=mid$(str$(a),2)+":":gosub 3434
 3076 s1$=f$:on instr("@SD",u1$) goto 3150,3086,3066:if u1$="P" then g=f:&r$:d$=" Target":goto 3080
 3078 &"{home}{pound}n8":d$=" Target":b%=8-(f=8):g=b%:gosub 3290:if b%>6 and b%<33 then g=b%
-3080 on abgoto 3078:dn=g:t9=g:g$="0:":gosub 3292:a=val(an$)
+3080 on abgoto 3078:dn=g:t9=g:g$="0:":gosub 3292:a=c%
 3081 if a>.then g$=mid$(str$(a),2)+":"
 3082 t1$=g$:gosub 3434:on abgoto 3078:gosub 3294
 3084 if a<.and u1$<>"S" then gosub 92:goto 3006
 3086 on-(u1$="P") goto 3444:gosub 3166:gosub 290:if an$="" then an$="*"
 3088 t$=an$:gosub 3288
-3090 &"{clear}{pound}n4 {white}Y{lt. blue}es  {white}N{lt. blue}o  {white}S{lt. blue}tart  {white}A{lt. blue}bort  {white}E{lt. blue}very  {white}J{lt. blue}ump 8{f6:2}{white}":tz=.
+3090 &"{clear}{pound}n4 {white}Y{lt. blue}es  {white}N{lt. blue}o  {white}S{lt. blue}tart  {white}A{lt. blue}bort  {white}E{lt. blue}very  {white}J{lt. blue}ump 8{f6} (RETURN=No){f6}{white}":tz=.
 3092 open 1,s1,0,"$"+s1$+t$:get#1,a$,a$:&,8,1,1:lp=1:&:&"{f6}"
 3094 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{white} {pound}$b{f6}":goto 3124
 3096 a=val(a$):an$=mid$(a$,8):b$=mid$(a$,26,1):&,15,6,34:c$=a$:a$=b$
@@ -90,7 +91,7 @@
 3146 gosub 3516:goto 3006
 3148 for x=1 to 15:close x:next:return
 3150 a=40:gosub 3278
-3152 &"{cyan}{f6} Command: {white}{f6:2} ":gosub 289:c$=an$:a$=left$(c$,1):b$=mid$(c$,3):if a$="" then 3006
+3152 &"{cyan}{f6} Command (RETURN=Menu): {white}{f6:2} ":gosub 289:c$=an$:a$=left$(c$,1):b$=mid$(c$,3):if a$="" then 3006
 3154 di=.:if mid$(c$,2,1)=":" or a$="v" then di=1:if a$="n" or a$="s" then gosub 93:if a=.then 3006
 3156 on digoto 3158:close 15:open 15,s1,15:print# 15,"i":print# 15,c$:goto 3340
 3158 close 15:open 15,s1,15:print# 15,"i":print# 15,left$(c$,1)+s1$+b$:goto 3340
@@ -133,12 +134,12 @@
 3260 on-(u1$="C" or u1$="P") goto 3262:return
 3262 &"{f6}{cyan}RETURN = {f5}*{f5}":return
 3263 d$="       "
-3264 &"{clear}{pound}n5":b%=8:f=8:gosub 3290:on abgoto 3264:gosub 3292:on abgoto 3264:gosub 3294:a=16:gosub 3278:&"{f6} {cyan}Filename?{white} ":gosub 3286
+3264 &"{clear}{pound}n5":b%=8:f=8:gosub 3290:on abgoto 3264:gosub 3292:on abgoto 3264:gosub 3294:a=16:gosub 3278:&"{f6} {cyan}Filename (RETURN=Menu):{white}{f6} ":gosub 3286
 3266 on-(an$="") goto 3368:f$=an$:dr=.:a$=f$+",s,r":gosub 4:if e%then 3388
 3268 gosub 3532:gosub 3282:&"{pound}f1":if an$<>"P" then 3272
 3270 &,18,1:&,52,12,1:close 4:open 4,4:close 4:on-(st<>.) goto 3016:gosub 3060:open 4,4,y
 3272 &,2,2:s=st:lp=-(len(a$)<>80):&:on-(rc+s=.) goto 3272:gosub 3548:&,52,12,0:goto 3006
-3274 &"{clear}{pound}n5":b%=8:gosub 3290:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}RETURN{rvrs off} {pound}g1":goto 3006
+3274 &"{clear}{pound}n5":b%=8:y=.:gosub 3290:on abgoto 3274:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}RETURN{rvrs off} {pound}g1":goto 3006
 3276 print# 14,"s" t1$c$:goto 3138
 3278 if ve>1.2 then:&,59,1,a:return
 3280 poke 53252,a:return
@@ -146,9 +147,12 @@
 3284 &"{pound}i1":goto 3288
 3286 &"{pound}i0"
 3288 on tr%+1 goto 3036:return
-3290 a=2:gosub 3278:&"{cyan}{pound}$d Device {white}(8-29):{pound}{back arrow}22{cyan}":gosub 3284:y=.
-3291 a=val(an$):goto 3352
-3292 on-(y<>.) goto 3300:a=3:gosub 3278:&"{cyan}{pound}$d Drive {white}(0-254):{pound}{back arrow}22{cyan}":gosub 3284
+' 12/22/2026: b% is the default device, c% (always 0 to start) the drive.
+' Return used to leave a=0, val(an$) being taken before 3352 put the default in
+' an$: device 0, the keyboard and screen, was opened and read instead of a drive
+3290 a=2:gosub 3278:&"{cyan}{pound}$d Device {white}(8-29) [{pound}#0{pound}%b]:{pound}{back arrow}28{cyan}":gosub 3284:y=.
+3291 goto 3352
+3292 on-(y<>.) goto 3300:a=3:gosub 3278:&"{cyan}{pound}$d Drive {white}(0-254) [0]:{pound}{back arrow}28{cyan}":gosub 3284
 3293 c%=val(an$):return
 3294 d2%=c%:d1%=b%:dr=.:gosub 61
 3296 lp=1:&"{f6}{cyan} Blocks Free: {white}"+str$(a):tb=a:return
@@ -157,7 +161,7 @@
 3302 &"{f6:2} {white}C{lt. blue}opy  {white}A{lt. blue}bort  {white}R{lt. blue}edo  {white}M{lt. blue}ore  {white}D{lt. blue}elete Some":goto 3320
 3304 &"{pound}f1":f%=t:goto 3086
 3306 &"{pound}f1":gosub 3148:t=.:goto 3088
-3308 a=3:gosub 3278:&"{f6:2} Delete which:  ":gosub 3284:zy=val(an$):if an$="" then 3320
+3308 a=3:gosub 3278:&"{f6:2} Delete which (RETURN=None):  ":gosub 3284:zy=val(an$):if an$="" then 3320
 3310 if zy<1 or zy>tthen 3320
 3312 tt$(zy)="[Deleted]":goto 3128
 3314 for i=1 to t:&"{f6}"+str$(i)+":"+tt$(i)
@@ -175,12 +179,14 @@
 3338 a=b%:gosub 3160:on-(a<>.) goto 3146:return
 3340 gosub 5:close 15:b$=e$:gosub 3216:gosub 3328:goto 3006
 3342 c=len(c$):t$=right$(c$,2):c$=left$(c$,c-2)
-3344 on-(gl=1) goto 3350:&"{f6:2}[N]ew Name   [S]kip   [R]eplace{f6:2}Old:  {pound}$c{pound}{back arrow}38"
+3344 on-(gl=1) goto 3350:&"{f6:2}[N]ew Name   [S]kip   [R]eplace{f6}(RETURN=New Name){f6}Old:  {pound}$c{pound}{back arrow}38"
 3346 gosub 3282:on instr("SR",an$) goto 3142,3350
-3348 close 2:&"{f6}{yellow}New:  ":a=16:gosub 3286:c$=an$+t$:goto 3138
+3348 close 2:&"{f6}{yellow}New:  ":a=16:gosub 3286:if an$="" then 3344:else c$=an$+t$:goto 3138
 3350 close 2:c$=c$+t$:goto 3276
 3352 if an$="" then an$=mid$(str$(b%),2)
-3354 b%=a:on-(a>29) goto 3432:if a>.and a<7 then dr=a:gosub 3:b%=dv%:c%=val(dr$):y=1
+3353 a=val(an$):b%=a:ab=1:if a<1 or a=7 or a>29 then return
+' 1-6 is a system drive: its device and drive
+3354 if a<7 then dr=a:gosub 3:b%=dv%:c%=val(dr$):y=1
 3356 ab=.:close 2:open 2,b%,3:close 2:s=st:on-(st>-1) goto 3430:&"{pound}f1{pound}n9Not present!{pound}w3":ab=1:return
 3358 a$="read":a=16:gosub 3278
 3360 gosub 28:if e%then gosub 3524:goto 3368
@@ -198,14 +204,14 @@
 3384 if y<22 or y>80 then y=ll%
 3386 return
 3388 a$=f$+",p,r":dr=.:gosub 4:on-(e%=.) goto 3358:gosub 3428:a=3:gosub 3278
-3390 rc=.:&"{f6}Record (A=All): ":gosub 3284:gosub 3442:x=y:on-(an$="")-(an$="A")*2 goto 3368,3414
+3390 rc=.:&"{f6}Record (A=All, RETURN=Quit): ":gosub 3284:gosub 3442:x=y:on-(an$="")-(an$="A")*2 goto 3368,3414
 3392 if x=.then:&"{f6}":goto 3368
 3394 gosub 1:d=.:if e%=50 then:&"{f6}{pound}$e{f6}":goto 3390
 3396 &"{clear}{f6}{rvrs on}{lt. blue}    Record #"+str$(x)+"{rvrs on}    {rvrs off}{f6:2}":e=1
 3398 d=d+1:&,2,2:tt$(d)=a$
 3400 &"{lt. red}Field #{white}"+str$(d)+"{cyan}{f6:2}"+tt$(d)+"{f6}":if st=.then 3398
 3402 &"{f6} Edit?":gosub 94:if a=.then 3390
-3404 a=3:gosub 3278:on-(d=1) goto 3406:&"{f6} Which Field? ":gosub 3284:gosub 3442:e=y:if e>dthen 3390
+3404 a=3:gosub 3278:on-(d=1) goto 3406:&"{f6} Which Field [1]? ":gosub 3284:gosub 3442:e=y-(y=.):if e>dthen 3390
 3406 a=254:gosub 3278:pl=.:w$=tt$(e):p$="Data: ":&,1,41:if an$="" then 3390
 3408 tt$(e)=an$:gosub 1:on-(d=1) goto 3412:w$=tt$(1):for a=2 to d:w$=w$+r$+tt$(a):next
 3410 print# 2,w$:goto 3390
@@ -219,7 +225,6 @@
 3426 goto 3418
 3428 a$=f$:dr=.:gosub 4:if e%then 3368
 3430 return
-3432 a=8:return
 3434 if cm=.or a=.then 3430
 3436 close 15:close 2:open 15,dn,15:open 2,dn,2,"#":print# 15,"g-p" chr$(a)
 3438 get#15,pt$:ab=.:pt=asc(pt$+chr$(0)):if pt>.and pt<5 then return
@@ -264,12 +269,12 @@
 3516 b$="{lt. red}Device not present!{lt. blue}":goto 3534
 3518 b$="{lt. red}Aborted!{lt. blue}":goto 3534
 3520 b$="{lt. red}Scratching{lt. blue}":goto 3512
-3522 b$="{lt. red}Scratch{lt. blue} from source?":goto 3328
+3522 b$="{lt. red}Scratch{lt. blue} from source? (RETURN=No)":goto 3328
 3524 b$="{lt. red}Error{lt. blue} loading {f5}++ read{f5}":goto 3328
-3526 b$="[U]pper or [L]ower Case?":goto 3328
+3526 b$="[U]pper or [L]ower Case? (RETURN=U)":goto 3328
 3528 b$="{lt. red}No Room!":goto 3328
 3530 b$="Total Scratched:{white}"+str$(u2):goto 3328
-3532 b$="Screen or Printer?":goto 3328
+3532 b$="Screen or Printer? (RETURN=Screen)":goto 3328
 3534 gosub 3328:&"{pound}w1":return
 3536 o=s1:o$=s1$:p=t9:p$=t1$
 3538 f1=.:lp=1:return
@@ -281,10 +286,10 @@
 3550 goto 3554
 3552 &,8,1,1:if mid$(a$,7,1)<>"b" then b%=b%+1:&"{pound}h4{pound}#4{pound}%b":goto 3552
 3553 &"{pound}h4Total Files: {pound}#0{pound}%b{f6}":close 1
-3554 p$="{f6}{green}Device, Drive{lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
+3554 p$="{f6}{green}Device, Drive (RETURN=Menu){lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
 3555 if athen:&"{f6}{orange}Device Not Present{f6}":goto 3554
 3556 &"{f6}{green}Pattern (RETURN=*){lt. blue}:":gosub 289:if an$="" then an$="*"
 3557 b%=-1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&"{f6}{white}0000":goto 3552
 3590 "Der Deutscher 950301"
 3592 rem "converted for Image 2.0 190604 x-tec"
-3594 rem "i.CP.v3.1 (c)nissa 200805 lh"
+3594 rem "i.CP.v3.1 (c)nissa 200805 lh, 2026-12-22 rs"
