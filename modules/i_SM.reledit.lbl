@@ -55,8 +55,10 @@
 4090 x=1:gosub1:&,2,2:e=val(a$):ife=0thens=0:close2:return
 4092 ifs>eors<1thens=1
 4094 ifq<sorq>ethenq=e
-4096 ifsy$="Sig"then:&" # Name{pound}{back arrow}39    Accs SIGOp{pound}{back arrow}15Sub    U/D    U/X  {f6}{pound}vz"
-4098 ifsy$<>"Sig"then:&" ## Title{pound}{back arrow}31Type O/C{pound}{back arrow}39     Dv:Drv SubOp"
+4096 ifsy$="Sig"andll%>79then:&" # Name{pound}{back arrow}30Accs SIGOp{pound}{back arrow}44Sub    U/D    U/X{f6}{pound}vz":goto4102
+4097 ifsy$="Sig"then:&" # Name{pound}{back arrow}39    Accs SIGOp{pound}{back arrow}15Sub    U/D    U/X  {f6}{pound}vz"
+4098 ifsy$<>"Sig"andll%>79then:&" ## Title{pound}{back arrow}32Type O/C{pound}{back arrow}41Dv:Drv{pound}{back arrow}47SubOp{pound}{back arrow}59Password{pound}{back arrow}73Accs{f6}{pound}vz":goto4102
+4099 ifsy$<>"Sig"then:&" ## Title{pound}{back arrow}31Type O/C{pound}{back arrow}39     Dv:Drv SubOp"
 4100 ifsy$<>"Sig"then:&"{pound}{back arrow}18Password{pound}{back arrow}33Accs{f6}{pound}vz"
 4102 fora=stoq:x=a+1:gosub1:forx=1to7+3*(sy$="Sig"):&,2,2:tt$(x)=a$:next
 4104 a%=a:b%=val(tt$(4)):d$=tt$(1):p%=val(tt$(2)):ifb%<1thenb%=0
@@ -68,9 +70,11 @@
 4116 ifsy$<>"Sig"thend$=tt$(1):d%=val(tt$(5)):g%=val(tt$(6)):a$=c$:gosub4006:gosub4076
 4118 ifa$="---"orc$="---"then:&"{pound}#3{pound}# {pound}%a (EMPTY RECORD)":goto4132
 4120 ifsy$<>"Sig"then4126
+4121 ifll%>79then:&"{pound}#2{pound}# {pound}%a {pound}$c{pound}{back arrow}30{pound}#4{pound}# {pound}%p {pound}vn{pound}#0{pound}%b{pound}{back arrow}44{pound}$j {pound}$k {pound}$l":goto4124
 4122 &"{pound}#2{pound}# {pound}%a {pound}$c{pound}{back arrow}39    {pound}#4{pound}# {pound}%p {pound}vn{pound}#0{pound}%b {pound}{back arrow}15{pound}$j {pound}$k {pound}$l"
 4124 y=sh+rc:goto4132
 4126 gosub4076
+4127 ifll%>79then:&"{pound}#3{pound}# {pound}%a {pound}$a{pound}{back arrow}32{pound}$l {pound}$b{pound}{back arrow}41{pound}#2{pound}# {pound}%d:{pound}#0{pound}%g{pound}{back arrow}47{pound}vn{pound}#0{pound}%b{pound}{back arrow}59{pound}$d{pound}{back arrow}73{pound}#4{pound}# {pound}%p {pound}$f":y=sh+rc:goto4132
 4128 &"{pound}#3{pound}# {pound}%a {pound}$a{pound}{back arrow}31{pound}$l {pound}$b{pound}{back arrow}39     {pound}#2{pound}# {pound}%d:{pound}#0{pound}%g{pound}{back arrow}11{pound}vn":y=sh+rc
 4130 &"{pound}#0{pound}%b{pound}{back arrow}18{pound}$d{pound}{back arrow}33{pound}#4{pound}# {pound}%p {pound}$f":y=y+sh+rc
 4132 &"{f6}{pound}vz":y=y+sh+rc
