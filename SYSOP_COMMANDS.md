@@ -1338,7 +1338,7 @@ Editor Utils: the editors for the BBS's setup files.
 | Key | Item | Edits |
 |---|---|---|
 | `A` | Run Reledit | the message bases, U/D and U/X areas, SIGs and NetSubs ([below](#a-reledit)) |
-| `B` | Run Sigedit | nothing yet: it says "This function for future use". Use [`SE`](#se-sigedit) |
+| `B` | Run Sigedit | the SIGs: the same SIG editor as [`SE`](#se-sigedit), from `IM` |
 | `C` | Convert Menu | makes an `e.menu` file from an `s.menu` file ([below](#c-convert-menu)) |
 | `D` | Edit Menus | the `e.menu` files, as [`MENU`](#menu-the-menu-editor) |
 | `E` | Edit Text Msg | the system messages callers see when they're turned away ([below](#e-edit-text-msg-the-system-messages)) |
