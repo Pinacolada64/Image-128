@@ -384,7 +384,9 @@ kdown0:
 		jmp kdnedge	; 128: on the bottom row, the next page
 kdown1:
 		inc crsry
-		jmp visual23
+		lda #$11	; 12/21/2026: (down) again: the compares above left the
+		jmp visual23	; line in A, and visual23 sent that, not the key: the
+				; screen's cursor stayed put while crsry moved on
 kdown9:
 		jmp visual5
 kright:

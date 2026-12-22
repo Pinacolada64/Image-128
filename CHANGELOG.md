@@ -7,6 +7,9 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **Cursor Down in the visual editor left the cursor where it was on the
+  screen**, while the editor counted it a line lower, so what you typed next
+  landed on another line than it showed. It moves now.
 - **Posts written in the visual editor were filed blank.** After Ctrl-X the
   message base asked the loaded overlay who it was, and `++ visual`
   took the question for "start a new text": the editor opened again, empty,
