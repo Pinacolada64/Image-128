@@ -77,7 +77,7 @@
 4134 ifythena=e
 4136 next:close2:return
 4138 &,5:a$=mid$(str$(v),2):lp=.:&"{clear}{f6}{pound}{back arrow}09RELEDIT V{pound}$a (Rev. {pound}#0{pound}%a){f6:2}"
-4140 &"{pound}{back arrow}11(C)1990 New Image{f6:2}":gosub4046
+4140 &"{pound}{back arrow}11(C)1990 New Image{f6}{pound}{back arrow}10Updated Dec 21, 2026{f6:2}":gosub4046
 4142 &"{f6}Edit: S - Sub{f6}{pound}{back arrow}06U - U/D{f6}{pound}{back arrow}06X - U/X{f6}{pound}{back arrow}06G - SIG{f6}":ifnnthen:&"{pound}{back arrow}06N - NetSubs{f6}"
 4143 &"{f6}{pound}{back arrow}06M - Minutes{f6}"
 4144 &"{f6}RELEDIT: {pound}g1"
