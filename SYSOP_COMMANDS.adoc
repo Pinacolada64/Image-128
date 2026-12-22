@@ -129,6 +129,10 @@ grouped here: <<accounts,users' accounts>>, <<fm,forced mail>>,
 |`+XP+` |expert mode, on or off |everyone
 |===
 
+Each of these has a section below: <<messages,messages and mail>>,
+<<file-areas,the file areas>>, <<people,callers, the BBS and the network>>
+and <<caller-settings,callers' own settings>>.
+
 ==== Built into the BBS
 
 [cols="1,4",options="header",]
@@ -1697,6 +1701,565 @@ moves the clock to match the rule if it needs it.
 A local end time is asked and shown as the clock reads it then, on daylight
 time (2:00 AM for the US). When a country changes its dates, this is where
 to change them.
+
+[[messages]]
+=== Messages and mail: `+SB+`, `+EM+`, `+QM+`, `+F+`, `+NW+` and `+PS+`
+
+==== `+SB+`: the message bases
+
+`+SB+` shows `+s.SB+` (System drive) and asks "Which Sub?"; `+SB3+` goes
+straight to base 3. If you keep SIGs (<<_se_sigedit,`+SE+`>>), the caller
+picks a SIG first, and `+SB>>+` and `+SB<<+` step through them. In the list
+of bases, `+>+` marks one the caller is SubOp of, `+*+` one they haven't
+joined, and ``pass:c[+]`` a network base.
+
+Going into a base shows its number and name, its entry screen
+(`+s.Sub+` and its number; skipped in expert mode), and how many bulletins
+are new and how many have new responses. A base can be standard,
+anonymous (every post anonymous), non-anonymous (none can be), or have a
+password; a closed base lets in only its SubOp and the sysop. *The SubOp*,
+and callers with the Submaint or Remote Maintenance flag, see "You Have
+SubOp Access Here" and get the commands marked _SubOp_.
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|`+R+` _n_, Return |reads bulletin _n_ and its responses
+|`+S+` _n_ |lists the titles, from _n_: \*NEW*, \*NRB* (new responses) and \*FZN* (frozen) mark them
+|`+RN+`, F7, `+SN+` |reads, or lists, what's new on this base
+|`+RA+`, `+SA+` |reads, or lists, what's new on every base the caller has joined. With prompt mode on (`+PM+`), "[P]ost [N]ext [Q]uit" comes after each base
+|`+A+` _n_ |one bulletin at a time: `+N+` next, `+L+` last, `+R+` read, `+M+` mail the poster
+|`+P+` |posts a bulletin: a title (it must differ from the others in its first 14 characters), on a standard base "File This Anonymously?", then the editor
+|`+E+` _n_ |edits the caller's own post (any post, for the SubOp): its text, or its responses one by one. The SubOp can also delete responses older than their last call
+|`+K+` _n_, `+KA+` |kills the caller's own bulletins from _n_ on, asking at each one (`+S+` to start, `+A+` to stop); `+KA+` all of them
+|_n_, `+>+`, `+<+` |goes to base _n_, the next one, the one before
+|`+L+`, `+N+` _n_ |lists the bases; shows base _n_'s name
+|`+J+` _n_ |joins a base, or leaves it (without SIGs)
+|`+LD+` |sets the date "new" counts from
+|`+V+`, `+M+`, `+AS+` |shows who the SubOp is; mails them; applies to be SubOp
+|`+MS+`, `+VS+`, `+ID+` _n_ |mails the SIG's operator; shows them; a user's details
+|`+Q+`, `+O+` |back to the main prompt; logs off
+|`+AC+` |_SubOp:_ gives a user up to 500 credits
+|`+Z+` |_SubOp:_ the base's settings
+|===
+
+*After each bulletin,* with prompt mode on, "End Of Bulletin. Command?":
+
+[cols="1,5",options="header",]
+|===
+|Key |Does
+|Return |the next bulletin
+|`+R+` |responds (not to a frozen bulletin)
+|`+P+`, `+P+` _n_ |replies privately, by mail, to the poster, or to the writer of response _n_. Not to an anonymous poster, except for the SubOp. On a network base it goes as net mail
+|_n_, `+O+` |reads the responses again, from response _n_
+|`+F+` |freezes the bulletin, or thaws it: no more responses. The poster can while it has none; the SubOp always
+|`+K+` |_SubOp:_ kills it
+|F2 |the menu, `+s.menu 8+`
+|`+Q+`, `+/+` |stops reading
+|===
+
+A base holds 60 bulletins, and a bulletin 512 responses. Posting needs the
+Post/Respond access flag and 35 blocks free; a post or response earns
+credits for its length (a credit a line, times the caller's credit ratio).
+
+The bases are set up in `+e.Sub+`, and the SIGs in `+e.Siglist+`, on the
+Etcetera drive; each base's list is `+d.sub+` and its number on the
+Directory drive, and the posts themselves are on the base's own drive.
+
+==== `+EM+`: E-mail
+
+`+EM+` shows `+s.EM+` and counts the caller's mail. At its prompt:
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|Return, _n_ |reads the next message, or message _n_. After it: [A]gain, [F]orward (as e-mail or net mail), [R]eply
+|`+A+` |reads them all
+|`+L+` |lists them: number, from, ID, date sent, subject
+|`+S+` |sends: to a handle or ID, a subject, one carbon copy if you like, the editor, and "Return Receipt?"
+|`+R+` _n_ |replies to message _n_
+|`+V+`, `+VE+` |says how many messages another user has, and how many are from the caller; `+VE+` lets the caller edit their own in that mailbox
+|`+FR+` |the caller's file storage: messages they've filed away, to read or delete
+|`+D+` |deletes mail: all, some (one at a time, with `+F+` to file one away), or none
+|`+Q+`, `+O+` |asks the same, then leaves; logs off
+|`+NS+`, `+NM+`, `+NL+`, `+NA+`, `+NI+` _n_ |on a network: sends net mail; the map; the active nodes; all of them; one node
+|`+SM+` |_sysop, in pseudo-local mode:_ forced mail, as <<fm,`+FM+`>>
+|`+VT+`, `+SL+` |_sysop, in pseudo-local mode:_ the network's transfer log and sysop log
+|===
+
+A return receipt goes back when the message is deleted without a reply.
+Sending needs 20 blocks free on the E-Mail drive (drive 2). Each user's
+mail is `+m.+` and their handle there; mail is logged in `+e.em log+`
+(Etcetera drive). If a user's mail is forwarded to another BBS
+(`+nm.forward+`), `+EM+` says so.
+
+==== `+QM+`: Quick mail
+
+`+QM+`, or `+QM+` and an ID, writes a note to one user: their handle or ID,
+a subject (Return: "Note"), the editor. Then "Send to another user?"
+sends the same note to someone else. It needs the EMail flag, and logs the
+note as "Local QuickMail".
+
+[[feedback]]
+==== `+F+`: Feedback
+
+`+F+` asks "Would You Like To Leave Feedback?", and then, if you have more
+than one sysop in `+e.sysoplist+` (<<_sf_sysop_file_maintenance,`+SF+`>>),
+which one, or `+A+` for all. After a subject, the caller writes it in the
+editor. Feedback to one sysop goes to their mailbox; feedback to all of
+them, or to a sysop whose entry says so, goes to `+e.fback+` on the
+Etcetera drive, where <<_vf_view_feedback,`+VF+`>> reads it. It needs 35
+blocks free on the Etcetera drive.
+
+==== `+NW+`: Net Wallwriter
+
+The Net Wallwriter is a wall callers write on, shared over the network.
+`+NW+` asks "View Netwall?" and shows what's been written since the caller's
+last call, then offers "Add your comments?" (10 lines, if their access
+group may write: `+nm.config+`). The wall is `+nm.wall+` on the E-Mail
+drive; a header for each entry can go in `+nm.wall header+`.
+
+In pseudo-local mode the sysop gets "(E)dit (K)ill (V)iew (W)eed": go
+through the entries deleting or keeping, erase the wall, or weed out
+everything older than so many days.
+
+==== `+PS+`: Personal signatures
+
+`+PS+` keeps up to ten signatures for each caller, 0 to 9: view one, view
+all, or create or edit one in the editor. Callers put one in a message
+with the editor's `+.u+` command. They're `+ps.+` files (the number and
+the handle) on the Etcetera drive, and `+s.ps+` is `+PS+`'s screen.
+
+[[file-areas]]
+=== Callers' file areas: `+UD+`, `+GF+` and `+PR+`
+
+==== `+UD+`: the U/D libraries
+
+The upload/download libraries are where callers swap files. `+UD+` shows
+`+s.UD+` (System drive), then the libraries the caller's access group can
+use, and asks "Which U/D?". If you keep SIGs (<<_se_sigedit,`+SE+`>>),
+the caller picks a SIG first. With the `+U/D+` checkmark on the lightbar,
+`+UD+` is closed and callers see a message saying so.
+
+Going into a library shows its name, its entry screen (`+s.U/D+` and its
+number; skipped in expert mode), how many files are new and how many there
+are, the caller's protocol, their credits and the blocks free. A library
+can be:
+
+* *closed:* only its SubOp and the sysop get in;
+* *password:* the caller has to know it, once a call;
+* *credit* or *free:* in a credit library a download costs a credit a block;
+* *download only:* no uploads, except from its SubOp.
+
+*The SubOp* of a library, and callers with the Submaint or Remote
+Maintenance flag, are told "You Have SubOp Access Here", and get the
+commands marked _SubOp_ below.
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|`+S+`, `+S+` _n_, Return |lists the files (from number _n_): blocks, times downloaded, name. Files not yet validated show as "(Unvalidated)"
+|`+SN+`, F7 |the files new since the caller's last call
+|`+SA+` |the new files in every library the caller can use
+|`+SU+` |the files waiting to be validated
+|`+A+` _n_ |a file's details: who sent it, when, the computer, the transfer time, its description and comments. There, `+N+` and `+L+` move on and back, `+D+` downloads, `+M+` mails the uploader, `+C+` reads or adds comments, `+R+` reads it
+|`+R+` _n_ |reads a file on the screen (SEQ as text, PRG as a BASIC listing)
+|`+D+` _n_, `+DM+` |downloads one file, or several in a batch
+|`+U+`, `+UM+` |uploads one file, or several
+|`+E+` _n_, `+K+` _n_ |edits or kills an entry: the caller's own, or any for the SubOp. Killing takes back the uploader's credits, and can scratch the file
+|`+SS+` |sorts the list by name, size or times downloaded
+|_n_, `+>+`, `+<+` |goes to library _n_, the next one, the one before
+|`+L+`, `+N+` _n_ |lists the libraries; shows library _n_'s name
+|`+LD+` |sets the date "new" counts from, as at the main prompt
+|`+V+`, `+M+`, `+AS+` |shows who the SubOp is; mails them; applies to be SubOp
+|`+MS+`, `+VS+`, `+SG+` |mails the SIG's operator; shows them; picks another SIG (`+>>+` and `+<<+` step through)
+|`+ID+` _n_ |a user's details
+|`+Q+`, `+O+` |back to the main prompt; logs off
+|`+V+` _n_, `+VN+`, `+VA+` |_SubOp:_ validates files, here or in every library. The uploader is paid their credits then, if the lightbar says to wait for validation
+|`+M+` _n_ |_SubOp:_ moves a file to another library
+|`+AC+` |_SubOp:_ gives a user up to 500 credits
+|`+Z+` |_SubOp:_ the library's settings: its entry screens, name, access groups, open or closed, type, password, SubOp, and where its files are (device and drive)
+|===
+
+*Downloading* checks the caller's credits (one a block, unless the library
+is free or they have Unlimited D/Ls), their time, and how many downloads
+they have left this call. A file meant for another computer asks "Do You
+Still Wish To Download It?". Batches (`+DM+`) work with the Punter
+protocols, not Xmodem.
+
+*Uploading* needs 250 blocks free on the library's drive, and the library
+holds 60 files. The caller gives a name, PRG or SEQ, which computer it's for
+(Return: any), and a description; then they send it. A new upload waits
+to be validated before other callers can download it. The uploader is paid
+in credits, blocks times their credit ratio: when it arrives, or when it's
+validated, as the lightbar's checkmark says.
+
+*At the console* the `+Copier+` protocol (<<_file_transfer_protocols,File
+transfer protocols>>) copies files between drives instead, and `+UM+`
+lists files already on the library's disk
+(<<_putting_files_in_a_ud_library_um,`+UM+`>>).
+
+The libraries are set up in `+e.U/D+` on the Etcetera drive; each one's file
+list is `+d.u/d+` and its number on the Directory drive, and the files are
+on the library's own drive. Comments on a file are `+e.ss.+` files on the
+Etcetera drive.
+
+==== `+GF+`: General Files
+
+General Files is a menu of things to read, run or look at: text files,
+movies, pictures, programs, and menus within menus. The main menu is
+`+d.GF.Main+` (Directory drive) with its screen `+s.GF.Main+` (System
+drive). A caller with Cursor Menus on, in Commodore graphics, gets a
+lightbar menu; anyone else a list.
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|_n_ |opens item _n_
+|`+L+`, Return |lists the items
+|`+S+` |lists them with their credits, how often they've been used and when
+|`+B+`, `+<+` |back to the menu before
+|`+M+` |the main menu
+|`+Q+` |quits
+|`+Z+` |maintenance, for the menu's SubOp or a caller with Files Maint or Remote Maintenance
+|===
+
+An item can cost credits (not for a caller with Unlimited D/Ls); what's
+spent goes into a pool, `+e.cr.pool 1+` on the Etcetera drive. Movies need
+Commodore graphics. The lightbar menu's Other Options set the movie
+speed and write a note to the sysop (with the EMail flag).
+
+*Maintenance* (`+Z+`) adds items (up to 60 a menu), edits one (its title,
+type, access, credits, filename, device and drive), kills one (and can
+scratch its file), and sets the menu's own screen, prompt, name, SubOp and
+drive. The types are Dir (another menu, a `+d.GF.+` file), Prg (runs an
+`+i.+` module), Mod (an `+i/GF.+` module), Txt, Mov (a movie) and RLE (a
+picture). With the `+Sub+` right checkmark on the lightbar, `+GF+` is closed.
+
+==== `+PR+`: picking a protocol
+
+`+PR+` lists the transfer protocols in `+s.m.protos+` and asks "-->"; `+?+`
+shows `+s.protos+`, a screen about them. The choice is kept in the
+caller's account. It's the same as Terminal Parameters' U/D Protocol
+(<<caller-settings,`+EP+`>>). At the console `+PR+` does nothing. What
+the protocols are, and which to use: <<_file_transfer_protocols,File
+transfer protocols>>.
+
+[[people]]
+=== Callers, the BBS and the network
+
+Some of these need an access flag (set per access group in `+IM+`, or per
+account in <<_ed_the_account_editor,`+ED+`>>); without it the command
+says so, or just goes back to the prompt.
+
+==== `+UL+`: User List
+
+`+UL+` needs the User List access flag. It asks:
+
+* *F, Fast:* ID numbers and handles, in number order (from an ID you pick)
+or in handle order (from the first letters you type). Deleted and
+reserved accounts are marked.
+* *R, Regular:* everything, for the users you search for. Pick from the
+list (handle, computer type, email address; with the Remote Maintenance
+flag or at the console also first name, last name and access group) and
+type what the field starts with; Return starts the list. The space bar
+stops it.
+
+It reads `+u.config+` and `+u.index+` on the User drive (drive 6).
+
+==== `+UB+`: User Biographies
+
+`+UB+` asks for a handle or ID and shows that user's town, state and a
+line about themselves (and their real name, to a caller with the Remote
+Maintenance flag). Callers write their biography at logon: the login
+module `+i/lo-UB.update+` asks anyone who hasn't for their city, state and
+up to 80 characters. A caller with the Remote Maintenance flag can edit their own.
+
+The biographies are in `+u.biographies+` on the User drive. If it's not
+there, the first caller with Remote Maintenance to use `+UB+` makes it.
+
+==== `+BB+`: BBS List
+
+`+BB+` is a list of other BBSes that callers keep up. At "BBS Lister":
+
+[cols="1,5",options="header",]
+|===
+|Key |Does
+|`+L+` |the long list: name, number, speed, sysop, program, fees, games, comments
+|`+N+` |the normal list: name, number and speed, with tags for fees, U/D and games
+|`+F+` |the quick list: names and numbers only
+|`+A+` |adds a BBS (access group 2 and up): name, number, speed, sysop,
+program, comments and three yes-or-no questions. It won't take a name
+that's there already
+|`+E+`, `+K+`, `+R+` |the sysop (access group 9): edit an entry, kill
+one, or start the list over
+|`+Q+` |quits
+|===
+
+`+L+` and `+N+` ask first whether to list everything or only one speed,
+whether to start at the top, and whether to pause after each one. The list
+is in `+e.nubbslist+` on the Etcetera drive (drive 3); the first time,
+`+BB+` makes it with room for 150 BBSes. Its menu is `+s.nubbslist+` on the
+System drive.
+
+==== `+BA+`: BBS activity
+
+`+BA+` (with the B.A.R./Log View flag) shows the BBS's statistics: feedback,
+mail, posts, responses, uploads, downloads, new users, calls, time used and
+time idle, for this call, the log, today and all time, and the date they
+were last started over. They're kept in `+e.stats+` on the Etcetera drive.
+
+==== `+TT+`: Top ten
+
+`+TT+` shows `+e.top ten+` (Etcetera drive): the ten users with the most
+calls, downloads, uploads, blocks each way, credits, posts and responses.
+The list doesn't change on its own: the maintenance module `+i/lo.tt maint+`
+makes it, when it runs.
+
+==== `+JA+`: Jerk Award
+
+A light-hearted vote. `+JA+` shows the nominees and their votes:
+
+* *V* votes for one, once a caller (`+e.jvoters+`);
+* *A* nominates a user (up to about 15 nominees), who gets mail from the
+"JERK AWARD NOMINATION COMMITTEE". The sysop can't be nominated;
+* *Q* quits.
+
+A caller with Remote Maintenance can then restart the award or delete a
+nominee; restarting is also how the award's file, `+e.jerks+` (Etcetera
+drive), is made the first time.
+
+==== `+ST+`: Status
+
+`+ST+` shows the caller their own account over three pages: handle, email,
+real name, last call, ID, access group, editor lines and calls; then
+downloads allowed, files and blocks each way, credits, the credit ratio and
+posts; then the access flags they have.
+
+==== `+NU+`, `+CF+` and `+SY+`: screens
+
+* *`+NU+`* shows `+s.new user+`, and *`+CF+`* shows `+s.config+`, both on
+the System drive: write in them what new users should know, and what the
+BBS runs on. If the file isn't there, nothing is shown.
+* *`+SY+`* shows a saying, picked at random from `+e.say+` (Etcetera drive),
+in four colours. Sysops edit the sayings in `+IM+` (`+i/SM.sayedit+`).
+
+==== `+T+`: Time
+
+`+T+` shows when the caller logged on, the time now, and the minutes they
+have left ("Infinite" for more than 99).
+
+==== `+NF+`: News
+
+`+NF+` lists the news items the caller's access group can read, with their
+dates; type a number to read one, `+L+` to list again, `+Q+` to quit.
+
+At the console in pseudo-local mode (<<zz,`+ZZ+`>>), a sysop with the
+Remote Maintenance and File Maintenance flags also gets:
+
+* *A* to add an item: a title, the access groups that can read it, then the
+text in the editor (it needs 35 blocks free on the System drive);
+* *E* and a number to edit one, and choose whether to give it today's date;
+* *K* and a number to kill one.
+
+The list is `+d.n.Main+` on the Directory drive (drive 4), and each item is
+an `+n.+` file on the System drive.
+
+==== `+LN+`: Net nodes and maps
+
+`+LN+` is about the network:
+
+. list all the nodes;
+. list the active ones;
+. one node's details: its name, sysop, number, whether it's active, and
+which nodes it calls;
+. the net map (`+nm.map+`, or `+nm.map 80+` on a wide screen);
+. the menu again.
+
+At the console, *6* to *9* read the network's logs: the month's transfer
+log, the sysop log, the error log and the NetSub tracking numbers, and
+offer to delete them. Its menus are `+s.netmenu+` and `+s.netmenuzz+`
+(System drive); the node files and logs are on the E-Mail drive (drive 2).
+
+==== `+VB+`: Voting Booth
+
+At "Vote!":
+
+* a topic's number (or `+V+` and the number) to vote on it: the topic is
+shown, then its choices; after voting, the caller sees the results and can
+leave an anonymous reason;
+* `+L+` to list the topics (a `+*+` means there are reasons to read);
+* `+R+` and a number to read a topic and its reasons;
+* `+Q+` to quit.
+
+A caller who has voted on a topic goes straight to its results. At the
+console in pseudo-local mode, *A* adds a topic (its name, the access
+groups, the text, and up to nine choices) and *D* deletes one. The list of
+topics is `+d.votes+` on the Directory drive; each topic's text and votes
+are `+v.t.+` files and its reasons `+v.r.+` files on the Etcetera drive.
+
+==== `+CM+`: Credit Mall
+
+The Credit Mall trades credits, time and calls:
+
+[cols="1,4",options="header",]
+|===
+|# |Trade
+|1 |time for credits: a minute for a credit
+|2 |credits for time: five credits a minute, up to 60 minutes
+|3 |calls for credits: today's calls left, five credits each
+|4 |calls for time: ten minutes a call, up to 60
+|5 |gives credits to another user (up to 1000), who gets mail saying so
+|6 |quits
+|===
+
+Access group 0 can't use it, and a caller who has downloaded much more than
+they've uploaded (more than three times their credit ratio allows) is
+turned away. Time for credits is closed to a caller with more than 101
+minutes left, more than 1000 credits, or the Unlimited Credits flag.
+
+[[chat]]
+==== `+C+`: Chat with the sysop
+
+`+C+` asks "Reason For Chat?" (Return cancels). The reason goes in the
+day's log, and in the sysop's status window, and the chat page flashes on
+the status line; it beeps too if the lightbar's background chat page
+checkmark is on.
+
+* *If the sysop is there* (the "sysop available" checkmark on), the caller
+sees "Paging Now!". *To answer,* turn on the `+Cht+` checkmark on the
+lightbar: the caller sees the BBS's "entering chat" message, and you type
+to each other until you turn it off.
+* *If not,* the caller sees `+s.chat 1+` and is offered feedback
+(<<feedback,`+F+`>>). Asking again shows `+s.chat 2+`, then `+s.chat 3+`
+and so on. With the "excessive chat logoff" checkmark on, a caller who
+asks once more than there are `+s.chat+` files is logged off.
+
+[[caller-settings]]
+=== Callers' own settings
+
+These are the commands a caller uses to set the BBS up the way they like
+it. Most of what they change is kept in their account, in `+u.config+` on
+the User drive (drive 6), and written there when they log off. The
+exceptions are said below.
+
+==== `+EP+`: Edit Parameters
+
+`+EP+` asks "Edit (I)nfo or (P)arameters?".
+
+*Info* shows the menu in `+s.m.info+` (System drive, drive 1). Pick a number:
+
+. first name;
+. last name;
+. email address;
+. time zone, as `+TZ+`;
+. password, as `+PW+`.
+
+*Parameters* shows "Terminal Parameters". Type a number to change one, and
+Return when they're right:
+
+[cols="1,2,5",options="header",]
+|===
+|# |Setting |Choices
+|1 |Computer Type |a list: Commodore 64, Commodore 128, Amiga and more
+|2 |Translation |the same menu as `+AT+`
+|3 |Screen Columns |22 to 80 characters a line; `+?+` shows a ruler to count with
+|4 |Screen Height |1 to 255 lines; `+?+` shows a ruler counting down, and asks the top number you can see
+|5 |Line Feeds |on or off
+|6 |Expert Mode |on or off, as `+XP+`
+|7 |U/D Protocol |the transfer protocols in `+s.m.protos+`, as `+PR+`
+|8 |"More?" Prompt |the same menu as `+MP+`
+|9 |Cursor Menus |on or off, as `+MN+`
+|10 |Text Editor |the line editor or the visual one. A caller using ASCII gets the line editor only
+|===
+
+==== `+PW+`: Password
+
+`+PW+` asks for the old password first (it doesn't show as it's typed).
+Then:
+
+* *A* to type a new one, up to 14 characters. The handle isn't allowed.
+* *B* for a random one the BBS makes up from syllables (like `+STAFLIBON+`);
+it shows it and asks "Is this ok?".
+* *C* to keep the old one.
+
+An account with no password, such as a new user's before they've set one,
+goes straight back to the prompt.
+
+==== `+TZ+`: Time zone
+
+`+TZ+` lists the time zones in `+s.timezones+` (System drive) and asks
+"Which One?". Return keeps the one there is. The BBS then shows times to
+that caller in their own zone, with its daylight saving rule. A caller
+whose account has a zone in an older, shorter form is asked again at
+logon.
+
+==== `+AT+`: Translation
+
+`+AT+` picks how the BBS sends text to the caller's terminal:
+
+[cols="1,4",options="header",]
+|===
+|# |Mode
+|1 |Commodore C/G (PETSCII, colours and graphics)
+|2 |ASCII
+|3 |ASCII and IBM graphics (the PC's line-drawing characters)
+|4 |ASCII and ANSI colour
+|5 |ANSI C/G
+|===
+
+`+AT+` by itself shows the menu and the current mode. `+AT3+` picks a mode
+straight away; `+AT+` followed by ``pass:c[+]`` or `+-+` steps to the next one or
+the one before. The mode lasts for the call: it isn't kept in the account.
+
+==== `+XP+`, `+PM+`, `+MN+` and `+MP+`: on and off
+
+* *`+XP+`, expert mode,* turns the menus shown at each prompt off or on
+(kept in the account).
+* *`+PM+`, prompt mode,* shows or hides the prompts between messages in
+the message bases: "End Of Bulletin. Command?" after each bulletin, and
+"[P]ost [N]ext [Q]uit" after each base in a scan of new messages. It's on
+at the start of every call.
+* *`+MN+`, cursor menus,* turns the graphic menus on or off (kept).
+* *`+MP+`, the More prompt,* offers *1* Off, *2* On, *3* Messages Only.
+"...More? (Y/n)" stops the text after each screenful; Messages Only does
+that only while reading messages (kept). If the sysop has turned the More
+prompt off for the whole BBS, the caller sees "Sorry, More Prompt
+Disabled".
+
+==== `+MX+`: Macros
+
+Each caller has four macros: a line of commands each, typed for them when
+they press `+1+` to `+4+` at the main prompt. `+SB^RN+` in macro 1, for
+example, reads new messages with one key (see <<_stacked_commands_and_the_command_history,Stacked commands>>).
+
+`+MX+` shows the four. Type a number to change one (up to 62 characters;
+Return keeps it), and Return by itself to save and leave. An empty macro
+shows as "Use 'MX' Command To Configure".
+
+The macros are in `+e.macs+` on the Etcetera drive (drive 3), four records
+for each account, and they're saved when the caller leaves `+MX+`. The
+BBS makes the file the first time anyone uses `+MX+`.
+
+==== `+LD+`: Last date
+
+`+LD+` sets the date the BBS counts "new" from: new mail, and new posts on
+the Net Wallwriter and in Net Graffiti. It shows the date of the last call
+and offers:
+
+. *Add/Subtract Days:* a number from -999 to 999 moves the date (`+-7+`
+is a week back; `+@YYMMDD+` sets a date).
+. *Enter New Date:* MM-DD-YY; the dashes are typed for you.
+
+Both then ask whether to change the time too, as `+920A+` or `+1123P+`.
+The date is kept in the account.
+
+==== `+TM+`: SuperCPU turbo
+
+`+TM+` turns a SuperCPU's turbo mode on or off. It works only if the sysop
+has turned on the `+Scp+` checkmark (lightbar page 4) to say there is one;
+otherwise the caller sees "This computer is not SuperCPU equipped". It
+doesn't change the 128's own 2 MHz mode.
 
 === Working with files
 
