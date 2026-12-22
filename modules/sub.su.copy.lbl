@@ -15,7 +15,7 @@
 ' closed (*) is passed over.
 '
 ' 11/24/2026: REL files too ({:rels}: the user's request), after the rest,
-' as Copier 3.0 copies them (modules/i.CP.v3.1.lbl 3220-3258, tried in x128
+' as Copier 3.0 copies them (modules/i.CP 128.lbl 3220-3258, tried in x128
 ' first: Empire's e.empire6, 200-byte records, copied byte for byte): the
 ' record length found by positioning in record 1 a bit at a time (the drive
 ' refuses an offset past the record's end), the number of records the same
@@ -219,7 +219,7 @@
 	close 5:open 5,bv,5,b0$+"setup.log,s,a":print#5,l$:close 5:return
 
 ' the boot disk's directory (device b, drive su%(20)) into tt$(1-nf).
-' 11/13/2026: a line at a time with &,8,2,1, as i/SM.lk util and i.CP.v3.1
+' 11/13/2026: a line at a time with &,8,2,1, as i/SM.lk util and i.CP 128
 ' do: it reads each line to its 0 (&,2,2,n read a fixed 32 bytes, true of
 ' CBM and CMD drives but not something to count on). a$: the blocks (5
 ' wide), a space, then the line's text: a file's has its name in quotes at

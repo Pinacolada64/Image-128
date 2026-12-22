@@ -15,8 +15,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
   prompts say what Return does, such as `(RETURN=No)` or `(RETURN=Menu)`.
 - **Copier 3.0, a system drive as the target** copies to that drive's own
   drive number; it used the system drive's number instead. A blank New Name,
-  when a file exists already, asks again. Copy the new `i.CP.v3.1` to the
-  Module drive.
+  when a file exists already, asks again.
+- **`i.CP.v3.1` is `i.CP 128` now**, and `CP3` in `e.ecs.main` runs it by
+  that name. On a BBS set up before this, copy `i.CP 128` to the Module
+  drive, then in `IM`'s ECS editor: Find `CP3`, Edit its Filename to `CP 128`,
+  Save. After that you can scratch `i.CP.v3.1`.
 
 ## December 21, 2026
 

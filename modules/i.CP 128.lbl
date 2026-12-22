@@ -3,7 +3,8 @@
 ' line numbers are kept as they were; jumps to lines in im (gosub 3, goto 5, ...)
 ' resolve through 3_0-preface.lbl. unchanged, this builds a program identical
 ' to the original, except that capitals in rem text are $61-$7a, not $c1-$da.
-' 12/22/2026: not identical any more: each prompt shows what Return does.
+' 12/22/2026: not identical any more: each prompt shows what Return does. Renamed
+' i.CP 128 from i.CP.v3.1; the ECS command CP3 (disk/e.ecs.main.prg) runs it.
 
 ' Image BBS 128 (10/21/2026): C64 addresses in peek/poke/sys are the 128's,
 ' as {sym:...} names from asm/equates.asm (included below).
@@ -12,7 +13,7 @@
 {include:"..\asm\equates.asm"}
 {crunch:on}
 
-3000 cm=.:gosub 3042:rem "i.CP.v3.0"
+3000 cm=.:gosub 3042:rem "i.CP 128"
 3002 a$="2":gosub 28:poke 142,.:b$="":d$=""
 3004 ve=1.2:gosub 3034
 3006 &,18:t$="Off":if tnthen t$="On":gg=int(rnd(.)*3)
@@ -292,4 +293,4 @@
 3557 b%=-1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&"{f6}{white}0000":goto 3552
 3590 "Der Deutscher 950301"
 3592 rem "converted for Image 2.0 190604 x-tec"
-3594 rem "i.CP.v3.1 (c)nissa 200805 lh, 2026-12-22 rs"
+3594 rem "i.CP 128 (c)nissa 200805 lh, 2026-12-22 rs"
