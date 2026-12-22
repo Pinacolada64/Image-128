@@ -346,7 +346,7 @@
 4666 gosub5:ife%=0thenxx=xx+1:goto4664
 4668 next:goto4324
 4670 copr.1990 new image 12/06/90 11:55p
-4672 rem "i/SM.reledit (c)nissa 210307 lh
+4672 rem "i/SM.reledit (c)nissa 210307 lh, 2026-12-21 rs
 ' 12/21/2026: M, the extra minutes callers get in the message bases (i.SB
 ' adds them going in and takes them back coming out), 0-100: field 3 of
 ' e.Sub's record 1, after the count and re$. 20 when it isn't there. 4456
@@ -359,7 +359,7 @@
 4710 a=int(val(an$)):ifa<0ora>100then4706
 4712 ifb$=""thenb$=re$
 4714 x=1:gosub1:print#2,e;r$;b$;r$;a:close2:&"{f6}Saved.{f6}":return
-4716 mn$="":ifst=.then&,2,2:ifst=.then&,2,2:mn$=r$+a$
+4716 mn$="":ifst=.then:&,2,2:ifst=.then:&,2,2:mn$=r$+a$
 4717 return
-4718 ifst=.then&,2,2:b$=a$:ifst=.then&,2,2:c$=a$
+4718 ifst=.then:&,2,2:b$=a$:ifst=.then:&,2,2:c$=a$
 4719 return

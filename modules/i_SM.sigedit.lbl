@@ -70,4 +70,4 @@
 4208 j=0:fori=1tox3%(0,xx):ifx3%(i,xx)<>athenj=j+1:x3%(j,xx)=x3%(i,xx)
 4210 next:x3%(0,xx)=j:return
 4212 return
-4642 rem "i/см.sigedit (c)nissa 190124 lh"
+4642 rem "i/см.sigedit (c)nissa 190124 lh, 2026-12-21 rs"
