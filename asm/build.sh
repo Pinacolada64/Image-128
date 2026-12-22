@@ -269,6 +269,7 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/s.visual.seq" "s.visual,s" \
 	-write "$repo/disk/s.visual 80.seq" "s.visual 80,s" \
 	-write "$repo/disk/s.m.protos.seq" "s.m.protos,s" \
+	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null

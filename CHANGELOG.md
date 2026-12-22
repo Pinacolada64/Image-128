@@ -7,6 +7,12 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **`ME` is gone**: it was `SH` (switch to another handle or ID) under a
+  second name. `e.ecs.main` no longer has it, and the local help menu
+  (`s.menu 4`, `??`) lists `SH` instead. On a BBS set up before this,
+  `ME` still works until you take it out: in `IM`'s ECS editor, use Find,
+  Delete and Save. Copy the new `s.menu 4` to the System drive
+  too.
 - **The status area's Area field** shows a name with colors in it, such as
   the User List's or a U/D library's, up to its full 21 columns. The colors
   used to count as characters, so such a name was cut short.
