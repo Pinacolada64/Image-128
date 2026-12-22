@@ -7,6 +7,15 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 21, 2026
 
+- **`FG` is `GC` now** (force a garbage collection, a local command), in
+  `e.ecs.main` and the local help menu (`s.menu 4`). On a BBS set up before
+  this, `FG` keeps working until you change it in `IM`'s ECS editor (Find
+  `FG`, Edit its command to `GC`, Save) and copy the new `s.menu 4`.
+- **`FM`** (Forced Mail) works at the main prompt, as the local help menu
+  said: it's in `e.ecs.main` now, for the sysop in pseudo-local mode, and runs
+  `i.FM`. On a BBS set up before this, add it in `IM`'s ECS editor: Add, Command
+  `FM`, Location 1 (File), Method 1 (GOTO), Filename `FM`, Access group 9,
+  ZZ Locked yes; then Save.
 - **`ME` is gone**: it was `SH` (switch to another handle or ID) under a
   second name. `e.ecs.main` no longer has it, and the local help menu
   (`s.menu 4`, `??`) lists `SH` instead. On a BBS set up before this,

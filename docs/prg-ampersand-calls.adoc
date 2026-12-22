@@ -2551,7 +2551,7 @@ While the garbage collection is being performed, `G` shows in the status indicat
 
 On the 128 this is BASIC 7.0's own garbage collection (`forcegc`, `asm/wedge.asm`), not Image's: BASIC 7.0 keeps a link from each string back to its variable, and Image's C64 routine (`asm/gc.asm`) doesn't.
 
-kbd:[FG] also performs garbage collection if you are in pseudo-local mode.
+kbd:[GC] also performs garbage collection if you are in pseudo-local mode.
 
 '''
 
