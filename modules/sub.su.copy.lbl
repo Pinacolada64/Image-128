@@ -138,22 +138,6 @@
 	&,70,0,2:&es$+"@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":goto {:counts}
 
-' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
-' drive, isn't a d. file, and that drive isn't the boot disk's own
-{:mine}
-	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
-	return
-
-' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
-{:drive}
-	k=.:a$=left$(n$,2):b$=left$(n$,3):if a$="s." then k=1
-	if b$="nm." then k=2
-	if a$="e." then k=3
-	if a$="d." then k=4
-	if a$="u." then k=6
-	if a$="i." or a$="i/" or b$="++ " or b$="ml." or left$(n$,4)="sub." or n$="im 128" then k=5
-	return
-
 ' one file: shown, the old copy scratched, copied, then compared; q
 ' copied, w the same as the boot disk's, x not copied or not the same, y
 ' REL files (MCI's {pound}! prints a one-letter variable).
@@ -318,6 +302,26 @@
 	do:&,15,6,32:loop while a$="" and an$<>""
 	if left$(a$,1)="*" then return
 	gosub {:drive}:if k<>4 and su%(10+k)=d and su%(20+k)=r then rb=rb+bl
+	return
+
+' 12/22/2026: {:mine} and {:drive} at the end, so every gosub to them looks
+' forward from where it is: one to a line before it searches from the start
+' of the program, all of im first, and {:dir1}'s, once a file, made reading
+' a 227-file boot disk take minutes, not seconds
+' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
+' drive, isn't a d. file, and that drive isn't the boot disk's own
+{:mine}
+	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
+	return
+
+' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
+{:drive}
+	k=.:a$=left$(n$,2):b$=left$(n$,3):if a$="s." then k=1
+	if b$="nm." then k=2
+	if a$="e." then k=3
+	if a$="d." then k=4
+	if a$="u." then k=6
+	if a$="i." or a$="i/" or b$="++ " or b$="ml." or left$(n$,4)="sub." or n$="im 128" then k=5
 	return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"
