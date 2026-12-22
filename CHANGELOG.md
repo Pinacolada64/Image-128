@@ -5,6 +5,15 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+## December 22, 2026
+
+- **Setup checks for room before it copies:** a drive that's too small for
+  its files is caught before anything is copied ("Copy anyway?" [No]), and
+  once a drive fills up (72, disk full) the rest of its files aren't tried.
+  Setup's own messages and `setup.log`'s lines wrap between words, and the
+  boot frame no longer keeps "Insert All System Disks" when setup starts.
+  Copy the new `im 128`, `sub.su.copy` and `sub.su.drives`.
+
 ## December 21, 2026
 
 - **`IM`, Base Editors, Editor Utils, B Run Sigedit** runs the SIG editor
