@@ -274,7 +274,7 @@ back to 15 (`wtrap`), so ``im``'s error handler starts there.
 
 ==== `i.VL`: the variable list
 
-`VL` loads `i.VL` (`im` line 70 with `a$="VL"`), which lists every simple
+*Running it.* `VL` loads `i.VL` (`im` line 70 with `a$="VL"`), which lists every simple
 variable and its value, then asks "View Arrays?" (line 94). It runs the
 whole listing in bank 1: `bank 1:gosub 3004:bank 15` on line 3002.
 
@@ -369,7 +369,9 @@ C64List 4.04, which builds the modules that use the preface
 `im` by number), leaves BASIC 7.0's keywords as letters: `instr(` reads as
 variables (?type mismatch), `print using` as `print us in g`. 4.06
 tokenizes them, but only with `+{include:..\Basic70.bas}+`, and it won't
-take the preface. So `asm/build.sh` checks each preface module with
+take the preface.
+
+*Running it.* `asm/build.sh` checks each preface module with
 `tools/basic7.py` (11/24/2026); one that uses BASIC 7.0 is built from a
 copy converted for 4.06, `+modules/.406.<name>.lbl+` (to406.py's
 conversion: `Basic70.bas` for the preface, `+{renumber}+`, and the
@@ -379,7 +381,7 @@ stays as it is, and the build says which modules it converted. An
 into it), so a `print using` in `columns.lbl` counts for each module that
 includes it (11/24/2026).
 
-`basic7.py` reads the code as BASIC 7.0's tokenizer does: at each place,
+*How it works.* `basic7.py` reads the code as BASIC 7.0's tokenizer does: at each place,
 the first keyword that matches, so crunched code hides keywords
 (`+ifb>cdorb+` reads `c DO rb`; `+2^xorf+`, `XOR`). A keyword counts as a use
 where a statement starts (and isn't run into a letter), a function's
@@ -553,22 +555,9 @@ for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
 
 === Lists in columns: `sub.columns`
 
-`sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
+*Using it.* `sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
 fit the caller's width, 1 to 4, down the first column and then the next.
 An `i.` or `i/` module calls it through `im` 432: `im=1:gosub 432`.
-
-The routine itself is `modules/columns.lbl` (11/23/2026), an
-`+{include:}+`: `sub.columns` includes it, and so do
-`sub.info` (time zones) and `sub.param1` (protocols), which call it as
-`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
-`sub.columns` load in its place, and `im` 75 load it again afterwards: two
-disk loads a list. Another module that lists in columns can include
-it the same way. The include has no line numbers: the host has its first
-line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
-lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
-it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
-of any `sub.` module loaded after it. The host must include
-`equates.asm` too (`sareg`, `sctop`, `scbot`).
 
 [cols=",",options="header",]
 |===
@@ -582,7 +571,20 @@ of any `sub.` module loaded after it. The host must include
 zones keep the 11-character zone, and ``sub.param1``'s protocols show from
 10.
 
-The columns: `pass:c[(ll% + 1) / (number + widest item + 2)]`, kept within 1-4 and
+*The source.* The routine itself is `modules/columns.lbl` (11/23/2026), an
+`+{include:}+`: `sub.columns` includes it, and so do
+`sub.info` (time zones) and `sub.param1` (protocols), which call it as
+`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
+`sub.columns` load in its place, and `im` 75 load it again afterwards: two
+disk loads a list. Another module that lists in columns can include
+it the same way. The include has no line numbers: the host has its first
+line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
+lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
+it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
+of any `sub.` module loaded after it. The host must include
+`equates.asm` too (`sareg`, `sctop`, `scbot`).
+
+*How it works.* The columns: `pass:c[(ll% + 1) / (number + widest item + 2)]`, kept within 1-4 and
 no more than `n`, each `ll% / columns` wide. The MCI tab starts each one
 but the first. The widest item comes from <<widest,`&,15,8`>>, which counts as
 <<center,`&,15,7`>> does: control characters (colors, reverse) nothing, and MCI
@@ -1147,13 +1149,11 @@ A proof of concept (11/12/2026): on a multiplexed Lt. Kernal hard drive,
 where up to 16 computers (stations, the host adapter's ports 0-15) share
 one drive, callers at different stations chat in one room, and the sysop
 comes in at any station by turning `Cht` on (and leaves by turning it
-off). `modules/i.ltk chat.lbl` runs it from the main prompt: the ECS
-command `LTK` (`e.ecs.main`; how to use it is in SYSOP_COMMANDS.md,
-"``LTK``: Lt. Kernal Chat"). The source is `asm/chatmode.asm`, whose header
-has the details; `asm/build.sh` writes it to the disk as `pass:c[++ chatmode]`
-with the other overlays (since 11/14/2026), and Image's own Lt. Kernal
-code (`+use_ltk+`, intro.asm) is on.
+off).
 
+*Running it.* `modules/i.ltk chat.lbl` runs it from the main prompt: the ECS
+command `LTK` (`e.ecs.main`; how to use it is in SYSOP_COMMANDS.md,
+"``LTK``: Lt. Kernal Chat").
 `LTK` is a long ECS entry (32 bytes, `asm/ecs.asm` has the layout): flag
 `$c0` (active, used, a module, long), access `$ff $03` (all groups), the
 command at bytes 3-9, the module's name (without `i.`) at 10-23. The
@@ -1162,11 +1162,17 @@ command's letters must be stored shifted, `$c1`-`$da` (`LTK` is
 `4c 54 4b 20 43 48 41 54`). Written unshifted, the command is never
 matched ("Unknown Command").
 
+*The source.* `asm/chatmode.asm`, whose header has the details;
+`asm/build.sh` writes it to the disk as `pass:c[++ chatmode]` with the other
+overlays (since 11/14/2026), and Image's own Lt. Kernal code (`+use_ltk+`,
+intro.asm) is on.
 A sent line's text is read through `cmpptr` (`$fc`/`$fd`), which the
 whole BBS changes behind the overlay's back (in 80 columns, with im's IRQ
 running; the stand-ins don't show it): `cmwrmine` and `cmkey6` set it
 again from the line's buffer (`cmlnptr`) right before reading the text
 (11/14/2026; it sent the right length with the wrong bytes before).
+
+*Using it.* Once `gosub 28` has loaded it, it has four calls:
 
 [width="100%",cols="50%,50%",options="header",]
 |===
@@ -1219,7 +1225,7 @@ logoff.)
 An online station's tick isn't watched: only stations in the room time
 out.
 
-`tests/standin/chatmode.bas` (one station) and `tests/standin/chat2.bas`
+*Trying it.* `tests/standin/chatmode.bas` (one station) and `tests/standin/chat2.bas`
 (two x128s on one emulated Lt. Kernal, ports 0 and 1) try it:
 `+tools/ltk_chatmode.py+`, `+tools/ltk_chat2.py+`.
 
@@ -1279,10 +1285,13 @@ Image's trap off; call `&,37` to try it. See `tests/standin/README.md`.
 
 `i.test calls` (`modules/i.test calls.lbl`, ported from Image BBS 3's
 core/tests, #26) shows Image's `&` calls ten to a page, each with a test
-or a demo. It's on `build/features.d81`, not `image128.d81`: copy it and its
+or a demo.
+
+*Running it.* It's on `build/features.d81`, not `image128.d81`: copy it and its
 pages (`i/test calls 0`, `20`, `40`, `60`) to the Module drive, then run
 it as a module: `R` at the main prompt, class 3, `test calls`.
-Each line of a page is an item's number and what it tries
+
+*Using it.* Each line of a page is an item's number and what it tries
 (`+1) &,1  Input an$+`): type the number to run it (for `&,1` to `&,70`, the call's own); `P1`
 to `P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image
 128's own functions:
@@ -1299,7 +1308,7 @@ to `P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image
 |77 |`&` output speed, at 1 and 2 MHz
 |===
 
-The tests themselves are in four sub-modules, `i/test calls 0`, `20`, `40`
+*The source.* The tests themselves are in four sub-modules, `i/test calls 0`, `20`, `40`
 and `60` (calls 0-19, 20-39, 40-59, 60-77), which `i.test calls` loads as
 an item needs one: they no longer fit in one module. #27 fixed `&,20`,
 `&,21` and `&,26` from what this found.

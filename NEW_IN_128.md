@@ -33,8 +33,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   handler for ever.
 - **The Lt. Kernal's multiplexer.** Several 128s on one Lt. Kernal hard
   drive: `&,13`'s locks between stations, setup on Lt. Kernal LUs, and
-  `++ chatmode`, a chat room between stations (Sysop Commands, "`LTK`: Lt.
-  Kernal Chat").
+  `++ chatmode`, a chat room between stations (the
+  [`LTK` command](SYSOP_COMMANDS.md#ltk-lt-kernal-chat)).
 
 ## Setting up
 

@@ -349,6 +349,7 @@ The new user application (`+i/lo.new+`) asks "Are You An IMAGE BBS
 Owner?", and writes the new caller's record (or `+n+`); it creates
 `+e.sysop+` if it isn't there.
 
+[[ltk]]
 === `+LTK+`: Lt. Kernal Chat
 
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
