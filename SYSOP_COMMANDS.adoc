@@ -381,6 +381,12 @@ and a number edits one:
 
 `+Q+` quits, and asks "Save?" if you changed anything.
 
+*Making a menu file:* `+MENU+` edits an `+e.menu+` file that's already
+there. To make one, write the menu's lines in an `+s.menu+` file (System
+drive), and turn it into an `+e.menu+` file in `+IM+`: *N* Base Editors,
+*G* Editor Utils, *C* Convert Menu
+(<<convert-menu,`+N+`, `+G+`, `+C+`: Convert Menu>>).
+
 [[drives]]
 === Drives and files: `+DR+`, `+BF+`, `+DC+`, `+RD+`, `+RP+`, `+RF+`, `+RELRD+`, `+WF+` and `+CP3+`
 
@@ -1389,6 +1395,23 @@ deleted account's, or, with none deleted, one more than the number of users
 
 `+5+` only sets the ID for the _next_ new user: an account already made with
 too high a number keeps it.
+
+[[convert-menu]]
+==== `+N+`, `+G+`, `+C+`: Convert Menu
+
+Convert Menu makes the menu files that <<_menu_the_menu_editor,`+MENU+`>>
+edits. From ``+IM+``{apos}s main menu choose `+N+`, Base Editors, then `+G+`,
+Editor Utils, then `+C+`, Convert Menu, and give a menu number at "Menu #:".
+
+It reads `+s.menu+` and that number from the System drive (drive 1), up to
+60 lines, and writes `+e.menu+` and the number to the Etcetera drive
+(drive 3): one item a line, which every access group can see. Then edit the
+items' access, flags and text with `+MENU+`, or with *D*, Edit Menus, on the
+same Editor Utils menu.
+
+An `+e.menu+` file with that number is scratched first. So convert a menu
+once: converting it again throws away what you changed in `+MENU+`. Press
+Return at "Menu #:" to go back.
 
 === `+IM+` H: Lightbar/Alarms
 
