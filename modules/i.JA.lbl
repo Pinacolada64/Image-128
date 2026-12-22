@@ -25,7 +25,7 @@
 3030 &"{f6:2}{gray3}V)ote, A)dd A New Nominee Or Q)uit?{f6}15 Name Maximum.{f6}"
 3032 &": {pound}g1{lt. green}{pound}v7{f6}"
 3034 iftr%<1then300
-3036 on-(an$="V")-(an$="A")*2-(an$="Q")*3goto3130,3060,3092:goto3030
+3036 on instr("VAQ",an$)goto3130,3060,3092:goto3030
 3038 &"{f6:2}{yellow}Vote For Which Number?{cyan} {pound}i1":on-(an$=""oran$="Q")goto3092
 3040 ontr%+1goto300
 3042 x=int(val(an$)):ifx<1orx>kkthen3038

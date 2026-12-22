@@ -27,7 +27,7 @@
 4101 lf$=na$:na$=tt$(1)
 4110 gosub4200:na$=lf$:return
 4120 &"{f6}{lt. blue}Forward As [{yellow}E{lt. blue}]-Mail Or [{yellow}N]et-Mail ? {white}{pound}g1"
-4130 on-(an$="E")-(an$="N")*2goto{$33}570,4140
+4130 on instr("EN",an$)goto{$33}570,4140
 4140 return
 4200 gosub{$33}436:iflgthenfd$="NetMail":gosub{$33}478
 4210 &"{f6}Filing NetMail...":f$="nm.M."+tt$:tt$=tt$+"/A/"+f$

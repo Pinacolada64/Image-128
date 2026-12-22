@@ -175,7 +175,7 @@ def explicit_numbers(lines):
         elif m:
             n = int(m[2])
             clash |= last is not None and n < last + step
-        elif s and s[0] != "'" and not re.match(r'\{[^}]*\}\s*(\'.*)?$', s):
+        elif is_code(s):
             if re.match(r'\d', s) or n is None and last is None:
                 return lines		# it has its own line numbers
             n = last + step if n is None else n
@@ -183,6 +183,40 @@ def explicit_numbers(lines):
             last, n = n, None
         out.append(l)
     return out if clash else lines
+
+
+def is_code(s):
+    """a source line that makes a BASIC line: not blank, a comment or only
+    {directives} and labels"""
+    s = s.strip()
+    return bool(s) and s[0] != "'" and not re.match(r'(\{[^}]*\}\s*)+(\'.*)?$', s)
+
+
+def last_number(src, name):
+    """the number of the host's last line before {include:name}, if the host
+    numbers its lines itself; None if it doesn't"""
+    n = None
+    for l in src.split('\n'):
+        m = INCLUDE.search(l)
+        if m and m.group(1) == name:
+            return n
+        if is_code(l):
+            m = re.match(r'\s*(\d+)', l)
+            if not m:
+                return None
+            n = int(m.group(1))
+    return None
+
+
+def count_on(lines, n):
+    """an included file's lines, numbered on by 1 from n"""
+    out = []
+    for l in lines:
+        if is_code(l):
+            n += 1
+            l = '%d %s' % (n, l.lstrip())
+        out.append(l)
+    return out
 
 
 def main():
@@ -242,19 +276,27 @@ def main():
         for name, p in incs.items():
             t = open(p, encoding='latin-1').read().split('\n')
             conv = ['' if own.match(l) else to406.convert_line(l, lines) for l in t]
+            copy = '.406.' + os.path.basename(p)
+            # 12/19/2026: columns.lbl has no line numbers: 4.04 counts on from
+            # the host's line before the {include:}, 4.06 from the lines so
+            # far (sub.info's 61801 came out 57). So numbered here, in a copy
+            # of the host's own (each has it at another line)
+            at = last_number(src, name)
+            if at is not None and not any(re.match(r'\s*\d', l) for l in conv):
+                conv = count_on(conv, at)
+                copy = '.406.%s.%s' % (os.path.basename(f), os.path.basename(p))
             if conv != t:
-                copy = '.406.' + os.path.basename(p)
                 open(os.path.join(outdir, copy), 'w', encoding='latin-1').write('\n'.join(conv))
                 renamed[name] = copy
         numbered = '{number:' in src or re.search(r'(?m)^\s*\{:\d+\}', src)
         new = []
-        if a[3:]:
-            # "then on1-(...)": 4.06 takes the 1 for a line to jump to: raw,
-            # as the preface's lines are
-            src = re.sub(r'(?i)(then\s*on)(\d)(?=-)', lambda m: '%s{$%02x}' % (m[1], ord(m[2])), src)
-            # no preface line to put {renumber} on: a line of its own, first
-            if not preface and numbered:
-                new.append('{renumber}')
+        # "then on1-(...)": 4.06 takes the 1 for a line to jump to: raw,
+        # as the preface's lines are (12/19/2026: with or without "all":
+        # i.NM_auto, i.SB below)
+        src = re.sub(r'(?i)(then\s*on)(\d)(?=-)', lambda m: '%s{$%02x}' % (m[1], ord(m[2])), src)
+        # no preface line to put {renumber} on: a line of its own, first
+        if not preface and numbered:
+            new.append('{renumber}')
         for l in src.split('\n'):
             if own.match(l):
                 new.append('')
@@ -280,8 +322,7 @@ def main():
                 # calls' &,66,1 jumps to 3200+an*50)
                 l = re.sub(r'^(\s*)\{:(\d+)\}', r'\1{number:\2}{:\2}', l)
             new.append(l)
-        if not uses:
-            new = explicit_numbers(new)
+        new = explicit_numbers(new)
         open(out, 'w', encoding='latin-1').write('\n'.join(new))
         if uses:
             print('%s: BASIC 7.0 (%s): built with C64List 4.06' %

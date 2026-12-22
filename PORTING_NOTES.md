@@ -262,7 +262,13 @@ still reaches its label (a `$ff` offset is the giveaway).
   ahead of the KERNAL's.
 - **Code under I/O** (11/20/2026): bank 0's RAM at `$d000`-`$dfff`, under
   the I/O chips, holds `ml.io`: `&,15,7`, `&,15,8` and their counting
-  (`center.asm`, `widest.asm`, `widest2.asm`; 725 bytes, the rest free).
+  (`center.asm`, `widest.asm`, `widest2.asm`; 725 bytes), and from `$d300`
+  the local variables (`locals.asm`, 12/18/2026). Free: about
+  `$d6e0`-`$dfff`.
+  - **Keep `$d600` and `$d601` free** (12/18/2026): in 80 columns something,
+    not found yet, writes a VDC register while I/O is switched out, so the two
+    bytes land in this RAM. They hit `locals.asm`'s code and jammed the
+    machine; it now skips them (`addrcheck`, `orig`).
   - **Running it:** it runs in `cfg_io` (`$7f`), `cfg_ml` with RAM in
     place of I/O. The shared top 16K makes that RAM bank 0's, and bank 1's
     variables show as in `cfg_ml`. Each entry is reached by a `farcall`
@@ -276,7 +282,8 @@ still reaches its label (a `$ff` offset is the giveaway).
   - **Loading:** `boot 128` loads `ml.io` with the rest (bank 0's load
     writes the RAM under I/O). `split-ml.py` cuts it from `ml.prg`, and
     `build.sh` writes it.
-  - **Checking it's free:** a console session with the area filled with
+  - **Checking it's free** (11/20/2026, before `locals.asm`; it missed the
+    `$d600` writes above): a console session with the area filled with
     `$5a` left all 4096 bytes alone. After the stand-in test and two console
     logons only `center.asm`'s own variables and self-modified operands had
     changed.
@@ -305,7 +312,7 @@ still reaches its label (a `$ff` offset is the giveaway).
   (`$1000`: ten lengths, then the text). `intro` zeroes the lengths;
   Image's `fkeybuf` is at `$100a`, where the text began.
 - **RS-232:** BASIC 7's `GET#` treats carry set from GETIN as an error
-  (`?break error`); the drivers' `ngetin` returns "" for "nothing
+  (`?break error`); the drivers' `ngetin` returns `""` for "nothing
   waiting". The 128 KERNAL's `findfn`, `devnum` and "file not open" are
   at `$f202`, `$f212` and `$f682` (C64 `$f30f`, `$f31f`, `$f701`).
 - **`&` calls' results:** the C64's `usetbl0` follows the call with
@@ -440,7 +447,7 @@ second:
 | `print` (the screen editor only) | 392 | 810 | 312 | 681 |
 | `&` plain | 281 | 582 | 199 | 437 |
 | `&`, a color before each word | 264 | 550 | 184 | 413 |
-| `&`, an MCI variable (`{pound}$b`) | 273 | 566 | 194 | 428 |
+| `&`, an MCI variable (`£$b`) | 273 | 566 | 194 | 428 |
 | `&`, word wrap (`lp=1`) | 215 | 444 | 144 | 314 |
 
 (Two runs of each agreed within 1%.)

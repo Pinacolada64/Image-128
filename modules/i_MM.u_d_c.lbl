@@ -25,7 +25,7 @@
 4028 close2:close1:&"{f6:2}{cyan}{pound}r1 End Of Comments... {f6}":&"{f6:2}  {cyan}[A]{gray3}-{pound}r1 Add Comment {f6}"
 4030 &"  {pound}c3[Q]{pound}co-{pound}r1 Quit        {pound}r0{f6:2}  {pound}c2>>{pound}cn{pound}r1 Command {pound}r0{pound}c2>> {pound}g1"
 4032 &an$:iftr%<1then4088
-4034 on-(an$="A")-(an$="Q")*2goto4060,{$33}297:goto4028
+4034 on instr("AQ",an$)goto4060,{$33}297:goto4028
 4036 lr=0:get#2,a$:lr=((st)and66):onsgn(lr)+1goto4008,4028
 4038 goto4004
 4040 on-((an$="N")or(an$=r$))goto4036:goto4020

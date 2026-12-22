@@ -8,8 +8,8 @@
 `++ visual` lets a caller write a message, a feedback or a file on the
 whole screen, moving the cursor freely, instead of a line at a time. It
 began as Image BBS 2.0's unfinished `visual.s`, came to Image BBS 3 as
-`source/visual.s`, and was ported to the 128 as an overlay (`asm/visual.asm`,
-11/08/2026), with pages, word wrap and a help screen added.
+`source/visual.s`, and was ported to the 128 as an overlay (`asm/visual.asm`),
+with pages, word wrap and a help screen added.
 
 ## Who gets it
 
@@ -81,8 +81,8 @@ From `modules/TODO.md`:
 - undo for the current line
 - use the C128 screen editor's escape codes for 128 callers, to insert or
   delete a line with a byte or two instead of redrawing
-- it has crashed (a BRK) now and then when started from `WF` (seen once in
-  two tries on 11/11/2026, with the End of Text marker)
+- it has crashed (a BRK) now and then when started from `WF` (seen once in two
+tries, with the End of Text marker)
 
 ## For programmers
 

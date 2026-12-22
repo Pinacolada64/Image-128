@@ -90,7 +90,7 @@
 4120 on agosub 4134,4142,4146,4152,4158,4164,4170,4176,4180,4186,4192,4198
 4122 mt$=left$(mt$,a-1)+a$+mid$(mt$,a+1):jf=1:goto 4030
 4124 on-(an$<>"X" and tr%>0) goto 4130:&" {gray3}Exit{f6}":on jfgoto 4026:&,28,3:return
-4130 on-(an$="A")-2*(an$="B")-3*(an$="C")-4*(an$="D") goto 4216,4238,4380,4030
+4130 on instr("ABCD",an$) goto 4216,4238,4380,4030
 4131 if an$="R" and lk%>0 then:&"{gray3} Re-Select{f6}":on jfgosub 4026:&,28,3:goto 4000
 4132 an$="X":goto 4124
 4134 &" {gray3}(Flag 1){f6:2}{cyan}What is the Max. Connection Rate For{f6}This Modem?{f6}"

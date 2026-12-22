@@ -131,6 +131,10 @@ done
 spawn "$here" boot.asm "$C64LIST" boot.asm -prg:boot.prg -ovr
 
 modwrites=()
+# the test modules (i.test*, and the pages i.test calls loads, i/test*) go
+# on features.d81, not image128.d81: they're for trying the BBS, not
+# running it, and they'd make a package of their own (modules/TODO.md)
+featwrites=()
 if [ $mode = all ]; then
 	# imdate: the build's date and time as im's clock strings have it (z$,
 	# d1$): the weekday (1 = Sunday), YYMMDD, the hour 1-12 plus 80 after
@@ -178,7 +182,10 @@ if [ $mode = all ]; then
 			esac
 		fi
 		spawn "$repo/modules" "modules/$f" "$list" "$src" "-prg:..\\build\\$m.prg" $crunch -ovr
-		modwrites+=(-write "$m.prg" "$disk")
+		case $disk in
+		i.test*|i/test*) featwrites+=(-write "$m.prg" "$disk") ;;
+		*) modwrites+=(-write "$m.prg" "$disk") ;;
+		esac
 	done
 fi
 finish
@@ -262,6 +269,7 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/s.visual.seq" "s.visual,s" \
 	-write "$repo/disk/s.visual 80.seq" "s.visual 80,s" \
 	-write "$repo/disk/s.m.protos.seq" "s.m.protos,s" \
+	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null
@@ -269,7 +277,8 @@ c1541 image128.d81 -list
 # 11/05/2026: the optional features' files on a disk of their own, which
 # setup's Optional Features part copies from (Today in History's 12 files
 # are ~550 blocks; on image128.d81 they left 84 free, and a 1581 with that
-# little room hangs extending a REL file: setup's u.config write)
+# little room hangs extending a REL file: setup's u.config write), and the
+# test modules (featwrites, above)
 rm -f features.d81
-c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" >/dev/null
+c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1

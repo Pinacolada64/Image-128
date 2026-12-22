@@ -48,9 +48,9 @@
 3068 gosub3026:on-(e%<>.)goto3056:goto3104
 3070 d=val(left$(d1$,1)):gosub1:&,2,2:dt$(i)=a$:&,2,2:nn$(i)=a$:&,2,2:b$=a$
 3072 &,2,2:ed$(i)=a$:&,2,2:c$=a$:&,2,2:a=val(a$):&,2,2:&,2,2:&,2,2
-3074 d$=mid$(a$,2,6):a$=mid$(c$,d,1):on-(a$="+")-2*(a$="0")goto3078,3086:b=val(a$)
+3074 d$=mid$(a$,2,6):a$=mid$(c$,d,1):on instr("+0",a$)goto3078,3086:b=val(a$)
 3076 ifd$=mid$(d1$,2,6)andb<=athen3086
-3078 f%(i)=1:a$=mid$(b$,d,1):on-(a$="+")-2*(a$="-")goto3088,3086:a$=bb$(val(a$))
+3078 f%(i)=1:a$=mid$(b$,d,1):on instr("+-",a$)goto3088,3086:a$=bb$(val(a$))
 3080 a%=val(left$(a$,2)):b%=val(right$(a$,2)):a=val(mid$(d1$,8,2)):a=a+68*(a>80)
 3082 a=a+12*(a=12ora=24):ifb%<a%thenon1-(a>b%anda<a%)goto3088,3086
 3084 on1-(a>b%ora<a%)goto3088,3086
@@ -59,7 +59,7 @@
 3104 fori=1tobb:a%(i)=.:a$=dt$(i):ifa$<>""anda$<>"{^}"then:&,16,2:a%(i)=a%
 3106 next:fori=1tobb:x=a%(i)+1:a$="":on-(x>1)gosub3110:next:close2
 3108 a%=bb:&"{pound}%a Connections{f6}":return
-3110 gosub1:&,2,2:dt$(i)=a$:b$=left$(ed$(i),1):on-(b$="/")-2*(b$="+")goto3116,3118
+3110 gosub1:&,2,2:dt$(i)=a$:b$=left$(ed$(i),1):on instr("/+",b$)goto3116,3118
 3112 &,2,2:ifleft$(a$,3)=left$(ed$(0),3)thena$=mid$(a$,4)
 3114 ed$(i)=ed$(i)+a$:return
 3116 ed$(i)=mid$(ed$(i),2):return
@@ -186,7 +186,7 @@
 3330 o$=mid$(b$,11):ifleft$(o$,3)="nm."andasc(mid$(o$,4,1)+nl$)>192then3334
 3332 b$=left$(b$,10)+"nm.X"+mid$(b$,15):o$=mid$(b$,11):iflen(o$)<5then3348
 3334 z$=mid$(b$,9,1):dr=2:a$=o$+",s,w":gosub3650:ife%=.then3344
-3336 close2:ife%=63thenon-(z$="A")-2*(z$="R")goto3340,3342
+3336 close2:ife%=63thenon instr("AR",z$)goto3340,3342
 3338 close2:i=1:h$=str$(e%)+"{f1}"+e$:goto3032
 3340 a$=o$+",s,a":gosub3650:onsgn(e%)goto3338:goto3344
 3342 close2:print#15,"s"dr$o$:goto3330
@@ -307,7 +307,7 @@
 3804 gosub3660:&,16,3:i=peek(512):ifithenreturn
 3806 o$=mid$(b$,11)
 3808 z$=mid$(b$,9,1):dr=2:a$=o$+",s,w":gosub3650:ife%=0then3818
-3810 close2:ife%=63thenon-(z$="A")-2*(z$="R")goto3814,3816
+3810 close2:ife%=63thenon instr("AR",z$)goto3814,3816
 3812 close2:g3=1:goto3032
 3814 a$=o$+",s,a":gosub3650:onsgn(e%)goto3810:goto3818
 3816 close2:print#15,"s"dr$o$:goto3806

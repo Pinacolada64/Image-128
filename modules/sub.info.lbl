@@ -27,7 +27,7 @@
 60030 onabs(pw$="")goto999:&"{f6}Old Password?: ":&,6:on-(an$<>pw$)goto60110
 60032 &"{f6:2}Would you like to:{f6:2} (A) Enter a password{f6} (B) Generate a Random "
 60034 &"Password{f6} (C) Not change your password{f6:2}> {pound}g1"
-60036 iftr%>.thenon-(an$="A")-2*(an$="B")-3*(an$="C")goto60042,60052,60040:goto60032
+60036 iftr%>.thenon instr("ABC",an$)goto60042,60052,60040:goto60032
 60038 &"C{f6:2}"
 60040 return
 60042 poke53252,14:&"A{f6:2}Please Enter A Password To Use{f6}"
@@ -85,4 +85,6 @@
 60108 return
 60110 &"{f6}Incorrect password entered {pound}w2{f6}":return
 60150 rem "sub.info (c)nissa 230406 lh"
+' columns.lbl's first line: the rest count on from it (its notes say why)
+61800 if n<1 then return
 {include:columns.lbl}

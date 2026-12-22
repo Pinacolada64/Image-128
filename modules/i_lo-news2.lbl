@@ -37,8 +37,8 @@
 4558 next:a%=4
 4560 lc=7:p$="{f6:2}News"+m$:im=6:gosub429:ontr%+1goto300
 4562 gosub220:onf4goto216:onrsgoto4560:gosub4506:on-(d=.)goto4568
-4564 onq+1goto4566:on-(a$="A")-(a$="K")*2-(a$="E")*3goto4570,4614,4588
-4566 x=3:on-(a$="L")-(a$="Q")*2-(a$="{f2}")*3goto4544,4628,4622:goto4
+4564 onq+1goto4566:on instr("AKE",a$)goto4570,4614,4588
+4566 x=3:on instr("LQ{f2}",a$)goto4544,4628,4622:goto4
 4568 c=rn:gosub4508:a$=tt$:dr=1:gosub13:goto4560
 4570 dr=1:gosub61:ifa<35thenx=2:gosub390:goto4560
 4572 &"{f6}":b$="Title ":an$="":pl=.:gosub4510:le=len(p$):ifan$=""then4560

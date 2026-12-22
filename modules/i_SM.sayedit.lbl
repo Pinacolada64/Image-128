@@ -19,7 +19,8 @@
 4016 a%=a1:&"{f6}({pound}%a Current Sayings){pound}q0{f6:2}Sayadd: {pound}i1"
 4018 if an$="Q" or an$="" then 4100
 4020 if an$="R" then 4060
-4022 on-(an$="L")-(an$="A")*2-(an$="D")*3-(an$="E")*4 goto 4028,4024,4070,4080:goto 4014
+4022 if len(an$)=1 then on instr("LADE",an$) goto 4028,4024,4070,4080
+4023 goto 4014
 4024 gosub 4036:if tr%<1 then 4100
 4026 a1=a1+1:gosub 4004:x=a1+1:gosub 4006:goto 4014
 4028 &"{f6:2}List Starting From Which Saying?{f6:2} : {pound}i1":x=int(val(an$))+1
