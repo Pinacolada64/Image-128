@@ -16,7 +16,7 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
   and that is what was filed. It answers the question now. Editing a post
   with E went wrong the same way: after the editor the message base didn't
   check which overlay was loaded, so the edit was saved blank. Copy the new
-  `++ visual` and `i/MM.sb-edit` to the Module drive.
+  `++ visual`, `i/MM.sb-edit` and `i/MM.sb-mail` to the Module drive.
 - **`IM`, Base Editors, Editor Utils, B Run Sigedit** runs the SIG editor
   (`i/SM.sigedit`). It used to say "This function for future use", as in
   Image 3.0. Copy the new `i.SM` to the Module drive.
