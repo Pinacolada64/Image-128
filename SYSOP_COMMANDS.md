@@ -4,6 +4,211 @@ Commands for the sysop and maintenance users of Image BBS 128, as they
 work on the 128: what to type, what you'll see, and how to read it. How
 they work inside is in `docs/prg-master.adoc`.
 
+## The main prompt's commands
+
+Everything you can type at the main prompt, and who can use it. Most
+commands are entries in the Extended Command Set (`e.ecs.main`, on the
+Etcetera drive): `IM`, then the ECS editor, changes who may use each one,
+what it costs in credits, and whether it needs a password. A few are built
+into the BBS (`O`, `Q`, `?`, `R`) and aren't in that file.
+
+### Who can use them
+
+Each entry lists the access groups that may use it. In the set the BBS
+comes with:
+
+- **Everyone**: groups 0-9, new users included.
+- **Members**: groups 1-9.
+- **Sysop**: group 9 only.
+
+Many sysop commands are also **local**: they work only in pseudo-local mode
+([`ZZ`](#pseudo-local-mode-zz)), even for the sysop, so a sysop account used from a modem
+can't run them by accident. Type `ZZ` first, then the command. A local
+command typed without it is an unknown command.
+
+### Sysop commands
+
+| Command | Does | Local |
+|---|---|---|
+| `IM` | the configuration editor: logon and logoff modules, the lightbar, alarms, Prime Time, the ECS editor and more ([`IM`: Configuration Editor](#im-configuration-editor)) | yes |
+| `ED` | the user account editor (`i.ED`) | yes |
+| `UU` | a cursor-driven view of the user accounts (`i.UU`) | yes |
+| `RS` | reserves an account for a new user (`i.RS`) | yes |
+| `CP` | the file copier ([Cleaning up a disk: `CP`](#cleaning-up-a-disk-cp)) | yes |
+| `DE` | the Direct Download editor, for `DX` ([Leaving a file for one caller: `DE`](#leaving-a-file-for-one-caller-de)) | yes |
+| `MU` | moves messages between message bases (`i.MU`) | yes |
+| `RF` | reads a file of any type: SEQ, PRG, USR or REL (`i.RF`) | yes |
+| `SF` | the sysop information file, `e.sysop` ([`SF`: Sysop File Maintenance](#sf-sysop-file-maintenance)) | yes |
+| `VF` | feedback, new user applications and the system logs ([`VF`: View Feedback](#vf-view-feedback)) | yes |
+| `VL` | the BASIC variables and their values ([`VL`: Variable List](#vl-variable-list)) | yes |
+| `MM` | the memory left in each bank, after a garbage collection (`i.MM`) | yes |
+| `WF` | writes a SEQ file with the text editor | yes |
+| `MT` | a mini terminal program, straight to the modem | yes |
+| `CP3` | Copier 3.0, the older file copier (`i.CP.v3.1`): blocks free, copy, directory and more | yes |
+| `VER` | the BBS's version, and when each overlay was built (`i.ver`) | yes |
+| `SE` | SigEdit: the SIGs, the groups the message bases are in (`i.sigedit`) | no |
+| `MENU` | the menu editor, for the cursor menus (`i.menuedit`) | no |
+| `RELRD` | reads a relative (REL) file one record at a time (`i.relread`) | no |
+| `STK` | lists what's on BASIC's stack, and offers to clear it (`sub.stack`): for module writers | no |
+| `ZZ` | turns pseudo-local mode on and off ([Pseudo-local mode: `ZZ`](#pseudo-local-mode-zz)) | no |
+
+### Local commands
+
+These work only in pseudo-local mode. The ones marked *dv,dr* take a
+drive after the command: a system drive 1-6 (`BF6`), or a device, a
+comma and a drive (`DC10,3`). With nothing after it, the command asks.
+
+| Command | Does |
+|---|---|
+| `??` | the help menu of local commands (`s.menu 4`) |
+| `BF` *dv,dr* | blocks free on that drive |
+| `DC` *dv,dr* | sends a DOS command to the drive and shows its answer |
+| `DR` *dv,dr* | the drive's directory; it asks for a pattern (Return for all) |
+| `RD` *dv,dr* | reads a SEQ file to the screen |
+| `RP` *dv,dr* | reads a PRG file (`++ read`) |
+| `FG` | forces a garbage collection, which tidies BASIC's string memory |
+| `CA` | adds credits to the account you're logged on as |
+| `ME`, `SH` | switches to another user's handle or ID, in Instant Mode only |
+| `R` | runs a module ([`R`: Running a module](#r-running-a-module)) |
+
+### Everyone's commands
+
+| Command | Does | Who |
+|---|---|---|
+| `BB` | the BBS list | members |
+| `EM` | electronic mail | everyone |
+| `GF` | the General Files directories | everyone |
+| `NF` | news and information files | everyone |
+| `NW` | the Net Wallwriter | members |
+| `SB` | the message bases | everyone |
+| `UD` | the upload/download directories | everyone |
+| `UL` | the user list | everyone |
+| `UX` | the user exchange: direct disk access ([Downloading several files from an exchange: `UX`](#downloading-several-files-from-an-exchange-ux)) | everyone |
+| `VB` | the voting booth | everyone |
+| `CM` | the Credit Mall | everyone |
+| `DX` | Direct Download: files the sysop left for this caller | members |
+| `JA` | the Jerk Award | members |
+| `UB` | user biographies | everyone |
+| `AT` | the translation: ASCII, Commodore graphics, ANSI | everyone |
+| `BA` | the BBS activity register | everyone |
+| `C` | asks for a chat with the sysop | everyone |
+| `CF` | reads the system configuration | everyone |
+| `EP` | edits the caller's parameters or information | everyone |
+| `F` | feedback to the sysop | everyone |
+| `LD` | changes the message scan date | everyone |
+| `LG` | the call log ([`LG`: Daily Logs](#lg-daily-logs)) | groups 3-9 |
+| `LN` | lists the NetNodes and maps | everyone |
+| `LTK` | Lt. Kernal Chat ([`LTK`: Lt. Kernal Chat](#ltk-lt-kernal-chat)) | everyone |
+| `MN` | the cursor menu, on or off | everyone |
+| `MP` | the More prompt: off, on, or for messages only | everyone |
+| `MX` | makes and edits the caller's macros (`1` to `4` run them) | everyone |
+| `NU` | reads the new user information | everyone |
+| `PM` | prompt mode, on or off | everyone |
+| `PR` | picks the transfer protocol | everyone |
+| `PS` | personal signatures, up to 10 | members |
+| `PW` | changes the caller's password | members |
+| `QM` | quick mail to any user | members |
+| `ST` | the caller's status | everyone |
+| `SY` | reads a saying | everyone |
+| `T` | the time and date | everyone |
+| `TM` | SuperCPU turbo, on or off | everyone |
+| `TT` | the top ten users | members |
+| `TZ` | picks the caller's time zone | everyone |
+| `XP` | expert mode, on or off | everyone |
+
+### Built into the BBS
+
+| Command | Does |
+|---|---|
+| `?` | the help menu (`s.menu 1`) |
+| `O` | logs off: asks "Logoff?", then whether to update the scan date |
+| `O!` | logs off without asking "Logoff?" |
+| `O%`, `O%!` | logs off without updating the scan date, so new messages stay new |
+| `Q` | at the main prompt, logs off as `O` does; elsewhere, back to the main prompt |
+| `1` to `4` | runs one of the caller's macros (`MX`) |
+| `^?`, `^` and a number | the command history ([Stacked commands and the command history](#stacked-commands-and-the-command-history)) |
+
+## Pseudo-local mode: `ZZ`
+
+Pseudo-local mode gives you the local commands (above) from wherever
+you're logged on: at the console, or from a modem with a sysop account.
+Type `ZZ` at the main prompt to turn it on, and `ZZ` again to turn it
+off. While it's on, the main prompt shows the BASIC stack's free space
+under the time left.
+
+Who can turn it on:
+
+- the sysop at the console, logged on with the `Loc` checkmark;
+- an account whose access group has the Local Maintenance flag (`IM`,
+  access groups). Give it only to users you trust: the local commands
+  can read, copy and scratch any file.
+
+Each time it's turned on, the BBS adds a line to `e.zz log` on the
+Etcetera drive: who, and when. `VF` can read it.
+
+## `R`: Running a module
+
+`R` (in pseudo-local mode) runs a module by name, as the BBS would. Use
+it to try a module you're writing, or one that has no command of its
+own.
+
+1. **Which Class (3-6):** the kind of module. Unless you're in expert mode,
+   the line above the prompt reminds you:
+
+   | Class | Name starts | What it is |
+   |---|---|---|
+   | 3 | `i.` | a BBS command, as the main prompt runs them |
+   | 4 | `i/` | a command's sub-module |
+   | 5 | `sub.` | a shared routine many modules call |
+   | 6 | `i/lo-` | a login module, as the logon runs them |
+
+2. **Run:** the rest of the name, after the part the class gives (`VL` for
+   `i.VL`). Return goes back to the main prompt.
+
+3. **Device, Drive:** where the module is: a system drive 1-6, or a device,
+   a comma and a drive (`10,3`). Classes 5 and 6 always load from the
+   Module drive: class 5 doesn't ask, and class 6 asks but uses the Module
+   drive whatever you answer.
+
+4. **Enter Value for mm** (`lm`, `im`): which part of the module to run.
+   The *Programmer's Reference* lists the values each module takes.
+
+If the module isn't there, you see `SYSTEM ERROR #29 (load error)`: the
+BBS writes it to the error log (`e.errlog`, which `VF` reads) and comes
+back to the main prompt.
+
+Leave the left checkmark of `Prg` on the lightbar off. It's for Image
+1.3's emulator, which Image 128 doesn't come with: with it on, `R` asks
+for a `+.` file it can't run.
+
+## Stacked commands and the command history
+
+At most prompts you can type several commands at once, with `^`
+between them. Each runs in turn, and each prompt on the way shows the next
+one as if you'd typed it:
+
+   SB9^RN^<^R3^UD^SA
+
+| Command | Does |
+|---|---|
+| `SB9` | goes to message base 9 |
+| `RN` | reads its new messages |
+| `<` | goes back to message base 8 |
+| `R3` | reads message 3 |
+| `UD` | goes to the U/D directories |
+| `SA` | scans them all for new files |
+
+The BBS keeps the last ten commands you typed this call:
+
+- `^?` lists them, numbered 0-9, and drops any stacked commands still
+  waiting.
+- `^` and a number (`^3`) runs that one again.
+
+Stacked commands go into the history one at a time, as each runs; one
+run from the history isn't added again. Each entry in the error log
+(`e.errlog`) has the history too, which helps you see what a caller was
+doing when something went wrong.
+
 ## `VL`: Variable List
 
 Shows the BBS's BASIC variables and their values as they are right now.
