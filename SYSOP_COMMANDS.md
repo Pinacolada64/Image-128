@@ -1658,7 +1658,7 @@ SubOp Access Here" and get the commands marked *SubOp*.
 | `MS`, `VS`, `ID` *n* | mails the SIG's operator; shows them; a user's details |
 | `Q`, `O` | back to the main prompt; logs off |
 | `AC` | *SubOp:* gives a user up to 500 credits |
-| `Z` | *SubOp:* the base's settings |
+| `Z` | *SubOp:* the base's settings. The sysop can change every base's in `IM`: **N** Base Editors, **G** Editor Utils, **A** Reledit |
 
 **After each bulletin,** with prompt mode on, "End Of Bulletin. Command?":
 
@@ -1909,6 +1909,8 @@ System drive.
 mail, posts, responses, uploads, downloads, new users, calls, time used and
 time idle, for this call, the log, today and all time, and the date they
 were last started over. They're kept in `e.stats` on the Etcetera drive.
+In `IM`, **N** Base Editors, **B** Fix BA Count counts them again, and **G**
+Editor Utils, **F** Edit B.A.R. sets them by hand.
 
 ### `TT`: Top ten
 
@@ -1943,7 +1945,8 @@ posts; then the access flags they have.
   the System drive: write in them what new users should know, and what the
   BBS runs on. If the file isn't there, nothing is shown.
 - **`SY`** shows a saying, picked at random from `e.say` (Etcetera drive),
-  in four colours. Sysops edit the sayings in `IM` (`i/SM.sayedit`).
+  in four colours. Sysops write them in `IM`: **N** Base Editors, **G**
+Editor Utils, **G** Edit Sayings (`i/SM.sayedit`).
 
 ### `T`: Time
 
