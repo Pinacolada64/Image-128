@@ -86,7 +86,21 @@
 ; loaded (peek 7171-7173)
 		jmp ovlchk	; &,16,254 first (ovlver.asm)
 		ascii "vis"
+; 12/21/2026: &,16,255 asks the loaded overlay who it is (a%), as i.SB
+; 3464 does before it files a post: answer 11 and touch nothing. It went to
+; "anything else: a new text", which emptied tt$() and opened the editor
+; again, so the post was filed blank.
 vbegin:
+		cpx #255
+		bne vbegin0
+		lda #0
+		sta varbuf
+		lda #11		; the overlay's number (punter 0, xmodem 1,
+		sta varbuf+1	; copier 2, read 6, post 8, netlist 9, netsub 10)
+		ldx #var_a_integer
+		lda #30		; &,30: putvar
+		jmp usetbl1
+vbegin0:
 		stx ventry
 		lda case	; the line editor's "convert to capitals" flag:
 		sta savecase	; save it, and turn it off while editing
@@ -370,7 +384,9 @@ kdown0:
 		jmp kdnedge	; 128: on the bottom row, the next page
 kdown1:
 		inc crsry
-		jmp visual23
+		lda #$11	; 12/21/2026: (down) again: the compares above left the
+		jmp visual23	; line in A, and visual23 sent that, not the key: the
+				; screen's cursor stayed put while crsry moved on
 kdown9:
 		jmp visual5
 kright:
