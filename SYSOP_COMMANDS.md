@@ -99,7 +99,7 @@ the system](#memory-and-the-system-mm-gc-stk-and-ver) and
 | `JA` | the Jerk Award | members |
 | `UB` | user biographies | everyone |
 | `AT` | the translation: ASCII, Commodore graphics, ANSI | everyone |
-| `BA` | the BBS activity register | everyone |
+| `BA` | the BBS activity register; the sysop sets its totals in [Edit B.A.R.](#f-edit-bar) | everyone |
 | `C` | asks for a chat with the sysop | everyone |
 | `CF` | reads the system configuration | everyone |
 | `EP` | edits the caller's parameters or information | everyone |
@@ -118,7 +118,7 @@ the system](#memory-and-the-system-mm-gc-stk-and-ver) and
 | `PW` | changes the caller's password | members |
 | `QM` | quick mail to any user | members |
 | `ST` | the caller's status | everyone |
-| `SY` | reads a saying | everyone |
+| `SY` | reads a saying; the sysop writes them in [Edit Sayings](#g-edit-sayings) | everyone |
 | `T` | the time and date | everyone |
 | `TM` | SuperCPU turbo, on or off | everyone |
 | `TT` | the top ten users | members |
@@ -368,6 +368,12 @@ and a number edits one:
 
 `Q` quits, and asks "Save?" if you changed anything.
 
+**Making a menu file:** `MENU` edits an `e.menu` file that's already
+there. To make one, write the menu's lines in an `s.menu` file (System
+drive), and turn it into an `e.menu` file in `IM`: **N** Base Editors,
+**G** Editor Utils, **C** Convert Menu
+([Convert Menu](#c-convert-menu)).
+
 ## Drives and files: `DR`, `BF`, `DC`, `RD`, `RP`, `RF`, `RELRD`, `WF` and `CP3`
 
 ### Naming a drive
@@ -381,7 +387,7 @@ command:
 - a device, a comma and a drive or partition: `DR8,0`, `DR10,3`. On a
   Lt. Kernal the drive is the LU: `DR8,5`.
 
-If the drive isn't there, the BBS says so and goes back to the main prompt.
+If the drive isn't there, the BBS says so ([system message 6](#e-edit-text-msg-the-system-messages)) and goes back to the main prompt.
 These five work only in pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
 
 ### `DR`, `BF`, `DC`, `RD` and `RP`
@@ -481,7 +487,7 @@ and goes back to the main prompt. It works without pseudo-local mode.
 
 ### `VER`: the version
 
-`VER` shows the BBS's version and when each of its overlays (the `+`
+`VER` shows the BBS's version and when each of its overlays (the `++`
 files) was built. An overlay that's missing shows as "Not on the disk".
 It needs pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
 
@@ -491,7 +497,7 @@ It needs pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)).
 so you can talk to the modem or call another BBS. It works only at the
 console: you need pseudo-local mode ([`ZZ`](#pseudo-local-mode-zz)), and the `Loc`
 checkmark on the lightbar has to be on. Without it, `MT` shows a
-message and goes back to the main prompt, so it can't be used from a
+message ([system message 3](#e-edit-text-msg-the-system-messages)) and goes back to the main prompt, so it can't be used from a
 remote call.
 
 When it starts, it sets the modem up (`ATE1V1M1`: echo on, word answers,
@@ -1309,7 +1315,8 @@ From `IM`'s main menu choose `N`, Base Editors, then `B`, Fix BA Count:
 | Return | Back to Base Editors | nothing |
 
 Each count is shown as it's made. Type `BA` at the main prompt to see the
-new totals.
+new totals. To set a total by hand instead, use
+[Edit B.A.R.](#f-edit-bar) on Editor Utils.
 
 **When a new user's ID is refused.** If `NEW` gives out an ID higher than the
 number of users, logging on with that ID number says "Login is not valid."
@@ -1322,6 +1329,89 @@ deleted account's, or, with none deleted, one more than the number of users
 
 `5` only sets the ID for the *next* new user: an account already made with
 too high a number keeps it.
+
+### `N`, `G`: Editor Utils
+
+From `IM`'s main menu choose `N`, Base Editors, then `G`,
+Editor Utils: the editors for the BBS's setup files.
+
+| Key | Item | Edits |
+|---|---|---|
+| `A` | Run Reledit | the message bases, U/D and U/X areas, SIGs and NetSubs ([below](#a-reledit)) |
+| `B` | Run Sigedit | the SIGs: the same SIG editor as [`SE`](#se-sigedit), from `IM` |
+| `C` | Convert Menu | makes an `e.menu` file from an `s.menu` file ([below](#c-convert-menu)) |
+| `D` | Edit Menus | the `e.menu` files, as [`MENU`](#menu-the-menu-editor) |
+| `E` | Edit Text Msg | the system messages callers see when they're turned away ([below](#e-edit-text-msg-the-system-messages)) |
+| `F` | Edit B.A.R. | the activity totals `BA` shows ([below](#f-edit-bar)) |
+| `G` | Edit Sayings | the sayings `SY` shows ([below](#g-edit-sayings)) |
+| `H` | Quit | back to Base Editors |
+
+#### `A`: Reledit
+
+Reledit edits the settings of every message base, U/D library, U/X
+area and SIG in one place. It first says how many of each there are, then
+asks which kind: `S` Sub, `U` U/D, `X` U/X, `G` SIG, and `N`
+NetSubs if the BBS is on a network. Give a number, or `L` for a list.
+
+- **A message base, U/D or U/X:** 1 Title, 2 Access (the groups that can
+  use it), 3 SubOp, 4 Device, 5 Drive, 6 Status (open or closed), 7 Type, 8
+  Password, 9 Screens.
+- **A SIG:** 1 Title, 2 Access, 3 SIGOp, 4-6 whether it has Subs, U/Ds and
+  U/Xs, 7-9 which ones, 10 Screens.
+
+These are the same settings the SubOp changes with `Z` inside the area.
+They're kept in `e.Sub`, `e.U/D` and `e.U/X` on the Etcetera drive
+(drive 3). Reledit's SIGs are in `e.Sig` there; `SE` keeps its SIGs in
+`e.Siglist`.
+
+#### `C`: Convert Menu
+
+Convert Menu makes the menu files that [`MENU`](#menu-the-menu-editor)
+edits. Give a menu number at "Menu #:".
+
+It reads `s.menu` and that number from the System drive (drive 1), up to
+60 lines, and writes `e.menu` and the number to the Etcetera drive
+(drive 3): one item a line, which every access group can see. Then edit the
+items' access, flags and text with `MENU`, or with `D`, Edit Menus.
+
+An `e.menu` file with that number is scratched first. So convert a menu
+once: converting it again throws away what you changed in `MENU`. Press
+Return at "Menu #:" to go back.
+
+#### `E`: Edit Text Msg, the system messages
+
+When the BBS turns a caller away, it shows one of six short messages from
+`e.text` on the Etcetera drive. You can reword them, up to 254
+characters each. Its menu: **1** lists them, **2** edits one (give its number,
+type the new text, and say Yes to "Ok?"), **3** quits. Back up `e.text`
+first.
+
+| # | Shown when |
+|---|---|
+| 1 | an area is closed: the message bases, U/D or U/X areas, or General Files (the lightbar's checkmarks, or a closed base or library) |
+| 2 | there isn't room on the disk: for a post, mail, an upload, news |
+| 3 | something is for the sysop only, such as a password in `ED`, or `MT` away from the console |
+| 4 | the caller hasn't the access flag for it, such as `UL` or mail |
+| 5 | a command in the command set can't run |
+| 6 | a drive isn't there (`DR`, `RF`, `WF`) |
+
+#### `F`: Edit B.A.R.
+
+Sets the activity totals that [Fix BA Count](#n-b-fix-ba-count) and the
+`BA` command show: feedback, mail, posts, responses, uploads,
+downloads, new users, calls, and the time used and idle, for the last
+call, the log, today and all time. The table shows each total with its
+number: type the number, see the value, and type the new one. Return by
+itself ends. They're in `e.stats` on the Etcetera drive.
+
+#### `G`: Edit Sayings
+
+The sayings `SY` shows are four lines each, in `e.say` on the
+Etcetera drive. `L` lists them (from the number you give), `A` adds
+one, `R` replaces one, `D` deletes one, `E` edits one line of one,
+and `Q` quits. To add or replace one, give a border character for each
+side, then up to four lines: they're centred, with the borders filling
+out each line to 38 characters.
 
 ## `IM` H: Lightbar/Alarms
 
