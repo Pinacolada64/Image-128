@@ -68,7 +68,7 @@ comma and a drive (`DC10,3`). With nothing after it, the command asks.
 | `RP` *dv,dr* | reads a PRG file (`++ read`) |
 | `FG` | forces a garbage collection, which tidies BASIC's string memory |
 | `CA` | adds credits to the account you're logged on as |
-| `ME`, `SH` | switches to another user's handle or ID, in Instant Mode only |
+| `SH` | switches to another user's handle or ID, in Instant Mode only |
 | `R` | runs a module ([`R`: Running a module](#r-running-a-module)) |
 
 ### Everyone's commands
