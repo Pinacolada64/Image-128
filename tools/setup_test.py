@@ -40,6 +40,12 @@ USAGE = """usage: tools/setup_test.py [disk.d81] [options]
                     4,6 (until setup copies files: the build's files are on
                     drive 8, and im loads s.* (1), nm.times (2), e.ecs.main
                     and the other e.* defaults (3) and the modules (5) at boot)
+  --disk9 FILE      a disk in drive 9 (a copy of it, build/<--out's name>-9.d81;
+                    with --drive9 1581): then --hd-drives is which of Image's
+                    drives go on it. A nearly full one makes copies fail
+  --until TEXT      once TEXT is on the screen, stop there and leave x128
+                    running (e.g. "copying system files"; then
+                    tools/copycheck.py checks its passes)
   --ltk LU          boot Image from LU LU of VICE's Lt. Kernal (device 8),
                     not a disk: build/ltk/, after tools/ltk_install.py put
                     the boot disk's files there (LU 5); types "LU n",
@@ -79,6 +85,12 @@ if '--port' in args:
 hddrives = None
 if '--hd-drives' in args:
     i = args.index('--hd-drives'); hddrives = args[i + 1]; del args[i:i + 2]
+disk9 = None
+if '--disk9' in args:
+    i = args.index('--disk9'); disk9 = args[i + 1]; del args[i:i + 2]
+until = None
+if '--until' in args:
+    i = args.index('--until'); until = args[i + 1].lower(); del args[i:i + 2]
 ltk = None
 if '--ltk' in args:
     i = args.index('--ltk'); ltk = int(args[i + 1]); del args[i:i + 2]
@@ -131,6 +143,10 @@ except OSError:
 finally:
     _s.close()
 d9 = ['-drive9type', drive9] if drive9 else []
+if disk9:
+    copy9 = os.path.splitext(disk)[0] + '-9.d81'
+    shutil.copyfile(disk9, copy9)
+    d9 += ['-9', copy9]
 if drive9 in ('4844', 'hd'):
     rom = os.path.join(repo, 'ROMs', 'cmd_hd_bootrom_v2.80.bin')
     base = os.path.join(repo, 'build', 'cmdhd-base.dhd')
@@ -143,10 +159,10 @@ if drive9 in ('4844', 'hd'):
 # the drives the Drives part puts on the HD: their Device questions get 9
 # (the partition question then keeps the one named like the drive)
 labels = ['system', 'e-mail', 'etcetera', 'directory', 'module', 'user']
-if drive9 in ('4844', 'hd'):
+if disk9 or drive9 in ('4844', 'hd'):
     nums = [int(x) for x in (hddrives or '4,6').split(',') if x.strip()]
     tohd = [labels[n - 1] + ' device:' for n in nums]
-    print('drives on the HD (device 9):', ', '.join(labels[n - 1] for n in nums))
+    print('drives on device 9:', ', '.join(labels[n - 1] for n in nums))
 else:
     tohd = []
 # 11/13/2026: --ltk: Image boots from an LU of VICE's Lt. Kernal (device 8):
@@ -261,6 +277,9 @@ while time.time() < deadline:
     if any(x.lower().startswith('reading drive configuration') for x in frame()):
         print(ts(), 'im booting: setup is over'); break
     screen = '\n'.join(rows()).lower()
+    if until and until in screen:
+        print(ts(), 'reached "%s": x128 left running (monitor on port %d)' % (until, port), flush=True)
+        os._exit(0)
     for r in screen.split('\n'):
         # the parts' menus (su.pick, 11/06/2026): "1-5, D(one), Return=next item"
         if ('found:' in r or 'return=' in r or 'time zone....' in r or 'to change' in r
