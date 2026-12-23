@@ -20,7 +20,7 @@ This chapter gives the 128's, as names from `asm/equates.asm` with the number af
 * `&,16` and `&,17` run the overlay at `protostart`, `$1c00` (7168), not 49152.
 * New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, or how much of a string fits, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
 * `&,13` is the Lt. Kernal lock, working since 11/12/2026: <<arbit>>.
-* The 128 screen editor's Esc sequences work in `&` output on the console: <<writing-amp-output>>.
+* The 128 screen editor's Esc sequences work in `&` output on the console: <<esc-codes>>.
 * Source files are `+asm/*.asm+` in the Image BBS 128 repository where 3.0's guide names `+source/*.s+`; `modules/i.test calls.lbl` is the test program: R at the main prompt, `test calls`, then an item's number, which for `&,1`-`&,70` is the call's (items 71-77 are the 128's own); each call's "`Test program`" line here gives it (<<trying-the-amp-calls>>).
 ****
 
@@ -234,21 +234,64 @@ of a statement, so `+then &"..."+` is a `?syntax error`.
 * With `lp=1` before it, a string is printed with word wrap, and the ML
 ends the line itself unless the string ends with a space; `lp` is back
 to 0 after each string, so set it before each one (<<_word_wrap>>).
-* The 128 screen editor's Esc sequences work in `&` output (11/05/2026),
-in 40 and 80 columns: Esc goes to the editor's own print (`$c72d`), and
-so does the character after it, so the editor runs the sequence on the
-cursor Image uses. Write the Esc as `+{$1b}+` in the string (or
-`chr$(27)` in `a$`). Clearing:
-** `+&"{$1b}q"+` clears from the cursor to the end of its line;
-** `+&"{$1b}@"+` clears from the cursor to the end of the window: the
-editor's window, whose bottom Image keeps at `botline` (row 23, or 15
-with the screen mask on: `setwin`), so the mask's rows stay.
-+
-Put the cursor first with `&,70,column,row`. `im` 3414 clears under the
-boot frame this way (`+&,70,0,6:&"{$1b}@"+`). Only on the console: a
-caller's terminal doesn't know the 128's Esc codes, so leave them out
-of text that callers see. `tests/standin/escq.bas` and `escq80.bas`
-try both.
+* The 128 screen editor's Esc sequences work too: see <<esc-codes>>.
+
+[[esc-codes]]
+==== The 128 screen editor's Esc codes: `es$`
+
+`im` sets `es$` to `chr$(27)`, Esc, at boot. Print it with a letter after it,
+and the 128's screen editor does the rest, on the cursor Image uses, in 40 and
+80 columns:
+
+[source,imagebasic]
+----
+&,70,0,6:&es$+"@"
+&,70,4,4:&es$+"i"
+----
+
+The first clears from row 6 down (`im` 3414 clears under the boot frame this
+way), the second inserts a line at row 4. In a literal, write `+{$1b}+`:
+`+&"{$1b}q"+`.
+
+[cols="1,4",options="header",]
+|===
+|Esc and |Does
+|`@` |clears from the cursor to the end of the window
+|`q` |clears from the cursor to the end of its line
+|`p` |clears from the start of the line to the cursor
+|`j`, `k` |puts the cursor at the start of the line, or after its last character
+|`i`, `d` |inserts a line at the cursor, or deletes the cursor's line
+|`v`, `w` |scrolls up or down a line
+|`o` |cancels quote, insert, reverse and flash modes
+|===
+
+Put the cursor where you want it first, with <<position-cursor,`&,70`>>. The
+window is the editor's, whose bottom Image keeps at `botline` (row 23, or 15
+with the screen mask on: `setwin`), so the mask's rows stay. `t` and `b`, which
+set a window's corners, are no use here: Image does its own carriage returns
+and cursor placing, which don't keep to it.
+
+*Callers.* `&` sends the same Esc and letter over the modem:
+
+* a Commodore graphics caller gets both as they are. On another C128, in 128
+mode, with a terminal program that hands Esc to the screen editor, the codes
+can do there what they do here;
+* on any other Commodore, or in 64 mode, the Esc usually does nothing and the letter
+is printed;
+* an ANSI caller gets the Esc too, but ANSI's sequences are different ones
+(<<outmod>>);
+* a plain ASCII caller loses the Esc, and gets the letter;
+* an Atari caller gets both. Their Esc isn't the 128's: it has the terminal show the
+next character as it is.
+
+The BBS can't tell which it is: the computer type (`co%`) says what the caller
+has, not the mode it's in or what its terminal does with an Esc. So keep these
+codes to the console, or ask the caller first. A check in `AT`, and a user flag
+to keep the answer in, are planned (`modules/TODO.adoc`).
+
+How it works: Esc goes to the editor's own print (`$c72d`), and so does the
+character after it (`asm/shdlr.asm`). `tests/standin/escq.bas` and
+`escq80.bas` try `@` and `q`.
 
 === BASIC Editing Modes
 

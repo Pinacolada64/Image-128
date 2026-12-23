@@ -238,7 +238,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **The MCI tab** (`£←nn`) counts columns on the caller's line, not the
   console's.
 - **The 128's screen editor's Esc codes** in `&` output on the console
-  (clear to the end of the line or the window, and the rest).
+  (clear to the end of the line or the window, and the rest): print `es$` and a
+  letter (Programming, "The 128 screen editor's Esc codes").
 - **`columns.lbl`**, the list-in-columns routine, as an include for `sub.`
   modules (Programming, "Lists in columns").
 - **`sub.lightbar`** lets the caller choose an entry from a list: a highlight
