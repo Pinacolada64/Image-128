@@ -1,0 +1,85 @@
+name: Alpha test result
+description: You tried a check from the Alpha Testing chapter. "It worked" counts too!
+title: "Test: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! The checks are in [Alpha Testing](https://github.com/Pinacolada64/Image-128/blob/master/ALPHA_TESTING.md).
+        Please take out your callers' names, passwords and phone numbers: anyone can read this page.
+  - type: input
+    id: test
+    attributes:
+      label: Test
+      description: The check's number and name.
+      placeholder: T2, Punter upload
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - It worked
+        - It failed
+        - Partly, or I'm not sure
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What happened
+      description: "What you did, what you saw and what you expected. If it all worked, \"as described\" will do. If there was an error, copy its number and line."
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: The first line of the boot screen, with its date and time.
+      placeholder: Image BBS 128 v1.0 2026-Nov-30 12:55:22
+    validations:
+      required: true
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Computer
+      options:
+        - Real Commodore 128
+        - VICE
+        - Something else (say what under "Anything else")
+    validations:
+      required: true
+  - type: dropdown
+    id: columns
+    attributes:
+      label: The BBS's screen
+      options:
+        - 80 columns
+        - 40 columns
+        - Both
+    validations:
+      required: false
+  - type: input
+    id: drives
+    attributes:
+      label: Drives
+      description: Each drive and its device number.
+      placeholder: 1581 as 8, SD2IEC as 9
+  - type: input
+    id: modem
+    attributes:
+      label: Modem
+      description: If a call was involved.
+      placeholder: SwiftLink and a WiFi modem at 9600
+  - type: input
+    id: caller
+    attributes:
+      label: Caller
+      description: "If a call was involved: the terminal program, computer, columns and graphics mode."
+      placeholder: CCGMS on a C64, 40 columns, Commodore graphics
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Photos or screenshots (drag them in here), the VICE version, or lines from the error log.

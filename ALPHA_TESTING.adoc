@@ -27,9 +27,16 @@ your favorite terminal program and look around (C1).
 
 === Telling us what happened
 
-Put it in the _Issues_ tab at
-https://github.com/Pinacolada64/Image-128/issues. Look there and in Known
-Issues first, in case somebody has seen it already. This is what we need:
+Look in Known Issues and at
+https://github.com/Pinacolada64/Image-128/issues first, in case somebody
+has seen it already. Then go to
+https://github.com/Pinacolada64/Image-128/issues/new/choose and pick a
+form: _Alpha test result_ for a check from this chapter, whether it worked
+or not, or _Bug report_ for anything else that went wrong. You'll need a
+GitHub account, which is free.
+
+The form asks for what we need. If you'd like to write it down while you're
+at the 128, this is what to note:
 
 ....
 Test:      T2, Punter upload
