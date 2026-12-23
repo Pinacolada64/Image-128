@@ -57,7 +57,13 @@ USAGE = """usage: tools/setup_test.py [disk.d81] [options]
                     one each time it waits (R re-copy, V view setup.log, G go
                     on, B back to the review): default G
   --keep-log Y|N    the answer to "Keep setup.log?" after it: default Y
+  --set D1,D2,...   a distribution set (tools/disksets.py: .d64 or .d81):
+                    a copy of each in build/setup-set-N, the first booted;
+                    drive 8 a 1541 for .d64; at the copy's "Put disk n of x"
+                    disk n is attached to drive 8 and a key pressed
   --vice ARG        one more argument for x128 (repeat it for more)
+  --minutes N       how long the setup may take: default 15 (a disk set's
+                    copy from 1541 disks takes longer)
   --keep            leave x128 running at the end (on its monitor port)
   --port N          the x128's remote monitor port: default 6537 (another
                     for a second run at once)
@@ -108,6 +114,12 @@ keep = '--keep' in args
 copy_keys = ['G']
 if '--copy-keys' in args:
     i = args.index('--copy-keys'); copy_keys = list(args[i + 1].upper()); del args[i:i + 2]
+diskset = []
+minutes = 15
+if '--minutes' in args:
+    i = args.index('--minutes'); minutes = int(args[i + 1]); del args[i:i + 2]
+if '--set' in args:
+    i = args.index('--set'); diskset = args[i + 1].split(','); del args[i:i + 2]
 keep_log = None
 if '--keep-log' in args:
     i = args.index('--keep-log'); keep_log = args[i + 1].upper()[:1]; del args[i:i + 2]
@@ -121,7 +133,17 @@ disk = out or os.path.join(repo, 'build', 'setup-esc-test.d81')
 # never the run disk (start-image-128.sh's), whatever --out says
 if os.path.abspath(disk) == os.path.join(repo, 'build', 'setup-test.d81'):
     sys.exit('setup_test.py: build/setup-test.d81 is the run disk: give --out another name')
-shutil.copyfile(src, disk)
+# 12/21/2026: a disk set: a copy of each, test-only; the first is booted
+setcopies = []
+if diskset:
+    ext = os.path.splitext(diskset[0])[1].lower()
+    for n, d in enumerate(diskset, 1):
+        c = os.path.join(repo, 'build', f'setup-set-{n}{ext}')
+        shutil.copyfile(d, c); setcopies.append(c)
+    disk = setcopies[0]
+else:
+    shutil.copyfile(src, disk)
+drive8 = '1541' if disk.lower().endswith('.d64') else '1581'
 
 # a DS12C887 RTC at $d700, as start-image-128.sh has (not -ds12c887rtcsave:
 # the test leaves the saved RTC alone)
@@ -131,6 +153,7 @@ rtc = ['-ds12c887rtc', '-ds12c887rtcbase', '0xd700', '-ds12c887rtcrunning']
 # 11/06/2026: another x128 on the monitor port would be the one this
 # drives (its own couldn't listen there): stop instead
 # (by listening on it, not connecting: a connection stops that emulator)
+import re
 import socket
 _s = socket.socket()
 # (SO_REUSEADDR: a quit x128's old connections, in TIME_WAIT, don't count;
@@ -159,7 +182,9 @@ if drive9 in ('4844', 'hd'):
 # the drives the Drives part puts on the HD: their Device questions get 9
 # (the partition question then keeps the one named like the drive)
 labels = ['system', 'e-mail', 'etcetera', 'directory', 'module', 'user']
-if disk9 or drive9 in ('4844', 'hd'):
+# 12/21/2026: --hd-drives with any --drive9 (a 1581 with a disk, given
+# with --vice -9 --vice disk.d81) puts those drives on device 9 too
+if disk9 or drive9 in ('4844', 'hd') or (drive9 and hddrives):
     nums = [int(x) for x in (hddrives or '4,6').split(',') if x.strip()]
     tohd = [labels[n - 1] + ' device:' for n in nums]
     print('drives on device 9:', ', '.join(labels[n - 1] for n in nums))
@@ -194,7 +219,7 @@ if ltk is not None:
     # name, which is LU 0 on a Lt. Kernal
     v.type(f'LU {ltk}\r'); time.sleep(3); v.type('LOAD"BOOT 128",8\r'); time.sleep(8); v.type('RUN\r')
 else:
-    v = X128(['-drive8type', '1581'] + d9 +
+    v = X128(['-drive8type', drive8] + d9 +
              rtc + vice + ['-warp', '-autostart', disk + ':boot 128'], cols=cols, wait=2, port=port)
 t0 = time.time()
 # 11/06/2026: a crash in this script stops its x128 too (unless --keep), so
@@ -266,8 +291,9 @@ pw = [('password:', dels + 'pw1', 'password: typing pw1'),
       ('password:', dels + 'pw1', 'password: typing pw1 again'),
       ('password again:', 'pw1', 'password again: typing pw1')]
 answered = set()
+put_at = 0
 zone_at = 0
-seen = set(); deadline = time.time() + 900   # 11/06/2026: 15 minutes (80 columns on a busy host took 10+)
+seen = set(); deadline = time.time() + 60 * minutes   # 11/06/2026: 15 minutes (80 columns on a busy host took 10+)
 while time.time() < deadline:
     for x in frame():
         if x and x not in seen:
@@ -314,6 +340,16 @@ while time.time() < deadline:
             time.sleep(0.5); continue
         # the copy's failures menu: a key each time it waits (the line ends
         # at the prompt, nothing typed after it yet)
+        # 12/21/2026: a disk set: "Put disk n of x in device 8, then hit a
+        # key": disk n attached, then a key (each disk asked for once a time)
+        # (on the screen: in 40 columns the prompt wraps, the cursor on
+        # its second row)
+        put = re.search(r'put disk (\d+) of \d+', screen)
+        if setcopies and put and time.time() - put_at > 8:
+            put_at = time.time(); n = int(put.group(1)); cur = put.group(0)
+            v.cmd(f'attach "{setcopies[n - 1]}" 8'); time.sleep(1); press('\r')
+            print(ts(), cur.split(',')[0] + ': attached', os.path.basename(setcopies[n - 1]))
+            time.sleep(3); continue
         if copy_keys and cur.rstrip().endswith('ack to the review:'):
             k = copy_keys.pop(0); press(k); print(ts(), 'copy failures menu:', k)
             time.sleep(2); continue
@@ -331,7 +367,7 @@ while time.time() < deadline:
             press('\r')
     time.sleep(0.5)
 else:
-    print(ts(), 'setup still running after 15 minutes; at line', line())
+    print(ts(), 'setup still running after', minutes, 'minutes; at line', line())
 
 # 3. im boots from the new configuration: wait until its line settles
 history = []

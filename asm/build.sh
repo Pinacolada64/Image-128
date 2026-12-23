@@ -282,3 +282,7 @@ c1541 image128.d81 -list
 rm -f features.d81
 c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1
+# 12/21/2026: the distribution sets (the user's): two 1581 disks (this one
+# and 3.0's data files) and 1541 disks, image128-disk-N-of-X.d81/.d64;
+# disksets.txt says what's on each (tools/disksets.py)
+python3 "$repo/tools/disksets.py" --build "$build"
