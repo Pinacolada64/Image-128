@@ -24,7 +24,7 @@
 	&"{cyan}Q{white} Quit{f6:2}Which{question} {pound}g1{f6}"
 ' 12/16/2026 (user): tr%<1, the carrier lost or the time up: {pound}g1 comes
 ' back at once with nothing, and the menu had gone round for ever
-	if tr%<1 or an$="Q" or an$="q" then 300
+	if tr%<1 or an$="Q" or an$="q" then {:quit}
 	if an$="D" or an$="d" then {:dir}
 	n=.:if an$="S" or an$="s" then n=30
 	if an$="F" or an$="f" then n=5
@@ -34,6 +34,10 @@
 	im=1:a$="lightbar":gosub 74
 	a%=a:b%=x:b$="(none)":if a then b$=tt$(a)
 	&"{f6}{white}a{equal}{pound}%a  x{equal}{pound}%b  {pound}$b{f6:2}Press a key{colon} {pound}g1":goto {:menu}
+
+' back to i.tests if it ran this, else the main prompt
+{:quit}
+	a$="tests":on -(peek(5988)=165) goto 70:goto 300
 
 {:dir}
 ' as i.CP reads a directory: &,8,1,1 reads a line into a$. Skip the header
