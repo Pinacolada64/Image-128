@@ -121,6 +121,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   the caller's screen, the text centered, in 40 and 80 columns.
 - **The new user's messages** are word-wrapped for any screen width, in
   sentence case, not laid out for 40 columns in Title Case.
+- **Holding the space bar** stops stacked commands (`SB4^R3^Q`), as the Image
+  1.2 manual says, and a prompt that repeats by itself.
 - **An idle caller** is told "Sorry, Idle Time Exceeded." when the idle
   time (IM, flag 16) ends the call; "Time Limit Exceeded." is for the
   session's time running out (3.0 said that for both).
