@@ -7,6 +7,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 23, 2026
 
+- **A board's serial number shows at logon,** as `S# G0895` under the copyright
+  line. A build has none, and shows none, until `tools/serial.py` sets it in
+  `boot 128`. Copy the new `boot 128` and `ml.` files together.
+- **`EXTRA_MODULES=`** _directory_ `asm/build.sh` also builds modules kept
+  outside the repository, onto a disk of their own, `build/extra.d81`.
 - **A form for typos and mistakes in the manuals,** next to the bug reports.
   Known Issues lists the chapters of the Programmer's Reference Guide still
   to come from Image BBS 3.0's.
