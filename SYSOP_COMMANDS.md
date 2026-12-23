@@ -2199,6 +2199,7 @@ Return when they're right:
 | 8 | "More?" Prompt | the same menu as `MP` |
 | 9 | Cursor Menus | on or off, as `MN` |
 | 10 | Text Editor | the line editor or the visual one. A caller using ASCII gets the line editor only |
+| 11 | C128 Esc Codes | for a Commodore 128 in 128 mode, in Commodore C/G: the visual editor inserts and deletes lines quicker. Turning it on shows a test and asks whether it worked |
 
 ### `PW`: Password
 

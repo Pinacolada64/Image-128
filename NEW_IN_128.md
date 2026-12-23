@@ -124,6 +124,9 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   didn't fit (Sysop Commands, "File transfer protocols").
 - **`++ visual`, a full-screen editor**, alpha: pages, word wrap, a help
   screen (`++ visual`: the full-screen editor).
+- **Insert and delete lines in the visual editor:** Esc then `I`, Esc then `D`.
+  A caller on a 128 in 128 mode can turn on C128 Esc Codes in `EP`, and their
+  own computer moves the lines, which is quicker (Sysop Commands: `EP`).
 - **ANSI callers** get Esc through for cursor and screen codes, and one
   cursor-position code where `&,70` sent many cursor moves.
 - **Lists in columns:** the time zone and protocol lists, and others that

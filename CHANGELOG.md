@@ -7,6 +7,10 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 22, 2026
 
+- **The visual editor inserts and deletes lines:** Esc then `I`, Esc then `D`.
+  `EP` has an eleventh option, C128 Esc Codes, for callers on a 128 in 128
+  mode. Copy the new `++ visual`, `sub.editor`, `sub.param1`, `s.visual` and
+  `s.visual 80` together (#213).
 - **`ED`, the account editor, is new inside:** both pages show every field by
   name; dates have an editor of their own; the access group, computer,
   protocol, time zone and flags are picked from lists; and `ED5` goes straight

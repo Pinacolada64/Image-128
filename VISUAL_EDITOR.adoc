@@ -48,6 +48,8 @@ drive; `+s.visual 80+` in 80 columns):
 |Ctrl-D |delete at the cursor
 |Ctrl-B |delete to the start of the line
 |Ctrl-W |delete the previous word
+|Esc, then I |insert a line above the cursor
+|Esc, then D |delete the cursor's line
 |Ctrl-N |go to the end of the line
 |Rvs On / Rvs Off |reverse on / off
 |Colour keys |change colour
@@ -76,15 +78,12 @@ and the editor leaves. The chat key starts chat as usual.
 
 From `+modules/TODO.md+`:
 
-* insert or delete a whole line (the End of Text marker would move with it)
 * split a line with Return in its middle, or join two lines with Delete at
 column 1
 * show where you are ("Line 37 · Page 2")
 * keys for the start of the line, the first page, and the page with the
 End of Text marker
 * undo for the current line
-* use the C128 screen editor's escape codes for 128 callers, to insert or
-delete a line with a byte or two instead of redrawing
 * it has crashed (a BRK) now and then when started from `+WF+` (seen once in
 two tries, with the End of Text marker)
 

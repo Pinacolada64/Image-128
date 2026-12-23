@@ -13,18 +13,13 @@ already, and they work over the modem too, if the caller has a 128 in 128 mode
 and a terminal program that lets them through. Any other terminal would show
 stray letters, so the BBS has to be sure first.
 
-- **`AT` will check what your caller's terminal can do.** After they pick
-  Commodore C/G, it will show a few of these tricks and ask whether the
-  screen came out right. An ANSI caller will get a test page of their own,
-  with colors and cursor moves.
-- **The answer will be kept with their account,** as a "real 128 connected"
-  setting, so they're asked once, and can turn it on or off later.
-  Setting the Computer Type to Commodore 128 isn't enough: they may be calling
-  in 64 mode.
-- **The visual editor will use it.** It has no keys yet to insert or delete
-  a line. On a 128 that takes two characters, where another terminal has to be
-  sent the rest of the page again. Scrolling and clearing can get quicker the
-  same way.
+- **`AT` will check what your caller's terminal can do.** A caller with a 128
+  can turn on C128 Esc Codes in `EP` now, which shows one of these tricks and asks
+  whether it worked. `AT` will offer that by itself when they pick Commodore C/G,
+  so they don't have to know about it. An ANSI caller will get a test page of
+  their own, with colors and cursor moves.
+- **The visual editor will use more of it.** It inserts and deletes lines that
+  way already. Scrolling and clearing can get quicker too.
 
 Everyone else keeps the screens they have now.
 
