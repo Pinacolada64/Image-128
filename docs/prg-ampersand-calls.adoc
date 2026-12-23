@@ -3204,11 +3204,14 @@ Cause a specified BASIC error to happen.
 
 _Parameter:_
 
-`&,59,1,_error_`
+`&,59,_error_`
+
+`error`: the BASIC error number, from the table below.
+Anything after it is ignored: `&,59,1,14` causes error 1.
 
 _Example:_
 
- &,59,1,14
+ &,59,14
 
 Cause error `14`, `?illegal quantity&#160;&#160;error`.
 
