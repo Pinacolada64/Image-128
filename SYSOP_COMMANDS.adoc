@@ -47,7 +47,7 @@ command typed without it is an unknown command.
 |`+MM+` |the memory left in each bank, after a garbage collection (`+i.MM+`) |yes
 |`+WF+` |writes a SEQ file with the text editor |yes
 |`+MT+` |a mini terminal program, straight to the modem |yes
-|`+CP3+` |Copier 3.0, the older file copier (`+i.CP.v3.1+`): blocks free, copy, directory and more |yes
+|`+CP3+` |Copier 3.0, the older file copier (`+i.CP 128+`): blocks free, copy, directory and more |yes
 |`+VER+` |the BBS's version, and when each overlay was built (`+i.ver+`) |yes
 |`+SE+` |SigEdit: the SIGs, the groups the message bases are in (`+i.sigedit+`) |no
 |`+MENU+` |the menu editor, for the `+e.menu+` files (`+i.menuedit+`) |no

@@ -109,7 +109,7 @@ top line. These are the ones to do.
 [width="100%",cols="50%,50%",options="header",]
 |===
 |Module |Loops
-|`+i.CP.v3.1.lbl+` |3398-3400
+|`+i.CP 128.lbl+` |3398-3400
 |`+i.EM.lbl+` |3070-3072, 3204-3204, 3218-3218, 3504-3508, 3516-3518
 |`+i.IM.lbl+` |3210-3210
 |`+i.JA.lbl+` |3022-3028
@@ -185,7 +185,7 @@ for the file readers when the module is converted anyway:
 |===
 |Module |Loops
 |`+i.BB.lbl+` |3212-3212, 3218-3218
-|`+i.CP.v3.1.lbl+` |3272-3272, 3420-3424
+|`+i.CP 128.lbl+` |3272-3272, 3420-3424
 |`+i.DE.lbl+` |3110-3112, 3140-3142, 3140-3144, 3206-3208, 3206-3212, 3220-3222, 3220-3224, 3264-3266, 3264-3268
 |`+i.DE2.lbl+` |3110-3112, 3140-3142, 3140-3144, 3206-3208, 3206-3212, 3220-3222, 3220-3224, 3264-3266, 3264-3268
 |`+i.DX.lbl+` |3108-3110, 3150-3152, 3150-3154, 3150-3156
@@ -242,7 +242,7 @@ leave the module anyway; an `+exit+` first still keeps the stack clean.
 after each command and multi-line retries, entered from several places;
 they run once per keypress, so the search costs nothing a caller notices.
 * *Several jumps back to the same top (11):* i_SM.alpha_ind 4026-4032 and
-4036-4042, sub.misc 60094-60100, i.CP.v3.1 3078-3082, i.MU (4), i.NM_auto
+4036-4042, sub.misc 60094-60100, i.CP 128 3078-3082, i.MU (4), i.NM_auto
 3422-3428, i.t 3324-3332. Need restructuring, not a mechanical swap.
 * *FOR loops ended early (84):* the ``pass:c[i=i+rc*n]`` / `+x=ur+` idiom to stop a
 listing on the abort key. BASIC 7.0 has no EXIT for FOR, and FOR/NEXT is

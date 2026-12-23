@@ -5,6 +5,27 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+## December 22, 2026
+
+- **Copier 3.0 (`CP3`) shows its defaults, and Return takes them.** The Device
+  and Drive prompts have the default in brackets: 8 for the source, 9 for the
+  target (8 if the source isn't 8), drive 0. Return at Device used to pick
+  device 0, the keyboard, so Blocks Free stopped with "not output file error".
+  A device that isn't 8-29, or a system drive 1-6, asks again. The other
+  prompts say what Return does, such as `(RETURN=No)` or `(RETURN=Menu)`.
+- **Copier 3.0, a system drive as the target** copies to that drive's own
+  drive number; it used the system drive's number instead. A blank New Name,
+  when a file exists already, asks again.
+- **Copier 3.0's menu is centered** on an 80-column screen, and so are its
+  message boxes. T changes the Tone line itself (it wrote over the DOS Command
+  line), F takes a whole device and drive such as `10,12` (it kept the last
+  prompt's length, 2 or 3 characters after a Device or Drive prompt), and with
+  no printer on, Read a File goes back to the whole menu.
+- **`i.CP.v3.1` is `i.CP 128` now**, and `CP3` in `e.ecs.main` runs it by
+  that name. On a BBS set up before this, copy `i.CP 128` to the Module
+  drive, then in `IM`'s ECS editor: Find `CP3`, Edit its Filename to `CP 128`,
+  Save. After that you can scratch `i.CP.v3.1`.
+
 ## December 21, 2026
 
 - **Cursor Down in the visual editor left the cursor where it was on the
