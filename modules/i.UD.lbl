@@ -19,7 +19,7 @@
 3014 br=a+1:ifbr<1orbr>rnthenbr=1
 3016 return
 3018 &"{f6}{white}No {pound}$js In This {pound}$h.{f6}":return
-3020 &"{f6}{lt. green} (RETURN To Keep Same){f6:2}":return
+3020 &"{f6}{lt. green} ("+ek$+" To Keep Same){f6:2}":return
 3022 &"{green}{pound}$jname?{lt. blue}: {pound}i0":return
 3024 &"{clear}{f6}{pound}q0End Of Transfer.{f6}":gosub3497:im=1:goto443
 3026 a$=bb$(bn):gosub3006:p$="{green}U/D#"+mid$(str$(bn),2)+": {lt. blue}"+a$+"{white}":cm$=p$
@@ -28,7 +28,7 @@
 3030 &"{f6}{lt. red}Go To {pound}v7 {pound}$js Mode!{f6}":return
 3032 &"{f6}{$0f}{orange}Sorry, {pound}$h Full.{f6}":return
 3034 b=.:on-(left$(a$,1)<>"."ormid$(a$,3,1)<>".")goto3008:b=val(mid$(a$,2,1)):return
-3036 on-(a$="N")-(a$="L")*2goto3288,3324:ifa$="{f2}"thenim=1goto436
+3036 on instr("NL",a$)goto3288,3324:ifa$="{f2}"thenim=1goto436
 3037 fl=.:return
 3038 close2:close3:close14:close15:return
 3040 on-(s$=d2$)goto3092:a$=" "+d2$:gosub50:s$=d2$:goto3092
@@ -132,11 +132,13 @@
 3230 gosub3012:ifathenr=a:goto3198
 3232 ifz$=">>"orz$="<<"orz$="SG"thengosub3394:onlmgoto3214,3264:goto3194
 3234 lm=-(z$="AS")-2*(z$="MS")-3*(z$="AC")-4*(z$="ID")-5*(z$="VS"):iflmthen3398
-3238 ifa$=">"ora$="<"ora$="{f4}"ora$=";"thenr=bn+(a$="<"ora$=";")*2+1:goto3198
+3238 if instr("><{f4};",a$)thenr=bn+(a$="<"ora$=";")*2+1:goto3198
 3242 on-(z$="SA")-(a$="U")*2-(a$="M")*3-(z$="Q")*4goto3276,3346,3360,3264
-3244 x=2:on-(a$="V")-(a$="Z")*2-(a$="O")*3goto3352,3396,3494
+3244 x=2:on instr("VZO",a$)goto3352,3396,3494
 3246 gosub3036:ifrn=.thengosub3018:goto3214
-3248 on-(a$="R")-(a$="D")*2-(a$="E")*3goto3326,3348,3370
+' 12/19/2026: len: 3036 (N, L) can leave a library's name in a$, and instr()
+' would find "DE" in the list too
+3248 if len(a$)=1 then on instr("RDE",a$)goto3326,3348,3370
 3250 ifz$="SS"thenlm=3:goto3392
 3252 ifa$="K"thengosub3456:br=1:goto3214
 3254 on-(a$="S"ora$="{f7}"ora$="")-(a$="A")*2-(z$="V")*3goto3266,3292,3352:goto3214
@@ -167,7 +169,7 @@
 3300 a$=dt$(a):gosub3028:&"{f6}{green}C-Comments Read/Add{f6}{lt. red}R-Read {pound}$j"
 3302 kk=.:ifq>.andf%(a)<1then:&"{f6}{yellow}V-Validate {pound}$j":kk=1
 3304 &"{f6:2}{lt. green} -> {lt. blue}{pound}g1{pound}v7{f6}":goto3480
-3306 on-(an$="N")-(an$="D")*2-(an$="R")*3-(an$="L")*4-(an$="C")*5goto3308,3348,3328,3310,3384
+3306 on instr("NDRLC",an$)goto3308,3348,3328,3310,3384
 3307 on-(an$="E")-(an$="M"anda%=1)*2-(an$="U"andq=1)*3gosub3372,3358,3374:onjmgoto3448:onblgoto3296:goto3214
 3308 a=a+1:on-(a<=rn)goto3296:ifa>rnthena=1:goto3296
 3310 a=a-1:on-(a=>1)goto3296:ifa<1thena=rn:goto3296
@@ -249,7 +251,7 @@
 3474 ona%(i)goto3478:a$=tt$(i):gosub3004:gosub19
 3476 gosub3058:ifa$=nn$(i)andq=.thena=2:gosub11:cr=cr-c%(i)*a:ifcr<1thencr=.
 3478 next:gosub62:rn=rn-tz:goto3150
-3480 on-(tr%<1)goto3264:bl=-(an$="E"oran$="M"oran$="U"oran$="V"oran$="R"oran$="D")
+3480 on-(tr%<1)goto3264:bl=-(instr("EMUVRD",an$)>.)
 3482 ifkkandq=1andan$="V"thenkk=a:gosub3356:a=kk:jm=.:goto3296
 3484 goto3306
 3485 &,40

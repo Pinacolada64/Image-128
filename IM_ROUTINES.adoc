@@ -71,7 +71,7 @@ _Enter:_
 | 2 | E-mail/NetMail | ``m.``, ``nm.``
 | 3 | Etcetera Files | ``e.``
 | 4 | Directory Files | ``d.``
-| 5 | Plus Files | ``i.``, ``i/``, ``sub.``, ``{plus}{plus}``
+| 5 | Module Disk | ``i.``, ``i/``, ``sub.``, ``{plus}{plus}``
 | 6 | User Files | ``u.``
 |===
 
@@ -147,7 +147,7 @@ _Image 1.2/2.0:_ `gosub 1006`
 
 The input routine (<<amp-1-input-line,`&,1` Input Line>>, uppercase).
 
-. Stacked commands (`uu$`, _e.g._ `SB4\^R3^Q`) are checked for first: if any are pending, the next is taken from `uu$` (<<line-310,line 310>>) and echoed (<<line-314,line 314>>) instead of input.
+. Stacked commands (`uu$`, _e.g._ `SB4\^R3^Q`) are checked for first: if any are pending, the next is taken from `uu$` (<<line-310,line 310>>) and echoed (<<line-314,line 314>>) instead of input. Holding the space bar drops them.
 . Line 310 also checks for `^?` (show the command history) and `^` and a digit (run a command from it).
 
 _Enter:_
@@ -170,7 +170,7 @@ This routine exits via `return` on either:
 
 _Image 1.2/2.0:_ `gosub 1007`
 
-Waits for a key (MCI `+{pound}g1+`).
+Waits for a key (MCI `+£g1+`).
 
 _Exit:_
 
@@ -178,17 +178,21 @@ _Exit:_
 
 This routine exits via `return`.
 
-[[line-8]]
-==== `gosub 8`: Show cm$ in the Area line
-
-Shows `cm$` in the `Area` line of the sysop's screen mask (<<display-string-on-console,`&,69` Display String on Console>>), and ``return``s.
-
 [[line-9]]
 ==== `gosub 9`: Display cm$ in Area line of screen mask
 
 _Image 1.2/2.0:_ `gosub 1360`
 
-Shows `cm$` in the `Area` line of the sysop's screen mask (<<line-8,line 8>>), unless a network transfer is on (`nt=1`): `+on -(nt=.) goto 8:return+`.
+Shows `cm$` in the `Area` line of the sysop's screen mask (<<display-string-on-console,`&,69` Display String on Console>>), unless a network transfer is on (`nt=1`).
+It clears the 22-column field, then draws as much of `cm$` as fits in 21 columns after a space.
+`cm$` may have colors in it (the User List's and U/D's names do), which `&,69` doesn't draw, so `left$(cm$,21)` would cut such a name short; <<widest,`&,15,8,0,21,cm$`>> counts what fits instead:
+
+[source,imagebasic]
+----
+9 if nt then return:else:&,69,4,21,"{space:22}",$8c:&,15,8,0,21,cm$:cv=peek({sym:sareg}):&,69,4,21," "+left$(cm$,cv),$8c:return
+----
+
+Line 8 is free.
 
 3.0 showed it on line 9 itself, and jumped to <<line-999,line 999>> to skip it.
 
@@ -258,7 +262,7 @@ h| 19 | Time Per Day Allowed (second digit)
 
 _Image 1.2/2.0:_ `gosub 1914`
 
-Resets the output to its defaults: clears `flag`, `mjump`, `mci` and `mupcase`, and the MCI settings (`+{pound}u0+`, `+{pound}q+` and the default color, `df%`).
+Resets the output to its defaults: clears `flag`, `mjump`, `mci` and `mupcase`, and the MCI settings (`+£u0+`, `+£q+` and the default color, `df%`).
 
 [[line-13]]
 ==== `gosub 13`: Clear the screen
@@ -348,7 +352,7 @@ If lightbar check 57 is set, sets the border color to `a+1` (`color 4`).
 
 _Image 1.2/2.0:_ `gosub 1750`
 
-Loads a `{plus}{plus}` (protocol or ML) file from the Plus File drive, if it isn't the one loaded already, and reads the DOS status.
+Loads a `{plus}{plus}` (protocol or ML) file from the Module drive, if it isn't the one loaded already, and reads the DOS status.
 
 _Enter:_
 
@@ -545,7 +549,7 @@ _Exit:_
 Loads an `i.` module and runs it from line 3000.
 These are the "`main`" modules.
 
-Sets `dr=5`, the Plus File drive.
+Sets `dr=5`, the Module drive.
 The module isn't loaded again if it's already the one in memory (`pr$`); otherwise <<line-76,line 76>> loads it.
 
 _Enter:_
@@ -558,7 +562,7 @@ _Enter:_
 Loads an `i/` "`mini-module`" and runs it from line 4000.
 These are the equivalent of 1.2's `{plus}.MM.*` files.
 
-Sets `dr=5`, the Plus File drive.
+Sets `dr=5`, the Module drive.
 The module isn't loaded again if it's already the one in memory (`p1$`); otherwise <<line-77,line 77>> loads it.
 
 _Enter:_
@@ -573,7 +577,7 @@ Loads a `sub.` module and runs it from line 60000.
 
 Every module except `sub.modem` goes to <<line-100,line 100>>, which loads it, runs it, and loads the previous `sub.` module again afterwards.
 
-`sub.modem` stays here: it's loaded (<<line-78,line 78>>) only if it isn't already the one in memory (`p2$`), from the Plus File drive (`dr=5`).
+`sub.modem` stays here: it's loaded (<<line-78,line 78>>) only if it isn't already the one in memory (`p2$`), from the Module drive (`dr=5`).
 Its name is pushed on the module stack (`is` is the stack depth, `im$(is)` the name), and it runs with `gosub 60000`.
 When it ``return``s, its name is popped, and the module that was on the stack before it, if any, is loaded again (line 78).
 
@@ -662,12 +666,12 @@ Call it before the block's last Return: the margin's spaces go out when a Return
 [[line-89]]
 ==== `gosub 89`: MCI left margin for 40 columns
 
-Centers a block drawn for 40 columns on a wider screen (12/07/2026): sets the MCI left margin (`mleft`, what `+{pound}m<nn+` sets) to `(ll% - 40) / 2`, 0 at 40 columns or less.
+Centers a block drawn for 40 columns on a wider screen (12/07/2026): sets the MCI left margin (`mleft`, what `+£m<nn+` sets) to `(ll% - 40) / 2`, 0 at 40 columns or less.
 
 * After each Return, output sends that many spaces to the screen, the modem and the printer.
-* The block's own tabs (`+{pound}{back arrow}nn+`) count from the margin (`mtab`, `asm/center_lo.asm`), so a second column at a tab moves with the block; `+{pound}{back arrow}00+` moves a line that started without a Return to the margin.
-* `+{pound}q0+` clears the margin too, with the rest of the MCI settings: call 89 again after one in the block.
-* Turn it off (<<line-88,line 88>>) before a full-width line (`+{pound}vj+`), which would start at the margin and wrap, and around text centered with <<_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
+* The block's own tabs (`+£←nn+`) count from the margin (`mtab`, `asm/center_lo.asm`), so a second column at a tab moves with the block; `+£←00+` moves a line that started without a Return to the margin.
+* `+£q0+` clears the margin too, with the rest of the MCI settings: call 89 again after one in the block.
+* Turn it off (<<line-88,line 88>>) before a full-width line (`+£vj+`), which would start at the margin and wrap, and around text centered with <<_15_7,`&,15,7` Center a String>>, whose tab counts from the margin too.
 
 ....
 4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}..."
@@ -703,7 +707,7 @@ _Exit:_
 For centered text without a bar, use `+&,15,7,0,q$+` alone.
 Used by `i/lo.login`, `i/lo.instant` and `i/lo.on` (its greetings).
 
-Before 12/07/2026, line 90 made `q$` a margin: spaces centering 40 columns on a wider screen, which about 25 modules printed as `+{pound}$q+`.
+Before 12/07/2026, line 90 made `q$` a margin: spaces centering 40 columns on a wider screen, which about 25 modules printed as `+£$q+`.
 A tab after it did nothing once the spaces had passed its column, so headers came out off center in 80 columns.
 
 [[line-92]]
@@ -785,7 +789,7 @@ Prints `+Are You Sure [Y/N]?:+`, without the `+[Y/N]+` when `em` is 1.
 
 _Image 1.2/2.0:_ `gosub 1013`
 
-Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Plus File drive (`dr=5`, <<line-110,line 110>>), runs it from line 60000, and ``return``s.
+Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Module drive (`dr=5`, <<line-110,line 110>>), runs it from line 60000, and ``return``s.
 It also puts the name in `cm$` and shows it (<<line-9,line 9>>).
 
 The name goes on a "`module stack`", so that if a `sub.` module loads another, the first is loaded again when the second ``return``s.
@@ -796,7 +800,7 @@ Like <<line-79,line 79>>, it doesn't read the DOS status afterwards.
 [[line-110]]
 ==== `gosub 110`: Load a sub. module
 
-Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Plus File drive (`dr=5`), without the module stack: the previous module isn't loaded again when it ``return``s.
+Loads the `sub.` module in `a$` (minus the `sub.` prefix) from the Module drive (`dr=5`), without the module stack: the previous module isn't loaded again when it ``return``s.
 
 [[line-200]]
 ==== `200`: Prompt routine
@@ -876,11 +880,11 @@ Called by the prompt routine (<<line-200,line 200>>) to check for ECS commands.
 [[line-289]]
 ==== `gosub 289`: Input a filename
 
-Inputs a line (MCI `+{pound}i0+`); if one was typed, decodes its function keys (<<_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
+Inputs a line (MCI `+£i0+`); if one was typed, decodes its function keys (<<_15_2,`&,15,2` Decode Function Keys>>), so the symbols typed, such as `*` and `?` in a pattern, are themselves.
 
 _Exit:_
 
-`an$`: what was typed ("" for nothing)
+`an$`: what was typed (`""` for nothing)
 
 Used for file names and patterns: `i.RF`, `i/SM.lk util`, `i/MM.ud-local`.
 
@@ -929,7 +933,7 @@ Image 1.2 Emulation Mode.
 [[line-309]]
 ==== `gosub 309`: 1.3 emulator
 
-Loads the Image 1.3 emulator, `im.emul13`, from the Plus File drive, then goes to <<line-304,line 304>>.
+Loads the Image 1.3 emulator, `im.emul13`, from the Module drive, then goes to <<line-304,line 304>>.
 Lines 300 and 302 call it when lightbar check 48 is set.
 
 [[line-310]]
@@ -956,6 +960,9 @@ Line 313 then adds `an$` to the command history, `hs$()`, and ``return``s.
 ==== `gosub 314`: Echo command
 
 Prints the prompt in `p$` and `an$`, then ``return``s.
+
+If a space was typed while that printed (`kp%` is 32), lines 316-318 drop the stacked commands left in `uu$`, print "Commands Stopped.", wait for the key to be let go, and go to <<line-6,line 6>> for a new command (12/18/2026).
+So holding the space bar stops stacked commands, as Image 1.2's manual says, and also a loop at a prompt.
 
 [[line-315]]
 ==== `gosub 315`: Display command history

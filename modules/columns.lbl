@@ -2,7 +2,16 @@
 ' includes it (i. and i/ modules call it there, through im 432); sub.info
 ' and sub.param1 include it too and gosub 61800 themselves, so a list there
 ' loads nothing (through im 432 sub.columns took their place, and im 75
-' loaded them again afterwards). Lines 61800-61830: free in all three.
+' loaded them again afterwards).
+'
+' 12/15/2026: no line numbers here: C64List counts on by 1 from the host's
+' line before the {include:} (it ignores {number:} in a numbered file). It
+' also finds a gosub's line only if its number is written out, so the host has
+' the first line itself, "61800 if n<1 then return", just before the include,
+' and 61801-61815 follow. Those three have it at 61800, i.t at 3800, as a sub. module's
+' lines (60000 on) come after the i. module's, and BASIC's line search stops
+' at the first higher number: 61800 in i.t would hide the sub. module. So no
+' jumps in here.
 '
 ' In: tt$(1) to tt$(n), shown down the first column, then the next:
 '   n   the number of items
@@ -21,18 +30,19 @@
 ' nearly full, less 3 rows for the prompt. The console: local (peek(53248) 1, the idle screen
 ' and setup) or the Loc checkmark (flag 4: the sysop logged on at the
 ' console, where local is 0). Output stopped (rc) stops it.
-' Uses a, a%, c7, c8, c9, d9, h9, i, j, k9, r9, w9, p9$, t9$; leaves n, x,
-' s and tt$() as they were. The host includes equates.asm (sareg, sctop,
+' 12/18/2026: its variables are its own (DEF: locals.asm, after Steve
+' Davison's modBASIC), so a caller's i, a... are as they were; only a% is
+' changed: &,52 answers in it, and {pound}%a prints it. n, x, s and tt$() stay.
+' The host includes equates.asm (sareg, sctop,
 ' scbot).
 
 ' the widest item (w9), the number's width (d9: digits + ") ")
-61800 if n<1 then return
-61802 if s<1 then s=1
-61804 &,15,8,s,n:w9=peek({sym:sareg}):d9=.:if x then d9=len(str$(n))+1
+	def a,c7,c8,c9,d9,h9,i,j,k9,r9,s=s,w9,p9$,t9$:if s<1 then s=1
+	&,15,8,s,n:w9=peek({sym:sareg}):d9=.:if x then d9=len(str$(n))+1
 ' the columns (c9, 1-4), each c8 wide; r9 rows
-61806 c9=int((ll%+1)/(d9+w9+2)):if c9<1 then c9=1
-61808 if c9>4 then c9=4
-61810 if c9>n then c9=n
+	c9=int((ll%+1)/(d9+w9+2)):if c9<1 then c9=1
+	if c9>4 then c9=4
+	if c9>n then c9=n
 ' the number's MCI, once (11/23/2026): {pound}#n the field's width (n's
 ' figures), then {pound}# and a space the fill (a figure sets the width and
 ' fills with 0, so the fill comes after: mcicm.asm's clen); both last one
@@ -40,11 +50,13 @@
 ' joined for each: in x128, 20 rows of time zones in 10.6 s, not 11.4 (two
 ' fresh boots each; one run's 5.3 s was an outlier: a run varies by up to
 ' 1.5 s)
-61812 c8=int(ll%/c9):r9=int((n+c9-1)/c9):t9$="":p9$="{white}{pound}#"+chr$(46+d9)+"{pound}# {pound}%a) "
+	c8=int(ll%/c9):r9=int((n+c9-1)/c9):t9$="":p9$="{white}{pound}#"+chr$(46+d9)+"{pound}# {pound}%a) "
 ' the tabs, once: column c7's at 4*c7-3 in t9$
-61814 for i=1 to c9-1:a=i*c8:t9$=t9$+"{pound}{back arrow}"+right$("0"+mid$(str$(a),2),2):next
+	for i=1 to c9-1:a=i*c8:t9$=t9$+"{pound}{back arrow}"+right$("0"+mid$(str$(a),2),2):next
 ' the console: h9 rows a page (0: the More prompt does it)
-61816 k9=.:h9=.:&,52,4,3:if peek(53248) or a% then h9=peek({sym:scbot})-peek({sym:sctop})-3:if h9<1 then h9=1
+	k9=.:h9=.:&,52,4,3:if peek(53248) or a% then h9=peek({sym:scbot})-peek({sym:sctop})-3:if h9<1 then h9=1
+' 12/15/2026: row i's last column is int((n-i)/r9) (it was c9-1, with a jump
+' past the items after n)
 ' row i: item i+c7*r9 of each column c7, each through its own & (11/23/2026:
 ' a row built in a string and printed with one & was slower in x128, 13.4 s
 ' against 11.3 for 20 rows: BASIC's string joins cost more than the &s).
@@ -53,10 +65,10 @@
 ' sent with one &, was slower too: the time zone list in 80 columns, 19
 ' rows, 17.7 s from the first item to the prompt, against 16.7 (two runs
 ' each). The time is in printing the characters, not in the &s
-61818 for i=1 to r9:for c7=.to c9-1:j=i+c7*r9:if j>n then 61826
-61820 if c7 then:&mid$(t9$,c7*4-3,4)
-61822 if x then a%=j:&p9$
-61824 &mid$(tt$(j),s)
-61826 next:&"{f6}":if rc then i=r9
-61828 if h9 then k9=k9+1:if k9>=h9 and i<r9 then k9=.:&" {white}<Hit any key>{pound}g1{f6}"
-61830 next:return
+	for i=1 to r9:for c7=.to int((n-i)/r9):j=i+c7*r9
+	if c7 then:&mid$(t9$,c7*4-3,4)
+	if x then a%=j:&p9$
+	&mid$(tt$(j),s)
+	next:&"{f6}":if rc then i=r9
+	if h9 then k9=k9+1:if k9>=h9 and i<r9 then k9=.:&" {white}<Hit any key>{pound}g1{f6}"
+	next:return

@@ -4,6 +4,7 @@
 
     tools/up_bbs_test.py [--disk DISK] [--keep]
     tools/up_bbs_test.py --ltk DIR [--keep]
+    tools/up_bbs_test.py --hd [--disk DISK] [--keep]
 
 DISK is a configured BBS on one 1581 (tools/setup_test.py build/image128.d81
 --out build/up-base.d81 --cols 80 makes one: the default). It works on a copy,
@@ -17,6 +18,11 @@ x128's monitor is on port 6598.
 drive images, as tools/setup_test.py --ltk 5 leaves them in build/ltk. It works
 on a copy, build/up-ltk. c1541 can't read those, so the files are compared by
 updating again: the ones updated are then the same, and the restored one isn't.
+
+--hd: the BBS on its 1581, but with Image's System drive on partition 1 of a CMD
+HD, device 9 (a copy of build/cmdhd-base.dhd; its boot ROM is in ROMs/, as
+start-setup.sh -hd has it), and the update disks in drive 10. It adds two s.
+files there, updates one of them, leaves the other alone, and restores it.
 """
 import os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +34,10 @@ LTK = os.path.expanduser(os.environ.get('LTK_DIR', '~/Documents/c64/ltkernal/ltk
 LTKSRC = sys.argv[sys.argv.index('--ltk') + 1] if '--ltk' in sys.argv else None
 LTKWORK = os.path.join(B, 'up-ltk')
 PORT = 6598
+HD = '--hd' in sys.argv
+HDROM, HDBASE, HDIMG = (os.path.join(REPO, 'ROMs', 'cmd_hd_bootrom_v2.80.bin'),
+                        os.path.join(B, 'cmdhd-base.dhd'), os.path.join(B, 'up-bbs.dhd'))
+TEN = [os.path.join(B, f'up-bbs10-{i}.d81') for i in (1, 2)]
 TEST, NINE, TMP = (os.path.join(B, n) for n in ('up-bbs.d81', 'up-bbs9.d81', 'up-bbs.tmp'))
 # typed letters: PETSCII's lowercase is ASCII's capitals, its capitals $c1-$da
 CAP = lambda s: ''.join(chr(ord(c) + 0x80) if c.isupper() else c.upper() for c in s)
@@ -54,7 +64,10 @@ class BBS:
     def __init__(self):
         if _listening(PORT):
             sys.exit(f'up_bbs_test.py: port {PORT} is in use')
-        args = ['-drive9type', '1581', '-9', NINE, '-ds12c887rtc', '-ds12c887rtcbase', '0xd700',
+        nine = ['-drive9type', '1581', '-9', NINE]
+        if HD:
+            nine = ['-drive9type', '4844', '-dosCMDHD', HDROM, '-9', HDIMG, '-drive10type', '1581', '-10', TEN[0]]
+        args = [*nine, '-ds12c887rtc', '-ds12c887rtcbase', '0xd700',
                 '-ds12c887rtcrunning', '-warp']
         if not LTKSRC:
             self.v = X128(['-ntsc', '-drive8type', '1581', *args, '-autostart', TEST + ':boot 128'], port=PORT)
@@ -140,7 +153,75 @@ def check(what, ok):
     print(('ok    ' if ok else 'FAIL  ') + what, flush=True)
 
 
+def make(disk, files):
+    c1541('-format', 'update,up', 'd81', disk)
+    for n, d in files.items():
+        open(TMP, 'wb').write(d)
+        c1541(disk, '-write', TMP, n + ',s')
+
+
+def main_hd():
+    from dst_test import record
+    for f in (HDROM, HDBASE):
+        if not os.path.exists(f):
+            sys.exit('up_bbs_test.py: --hd needs ' + os.path.relpath(f, REPO))
+    shutil.copyfile(HDBASE, HDIMG)
+    base = sys.argv[sys.argv.index('--disk') + 1] if '--disk' in sys.argv else os.path.join(B, 'up-base.d81')
+    shutil.copyfile(base, TEST)
+    c1541(TEST, '-delete', 'i.UP', '-write', os.path.join(B, 'i.UP.prg'), 'i.UP')
+    record(TEST, 52, ' 9 \r 1 ')			# System: device 9, partition 1
+    first = {'s.up one': b'THE FIRST ONE\r' * 40, 's.up two': b'THE SECOND\r' * 300}
+    make(TEN[0], first)
+    make(TEN[1], {**first, 's.up one': b'A NEWER ONE\r' * 45})
+    b = BBS()
+
+    def update():
+        b.type('U', r'a device\?')
+        b.type('10\r', r'partition or LU\?')
+        b.type('0\r', r'\(Return: all\)\?')
+        b.type('\r', MENU)
+        b.type('A', r'files\?')
+        scr = b.type('Y', MENU, 300)
+        print(scr)
+        return scr
+
+    def counts(scr, *n):
+        return re.search(r'%d updated, +%d already the same, +%d failed' % n, scr) is not None
+
+    try:
+        b.logon()
+        print('logged on', flush=True)
+        b.type('UP\r', MENU)
+        check('two added on the HD, none failed', counts(update(), 2, 0, 0))
+        b.type('R', r'show all\)\?')
+        check('nothing to restore yet', 'No old files to restore' in b.type('s.up one\r', MENU))
+        said = b.v.cmd('attach "%s" a' % TEN[1])	# the monitor's numbers are hex
+        time.sleep(3)
+        if '--verbose' in sys.argv:
+            print(said)
+        check('the newer one updated, the other the same', counts(update(), 1, 1, 0))
+        check('again: both are the same', counts(update(), 0, 2, 0))
+        b.type('R', r'show all\)\?')
+        b.type('s.up one\r', r'Which\?')
+        b.type('1\r', r'kept too\)\?')
+        check('restored, it says', 'is the old one again' in b.type('Y', MENU))
+        check('then it differs from the newer one', counts(update(), 1, 1, 0))
+        scr = b.type('V', MENU)
+        print(scr)
+        check('the log has the restore', 'restored 1 s up.' in scr)
+        b.type('Q', r'Main:$')
+        b.v.cmd('quit', resume=False)
+        b.v.p.wait(30)
+    finally:
+        if '--keep' not in sys.argv and b.v.p.poll() is None:
+            b.v.stop()
+    print(f'{bad} failed' if bad else 'all passed')
+    return bool(bad)
+
+
 def main():
+    if HD:
+        return main_hd()
     disk = TEST
     if LTKSRC:
         os.makedirs(LTKWORK, exist_ok=True)

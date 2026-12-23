@@ -229,6 +229,8 @@
 	if left$(t$,8)="updated " and y$=x$ then k=k+1:j=k:gosub {:slot}:tt$(x)=mid$(t$,10)
 	if left$(t$,8)="restored" then gosub {:used}
 	loop until s:close 2:n=.:y=k:if y>99 then y=99
+' (12/23/2026: none at all: the for would run once, on what the update left)
+	if k=. then:&"{f6}{yellow}No old files to restore.{f6}":goto {:menu}
 	&"{f6}":for i=y to 1 step -1:j=k-i+1:gosub {:slot}:if tt$(x)<>"" then n=n+1:t$=tt$(x)+"":gosub {:old_one}
 	next:if n=. then:&"{yellow}No old files to restore.{f6}":goto {:menu}
 	poke {sym:llen},2:&"{f6}{cyan}Which{question} {white}{pound}i1":i=val(an$):if i<1 or i>y or tr%<1 then {:menu}
@@ -283,4 +285,4 @@
 {:unframe}
 	&,52,34,jm:poke {sym:sctop},.:poke {sym:scbot},jw:&,70,0,16:&"{f6}":return
 
-	rem "i.UP 2026-12-17 rs"
+	rem "i.UP 2026-12-17 rs, 2026-12-23 rs"

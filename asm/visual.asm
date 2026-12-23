@@ -86,7 +86,26 @@
 ; loaded (peek 7171-7173)
 		jmp ovlchk	; &,16,254 first (ovlver.asm)
 		ascii "vis"
+; 11/15/2026: then vesc (7174), which sub.editor pokes before each &,16:
+; 1 for a caller with "C128 Esc Codes" on (uf$ position 5, sub.param1's
+; option 11) in Commodore translation, 0 otherwise. See kesc
+vesc:
+		byte 0
+; 12/21/2026: &,16,255 asks the loaded overlay who it is (a%), as i.SB
+; 3464 does before it files a post: answer 11 and touch nothing. It went to
+; "anything else: a new text", which emptied tt$() and opened the editor
+; again, so the post was filed blank.
 vbegin:
+		cpx #255
+		bne vbegin0
+		lda #0
+		sta varbuf
+		lda #11		; the overlay's number (punter 0, xmodem 1,
+		sta varbuf+1	; copier 2, read 6, post 8, netlist 9, netsub 10)
+		ldx #var_a_integer
+		lda #30		; &,30: putvar
+		jmp usetbl1
+vbegin0:
 		stx ventry
 		lda case	; the line editor's "convert to capitals" flag:
 		sta savecase	; save it, and turn it off while editing
@@ -264,6 +283,17 @@ visual7:
 		sta viscmd
 		jmp vdotcmd	; 11/11/2026: the line wiped on the screen too
 visual7a:
+; 12/23/2026: with text from the cursor on, Return splits the line there
+; (not at column 1: Return still steps down over text; nor from the word
+; wrap, which comes here with the cursor past column 39)
+		jsr lastcol
+		cmp crsrx
+		bcc visual7b
+		lda crsrx
+		cmp #2
+		bcc visual7b
+		jmp vsplit
+visual7b:
 		jsr vatmax	; 12/07/2026: on line vmax, the last the user may
 		bcs visual8a	; write: back to the top, as with no next page
 		lda crsry
@@ -328,6 +358,8 @@ keys:
 		byte $04, $02, $0e, $17	; Ctrl-D, Ctrl-B, Ctrl-N, Ctrl-W
 		byte $08	; Ctrl-H
 		byte $19, $0c	; 128: Ctrl-Y, Ctrl-L
+		byte $1b	; 11/15/2026: Esc (128: the Esc key; 64: Ctrl-:)
+		byte $0f, $0b, $15	; 12/23/2026: Ctrl-O, Ctrl-K, Ctrl-U
 keyjmp:
 		word kup, kdown, kright, kleft
 		word visual, visual7, kpgdn, visual25	; Ctrl-V: the next page (3.0: redraw)
@@ -336,6 +368,8 @@ keyjmp:
 		word kctrld, kctrlb, kctrln, kctrlw
 		word khelp
 		word kpgup, visual2	; Ctrl-Y: the page before; Ctrl-L: redraw
+		word kesc	; Esc I, Esc D: insert, delete a line
+		word kopen, kkill, kkill	; the same, one key (kkill below: why two)
 
 ; cursor keys: move, and send the key itself
 ; 11/11/2026: kupedge and kdnedge are past a branch's reach now (the
@@ -370,7 +404,9 @@ kdown0:
 		jmp kdnedge	; 128: on the bottom row, the next page
 kdown1:
 		inc crsry
-		jmp visual23
+		lda #$11	; 12/21/2026: (down) again: the compares above left the
+		jmp visual23	; line in A, and visual23 sent that, not the key: the
+				; screen's cursor stayed put while crsry moved on
 kdown9:
 		jmp visual5
 kright:
@@ -395,12 +431,14 @@ krvsoff:
 		ldx #0
 		jmp visual24
 
-; Delete: delete the character to the left of the cursor
+; Delete: delete the character to the left of the cursor (at column 1: vjoin)
 kdelete:
 		jsr markold
 		lda crsrx
 		cmp #1
-		beq kignore
+		bne kdelete1
+		jmp vjoin	; 12/23/2026: at column 1: join the line to the one above
+kdelete1:
 		dec crsrx
 ; fall through
 ; Ctrl-D: delete the character under the cursor
@@ -456,8 +494,11 @@ kctrln3:
 		jmp visual5
 
 ; Ctrl-W: delete the previous word (and any spaces after it)
+; 12/23/2026: markold once: again after a space was deleted, it forgot the old
+; length, and the line's last characters stayed on the screen
 kctrlw:
 		jsr markold
+kctrlw1:
 		lda crsrx
 		cmp #1
 		beq kctrlw3
@@ -467,7 +508,7 @@ kctrlw:
 		dec crsrx	; a space before the cursor: delete it
 		lda crsrx
 		jsr delcell
-		jmp kctrlw
+		jmp kctrlw1
 kctrlw2:
 		lda crsrx	; then the word's characters
 		cmp #1
@@ -1009,7 +1050,7 @@ cury:
 ; 11/11/2026: word wrap (user's request). Column 39 just typed: if it isn't a
 ; space, and a space is before it (columns 38 to 1, the last one: vws), the
 ; word after it (columns vws+1-39, vwt of them) goes to the start of the
-; next line: copied to wraptmp (past the overlay's end, free), blanked here
+; next line: copied to wraptmp (the protocols' block buffer), blanked here
 ; (and redrawn, so it leaves the screen), then put in columns 1-vwt of the
 ; next line, the cursor after it. Only if that line is blank, and is there:
 ; on the bottom row, the next page's first line (pgnext's test). Otherwise,
@@ -1078,34 +1119,7 @@ vwrap3a:
 		pla
 		bne vwrapno
 vwrap4:
-		lda vws		; the word's first byte: 3 * vws
-		asl
-		clc
-		adc vws
-		sta vtemp
-		tay
-		ldx #0
-vwrap5:
-		lda (varbuf+1),y	; the word to wraptmp
-		sta wraptmp,x
-		iny
-		inx
-		cpx vwn
-		bcc vwrap5
-		ldy vtemp	; and blanked here
-		ldx vwt
-vwrap6:
-		lda #$92
-		sta (varbuf+1),y
-		iny
-		lda #$05
-		sta (varbuf+1),y
-		iny
-		lda #' '
-		sta (varbuf+1),y
-		iny
-		dex
-		bne vwrap6
+		jsr cuttail
 		lda #39		; redrawn from the word's column to 39
 		sta oldend
 		ldx vws
@@ -1140,6 +1154,38 @@ vwrap8a:
 		jsr rowdes
 		jsr vwput
 		jmp visual2
+; columns vws+1 on, vwt of them (vwn bytes), to wraptmp, and blanked in the
+; line (vwrap's word; vsplit's rest of the line)
+cuttail:
+		lda vws		; the first byte: 3 * vws
+		asl
+		clc
+		adc vws
+		sta vtemp
+		tay
+		ldx #0
+vwrap5:
+		lda (varbuf+1),y	; the word to wraptmp
+		sta wraptmp,x
+		iny
+		inx
+		cpx vwn
+		bcc vwrap5
+		ldy vtemp	; and blanked here
+		ldx vwt
+vwrap6:
+		lda #$92
+		sta (varbuf+1),y
+		iny
+		lda #$05
+		sta (varbuf+1),y
+		iny
+		lda #' '
+		sta (varbuf+1),y
+		iny
+		dex
+		bne vwrap6
+		rts
 ; wraptmp's word into columns 1-vwt of the line in varbuf, the cursor after it
 vwput:
 		ldy #0
@@ -1330,6 +1376,7 @@ movemark:
 
 ; line X (1-254) again, if it's on the page: the marker, or its text and
 ; then spaces over what the marker left (to column 19)
+; 11/15/2026: the row itself drawn by drawrow (redrows uses it too)
 drawline:
 		cpx #0
 		beq drawl9	; 255+1: no line
@@ -1346,13 +1393,25 @@ drawline:
 		lda #1
 		sta crsrx
 		jsr crsrpos
+		lda #19
+		sta vpad
+		jmp drawrow
+drawl9:
+		rts
+
+; 11/15/2026: the page's row crsry, the cursor at its column 1: the marker
+; or the row's text, then spaces to column vpad (over what was there before)
+drawrow:
 		lda #$ff
 		sta lastc
 		ldx crsry
 		jsr markrow
-		bne drawl1
-		jmp printmark
-drawl1:
+		bne drawr1
+		jsr printmark
+		lda #19		; the marker's length
+		sta pend
+		jmp drawr2
+drawr1:
 		lda #$92
 		jsr xchrout
 		lda #$92
@@ -1366,17 +1425,18 @@ drawl1:
 		jsr outbuf
 		lda #$92	; reverse off, so the spaces blank it
 		jsr xchrout
+drawr2:
 		lda pend
 		sta vscan
-drawl2:
+drawr3:
 		lda vscan
-		cmp #19
-		bcs drawl9
+		cmp vpad
+		bcs drawr9
 		lda #' '
 		jsr xchrout
 		inc vscan
-		jmp drawl2
-drawl9:
+		jmp drawr3
+drawr9:
 		rts
 
 vend:
@@ -1391,6 +1451,509 @@ msx:
 		byte 0
 msy:
 		byte 0
+vpad:
+		byte 0	; drawrow: spaces to this column
+
+; --- 11/15/2026: Esc I and Esc D, insert a blank line at the cursor's (it
+; and the lines below move down one) and delete the cursor's line (the
+; lines below move up one), the C128 screen editor's own keys (user's
+; request; a 64 sends Esc with Ctrl-:). Only within the text: on or above
+; the End of Text marker's line (vend), and Insert not when the last line
+; the user may write (vmax) has text. The page is stored packed (vpack),
+; tt$()'s descriptors moved one place (&,33/&,34, as the line editor's
+; dellnx/inslnx: &,34 keeps BASIC 7's back-links right), the page expanded
+; again (vexpand) and vend found again; the cursor goes to column 1.
+; On the screen: with vesc on (a C128 in 128 mode, sub.param1's option 11)
+; the same Esc and letter go out, and the 128's editor moves the rows
+; itself (Esc D: the page's new last line drawn on row 23; Esc I: what was
+; row 23, pushed to row 24, erased there with Esc Q); otherwise the rows
+; from the cursor's down are drawn again, each over its old length (rowlen)
+kesc:
+		jsr xgetin	; the letter after Esc (Return if the carrier's
+		and #$7f	; gone: the main loop sees to that)
+		cmp #$49	; I
+		beq kinsln
+		cmp #$44	; D
+		beq kdelln
+kesc9:
+		jmp visual5
+kinsln:
+		sta vcmd
+		jsr lineno
+		lda vend
+		cmp vline
+		bcc kesc9	; below the text: nothing to move
+		cmp vmax
+		bcs kesc9	; no room for its last line
+		jsr rowlens
+		jsr vpack
+		jsr shiftdn
+		jmp klnfix
+kdelln:
+		sta vcmd
+		jsr lineno
+		lda vend
+		cmp vline
+		bcc kesc9
+		jsr rowlens
+		jsr vpack
+		jsr shiftup
+klnfix:
+		jsr vexpand
+		lda #1
+		sta klx
+klnfix2:
+		lda vend
+		sta vold
+		jsr findend
+		lda crsry
+		sta msy
+		lda #1
+		sta crsrx
+klnfix3:
+		lda vesc
+		bne klnesc
+		jsr redrows
+		ldx vend	; the marker gone back above the cursor's line
+		inx		; (blank lines above the one deleted): drawn
+		cpx vline	; there, as redrows started below it
+		bcs klnend
+		jsr drawline
+		jmp klnend
+klnesc:
+		jsr crsrpos	; column 1 of the cursor's row
+		lda vcmd
+		jsr sendesc
+		lda #1		; the 128 leaves the cursor at column 1
+		sta curx
+		lda vcmd
+		cmp #$44
+		beq klnesc2
+		lda #0		; 12/23/2026: the new line's text (vsplit's; else blank)
+		sta vpad
+		jsr drawrow
+; Esc I: row 23's old line is on row 24 now, below the page: erase it
+		ldx #23
+		lda rowlen,x
+		beq klnend
+		lda #24
+		sta crsry
+		jsr crsrpos
+		lda #$51	; Q: erase to the end of the line
+		jsr sendesc
+		jmp klnend
+; Esc D: row 23 came up from row 24, blank: the page's last line there;
+; and the marker, which moved up a line with the rest (to line vold), put
+; right if vend went further back than that (blank lines above it)
+klnesc2:
+		lda #23
+		sta crsry
+		jsr crsrpos
+		lda #0
+		sta vpad
+		jsr drawrow
+		ldx vend
+		inx
+		cpx vold
+		beq klnend
+		ldx vold
+		jsr drawline
+		ldx vend
+		inx
+		jsr drawline
+; the cursor at column 1 of its row, its reverse and colour, varbuf on its
+; line, and on with the next key
+; (12/23/2026: at column klx: 1, or where vjoin joined the lines)
+klnend:
+		lda msy
+		sta crsry
+		lda klx
+		sta crsrx
+		jsr crsrpos
+		ldx crsrr
+		lda revers,x
+		jsr xchrout
+		ldx crsrc
+		lda colors,x
+		jsr xchrout
+		jmp visual4
+
+; 12/23/2026 (user's request): Ctrl-O (open) and Ctrl-K (kill), one key for
+; Esc I and Esc D. t.ascii's input table drops Ctrl-K, so an ANSI caller has
+; Ctrl-U for it, which gets through
+kopen:
+		lda #$49	; I
+		jmp kinsln
+kkill:
+		lda #$44	; D
+		jmp kdelln
+
+; 12/23/2026 (user's request): Return with text from the cursor on: a line
+; inserted below, with that text moved to it, the cursor at its start. No
+; room for another line (vend at vmax, or no page after row 23): as Return
+; was, the next line
+vsplit0:
+		jmp visual7b
+vsplit:
+		lda vend
+		cmp vmax
+		bcs vsplit0
+		lda crsry
+		cmp #23
+		bcc vsplit1
+		lda top		; row 23: a page after this one? (pgnext: top+23 < 233)
+		cmp #210
+		bcs vsplit0
+vsplit1:
+		jsr rowlens	; (leaves varbuf on row 23)
+		ldx crsry
+		jsr rowdes
+		jsr markold
+		ldx crsrx
+		dex
+		stx vws
+		lda #40
+		sec
+		sbc crsrx
+		jsr setvwt
+		jsr cuttail
+		lda crsrx
+		jsr redraw	; the text gone from this row on the screen
+		lda #0		; reverse off, as after any Return
+		sta crsrr
+		jsr lineno
+		inc vline	; the new line
+		lda crsry
+		cmp #23
+		bcs vsplit2
+		jsr vpack
+		jsr shiftdn
+		jsr vexpand
+		inc crsry
+		ldx crsry
+		jsr rowdes
+		jsr vwput
+		lda #1
+		sta klx
+		lda #$49
+		sta vcmd
+		jmp klnfix2
+; the new line is the next page's first (it's stored packed: no vpack first)
+vsplit2:
+		jsr shiftdn
+		jsr pgnext
+		lda #1
+		sta crsry
+		ldx #1
+		jsr rowdes
+		jsr vwput
+		lda #1
+		sta crsrx
+		jmp visual2
+
+; vwt: A columns; vwn: their bytes
+setvwt:
+		sta vwt
+		asl
+		clc
+		adc vwt
+		sta vwn
+		rts
+
+; 12/23/2026 (user's request): Delete at column 1: the line joined to the one
+; above, a space between them. If it doesn't all fit in 39 columns, the words
+; that do go up and the rest closes up at column 1; if none does, nothing.
+; A line with all its text gone is deleted. The cursor goes where the lines
+; meet: before the text that came up (another Delete takes the space out),
+; or, from a blank line, just after the text above. From a page's row 1 the
+; line above is the page before's last
+vjoin0:
+		jmp visual4
+vjoin:
+		jsr lineno
+		cmp #2
+		bcc vjoin0	; the first line of all
+		jsr rowlens
+		ldx crsry	; vjl: the length of the line above
+		dex
+		beq vjoin1
+		jsr rowdes
+		jmp vjoin2
+vjoin1:
+		ldx vline	; it's off the page, packed: unpacked in buf2
+		dex
+		jsr getdes
+		jsr unpack
+		lda #<buf2
+		sta varbuf+1
+		lda #>buf2
+		sta varbuf+2
+vjoin2:
+		jsr lastcol
+		sta vjl
+		ldx crsry
+		jsr rowdes
+		jsr lastcol
+		sta vjm		; and of this one
+		bne vjoin4
+		jsr setvwt	; blank (A is 0): nothing to move
+		ldx vjl
+		inx
+		cpx #40
+		bcc vjoin3
+		ldx #39
+vjoin3:
+		stx klx
+		jmp vjoin9
+vjoin4:
+		ldx vjl		; klx: the column the text goes to: 1, or after the
+		beq vjoin5	; text above and a space
+		inx
+vjoin5:
+		inx
+		stx klx
+		lda #40		; how many columns there are from there on
+		sec
+		sbc klx
+		beq vjoin0
+		bcc vjoin0
+		cmp vjm
+		bcc vjoin6
+		lda vjm		; room for all of it
+		jsr setvwt
+		jmp vjoin8
+vjoin6:
+		sta vwt		; not for all: up to the last space that fits
+vjoin7:
+		ldx vwt
+		inx
+		txa
+		jsr colofs
+		iny
+		iny
+		lda (varbuf+1),y
+		cmp #' '
+		beq vjoin7a
+		dec vwt
+		bne vjoin7
+		jmp visual4	; the first word is too long
+vjoin7a:
+		lda vwt
+		jsr setvwt
+vjoin8:
+		ldy #0
+vjoin8a:
+		lda (varbuf+1),y	; the text to wraptmp
+		sta wraptmp,y
+		iny
+		cpy vwn
+		bcc vjoin8a
+		ldx vwt		; and out of this line, with the space after it
+		inx
+		stx vscan
+vjoin8b:
+		lda #1
+		jsr delcell
+		dec vscan
+		bne vjoin8b
+		jsr lastcol
+		sta vjm		; what's left: 0, or the rest
+vjoin9:
+		lda crsry
+		sta vjp		; (1: the page changes)
+		cmp #1
+		bne vjoin10
+		jsr pgprev
+		lda #24
+		sta crsry
+vjoin10:
+		dec crsry
+		ldx crsry	; the line above: the text put in
+		jsr rowdes
+		lda vwt
+		beq vjoin12
+		lda klx
+		jsr colofs
+		ldx #0
+vjoin11:
+		lda wraptmp,x
+		sta (varbuf+1),y
+		iny
+		inx
+		cpx vwn
+		bcc vjoin11
+vjoin12:
+		lda crsry
+		sta msy
+		lda vjm
+		bne vjoin14	; some of the line is left
+		lda vend
+		cmp vline
+		bcs vjoin13
+		lda vjp		; blank, below the text: only the cursor moves
+		cmp #1
+		beq vjoinpg
+		jmp klnend
+vjoin13:
+		jsr vpack	; the line's text all gone: deleted
+		jsr shiftup
+		jsr vexpand
+		lda vjp
+		cmp #1
+		beq vjoinpg
+		lda vend
+		sta vold
+		jsr findend
+		jsr vjrow	; the joined line, then the rows below as Esc D's
+		inc crsry
+		lda #$44
+		sta vcmd
+		jmp klnfix3
+vjoin14:
+		lda vjp
+		cmp #1
+		beq vjoinpg
+		jsr vjrow	; both lines drawn again
+		inc crsry
+		jsr vjrow
+		jmp klnend
+vjoinpg:
+		lda klx
+		sta crsrx
+		jmp visual2
+
+; the page's row crsry drawn over what was on it (rowlen)
+vjrow:
+		lda #1
+		sta crsrx
+		jsr crsrpos
+		ldx crsry
+		lda rowlen,x
+		sta vpad
+		jmp drawrow
+
+vjl:
+		byte 0
+vjm:
+		byte 0
+vjp:
+		byte 0
+klx:
+		byte 1	; klnend: the cursor's column
+
+; vline: the cursor's line in tt$() (top-1+crsry)
+lineno:
+		lda crsry
+		clc
+		adc top
+		sec
+		sbc #1
+		sta vline
+		rts
+
+; rowlen,1-23: each row's length on the screen before the change (the
+; marker's: 19), so redrows knows how far to blank
+rowlens:
+		ldx #1
+rowl1:
+		stx numy
+		jsr markrow
+		bne rowl2
+		lda #19
+		bne rowl3
+rowl2:
+		ldx numy
+		jsr rowdes
+		jsr lastcol
+rowl3:
+		ldx numy
+		sta rowlen,x
+		inx
+		cpx #24
+		bcc rowl1
+		rts
+
+; tt$(vline+1 to 254) up one place: vline's line gone, 254 empty
+shiftup:
+		ldx vline
+shup1:
+		cpx #254
+		bcs shup9
+		stx vscan
+		inx
+		jsr getdes
+		ldx vscan
+		jsr putdes
+		ldx vscan
+		inx
+		jmp shup1
+shup9:
+		lda #0
+		sta varbuf
+		ldx #254
+		jmp putdes
+
+; tt$(vline to 253) down one place (254's, blank, is lost): vline empty
+shiftdn:
+		ldx #253
+shdn1:
+		stx vscan
+		jsr getdes
+		ldx vscan
+		inx
+		jsr putdes
+		ldx vscan
+		cpx vline
+		beq shdn9
+		dex
+		jmp shdn1
+shdn9:
+		lda #0
+		sta varbuf
+		ldx vline
+		jmp putdes
+
+; the rows from the cursor's (crsry) to 23 drawn again, each over what
+; was on it (rowlen): column 1 of the first, then a Return to each next
+redrows:
+		jsr crsrpos
+redrow1:
+		ldx crsry
+		lda rowlen,x
+		sta vpad
+		jsr drawrow
+		lda crsry
+		cmp #23
+		bcs redrow9
+		lda #13
+		jsr xchrout
+		inc crsry
+		jmp redrow1
+redrow9:
+		rts
+
+; Esc and the letter in A out, to the screen and the modem; track's
+; column is put back, as the letter isn't printed
+sendesc:
+		ldx curx
+		stx escx
+		pha
+		lda #$1b
+		jsr xchrout
+		pla
+		jsr xchrout
+		lda escx
+		sta curx
+		rts
+
+vcmd:
+		byte 0	; the letter: I or D
+escx:
+		byte 0
+rowlen:
+		byte 0, 0, 0, 0, 0, 0, 0, 0	; rows 1-23 (0 unused)
+		byte 0, 0, 0, 0, 0, 0, 0, 0
+		byte 0, 0, 0, 0, 0, 0, 0, 0
 
 ; --- 128: pages (11/08/2026)
 
@@ -1672,6 +2235,8 @@ ovl_entry = vbegin
 {include:"ovlver.asm"}
 
 
-; 11/11/2026: word wrap's word, up to 38 columns (114 bytes): past the
-; overlay's end, in the protocol area's free room (to $2aff)
-wraptmp:
+; 11/11/2026: the text vwrap, vsplit and vjoin move, up to 38 columns (114
+; bytes). 12/23/2026: in the protocols' block buffer ($2b00), which only a
+; transfer or a copy uses; it was past the code's end, which grew too near.
+; The code must end below it: asm/build.sh checks
+	wraptmp	= protobuf

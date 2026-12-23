@@ -1,0 +1,81 @@
+name: "Bug report: I'm a sysop"
+description: Something went wrong on the Image BBS 128 system you run.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us! Fill in what you can, and skip what doesn't matter for this bug.
+        Please take out your callers' names, passwords and phone numbers: anyone can read this page.
+  - type: textarea
+    id: did
+    attributes:
+      label: What I did
+      description: "The steps, starting from the idle screen or the main prompt if you can."
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What I saw
+      description: "If there was an error, copy its number and line. `VF` reads the error log, which is the file `e.errlog`."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What I expected
+      description: "Leave this out if it's obvious."
+    validations:
+      required: false
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: The first line of the boot screen, with its date and time.
+      placeholder: Image BBS 128 v1.0 2026-Nov-30 12:55:22
+    validations:
+      required: true
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Computer
+      options:
+        - Real Commodore 128
+        - VICE
+        - Something else (say what under "Anything else")
+    validations:
+      required: true
+  - type: dropdown
+    id: columns
+    attributes:
+      label: The BBS's screen
+      options:
+        - 80 columns
+        - 40 columns
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: drives
+    attributes:
+      label: Drives
+      description: Each drive and its device number.
+      placeholder: 1581 as 8, SD2IEC as 9
+  - type: input
+    id: modem
+    attributes:
+      label: Modem
+      description: If a call was involved.
+      placeholder: SwiftLink and a WiFi modem at 9600
+  - type: input
+    id: caller
+    attributes:
+      label: Caller
+      description: "If a call was involved: the terminal program, computer, columns and graphics mode."
+      placeholder: CCGMS on a C64, 40 columns, Commodore graphics
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Photos or screenshots (drag them in here), the VICE version, or lines from the error log.

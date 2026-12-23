@@ -19,8 +19,9 @@
 3018 onagoto3020,3030,3092,3168,3104,300:goto3012
 3020 &"{clear}Create File{f6:2}Continue? ":gosub96:ifa=.then3012
 3022 &"{f6:2}Creating...":gosub3002:ife%then:&"{f6:2}Error Creating File.":goto3010
-3024 &"{pound}h6ed...{f6:2}Filling: ":forx=1tour
-3026 &mid$("{white}{cyan}{purple}{green}{yellow}{lt. red}{lt. green}{lt. blue}{gray3}",int(rnd(1)*9)+1,1)+mid$("{^}*+{pound}=[]$#",int(rnd(1)*9)+1,1)
+3024 &" Done.{f6:2}Filling: ":forx=1tour
+' 12/18/2026 (the user's): a dot for each record, as i/lo.new 5804 has
+3026 &"."
 3028 gosub1:print#2,"{^}":next:&"{f6:2}{lt. green}Finished!!":goto3010
 3030 &"{clear}Edit Sysop Record:"
 3032 &"{f6:2}Enter The HANDLE Or ID# Of The Sysop:{f6:2}"

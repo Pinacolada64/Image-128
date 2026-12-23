@@ -67,7 +67,7 @@ Not `0` = set: the flashing stops.
 | `$d004`
 | `53252`
 | _n/a_
-| Control input line length (`&,1` and MCI `{pound}i`).
+| Control input line length (`&,1` and MCI `£i`).
 The same address as on the C64.
 |===
 

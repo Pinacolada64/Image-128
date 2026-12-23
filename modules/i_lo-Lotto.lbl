@@ -17,7 +17,7 @@
 4512 &"{gray3}[{lt. green}4{gray3}]{cyan} Guess Four Digits..: {white}10000 Credits{f6}"
 4514 &"{f6}{pound}c7Yer' Choice?{white} {pound}g1{pound}v7":if tr%<1 then 4546
 4515 a=val(an$):poke 53252,a
-4516 on-(an$="1")-(an$="2")*2-(an$="3")*3-(an$="4")*4 goto 4544,4542,4540,4520
+4516 on instr("1234",an$) goto 4544,4542,4540,4520
 4518 f1=1:return
 4520 aa=9999:bb=10000
 4522 xx=int(rnd(1)*aa)+1:xx$=str$(aa)

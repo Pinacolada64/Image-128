@@ -50,7 +50,8 @@ STAND = r'''
 9600 an$="Thu Dec 17, 2026  2:30 P":return
 '''
 CALLS = [(r'&,2,2$', 'gosub 9100'), (r'&,8,2,1$', 'gosub 9200'), (r'&,15,6,(\d+)$', r'zn=\1:gosub 9300'),
-         (r'&,16,0$', 'gosub 9400'), (r'&,16,3$', 'gosub 9500'), (r'&,15$', 'gosub 9600'), (r'&,70,', 'zz=0')]
+         (r'&,16,0$', 'gosub 9400'), (r'&,16,3$', 'gosub 9500'), (r'&,15$', 'gosub 9600'),
+         (r'&,52,34,3$', 'a%=1'), (r'&,52,34,', 'zz='), (r'&,70,', 'zz=0')]
 
 
 def statements(line):
@@ -66,6 +67,8 @@ def amp(s):
     head, call = m.groups()
     for pat, to in CALLS:
         if re.match(pat, call.strip()):
+            if to[-1:] == '=':          # &,52,34,x: x into zz (checked for being a value)
+                return head + to + call.strip().split(',')[-1]
             return head + (re.sub(pat, to, call.strip()) if '$' in pat else to)
     if call.startswith('&,'):
         sys.exit(f'up_test.py: no stand-in for {call}')

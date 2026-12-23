@@ -127,7 +127,6 @@ nothing, so a single `+s.logo 1+` shows only one time in seven.
 |`+s.menu 9+` |exchange (U/X) commands
 |`+s.menu 10+` |the days of the week (AutoMaint Mods)
 |`+s.menu 12+` |login commands
-|`+s.menu t1+` ... `+t4+` |Image Term's menus
 |===
 
 ==== Settings
@@ -139,6 +138,7 @@ nothing, so a single `+s.logo 1+` shows only one time in seven.
 |`+s.timezones+` |the time zones to choose from, each with its daylight saving time rule (format in docs/prg-master.adoc) |`+sub.info+`, `+sub.clocks+`
 |`+s.dstrules+` |the daylight saving time rules (format in docs/prg-master.adoc) |`+sub.clocks+`; edited by `+IM+` DST Rules (`+i/IM.dstrules+`)
 |`+s.m.protos+` |the transfer protocols to choose from (below) |`+sub.protos+`, `+sub.param1+`
+|`+t.ascii+`, `+t.atascii+` |(Module drive, PRG) a caller's translation tables: the ASCII ones, and an Atari 8-bit's; made by `+tools/transtables.py+` (docs/prg-image128.adoc, "What an ASCII or ANSI caller gets") |`+i.lo+`, `+sub.param1+` (`+im+` line 27)
 |`+s.protos+` |help for the protocol list (f2 at its prompt) |`+sub.protos+`, `+sub.param1+`
 |`+s.m.reledit+` |SM's REL file editor |`+i/SM.reledit+`
 |`+s.logon info+` |the Login Editor's help |`+i/IM.logon+`
@@ -215,7 +215,7 @@ chosen: its overlay isn't loaded yet.
 |`+nm.times+` |PRG |the network alarm table |`+im 128+`, at boot; `+i/IM.lightbar+`
 |`+e.ecs.main+` |PRG |the Extended Command Set (format below) |`+im 128+`, at boot; `+i/IM.ecs+`
 |`+e.fkeys+` |SEQ |the sysop's function key macros |`+im 128+`, at boot; `+i/IM.macros+`
-|`+e.modem+` |PRG |the modem types to choose from |`+i/IM.modem+`
+|`+e.modem+` |PRG |the modem's result codes |setup's Modem part, `+i/IM.modem+`
 |`+e.termkeys+` |SEQ |Image Term's function keys |`+i.t+`
 |`+e.say+` |REL |sayings, picked at random (`+e.say (small)+`: a shorter set) |`+im 128+`; edited by `+i/SM.sayedit+`
 |`+e.text+` |REL |text, by record number |`+im 128+`; edited by `+i/SM.textedit+`
@@ -243,7 +243,7 @@ chosen: its overlay isn't loaded yet.
 |`+update.log+` |SEQ |every file updated or restored, and which `+up.+` file is its old version (_created_) |`+UP+` (`+i.UP+`)
 |`+e.sysoplist+` |PRG |the accounts Instant Login offers |`+i/IM.logon+`
 |`+e.macros+` |REL |the macros |`+IM+` Macros Editor (`+i/IM.macros+`)
-|`+e.i.modem+` |REL |the modem's settings |`+IM+` Modem Config (`+i/IM.modem+`)
+|`+e.i.modem+` |REL |the modem's settings |setup's Modem part, `+IM+` Modem Config (`+i/IM.modem+`)
 |`+e.menu+` _n_ |PRG |graphic menus |`+i.menuedit+`
 |`+e.anagram+` |REL |the anagram game's words |`+i/SM.make anagra+`
 |`+e.sysop+` |REL |what callers who run an Image BBS of their own say about it, a record each (SYSOP_COMMANDS.md; format in docs/prg-master.adoc) |`+SF+` (`+i.SF+`), `+i/lo.new+`, `+i/lo-sysop info+`

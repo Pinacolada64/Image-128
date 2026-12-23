@@ -51,8 +51,7 @@
 4164 &"{f6:2} {f5}{pound}v7{f5} Not Found!{f6:2}":&,52,10,3:if a%then 4052
 4166 lp=1:&" Would You Like To Apply For An Account Using That Handle?: "
 4168 gosub 94:if athen f1=1:g$=dd$:dd$="NE"+"W":goto 4056
-4170 ac%=16:k=k+1:on-(k>4) goto 4020:lp=1:&"{f6:2}Enter {f5}NEW{f5} if you have no Login"
-4172 lp=1:&" ID, or {f5}HELP{f5} if you are having trouble logging on. {pound}w9{f6}":goto 4102
+4170 ac%=16:k=k+1:on-(k>4) goto 4020:lp=1:&"{f6:2}Enter {f5}NEW{f5} if you have no Login ID, or {f5}HELP{f5} if you are having trouble logging on.{pound}w9":goto 4102
 4180 id=val(mid$(dd$,len(cc$)+1)):if id<.or id>urthen id=.:goto 4194
 4182 gosub 4022:if athen:&"{f6:2}That account has been deleted.{f6}":goto 4170
 4184 &"{f6}{cyan}Please Enter Your {white}Password{cyan}.{f6:2}{pound}b1:{white} ":&,6:on-(tr%<1) goto 4020

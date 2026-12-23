@@ -35,7 +35,7 @@
 3082 lp=1:&"{f6}Sorry, you must be in color/graphics mode to view movies.":goto 3200
 3090 b=0:for i=0 to 9:a%=i:&"Group #{pound}%a?: ":gosub 94:b=b+2^i*a:next:a=b:return
 3100 on mmgoto 3109:&"{clear} {blue}{pound}o{$a2}{pound}o{$a2}{f6} {rvrs on}{lt. green} {pound}$h: {pound}v8{pound}{back arrow}39{f6}"
-3101 on-(s%(2,0)=0) goto 3104:an$=so$:&,15,1:on-(s%(2,0)<>idor id=0) goto 3103
+3101 on-(s%(2,0)=0) goto 3104:an$=so$:&,15,1:on-(s%(2,0)<>id or id=0) goto 3103
 3102 &" {rvrs on} (You are the {pound}$i here){pound}{back arrow}39{f6}":q=1:goto 3104
 3103 &" {rvrs on} {pound}$i: {pound}v7{pound}{back arrow}39{f6}"
 3104 &" {rvrs on}{blue}{pound}o{$a2}{pound}o{$a2}{f6}{pound}q0":return
@@ -86,7 +86,7 @@
 3208 if pf>1 and a$="M" then pf=1:goto 3182
 3209 if q=1 and a$="Z" then 3231
 3210 on-(a$="Q") goto 3235:gosub 3212:goto 3200
-3212 on-(a$="L")-2*(a$="S") goto 3110,3120:if a$="{f2}" then im=1:goto 436
+3212 on instr("LS",a$) goto 3110,3120:if a$="{f2}" then im=1:goto 436
 3214 on-(a$="") goto 3110
 3218 &"{f6:2}Unknown Command. Type {f5}?{f5} for Help.{f6:2}":return
 3220 cx=1
@@ -154,7 +154,8 @@
 3552 &"{right:3}{rvrs on}{pound}{back arrow}34{f6}"
 3554 &"{right:3}{rvrs on} Cursor Keys Move Highlight    {rvrs off} {f6}"
 3556 &"{right:3}{rvrs on} '/'{shft space}Keys are 'Hot' Keys       {rvrs off} {f6}"
-3558 &"{right:3}{rvrs on} Use RETURN to Select an Item  {rvrs off} {f6}"
+' 12/18/2026: the key's name (ek$, im 380), the line padded to the box's 31
+3558 a$=left$(" Use "+ek$+" to Choose One           ",31):&"{right:3}{rvrs on}{pound}$a{rvrs off} {f6}"
 3560 rem &" Press ‡R‡ to Reprint the Menu ’ ‹"
 3562 &"{right:3}{rvrs on}{pound}{back arrow}34{rvrs off} {f6}"
 3564 &"{right:3}{rvrs on} Press any key to continue     {rvrs off} {f6}"

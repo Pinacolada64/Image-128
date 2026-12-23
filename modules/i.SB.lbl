@@ -9,7 +9,7 @@
 ' Left Sub: Message Bases Closed
 	&,52,$26,3:ona%goto {:3534}
 {:3001}
-	gosub {:3528}:gosub {:3504}:pr$="":gosub {:3020}:on-(f1=3)goto {:3228}:it=20:goto {:3188}
+	gosub {:3528}:gosub {:3504}:pr$="":gosub {:3020}:on-(f1=3)goto {:3228}:gosub {:extra_minutes}:goto {:3188}
 {:3002}
 	&"{f6} - Filing {pound}$a...{f6}":return
 {:3004}
@@ -42,7 +42,7 @@
 	a$=mid$(a$,2):an$=mid$(a$,7,2):c=-1*(an$="12")-3*(an$="92"):c=c-5*(c=.)
 	a$=left$(a$,6)+mid$("0012"+an$,c,2)+mid$(a$,9):return
 {:3036}
-	on-(a$="N")-(a$="L")*2-(a$="{f2}")*3goto {:3306},3340,558:return
+	on instr("NL{f2}",a$)goto {:3306},3340,558:return
 	&"{white}{pound}h3{pound}#3{pound}# {pound}%a":return
 {:3040}
 	a=val(mid$(a$,a,1)):return
@@ -230,7 +230,7 @@
 	if z$=">>"orz$="<<"orz$="SG"then gosub{:3408}:onlmgoto {:3228},{:3276}:goto {:3194}
 	lm=-(z$="AS")-2*(z$="MS")-3*(z$="AC")-4*(z$="ID")-5*(z$="VS"):if lmthen {:3412}
 {number:3246}
-	if a$=">"ora$="<"ora$="{f4}"ora$=";"then {:3198}
+	if instr("><{f4};",a$)then {:3198}
 ' 3248: FIXME: no line 3384. SG already handled by 3242, so remove this duplicate
 '	if z$="SG"then gosub{:3384}:onlm+1goto {:3194},{:3228},{:3270},{:3276}
 ' 10/29/2026: its on lm+1 goto went too: left on a line of its own it ran for
@@ -239,7 +239,7 @@
 ' was part of the if, for SG only
 '	onlm+1goto {:3194},{:3228},{:3270},{:3276}
 	on-(z$="RA"orz$="SA")-(a$="P")*2-(a$="M")*3-(a$="Q")*4goto {:3290},{:3362},{:3370},{:3276}
-	x=2:on-(a$="V")-(a$="Z")*2-(a$="O")*3goto {:3342},3410,564
+	x=2:on instr("VZO",a$)goto {:3342},3410,564
 {number:3253}
 	on-(a$="J"andsg=0)goto {:3374}
 {number:3254}
@@ -249,7 +249,9 @@
 ' Read hook
 	on-(a$="R"ora$="")-(a$="E")*2goto {:3354},{:3378}
 	if a$="K"then gosub{:3368}:br=1:goto {:3228}
-	on-(a$="S")-(a$="A")*2goto {:3278},3310:goto {:3228}
+' 12/19/2026: len: {:3036} (N, L) can leave a board's name in a$, and instr()
+' would find "SA" in the list too
+	on -(len(a$)=1)*instr("SA",a$)goto {:3278},3310:goto {:3228}
 {:3266}
 	on-(sg=.ortz=1)goto {:3276}:sg=.:an$="":goto {:3192}
 	a$="s.menu 8":dr=1:gosub 14:goto {:3360}
@@ -284,7 +286,7 @@
 	if rn=.then gosub{:3018}:goto {:3228}
 {:3314}
 	gosub {:3014}:gosub {:3172}:&"{f6}N-Next {pound}$j{f6}L-Last {pound}$j{f6}R-Read {pound}$j{f6}M-Mail Poster{f6:2} -> {pound}g1{pound}v7{f6}"
-	ontr%+1goto {:3276}:on-(an$="N"oran$="L")-(an$="R")*2goto {:3320},3356
+	ontr%+1goto {:3276}:on instr("NLR",an$)goto {:3320},{:3320},3356
 	on-(an$="M")goto {:3322}:goto {:3228}
 {:3320}
 	a=a-(an$="N")+(an$="L"):on-(a>.anda<=rn)goto {:3314}:a=-rn*(a=.)-(a>rn):goto {:3314}
@@ -383,7 +385,7 @@
 {:3456}
 	if pm=.orsh<>.or((f2and4)=4andgs=0)ormid$(oc$,bn,1)="1"then return
 {:3458}
-	&"{f6}{yellow}[P]ost  [N]ext  [Q]uit: {pound}g1{pound}v7{f6}":on-(an$="P")-(an$="Q")*2goto {:3460},{:3462}:return
+	&"{f6}{yellow}[P]ost  [N]ext  [Q]uit: {pound}g1{pound}v7{f6}":on instr("PQ",an$)goto {:3460},{:3462}:return
 {:3460}
 	tz=bn:bn=g:gosub {:3364}:bn=tz:goto {:3458}
 ' 10/13/2026: label 3462 put back: 3458's Q)uit goes here
@@ -461,5 +463,12 @@
 	&"{f6:2}":gosub 6:cm$=left$(p$,17)+":"+left$(an$,4):gosub 9:cm$=p$:return
 ' 2020-10-30 size:  9901 bytes
 ' 2021-08-02 size: 10025 bytes
+{:extra_minutes}
+' 12/21/2026: the extra minutes a caller gets here (3188 adds them, 260 and 264
+' take them back), from e.Sub's record 1, field 3 (IM's Reledit, M): 20 when
+' it isn't there or isn't a number. It was always 20.
+	it=20:dr=3:a$="e.Sub":gosub 4:if e%then close 2:return
+	x=1:gosub 1:&,2,2:if st=.then:&,2,2:if st=.then:&,2,2:if a$<>"" and a$<":" then it=int(val(a$))
+	close 2:return
 {number:3999}
-	rem "i.SB" (c)nissa 201030 lh-ad, 2021-07-31 rs
+	rem "i.SB" (c)nissa 201030 lh-ad, 2021-07-31 rs, 2026-12-21 rs
