@@ -187,6 +187,7 @@ A typed `?` arrives as `chr$(137)`, so `if an$="?" then...` is never true; use `
 
 There is no `&` call to encode a string built in BASIC; `&,15,2`, <<_15_4,`&,15,4` Decode All Function Keys>> and <<convstr,`&,64` Convert String>> only decode.
 Write the encoded characters in yourself, _e.g._ `"ok"+chr$(136)`.
+`qt$` is `chr$(34)`, the quotation mark as it is, not the encoded one.
 
 The encoding is done by `getchr` in `asm/chrio.asm`, from `getchr11` on: each character is looked up in the ML's `spchars` table (`$0e0b`, in the buffer page), and if found (except kbd:[Return]), replaced with `$85` plus its position in the table.
 
@@ -288,6 +289,16 @@ Use the encoded quotation mark instead, kbd:[f5] in quote mode (`\{f5}` in a lis
 
 [source,imagebasic]
 &"Type {f5}HELP{f5} for help.{f6}"
+
+Or join on `qt$`, which `im` sets to `chr$(34)`, a real quotation mark, at boot:
+
+[source,imagebasic]
+a$="Type "+qt$+"HELP"+qt$+" for help.":&a$+"{f6}"
+
+Both print the same.
+In a literal, `\{f5}` is shorter and needs no joining, and it's the one for text that goes in a SEQ file, where a real `"` can break up the record.
+Use `qt$` where the character itself matters, such as finding the quotes around a name in a directory line: `if mid$(a$,7,1)=qt$ then...`.
+What a caller types is encoded, so compare that with `chr$(135)`, not `qt$` (<<input-encoding>>).
 
 The other encoded characters (`\{f1}` for a comma, `\{f3}` for a colon and so on: see <<encoded-function-keys>>) can stand for themselves in a literal too, though BASIC takes commas and colons inside quotes as they are.
 
