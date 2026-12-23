@@ -133,12 +133,12 @@
 4364 fori=btobr:tt$(i)=tt$(i+1):ed$(i)=ed$(i+1):dt$(i)=dt$(i+1):next
 4366 fori=brtoa+1step-1:tt$(i)=tt$(i-1):ed$(i)=ed$(i-1):dt$(i)=dt$(i-1):next
 4368 tt$(a)=b$:ed$(a)=c$:dt$(a)=d$:fl=1:goto4306
-4370 c$="":&"{f6}{lt. green}Days To Activate? (1-7/RETURN=ALL){f6}>{white} {pound}i1":f=.
+4370 c$="":&"{f6}{lt. green}Days To Activate? (1-7/"+ek$+"=ALL){f6}>{white} {pound}i1":f=.
 4372 ifan$<>""then:&,15,6,133:x=val(a$):ifx>.andx<8thenf=2^x or f:goto4372
 4374 c$=right$(str$(f+1000),3)
-4376 &"{f6}{green}Month To Activate? (1-12/RETURN=ALL){f6}>{white} {pound}i1":f=val(an$)
+4376 &"{f6}{green}Month To Activate? (1-12/"+ek$+"=ALL){f6}>{white} {pound}i1":f=val(an$)
 4378 f=-f*(f>.andf<13):c$=c$+right$(str$(f+100),2)
-4380 &"{f6}{gray3}Date To Activate? (1-31/RETURN=ALL){f6}>{white} {pound}i1":f=val(an$)
+4380 &"{f6}{gray3}Date To Activate? (1-31/"+ek$+"=ALL){f6}>{white} {pound}i1":f=val(an$)
 4382 f=-f*(f>.andf<32):c$=c$+right$(str$(f+100),2):return
 4384 b%=i:b$=tt$(i):c$=dt$(i):d$="ALLJanFebMarAprMayJunJulAugSepOctNovDec"
 4386 d$=mid$(d$,val(mid$(ed$(i),4,2))*3+1,3):f$=mid$(ed$(i),6,2)

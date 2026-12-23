@@ -656,6 +656,22 @@ Control codes (checked 11/15/2026 by `tests/standin/ansiout.bas` with
 |anything else under 32 |dropped |dropped
 |===
 
+An ATASCII caller (an Atari 8-bit; 12/18/2026) has flag 16 on too, but other
+tables: `im` line 27 (`a$="t.atascii":gosub 27`) loads them from the Module
+disk with `&,7,dv%,10`, over `$1480-$165f`, and `a$="t.ascii"` puts the ASCII
+ones back. ``tblcta``'s first byte says which are there: 0 is ASCII, so
+`peek({sym:tblcta})` tests for the others. When it isn't 0, `outmod` calls the
+code the file has at `tblcta1` (`asm/atascii.asm`) for each character, and
+sends the byte it returns, with all 8 bits: Return is 155, Delete 126, Clear
+125, the bell 253, the cursor keys 28-31, and reverse is bit 7 of each
+character, until Rvs Off or Return. Home, colours and the other control codes
+are dropped; flags 17-19 do nothing. Another terminal's tables can be added the
+same way, as a file (`tools/transtables.py` makes both).
+
+A caller is taken for an Atari when the key they press for Backspace/Delete as
+they connect is 126 (`i.lo` 3555); `i.lo` 3240 puts the ASCII tables back after
+the call. `tools/atascii_test.py` checks every code.
+
 So the ANSI functions it makes itself are only CUU, CUD, CUF, CUB (one
 place each), CUP to 1;1, ED 2 and SGR. And `&,70,column,row` (`cursposn`,
 from 0) sends an ANSI caller one CUP, `+Esc[row;columnH+` from 1 (11/15/2026,
@@ -949,7 +965,8 @@ and the login module `i/lo-sysop info` has callers fill theirs in and
 check it (SYSOP_COMMANDS.md).
 
 A REL file of 250-byte records; record _n_ is user ID _n_'s. ``SF``'s
-Create (or `i/lo.new`, when there's no file) writes `+^+` to a record for
+Create (or `i/lo.new`, when there's no file and the new caller runs an
+Image BBS) writes `+^+` to a record for
 each user. A record is one of:
 
 * `+^+`: nothing yet; `i/lo-sysop info` asks the caller to fill it in.

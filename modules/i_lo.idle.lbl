@@ -61,7 +61,8 @@
 4106 im=.:gosub{$34}46:ifac%=16thenmm=5:gosub{$33}000
 ' 11/19/2026: ll%=sw, not ak$ from sw: the ML's akfix (trace.asm) keeps
 ' ak$ ll% wide, so the idle screen's width is ll%'s too
-4108 ll%=sw:pf=.:poke{sym:modclmn},sw
+' 12/18/2026: ek$, the key's name in prompts (im 380): the console's
+4108 ek$="RETURN":ll%=sw:pf=.:poke{sym:modclmn},sw
 4110 gosub{$33}3:x=17:gosub{$31}:&,2,2:d3$=a$:x=19:gosub{$31}:&,2,2:close2
 ' 12/03/2026: the Off time (record 19) is changed to text after sub.info (im=6)
 ' puts the time zone back to the BBS's: &,15 shows a time in the user's zone, and

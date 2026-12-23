@@ -227,7 +227,7 @@
 3426 &" {lt. blue}Date    :{white}{$04}"+da$
 3428 if ve$=da$then 3432
 3430 &"{f6} {lt. blue}Version :{white}{$04}"+ve$
-3432 &"{f6:2}{blue}{pound}vj {rvrs on}{cyan} {pound}{back arrow}07Press Return To Continue{pound}{back arrow}39{rvrs off}"
+3432 &"{f6:2}{blue}{pound}vj {rvrs on}{cyan} {pound}{back arrow}07Press "+ek$+" To Continue{pound}{back arrow}39{rvrs off}"
 3434 &"{f6} {rvrs on}{pound}{back arrow}10 Or 'A' To Abort.{pound}{back arrow}39{rvrs off}{f6}{blue}{pound}vj"
 3436 &"{pound}{back arrow}19{pound}g1{f6:2}":if an$="A" then close 2:return
 3438 goto 3412
@@ -244,7 +244,7 @@
 3460 &" {lt. blue}Date    :{white}{$04}"+da$
 3462 if ve$=da$then 3466
 3464 &"{f6} {lt. blue}Version :{white}{$04}"+ve$
-3466 &"{f6:2}{blue}{pound}vj {rvrs on}{cyan} {pound}{back arrow}07Press Return To Continue{pound}{back arrow}39{rvrs off}"
+3466 &"{f6:2}{blue}{pound}vj {rvrs on}{cyan} {pound}{back arrow}07Press "+ek$+" To Continue{pound}{back arrow}39{rvrs off}"
 3468 &"{f6} {rvrs on}{pound}{back arrow}10 Or 'A' To Abort.{pound}{back arrow}39{rvrs off}{f6}{blue}{pound}vj"
 3470 &"{pound}{back arrow}19{pound}g1{f6:2}":if an$="A" then close 2:return
 3472 goto 3446

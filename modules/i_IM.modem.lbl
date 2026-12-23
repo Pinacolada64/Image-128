@@ -22,7 +22,7 @@
 4012 jf=.:mt$="0":dr=3:a$="e.i.modem":gosub {$34}:if e%then gosub 4022
 ' 11/25/2026: the port from lockinit (ltkprt), as sub.modem 60110 reads it
 4014 p=.:on 1+lk%goto 4020:p=peek({sym:ltkprt}):&"{f6:2}{lt. blue}Edit Modem Config for Which"
-4016 &" Port?{f6}{yellow}({cyan}RETURN = {pound}!p){white}: {pound}i1"
+4016 &" Port?{f6}{yellow}({cyan}"+ek$+" = {pound}!p){white}: {pound}i1"
 ' 11/25/2026: ports 0-15 (was 0 and 2-14: >1 and <15; KNOWN_ISSUES.md)
 4018 if (val(an$)>0 and val(an$)<16) or an$="0" then p=val(an$)
 4020 x=p+1:gosub {$31}:&,2,2:mt$=a$:&,2,2:in$=a$:&,2,2:m$=a$:&,2,2:au$=a$
@@ -133,7 +133,7 @@
 ' from hx$;
 ' "00" (not set) is 27, ESC, which Image always sent: then a caller's +++
 ' can't take the modem to command mode. 43 is +, the Hayes default
-4204 gosub 4210:&" {gray3}(Flag 13){f6:2}{cyan}Hayes escape character (S2), 0-255{f6}{yellow}43{lt. blue} is +, the Hayes default{f6}{yellow}27{lt. blue} is ESC: a caller's +++ does nothing{f6:2}{white}Return keeps"+str$(s)+": {pound}i1"
+4204 gosub 4210:&" {gray3}(Flag 13){f6:2}{cyan}Hayes escape character (S2), 0-255{f6}{yellow}43{lt. blue} is +, the Hayes default{f6}{yellow}27{lt. blue} is ESC: a caller's +++ does nothing{f6:2}{white}"+ek$+" keeps"+str$(s)+": {pound}i1"
 4205 a=int(val(an$)):if an$="" or a<. or a>255 or tr%<1 then return
 4206 mt$=left$(mt$+"00",12)+mid$(hx$,a/16+1,1)+mid$(hx$,(a and 15)+1,1)+mid$(mt$+"00",15):jf=1:return
 ' s: S2 from mt$ 13-14, two of hx$'s digits: instr() gives each one's value
@@ -144,7 +144,7 @@
 4216 &" {gray3}(Edit Init){f6:2}"
 4218 if len(mt$)=1 then:&"{f6:2}{yellow}You Must First Setup a Modem!{f6:2}  {white}>Any Key<{pound}g1":goto 4030
 4220 &"{cyan}Current (Customizable) Init String:{f6}":a$=in$:if in$="{^}" then a$="<None>"
-4222 &"{pound}$a{f6}{cyan}Enter New Init String (35 Char. Max.):{f6}RETURN{shft space}to Keep The Same.{f6}"
+4222 &"{pound}$a{f6}{cyan}Enter New Init String (35 Char. Max.):{f6}"+ek$+"{shft space}to Keep The Same.{f6}"
 4224 p$="":w$=in$:pl=.:poke 53249,pl:poke 53252,35:&,1,40
 4226 on-(an$<>"") goto 4228:gosub {$39}2:goto 4030
 4228 in$=an$:dr=3:a$="e.i.modem":gosub {$34}:x=p+1:gosub {$31}
@@ -164,7 +164,7 @@
 4254 &"{f6:2}Continue? :":gosub {$39}4:if a=.then 4240
 4256 gosub 4232:if a=.then 4240
 4258 poke 53252,25:&"{f6:2}{cyan}Enter Modem Brand/Name{white}:{f6}:{pound}i1":if an$="" then 4240
-4260 &,15,1:m$=an$:poke 53252,20:&"{up}{white}:{gray3}{pound}$m{f6:2}{cyan}Enter Author (RETURN=New Image){f6}{white}:{pound}i1"
+4260 &,15,1:m$=an$:poke 53252,20:&"{up}{white}:{gray3}{pound}$m{f6:2}{cyan}Enter Author ("+ek$+"=New Image){f6}{white}:{pound}i1"
 4262 if an$="" then an$="New Image Software"
 4264 &,15,1:au$=an$:poke 53252,35:&"{up}{white}:{gray3}{pound}v7{f6:2}{cyan}Enter Custom Init String{white}:{f6}:{pound}i0"
 4266 in$=an$:mt$="1EMYH0H1N10000":for a=1 to 12
@@ -210,7 +210,7 @@
 4392 next:&"{f6:2}":c$="":c%=.:d=.:on-(f>.) goto 4394:d=1:on-(t<49) goto 4398:goto 4426
 4394 &,60,1,26,mr%(3,f),c$:c%=mr%(2,f)
 4396 &"{yellow}RC#{white}{pound}!c{yellow}: {lt. blue}{pound}$c{f6}  {gray3}(Flag = {white}{pound}%c{gray3}){f6:2}"
-4398 &"{cyan}Enter New Result Code Text {yellow}(26 Char.){f6}{cyan} RETURN to Keep The Same"
+4398 &"{cyan}Enter New Result Code Text {yellow}(26 Char.){f6}{cyan} "+ek$+" to Keep The Same"
 4400 if d=.then:&";{f6} Enter {f5}DEL{f5} To Delete"
 4402 &".{f6}{white}":p$="":w$=c$:pl=1:poke 53249,pl:poke 53252,26:&,1,40
 4404 if an$<>"" then:on-(an$="DEL" and d=.) goto 4428:c$=an$

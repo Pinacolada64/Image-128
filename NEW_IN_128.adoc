@@ -120,6 +120,17 @@ use `+sub.columns+`, in as many columns as the caller's screen has room for.
 * *The login banners* ("Good evening, ...", "Xpress Login Active!",
 "SysOp Instant Login", and now "Welcome, New User!") are reversed bars across the caller's screen,
 the text centered, in 40 and 80 columns.
+* *Atari 8-bit callers* get ATASCII: their Delete/Back Space key is
+recognized as they connect, and Return, the cursor, reverse and the line
+graphics come out as the Atari's. Also mode 6 in Terminal Parameters.
+* *A new user's settings:* the computer type sets the screen size, line
+feeds, translation and U/D protocol (asking first if this call's width or
+translation differs), then the protocol, editor, cursor menus, More prompt and
+time zone are asked, and the Terminal Parameters menu shows them all. Changing
+the computer type there offers its usual settings too. The thank-you screen,
+shown even before anyone has used `MX`, tells them about `MX`'s macros. Their
+prompts name the key their computer has: RETURN, or ENTER on an IBM or Tandy
+(`ek$`, set by `gosub 380`, for any module's prompts).
 * *The new user's messages* are word-wrapped for any screen width, in
 sentence case, not laid out for 40 columns in Title Case.
 * *Holding the space bar* stops stacked commands (`+SB4^R3^Q+`), as the Image

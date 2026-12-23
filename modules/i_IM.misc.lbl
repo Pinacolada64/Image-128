@@ -145,7 +145,7 @@
 	return
 {:sub.range_message}
 	&"{f6}{pound}!l":if t=1 then if l<>h then:&"-{pound}!h"
-	&"{pound}$t, Please. (RETURN Aborts.){f6}":return
+	&"{pound}$t, Please. ("+ek$+" Aborts.){f6}":return
 {nice:10}
 {:sub.write_e_data}
 ' an$ to e.data's record x: gosub {:sub.write_e_data}(x)

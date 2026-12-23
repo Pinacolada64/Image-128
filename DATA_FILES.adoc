@@ -138,6 +138,7 @@ nothing, so a single `+s.logo 1+` shows only one time in seven.
 |`+s.timezones+` |the time zones to choose from, each with its daylight saving time rule (format in docs/prg-master.adoc) |`+sub.info+`, `+sub.clocks+`
 |`+s.dstrules+` |the daylight saving time rules (format in docs/prg-master.adoc) |`+sub.clocks+`; edited by `+IM+` DST Rules (`+i/IM.dstrules+`)
 |`+s.m.protos+` |the transfer protocols to choose from (below) |`+sub.protos+`, `+sub.param1+`
+|`+t.ascii+`, `+t.atascii+` |(Module drive, PRG) a caller's translation tables: the ASCII ones, and an Atari 8-bit's; made by `+tools/transtables.py+` (docs/prg-image128.adoc, "What an ASCII or ANSI caller gets") |`+i.lo+`, `+sub.param1+` (`+im+` line 27)
 |`+s.protos+` |help for the protocol list (f2 at its prompt) |`+sub.protos+`, `+sub.param1+`
 |`+s.m.reledit+` |SM's REL file editor |`+i/SM.reledit+`
 |`+s.logon info+` |the Login Editor's help |`+i/IM.logon+`
