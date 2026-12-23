@@ -243,30 +243,52 @@ The accounts are in `+u.config+` on the User drive (drive 6).
 
 ==== `+ED+`: the account editor
 
-Type `+ED+`, then a handle or an ID number. You'll see the account's
-fields, numbered, two pages of them (`+N+` turns the page):
+Every field of a user's account (their record in `+u.config+`), and
+deleting, reserving and bringing back accounts (`+i.ED+`).
 
-* the handle, password, real name and email address;
-* the access group, calls today and total calls;
-* the computer type, line length, upper/lower case, line feeds and expert mode;
-* downloads, uploads, the blocks of each, credits, posts and responses;
-* the last call, and the account's flags: non-weed status, credit ratio,
-local maintenance, post/respond, U/D access, unlimited downloads, remote
-maintenance, Submaint, Files Maint, MCI access, the limits per call and per
-day, and more.
+===== Running it
 
-Type a field's number to change it. Return by itself leaves the account,
-and the BBS asks "Save Changes?". Only the sysop on account 1 can see or
-change a password: anyone else sees "Not Available".
+* Type `+ED+` at the main prompt, then a handle or an ID at
+`+User Edit:+`. It shows how many accounts there are and the next open one
+(the lowest deleted account, or a new one at the end).
+* `+ED5+` goes straight to account 5. This needs "Ignore Extra" on for
+`+ED+` in the Extended Command Set (`+IM+` `+B+`): it's on in a new system's
+`+e.ecs.main+`; turn it on yourself in an older one.
 
-* *To delete an account,* change its handle to `+↑+` (the up-arrow key;
-`+^+` from a PC). The BBS asks "Are You Sure?" first. A deleted account's
-handle is `+↑+`, and its number can be used again (see `+RS+`).
-* *To reserve an account* for someone who hasn't called yet, change its
-handle to `+RES+`, and give a password (Return makes it `+PASS+`).
-`+RS+` does the same from the start.
+===== Changing an account
 
-Type `+ED+` and an ID together (`+ED12+`) to go straight to that account.
+The fields are on two pages: `+N+` shows the other one. Type a field's number
+(from either page) to change it; Return when you're done, then `+Y+` at
+`+Save changes?+`. Nothing is written before that, except when you delete an
+account.
+
+[width="100%",cols="25%,75%",options="header",]
+|===
+|Field |Changing it
+|1 Handle |type a new one: their mail files and the user index follow. `+^+` and `+RES+`: below
+|2 Password |shown and changed by ID 1 only
+|6 Last Date, 22 Last Call |a date as MM/DD/YY, or a number of days to add or subtract; then a time as `+920A+` or `+1123P+`. Return keeps either. Last Call then asks whether the carrier was dropped. Times are the BBS's, not shifted to your own time zone
+|7 Access Group |chosen from a list; the account gets the new group's access flags
+|10 Computer, 12 Protocol |chosen from a list (the protocols in `+s.m.protos+`)
+|11 Screen Size |columns, then lines
+|13 User Flags |a list: linefeeds, the More prompt, cursor menus, the text editor and the time zone. Choosing one changes it to its next setting, or lists the time zones
+|14 Expert Mode |on and off
+|23 Access Flags |a list of the 19 flags: choosing a Yes or No changes it, the others ask for a number
+|===
+
+In a list, `+Q+` leaves it. If a change would make the record longer than the
+254 characters `+u.config+` holds, it's refused, with how many too many.
+
+===== Deleting, reserving, bringing back
+
+* `+^+` as the handle deletes the account, at once, after
+`+Are You Sure?+`: its mail is scratched too.
+* `+RES+` reserves it under a password (`+PASS+` if you just press Return): a
+new user who logs on as `+RES+` gets it with that password.
+* A new handle for a deleted account brings it back with a new account's
+settings and the password `+PASS+`. Set its access group before you save.
+
+The sysop's account (ID 1) and your own can't be deleted or reserved.
 
 ==== `+UU+`: the account editor on cursor menus
 
