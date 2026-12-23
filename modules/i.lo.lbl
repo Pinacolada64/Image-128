@@ -84,6 +84,12 @@
 ' (3555): tblcta's first byte is 0 in them
 3240 ifpeek({sym:tblcta})thena$="t.ascii":gosub27
 3242 return
+' 12/19/2026: i/lo.idle's r (run a module): an i/ or an i/lo- module (a$),
+' which loads over i/lo.idle, then a key and back to the idle screen. An i/lo-
+' module starts at 4500 (as i.main's R)
+3244 gosub73:goto3248
+3246 on-(p1$<>"i/"+a$)gosub{$37}7:gosub{$34}500
+3248 &"{f6}{yellow}Press a key{colon} {pound}g1":goto3230
 3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9
 3401 a$="lo."+"automaint":gosub72:b$="automaint":x=11:gosub3080
 3402 gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
