@@ -13,17 +13,6 @@ Menus drawn by the `++ menu2` overlay (`IM`'s Configuration Editor, and
 others that load it) leave stray cursor cells behind on the VDC screen in
 80 columns.
 
-### Setup copies only from the boot disk
-
-Setup's copy (`sub.su.copy`) reads the boot disk's directory and copies
-those files to the drives they belong on, but it never asks for another
-distribution disk. Files that come on other disks, such as the `s.` files
-(`s_files.d81` in this build), aren't copied: copy them to the System
-disk (drive 1) by hand, with a file copier or, once the BBS is running,
-with the sysop's `Copier` (INSTALLING.md). Asking for each distribution
-disk in turn is planned (modules/TODO.md, "setup's copy from several
-disks").
-
 ## Unconfirmed
 
 Reported but not reproduced yet. Add what you saw (where, 40 or 80
@@ -45,6 +34,13 @@ calls` item 71 shows the tab it put in), and output that doesn't go
 through `&`'s MCI (`print`, or MCI turned off).
 
 ## Fixed
+
+### Setup copied only from the boot disk
+
+Setup never asked for another disk, so files that came on other disks, such as
+the `s.` files, had to be copied by hand. It asks for each disk of a disk set
+in turn now (INSTALLING.md, "The disk sets"). From `image128.d81` alone, the
+System and Etcetera files still have to be copied by hand.
 
 ### After any error on the Lt. Kernal, recording it failed too
 

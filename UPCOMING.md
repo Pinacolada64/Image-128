@@ -1,7 +1,8 @@
 # Upcoming planned features
 
-What we'd like Image BBS 128 to do next. None of it is in the BBS you have
-now, and it may change before it gets there.
+What we'd like Image BBS 128 to do next. Apart from the cleanup that's marked
+as done, none of it is in the BBS you have now, and it may change before it gets
+there.
 
 ## Knowing when a real 128 calls
 
@@ -36,3 +37,41 @@ switch between the two screens while the BBS runs, without taking it down.
 
 Today in History and the test modules are on a disk of their own, which you
 copy by hand (Setting up a new system). Setup will offer to do it for you.
+
+## More code cleanup
+
+Image has been added to by a lot of people over the years, so the same job
+was sometimes done several ways, and some code was never used at all. Clearing
+that up leaves more memory for your BBS, and means a fix has to be made only
+once.
+
+Gone already:
+
+- **Six copies of the same file picker,** in `CP`, Image Terminal, the U/D
+  libraries, `UX`, `DE` and the Lt. Kernal File Utility, each a little
+  different. They share one now, in `sub.sysdos`, and that saved over 1.5K.
+- **A second file picker in Copier 3.0** (`i.CP 128`) that nothing ever ran.
+- **Part of the SIG editor** (`i/SM.sigedit`): a message base editor that was
+  never finished, and saved its settings in a form nothing else could read.
+  Reledit does that job.
+- **`ME`,** which was `SH` under another name.
+- **A version check in `CP`, Copier 3.0 and the network file module**
+  (`i/SM.netfile`) that always gave the same answer, so half of it never ran.
+- **Mail file names in two lengths:** some modules kept 13 characters of the
+  handle and some 14, so long-named callers could miss their mail. All keep 14.
+- **RETURN or ENTER?** Prompts said one or the other, whatever the caller's
+  keyboard had. They name the key on the caller's own computer now.
+- **Menu keys and searches worked out the long way,** in over 40 modules. They
+  use BASIC 7.0's `instr` now.
+
+Still to do:
+
+- **The two modules that convert SIG files** (`i/SM.consig1` and
+  `i/SM.consig2`) can be one.
+- **`i.lo.wf`,** a separate copy of a small module just for the idle screen, is
+  the last of its kind. The others are gone.
+- **Text laid out by hand for 40 columns** will wrap to fit the caller's screen.
+- **Extra copies of what a caller types,** made to get round a problem that has
+  since been fixed, can go.
+- **Asking for a suspension date** is written out twice, in E-mail and in Forced
+  Mail.
