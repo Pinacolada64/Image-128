@@ -155,9 +155,9 @@
 4238 &" {gray3}(Setup){f6}"
 4240 &"{f6:2}{yellow} 1) {lt. blue}Setup New Modem Config{f6}{yellow} 2) {lt. blue}Import Setup From nimodem.dat File{f6}"
 4242 &"{yellow} 3) {lt. blue}Import Setup From 1.2 e.modrc File{f6}"
-4243 &"{yellow} 4) {lt. blue}Create/Edit nimodem.dat File{f6}"
-4244 &"{yellow} X) {lt. blue}Exit Sub-Menu{f6:2}":a$="Exit":b$="1234X":gosub 4004:a=val(an$)
-4246 on agoto 4248,4500,4350,4700:goto 4030
+4243 &"{yellow} 4) {lt. blue}Create/Edit nimodem.dat File{f6}{yellow} 5) {lt. blue}No Modem{f6}"
+4244 &"{yellow} X) {lt. blue}Exit Sub-Menu{f6:2}":a$="Exit":b$="12345X":gosub 4004:a=val(an$)
+4246 on a goto 4248,4500,4350,4700,4290:goto 4030
 4248 &"{f6} {yellow}NOTE: {white}This option will setup the basic{f6}files needed to configure a"
 4250 &" modem setup{f6}from scratch.  It is recommended that{f6}you IMPORT from an "
 4252 &"nimodem.dat file since importing will add the base result codes needed."
@@ -179,6 +179,13 @@
 4282 &"{f6}{lt. blue} Be sure to (C)ustomize Result Codes to{f6}add all needed result codes"
 4284 &" for this{f6}modem or it will not operate correctly!{f6:2}"
 4286 &"{white}>Hit a Key<{pound}g1{f6}":goto 4030
+' 5) no modem (12/19/2026): type 0, as setup leaves it and 4024 makes the
+' empty records: the BBS doesn't wait for a modem when it starts. e.data's
+' record 32 goes back to the user port's driver: the SwiftLink's can wait for
+' ever in its output if the cartridge isn't there
+4290 &" {gray3}(No Modem){f6}":gosub 4232:if a=. then 4240
+4292 mt$="0":in$="{^}":m$="No Modem":au$="{^}":dr=3:a$="e.i.modem":gosub {$34}:x=p+1:gosub {$31}:print# 2,mt$r$in$r$m$r$au$:close 2
+4294 gosub {$33}3:x=32:gosub {$31}:print# 2,"0":close 2:jf=.:goto 4030
 4300 rem"Import From nimodem.dat File"
 4350 &"{f6}Import Setup From 1.2 e.modrc File:{f6:2}":gosub 4232:if a=.then 4240
 4352 dr=3:a$="e.modrc":gosub {$34}:if e%then:&"File Not Found!{f6}":goto 4240
