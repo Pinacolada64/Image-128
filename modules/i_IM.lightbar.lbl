@@ -22,8 +22,10 @@
 ' 4142 shows for each checkmark (moved here from i.IM 3086-3090, which
 ' read it for every Lightbar/Alarms menu choice); once, while b$() is set
 4090 if b$(.)<>"" then return
-' gosub 5: this open's status (line 4 leaves e% as it was), and a$ for &
-4092 &"{f6}Reading Lightbar Help Text...":dr=1:a$="s.lightdefs,s,r":gosub 4:gosub 5:if e% then close 2:&:return
+' 12/23/2026: no gosub 5 after gosub 4, which runs on into line 5 itself: a
+' second read of the status is always "ok", so a missing file wasn't noticed,
+' and every line read from it was "^" (&,2 past a file's end)
+4092 &"{f6}Reading Lightbar Help Text...":dr=1:a$="s.lightdefs,s,r":gosub 4:if e% then close 2:&:return
 4094 for x=.to 16*zz%-1:&,2,2:b$(x)=a$:next:close 2:&"Done{f6}":return
 4100 gosub 4090:gosub 4128:p%=1
 4102 p%=p%+zz%*(p%>zz%)-zz%*(p%<1)
@@ -50,7 +52,9 @@
 4136 dr=3:a$="e.lightdefs,s,w":gosub 4
 4138 for x=1 to zz%:print# 2,c$(x):next:close 2:tz=0:return
 4140 for i=1 to 16:a$=mid$(c$(p%),i,1):if a$<>"-" then a$=mid$(" {$ba}",val(a$)+1,1)
-4142 a%=i:b%=(p%-1)*16+i-1:b$=b$(b%):&"{white}{pound}#2{pound}# {pound}%a {pound}$a {pound}$b{f6}"
+' 12/23/2026: no text for it (no s.lightdefs, or it ends too soon: "^")
+4142 a%=i:b%=(p%-1)*16+i-1:b$=b$(b%):if b$="" or b$="^" then b$="(missing text)"
+4143 &"{white}{pound}#2{pound}# {pound}%a {pound}$a {pound}$b{f6}"
 4144 next:return
 4146 c$(1)="00-0---0--00-000"
 4148 c$(2)="-----0000-000-00"
@@ -269,4 +273,4 @@
 4684 for i=0 to 9:poke {sym:thmtbl}+i,asc(mid$(b$,i+1,1)):next:if b then:&,18,0
 4686 return
 
-4700 rem "i/IM.lightbar (c)nissa 2020-10-31 lh, 2026-12-10 rs"
+4700 rem "i/IM.lightbar (c)nissa 2020-10-31 lh, 2026-12-23 rs"

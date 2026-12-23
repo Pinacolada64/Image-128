@@ -139,7 +139,7 @@ class Modem:
     never gets past "Reading Blocks Free". The SwiftLink is at $de00 (NMI,
     RS-232 device 3); the user port RS-232 is off. Carrier: VICE puts the
     modem's DCD on the 6551's DSR bit, so a call is seen with the lightbar's
-    Dsr left check on and Dcd left off (SYSOP_COMMANDS.md, "T: carrier
+    DSR left check on and DCD left off (SYSOP_COMMANDS.md, "T: carrier
     detect"); booting needs neither."""
 
     def __init__(self, link, telnet, log, baud=19200):

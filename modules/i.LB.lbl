@@ -17,12 +17,13 @@
 3030 &"{f6} {rvrs off}{lt. blue} Written On: {rvrs on}{yellow} {pound}$d"
 3035 &"{f6:2}   (504)-892-7190{f6}   {$b0}{$c0:11}{$ae}{f6}   {$dd}Hit Any Key{$dd}{f6}   {$ad}{$c0:11}{$bd}"
 3036 &"{f6} {white}Expanded and converted to Image 3.0 By X-Tec 9/9/2021{f6}"
+3037 &" {white}Updated Dec 23, 2026{f6}"
 3038 &" {white}40/80 Column remote term capable{f6}"
 3040 gosub 3015:&"{pound}g1":goto 3380
 3045 &"{pound}f1{rvrs on}{gray3} Sys  Acs  Loc  Tsr  Cht  New  Prt  U/D {rvrs off}"
 3050 &"{rvrs on}{gray3} Asc  Ans  Exp  Unv  Trc  Bel  Net  Mac {rvrs off}"
 3051 &"{rvrs on}{gray3} Chk  Mor  Frd  Sub  Res  Mnt  Mnu  Xpr {rvrs off}"
-3052 &"{rvrs on}{gray3} Em3  Sc2  Scp  Alt  Trb  Dcd  Dsr  $3e {rvrs off}{f6}"
+3052 &"{rvrs on}{gray3} Em3  Sc2  Scp  Alt  Trb  DCD  DSR  $3e {rvrs off}{f6}"
 3060 &"{home}{rvrs on}{gray3}":for i=.to 14 step 2
 3062 &,52,i,3:if a%then:&"{$ba}{right:3}":goto 3066
 3064 &"{right:4}"
@@ -174,5 +175,5 @@
 3996 rem *******************************
 3997 rem "* Need Image v1.2 or Higher To Run!      NISSA RULEZ!"
 3998 rem " Converted to Image 3.0 by X-Tec"
-3999 rem"i.LB (c)nissa 230314 lh"
+3999 rem"i.LB (c)nissa 230314 lh, 2026-12-23 rs"
 31088 "{right}"
