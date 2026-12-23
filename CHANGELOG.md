@@ -16,6 +16,10 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 - **Lightbar Defs says "(missing text)"** for a checkmark with no help text, such
   as when `s.lightdefs` isn't on the System drive. It showed `^`. Copy the new
   `i/IM.lightbar`.
+- **Checking the lightbar's left `Dbg` turns debug mode on,** and it starts
+  unchecked. The help text and `i.LB` had it the other way round, as `Trb`. On a
+  BBS that's already set up, uncheck it in Lightbar Defs (page 4, 9) unless you
+  want debug mode, and copy the new `s.lightdefs` and `i.LB`.
 
 ## December 22, 2026
 

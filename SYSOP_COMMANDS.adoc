@@ -1739,6 +1739,13 @@ In 80 columns the VDC shows each VIC color as the 128's screen editor
 does, and it has no orange: orange (8) is the VDC's dark purple. So
 High Contrast is purple and light blue there.
 
+=== Debug mode: `+Dbg+`
+
+Check the lightbar's left `+Dbg+` checkmark (page 4, check 56) to turn debug
+mode on, and uncheck it to turn it off. It's for module writers: a module
+can show its variables while it's on. The one that does now is `+i.test calls+`, on
+`+features.d81+`, which says "Debug Mode: On" or "Off" when it starts.
+
 === The border color on events: `+Dbg+`
 
 The lightbar's right `+Dbg+` checkmark (page 4, check 57, "Border Color on

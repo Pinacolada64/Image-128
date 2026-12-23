@@ -23,7 +23,7 @@
 3045 &"{pound}f1{rvrs on}{gray3} Sys  Acs  Loc  Tsr  Cht  New  Prt  U/D {rvrs off}"
 3050 &"{rvrs on}{gray3} Asc  Ans  Exp  Unv  Trc  Bel  Net  Mac {rvrs off}"
 3051 &"{rvrs on}{gray3} Chk  Mor  Frd  Sub  Res  Mnt  Mnu  Xpr {rvrs off}"
-3052 &"{rvrs on}{gray3} Em3  Sc2  Scp  Alt  Trb  DCD  DSR  $3e {rvrs off}{f6}"
+3052 &"{rvrs on}{gray3} Em3  Sc2  Scp  Alt  Dbg  DCD  DSR  $3e {rvrs off}{f6}"
 3060 &"{home}{rvrs on}{gray3}":for i=.to 14 step 2
 3062 &,52,i,3:if a%then:&"{$ba}{right:3}":goto 3066
 3064 &"{right:4}"
@@ -141,7 +141,7 @@
 3804 &"{f6}   3. Disable 2nd Security Check{f6}   4. Logoff Lotto Menu Enabled"
 3806 &"{f6}   5. Super CPU Configured{f6}   6. Turbo Mode (System Controlled)"
 3808 &"{f6}   7. Alternate Last 10 at Idle{f6}   8. Alternate Idle Screen"
-3810 &"{f6}   9. Disable T/S Mode{f6}   A. Trb-R (Not Used)"
+3810 &"{f6}   9. Debug Mode On/Off{f6}   A. Border Color on Event"
 3812 &"{f6}   B. Invert DCD (System Use){f6}   C. Carrier Present (System Use)"
 3814 &"{f6}   D. Use DCD/DSR{f6}   E. Enable Rx/Tx Windows"
 3816 &"{f6}   F. $3e-L (Not Used){f6}   G. $3e-R (Not Used)"
