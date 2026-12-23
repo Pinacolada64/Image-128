@@ -39,16 +39,23 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 ## Setting up
 
 - **A new installer.** A menu of parts (drives, clock and time zone, sysop,
-  BBS), each showing its defaults, so Return all the way through sets up a
-  system, and any part can be gone back to and changed; a scan of the bus
-  that names each drive, CMD partitions and Lt. Kernal LUs included; the
-  files copied to the drives chosen with Image's own copier, each copy
-  compared with the original (`&,16,3`), and any that fail listed in
-  `setup.log`, to be copied again at once, the log viewed, kept or deleted;
-  REL files copied a record at a time, as Copier 3.0 copies them;
+  BBS, modem), each showing its defaults, so Return all the way through sets
+  up a system, and any part can be gone back to and changed; a scan of the bus
+  that names each drive, CMD partitions and Lt. Kernal LUs included; and
   conversion from Image 1.2 and 2.0, asking before 2.0's own files are
-  scratched (Setting up a new system). The file copy doesn't copy System or
-  Etcetera files yet, or ask for more distribution disks.
+  scratched (Setting up a new system).
+- **Setup copies the files** to the drives you chose, with Image's own copier,
+  and compares each copy with the original. It checks first that each drive
+  has room, and asks "Copy anyway?" if one hasn't. Any file that fails is
+  listed in `setup.log`, to be copied again at once, and you can view the log,
+  keep it or delete it. REL files are copied a record at a time, as Copier 3.0
+  copies them (Setting up a new system, "Review, copy, write").
+- **Disk sets.** Image 128 comes on two 1581 disks or seven 1541 disks, with
+  Image BBS 3.0's System and Etcetera files on the last ones. Setup asks for
+  each disk in turn (Setting up a new system, "The disk sets").
+- **Setup tests the modem:** it sends `AT` and says whether the modem
+  answered, on the user port, a SwiftLink or a Turbo232 (Setting up a new
+  system, "The parts").
 - **The copy's own screen:** the boot disk's directory is shown as it's
   read, each name and a count, and the copy's progress (each file, the
   drive it goes to, Good, Bad and Bytes) has the screen to itself; the boot
@@ -71,6 +78,14 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   able to run past midnight, and `PRIME` down the screen's right edge while
   it's on.
 - **Alarms by weekday**, each checkmark shown with its label.
+
+## The account editor
+
+- **`ED` rewritten,** from the improved one started for Image 3.0: dates and
+  times in words, and an editor for them; access groups, computers, protocols,
+  time zones and flags chosen from lists; the screen size and user flags can be
+  changed; a deleted account brought back by giving it a handle. `ED5` goes
+  straight to account 5 (Sysop Commands, "`ED`").
 
 ## The screen and the lightbar
 
@@ -133,18 +148,39 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **The new user's messages** are word-wrapped for any screen width, in
   sentence case, not laid out for 40 columns in Title Case.
 - **Holding the space bar** stops stacked commands (`SB4^R3^Q`), as the Image
-  1.2 manual says, and a prompt that repeats by itself.
+  1.2 manual says, and a prompt that repeats by itself. The BBS says "Commands
+  Stopped." (Sysop Commands, "Stacked commands and the command history").
 - **An idle caller** is told "Sorry, Idle Time Exceeded." when the idle
   time (IM, flag 16) ends the call; "Time Limit Exceeded." is for the
   session's time running out (3.0 said that for both).
 
 ## The sysop
 
-- **Image Terminal's phone book** keeps a graphics mode and speed for each
-  entry, set when it's dialed (Sysop Commands, "Image Terminal").
 - **Image Terminal's phone book** is a two-column lightbar, as CCGMS's
-  dialing directory is: the cursor keys choose an entry, Return dials it
-  (Sysop Commands, "Image Terminal: the phone book").
+  dialing directory is: the cursor keys choose an entry, Return dials it. Each
+  entry keeps a graphics mode and speed, set when it's dialed (Sysop Commands,
+  "Image Terminal: the phone book").
+- **Image Terminal's menus** are laid out in columns for your screen, and are
+  part of the module, so there are no menu files to load.
+- **One way to choose files:** Multi-Scratch in `CP`, the Lt. Kernal File
+  Utility, a U/D library's `UM`, Image Terminal's Multi-Upload and `UX`'s
+  Multi-Download all ask Yes, No, Start or Abort for each file, then list the
+  ones you took (Sysop Commands, "Working with files").
+- **Copier 3.0 (`CP3`)** shows a default at each prompt, and Return takes it.
+  Its menu is centered on an 80-column screen (Sysop Commands, "`CP3`: Copier
+  3.0").
+- **Extra minutes in the message bases** are yours to set, 0 to 100: `M` in
+  Reledit (Sysop Commands, "`A`: Reledit").
+- **The SIG editor from `IM`:** Editor Utils' Run Sigedit runs it (Sysop
+  Commands, "`N`, `G`: Editor Utils").
+- **`FM`, Forced Mail,** works at the main prompt: a message a user can't
+  skip (Sysop Commands, "`FM`: Forced Mail").
+- **`GC`** does a garbage collection (it was `FG`), and `ME`, a second name for
+  `SH`, is gone.
+- **`VER` lists the overlays** (the `++` files), with the date and time each
+  was built (Sysop Commands, "`VER`: the version").
+- **No Modem** in `IM`'s Modem Config (`J`, `B`, then `5`), for a BBS without
+  one: it starts without waiting for a modem to answer.
 - **The modem's escape character** (S2) is a setting, `IM` J's flag 13
   (Sysop Commands).
 - **The idle screen's keys** come from a table you can edit (`e.idle cmds`,
@@ -163,7 +199,7 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   ("1 hour, 4 minutes and 9 seconds"), and `i/lo-stats`, the old logoff
   menu's activity readout (Sysop Commands, "Logoff Mods").
 - **`r` on the idle screen** runs a module, as the main prompt's `R` does,
-  and comes back to idle (SYSOP_COMMANDS.md, "The idle screen").
+  and comes back to idle (Sysop Commands, "The idle screen").
 - **Idle tools:** the idle screen's `5` (Garbage Collect) shows the memory
   figures (`i.MM`) after it collects, and a key goes back to the idle
   screen, as `F`, `C`, `D` and `I` do (Sysop Commands, "The idle screen").
@@ -178,7 +214,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **New `&` calls** (Programming):
   - `&,13`: locks between Lt. Kernal stations;
   - `&,15,7`: centers a string for the caller's width;
-  - `&,15,8`: the widest of `tt$()`, for lists in columns;
+  - `&,15,8`: the widest of `tt$()`, for lists in columns, or how much of a
+    string fits in a width;
   - `&,15,9`: catches what `PRINT USING` prints (above);
   - `&,70`: puts the cursor at a column and row, on the console and for an
     ANSI caller (one `Esc[row;colH`);
@@ -204,6 +241,11 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   (clear to the end of the line or the window, and the rest).
 - **`columns.lbl`**, the list-in-columns routine, as an include for `sub.`
   modules (Programming, "Lists in columns").
+- **`sub.lightbar`** lets the caller choose an entry from a list: a highlight
+  bar at the console and for Commodore graphics and ANSI callers, a numbered
+  list for the rest. `i.test lightbar` shows it.
+- **`sub.sysdos`'s file picker** (`im=3`), for a module that works on several
+  files (Programming, "Picking files from a directory").
 - **Testing:** `i.test calls` and `i.test clocks` try the `&` calls and the
   clock sources on a running BBS (they're on `features.d81`); `tools/` runs the BBS, setup and the
   overlays in VICE's x128 from scripts (Debugging techniques).
@@ -211,6 +253,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   `i.tests` is a menu of them.
 - **`tools/ltk_start.py`** starts the BBS on VICE's Lt. Kernal, with tcpser
   as the modem; `ltk_copy.py` copies modules onto its LUs (tools/README).
+- **`tools/record_demo.py`** records a movie of a BBS feature in x128, with
+  the keys shown below the screen (`--help` has an example).
 - **The build** compiles in parallel (574 s to 50 s) and closes up the
   spaces C64List leaves around `{sym:}` values (`peek( 2670+2)`).
 - **`make docs` and `make manual`** build these docs as PDFs, one each or

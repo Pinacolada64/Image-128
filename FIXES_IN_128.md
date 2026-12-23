@@ -44,6 +44,13 @@ from (PULL_REQUESTS.md).
 - **The NetSub list** (`i/lo/ns`) showed the wrong nodes: it read their IDs
   from where they are on the C64.
 
+- **Posts written in the visual editor were filed blank,** and so were edits:
+  after Ctrl-X the message base asked the loaded overlay who it was, and
+  `++ visual` took that for "start a new text" (#202).
+
+- **`IM`'s Run Sigedit** **(3.0)** only said "This function for future use".
+  It runs the SIG editor (#200).
+
 ## Logging on and off
 
 - **New users got an ID the logon then refused**, such as 19 with two users:
@@ -64,6 +71,17 @@ from (PULL_REQUESTS.md).
 - **The caller's computer type** was blank in the status window after logon:
   `&,9` showed a different variable (#34).
 
+- **A new account got the idle screen's settings:** cursor menus on, More
+  off and the BBS's time zone, whatever the caller had. A last name that
+  wasn't accepted also asked for the first name again (#164).
+
+- **New users never saw the thank-you screen** **(3.0)** on a BBS where no
+  one had used `MX` yet: without its file, `e.macs`, the screen was skipped
+  (#164).
+
+- **"Leave Feedback?"** asked "Are You Sure" as well, with No as the default.
+  It's one question now, and Return means Yes (#100).
+
 ## Extended commands and modules
 
 - **A 7-character password on an extended command** **(3.0)** was refused
@@ -75,6 +93,10 @@ from (PULL_REQUESTS.md).
 
 - **`R`, run a module,** stopped with `?undef'd statement` for any `i/lo-`
   module.
+
+- **A number at the main prompt** **(3.0)** that wasn't one of your macros ran
+  itself again for ever: 5 and up, or 1 to 4 with no macro set. It says
+  "Unknown Command" (#166).
 
 ## `VF`: feedback and canned messages
 
@@ -143,6 +165,24 @@ from (PULL_REQUESTS.md).
 
 - **The boot screen** counted "15 User"; it says "15 Users".
 
+- **Return at Copier 3.0's Device prompts** **(3.0)** picked device 0, the
+  keyboard, so Blocks Free stopped with "not output file error". Return
+  takes the default shown, and a device that can't be used asks again (#204).
+
+- **Copier 3.0 with a system drive (1-6) as the target** copied to the system
+  drive's number, not to the drive number it's set to (#204).
+
+- **Copier 3.0's menu:** `T` wrote the Tone line over DOS Command's, and `F`
+  cut off a device and drive such as `10,12` (#204).
+
+- **A drive that filled up during setup** was tried again for every file left.
+  Setup stops at the first "disk full" for that drive, and checks for room
+  before it copies (#203).
+
+- **`UX`'s Multi-Download:** Abort in A)dd dropped the files picked before it.
+  In a library that counts in Kbytes, the sizes were wrong **(3.0)**; they're
+  in blocks (#183).
+
 ## The console
 
 - **Function key macros** **(3.0, fixed in 3.1)** could type the wrong text:
@@ -168,6 +208,14 @@ from (PULL_REQUESTS.md).
   N started another scan. It goes back to the idle screen.
 
 - **`VL`** couldn't be stopped: Space or `/` ends the list.
+
+- **A name with colors in it** was cut short in the Area field: the colors
+  counted as characters (#189).
+
+- **Cursor Down in `++ visual`** could leave the cursor where it was on the
+  screen, so what you typed landed on another line than it showed (#202).
+
+- **The boot frame** kept "Insert All System Disks" when setup started (#203).
 
 ## Programming
 
