@@ -179,6 +179,12 @@ part as the setup's frame shows it; then it watches `im` boot from the
 new configuration and prints where it stopped. About a minute for the
 setup in warp mode.
 
+`tools/record_demo.py` records a movie of the BBS for showing a feature to
+someone: it boots a copy of a configured disk, logs on a test account,
+types a demo's keys and writes an MP4 at the BBS's own speed, each key
+shown below the screen. `lightbar` and `columns` are built in; a demo of
+your own is a short Python file (`--help` has an example).
+
 ## Using features in VICE
 
 The x128 (VICE 3.8) command-line switches that give Image the hardware
