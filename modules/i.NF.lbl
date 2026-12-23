@@ -52,7 +52,7 @@
 3086 gosub3004:ondgoto3058:b$=ed$(rn):&"{f6}Loading {f5}{pound}$b{f5}..."
 3088 c=rn:gosub3008:a$="r":gosub3014:kk=1
 3090 &,2,2:ifa$<>"{^}"andkk<101thentt$(kk)=a$:kk=kk+1:goto3090
-3092 close2:&"{f6:2}(RETURN To Keep Original Values){f6:2}"
+3092 close2:&"{f6:2}("+ek$+" To Keep Original Values){f6:2}"
 3094 b$="Title ":an$=ed$(rn):pl=.:gosub3010:ifan$<>""thened$(rn)=an$
 3096 &"{f6}":an$=mid$(str$(c%(rn)),2)
 3098 b$="Access":pl=1:gosub3010:a=val(an$):iftr%<1then300

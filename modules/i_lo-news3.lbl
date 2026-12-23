@@ -27,7 +27,7 @@
 4534 iff2thenc$=" --- "
 4536 ife1=1thenc$="*REM*"
 4538 an$=nn$(i):&,15:&"{pound}{back arrow}01{lt. red}{pound}$c "+str$(i)+")  {yellow}{pound}$b{pound}{back arrow}39             {cyan}{pound}v7M{f6}":nexti
-4540 &"{lt. blue}{pound}vj{f6:2}{gray3}Enter Number To Read or RETURN: {pound}i1":on-(tr%<1)goto4580
+4540 &"{lt. blue}{pound}vj{f6:2}{gray3}Enter Number To Read or "+ek$+": {pound}i1":on-(tr%<1)goto4580
 4542 on-(an$=""oran$=" ")goto4580:ck=asc(an$+chr$(0)):on-(ck<48orck>57)goto4526
 4544 on-(tr%<1)goto4580:x=val(an$):on-(x<0orx>t)goto4526
 4546 gosub4578

@@ -2264,7 +2264,7 @@ Return when they're right:
 [cols="1,2,5",options="header",]
 |===
 |# |Setting |Choices
-|1 |Computer Type |a list: Commodore 64, Commodore 128, Amiga and more
+|1 |Computer Type |a list: Commodore 64, Commodore 128, Amiga and more. Then it offers that computer's usual settings: screen size, line feeds, translation and U/D protocol
 |2 |Translation |the same menu as `+AT+`
 |3 |Screen Columns |22 to 80 characters a line; `+?+` shows a ruler to count with
 |4 |Screen Height |1 to 255 lines; `+?+` shows a ruler counting down, and asks the top number you can see
@@ -2309,10 +2309,11 @@ logon.
 |3 |ASCII and IBM graphics (the PC's line-drawing characters)
 |4 |ASCII and ANSI colour
 |5 |ANSI C/G
+|6 |ATASCII (Atari 8-bit computers)
 |===
 
 `+AT+` by itself shows the menu and the current mode. `+AT3+` picks a mode
-straight away; `+AT+` followed by ``pass:c[+]`` or `+-+` steps to the next one or
+straight away; ``pass:c[AT+]`` or `+AT-+` steps to the next one or
 the one before. The mode lasts for the call: it isn't kept in the account.
 
 ==== `+XP+`, `+PM+`, `+MN+` and `+MP+`: on and off

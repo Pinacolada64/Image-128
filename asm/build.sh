@@ -102,7 +102,8 @@ finish() {
 
 # the ML's module .bin files and the RS-232 drivers, which ml.asm and
 # rs232.asm embed
-for module in wedge editor gc ecs struct swap1 swap2 swap3; do
+# (atascii.bin: t.atascii's code, tools/transtables.py)
+for module in wedge editor gc ecs struct swap1 swap2 swap3 atascii; do
 	spawn "$here" "$module.asm" "$C64LIST" "$module.asm" "-bin:$module.bin" -ovr
 done
 spawn "$here" rs232_user.asm "$C64LIST" rs232_user.asm -bin:rs232_user.bin -ovr
@@ -254,6 +255,8 @@ done
 # system needs before any s.* files are copied: setup's Clock part lists the
 # zones from s.timezones (sub.info im=8), and sub.clocks reads s.dstrules
 python3 "$repo/tools/dstfiles.py" "$build/dst" >/dev/null
+# 12/18/2026: t.ascii and t.atascii, the translation tables im line 27 loads
+python3 "$repo/tools/transtables.py" "$build/trans"
 
 cd "$build"
 rm -f image128.d64 image128.d71 image128.d81
@@ -276,6 +279,8 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
+	-write "$build/trans/t.ascii" t.ascii \
+	-write "$build/trans/t.atascii" t.atascii \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null
 c1541 image128.d81 -list
 # 11/05/2026: the optional features' files on a disk of their own, which

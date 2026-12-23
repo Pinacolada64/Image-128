@@ -74,6 +74,10 @@
 ' 11/26/2026 (the user's): not cm$=a$:gosub 9 here as well as on 29: the
 ' Area window showed the overlay's name ("punter") and then, from 29,
 ' "++ punter"
+' 12/18/2026: the caller's translation tables from file a$ on the Module disk
+' (t.ascii, t.atascii: tools/transtables.py), over the ones in memory; e% the
+' drive's status, as 29
+27 dr=5:gosub 3:a$=dr$+a$:&,7,dv%,10:goto 5
 28 dr=5:gosub 3:if "++ "+a$=ml$ then e%=.:return
 29 ml$="++ "+a$:cm$=ml$:gosub 9:a$=dr$+ml$:&,7,dv%,2:goto 5
 30 dr=3:a$="e.stats":goto 4
@@ -287,6 +291,12 @@
 ' to a (0-9). sub.misc 60040 pads uf$ to 5 at logon
 377 a=val(mid$(uf$,b,1)):return
 378 uf$=left$(uf$,b-1)+chr$(a+48)+mid$(uf$,b+1):return
+' 12/18/2026 (the user's): ek$, what the key is called on computer type co%
+' (3500): ENTER on an IBM or a Tandy, both for Other Type; for prompts,
+' &"Press "+ek$+" to...". The console (zz) is a Commodore
+380 ek$="RETURN":if zz then return
+381 if co%=5 or co%=8 then ek$="ENTER":else if co%=9 then ek$="RETURN/ENTER"
+382 return
 390 dr=3:a$="e.text":gosub 4:gosub 1:&,2,2:close 2:&"{f6}{pound}$a{f6}":return
 400 rem**subroutine modules**
 427 a$="turbo":goto 74
@@ -421,7 +431,7 @@
 3008 dimc$,c%,c1$,c2$,c3$,ca,cc,cc$,cd%,ch$,cm$,cn,co$,co%,cr,ct,ct%
 3010 dimd$,d%,d1$,d1%,d2$,d2%,d3%,d3$,d4$,d5$,d6$,da%,db%,dc,dc%,dd$,df%,dr,dr$,dv%
 ' 3012 dimdf%
-3014 dime$,e%,e1,em,ef$,ep$,es$,ec,ec%
+3014 dime$,e%,e1,em,ef$,ep$,es$,ec,ec%,ek$
 3016 dimf$,f%,f1,f2,f3,f4,ff$,fl,fl$,f1$,f2$,f3$,f4$,f5$,f6$,f7$,f8$
 3018 dimg$,g%
 3020 dimh$,h%,hx$
