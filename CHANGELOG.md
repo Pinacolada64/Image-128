@@ -7,6 +7,8 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 22, 2026
 
+- **Alpha Testing** is a new chapter: what hasn't been tried yet, as checks
+  anyone can do, and what to put in a report (ALPHA_TESTING.md).
 - **Copier 3.0 (`CP3`) shows its defaults, and Return takes them.** The Device
   and Drive prompts have the default in brackets: 8 for the source, 9 for the
   target (8 if the source isn't 8), drive 0. Return at Device used to pick
