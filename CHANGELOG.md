@@ -10,6 +10,13 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 - **Forms for reporting bugs and alpha test results** on GitHub's Issues page,
   with a bug report for sysops and one for callers; Installing and Alpha Testing link to them.
 
+- **Missing files and failed saves are noticed** in several places that took them
+  for a success. Setup says when `d.data` isn't there, converting from Image
+  BBS 64; Lightbar Labels and DST Rules show the drive's error when a save
+  fails; and posts have no stray `^` line when there's no `nm.origin`. Copy the
+  new `i/IM.lightbar`, `i/IM.dstrules`, `i/MM.sb-post`, `sub.clocks`,
+  `sub.info`, `sub.su.convert` and `i/test calls 0`.
+
 ## December 22, 2026
 
 - **The visual editor inserts and deletes lines:** Esc then `I`, Esc then `D`.
