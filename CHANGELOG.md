@@ -152,7 +152,7 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## November 14, 2026
 
-- **`LTK`** (Lt. Kernal Chat) is in the command set a new system starts with,
+- **[`LTK`](SYSOP_COMMANDS.md#ltk-lt-kernal-chat)** (Lt. Kernal Chat) is in the command set a new system starts with,
   `e.ecs.main`. A BBS set up before then needs the entry added in `IM`.
 
 ## November 11, 2026
