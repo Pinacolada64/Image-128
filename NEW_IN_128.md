@@ -205,6 +205,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **Testing:** `i.test calls` and `i.test clocks` try the `&` calls and the
   clock sources on a running BBS (they're on `features.d81`); `tools/` runs the BBS, setup and the
   overlays in VICE's x128 from scripts (Debugging techniques).
+  `i.test clockrate` checks the clock's speed, for a BBS in an emulator, and
+  `i.tests` is a menu of them.
 - **`tools/ltk_start.py`** starts the BBS on VICE's Lt. Kernal, with tcpser
   as the modem; `ltk_copy.py` copies modules onto its LUs (tools/README).
 - **The build** compiles in parallel (574 s to 50 s) and closes up the
