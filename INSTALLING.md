@@ -120,12 +120,18 @@ A number goes back to that part; `C` (or Return) goes on:
    copied with `++ copier`, then compared with the boot disk's; an old copy
    on the drive is scratched first. `bd.data` and `boot 128` stay on the
    boot disk. The boot disk's directory is read first, each name shown
-   as it's read, with a count; then the copy has the screen to itself:
+   as it's read, with a count. Then each drive that gets files is checked
+   for room: if its blocks free, plus what any old copies of its files take,
+   are fewer than the files need, setup says how many it needs and has and
+   asks "Copy anyway?" (No goes back to the review, where you can pick
+   another drive). Then the copy has the screen to itself:
    each file, the device and drive it goes to, and the Good, Bad and
    Bytes counts. A file that fails is written to `setup.log` on the boot
    disk with the reason, and the copy asks: `R` copies the failed files
    again, `V` shows `setup.log`, `G` goes on and `B` goes back to the
-   review (then "Keep setup.log?": No deletes it). The boot frame comes
+   review (then "Keep setup.log?": No deletes it). A drive that fills up
+   (72, disk full) isn't tried again: the rest of its files count as failed,
+   and `setup.log` has one line for them. The boot frame comes
    back after the copy.
 2. **The configuration files** (`sub.su.write`): `bd.data` on the boot
    drive (where `e.data` is, and the main prompt), then `u.config` (the

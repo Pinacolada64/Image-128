@@ -27,8 +27,10 @@
 ' the same way: &,16,3 can't compare, as it's ++ copier's and ++ 2 is in
 ' its place. A REL file can't be copied as a stream, as the rest are.
 '
-' Esc Q (clear to the end of the line) written in the strings ({$1b}), not
-' es$: in the first try es$ came out empty here, and each "q" showed.
+' Esc Q (clear to the end of the line) and Esc @ (to the end of the screen)
+' are sent with es$ (Escape: im 3064, and i/su.config's init). 12/17/2026
+' (the user's): they were {$1b} in the strings, as es$ came out empty in the
+' first try, 11/07/2026, before im DIMmed it (3014, 11/10/2026).
 '
 ' The directory read into tt$() (free here: the drive scan fills it again
 ' when the Drives table is shown), each the type's letter then the name.
@@ -48,8 +50,9 @@
 	gosub 3414:z3$="Copying System Files...":gosub 3404:su%(8)=.
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
-	b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
-	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at{$1b}q"
+	for k=. to 6:bf(k)=.:next:b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
+	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at"+es$+"q"
+	gosub {:room}:if su%(8) then return
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
 ' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
@@ -65,11 +68,11 @@
 ' 12/01/2026 (the user's): those drew over the boot frame (rows 2-5), so it
 ' goes first, the screen cleared from row 2 (rows 0-1, the boot's version
 ' lines, stay), and it's put back when the copies are done
-	&,70,0,2:&"{$1b}@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
+	&,70,0,2:&es$+"@":&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 ' 12/01/2026: no gotos (BASIC 7.0, the user's): {:mine} says if a file is
 ' copied; REL files are counted (y) and copied after, with ++ 2
-	q=.:w=.:x=.:y=.:xf$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}:gosub {:mine}
+	q=.:w=.:x=.:y=.:xf$="":lf$="":fl$="":for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2):gosub {:drive}:gosub {:mine}
 	if a and t$="r" then y=y+1
 	if a and t$<>"r" then gosub {:one}
 	next:if y then gosub {:rels}
@@ -83,10 +86,13 @@
 ' with C64List 4.06 (tools/basic7.py)
 ' the menu until G or B (or a re-copy that worked: a 3); R and V come back
 ' to it (each sets a again: what they call uses a)
+' 12/17/2026 (the user's): the count's line is word-wrapped (lp=1, which ends
+' it with a Return: no f6); {:screen} has cleared its rows, so no Esc Q
 {:failed}
 	do
-	&,70,0,17:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk).{$1b}q{f6}"
-	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}{$1b}q"
+	&,70,0,15:&"{lt. blue}First{colon} {white}"+lf$+es$+"q"
+	&,70,0,17:lp=1:&"{yellow}{pound}!x files didn't copy or don't match (setup.log{comma} on the boot disk)."
+	&"{white}R{lt. blue})e-copy them{comma} {white}V{lt. blue})iew setup.log{comma} {white}G{lt. blue})o on{comma} {white}B{lt. blue})ack to the review{colon} {white}"+es$+"q"
 	do:gosub 7:a=instr("RVGB",a$):loop until a
 	&a$+"{f6}":if a=1 then gosub {:recopy}
 	if a=2 then gosub {:viewlog}
@@ -97,14 +103,14 @@
 ' with ++ 2 (each loaded over the other); the counts from 0. A file that
 ' fails again goes in xf$ (and setup.log) again
 {:recopy}
-	xo$=xf$:xf$="":q=.:w=.:x=.:y=.:&,70,0,2:&"{$1b}@"
+	xo$=xf$:xf$="":lf$="":fl$="":q=.:w=.:x=.:y=.:&,70,0,2:&es$+"@"
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}"
 	&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	a$=b0$+"++ copier":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
 	if t$="r" then y=y+1:else gosub {:drive}:gosub {:one}
 	next:if y then gosub {:recrels}
 ' a 1: back to the menu; all copied: a 3, "Done!", and on as G
-	gosub {:screen}:a=1:if x=. then a=3:a$="G":&,70,0,17:&"{white}Done!{$1b}q{f6}"
+	gosub {:screen}:a=1:if x=. then a=3:a$="G":&,70,0,17:&"{white}Done!"+es$+"q{f6}"
 	return
 {:recrels}
 	a$=b0$+"++ 2":&,7,bv,2:for j=1 to len(xo$):f=asc(mid$(xo$,j,1)):t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
@@ -112,15 +118,16 @@
 	next:return
 
 ' setup.log, a line at a time (&,2 reads up to 80), then back to the menu (a 2)
+' 12/17/2026 (the user's): each word-wrapped (lp=1 ends it with a Return)
 {:viewlog}
-	&,70,0,2:&"{$1b}@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
-	do:&,2,5:s=st:&"{white}"+a$+"{f6}":loop until s
+	&,70,0,2:&es$+"@":&,70,0,2:&"{lt. blue}setup.log{colon}{f6}":close 5:open 5,bv,5,b0$+"setup.log,s,r"
+	do:&,2,5:s=st:lp=1:&"{white}"+a$:loop until s
 	close 5:&"{f6}{lt. blue}Hit a key{colon} ":gosub 7:gosub {:screen}:a=2:return
 
 ' go on (G, or once a re-copy worked) or back to the review (B): setup.log
 ' kept, or scratched
 {:keeplog}
-	su%(8)=-(a$="B"):&,70,0,19:&"{lt. blue}Keep setup.log{question} {$1b}q":gosub 96
+	su%(8)=-(a$="B"):&,70,0,19:&"{lt. blue}Keep setup.log{question} "+es$+"q":gosub 96
 	if a=. then open 15,bv,15,"s"+b0$+"setup.log":close 15
 	return
 
@@ -128,24 +135,8 @@
 ' on), and the screen put back: the boot frame and its two lines (3400,
 ' 3405), the device line, the counts
 {:screen}
-	&,70,0,2:&"{$1b}@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
+	&,70,0,2:&es$+"@":y1$=z1$:y2$=z2$:gosub 3400:z1$=y1$:z2$=y2$:c=$8f:gosub 3405
 	&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":goto {:counts}
-
-' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
-' drive, isn't a d. file, and that drive isn't the boot disk's own
-{:mine}
-	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
-	return
-
-' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
-{:drive}
-	k=.:a$=left$(n$,2):b$=left$(n$,3):if a$="s." then k=1
-	if b$="nm." then k=2
-	if a$="e." then k=3
-	if a$="d." then k=4
-	if a$="u." then k=6
-	if a$="i." or a$="i/" or b$="++ " or b$="ml." or left$(n$,4)="sub." or n$="im 128" then k=5
-	return
 
 ' one file: shown, the old copy scratched, copied, then compared; q
 ' copied, w the same as the boot disk's, x not copied or not the same, y
@@ -154,20 +145,39 @@
 {:one}
 	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y$=",p":if t$="s" then y$=",s"
 	if t$="u" then y$=",u"
-	&,70,0,11:&"{white}"+n$+"{$1b}q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+"{$1b}q"
+	&,70,0,11:&"{white}"+n$+es$+"q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+es$+"q"
+' 12/22/2026 (the user's): a drive that said 72 (disk full) this pass (fl$:
+' chr$(255), its device and drive, for each) isn't tried again: the file
+' just counts as failed (one line in setup.log said so, {:one_fail})
+	if instr(fl$,chr$(255)+chr$(d)+chr$(r)) then x=x+1:xf$=xf$+chr$(f):goto {:counts}
 ' the command channel (15) stays open until the files are closed: closing it
 ' closes every file open on that drive, so the first try (15 closed after
 ' reading the status) shut #2 before the copy, and nothing was written
 	close 15:close 3:close 2:open 15,d,15,"s"+g$+n$
 	open 3,bv,3,b0$+n$+y$+",r":open 2,d,2,g$+n$+y$+",w":input#15,e,e$
-	if e>=20 then close 2:close 3:close 15:x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:log}:goto {:counts}
-	&,16,0:close 2:close 3:close 15:q=q+1
+	if e>=20 then close 2:close 3:goto {:one_fail}
+' 12/17/2026: the status after writing too: a full disk (72) was only seen
+' as "not the same, at byte 1", and nothing scratched the part written: it
+' stayed on the disk ("*prg"), and every file after it failed (67, below)
+	&,16,0:input#15,e,e$:close 2:close 3:if e>=20 then {:one_fail}
+	input#15,e,e$:if e>=20 then {:one_fail}
+	close 15:q=q+1
 	open 3,bv,3,b0$+n$+y$+",r":open 2,d,2,g$+n$+y$+",r":a%=9:&,16,3:close 2:close 3
-	if a% then x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:counts}
+	if a% then x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same, at byte"+str$(b%):gosub {:log}:goto {:one_scr}
 	w=w+1
+	goto {:counts}
+' file n$ didn't copy (e, e$: why): logged, and what there is of it scratched
+' (a locked file stays: the drive won't scratch it). The drive initialized
+' first: after 72 (disk full), with only track 80's blocks left, a 1581
+' looks for a free one on track 81, and every file after it, however small,
+' fails with 67 (illegal track or sector) until an "i" (plain BASIC does too)
+{:one_fail}
+	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:gosub {:full}:gosub {:log}
+{:one_scr}
+	close 15:open 15,d,15,"i"+g$:input#15,e,e$:print#15,"s"+g$+n$:input#15,e,e$:close 15
 {:counts}
-	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+"{$1b}q"
-	if y then:&,70,0,14:&"{lt. blue}REL files to copy{colon} {white}{pound}!y"+"{$1b}q"
+	&,70,0,13:&"{lt. blue}Copied {white}{pound}!q  {lt. blue}Same {white}{pound}!w  {lt. blue}Failed {white}{pound}!x"+es$+"q"
+	if y then:&,70,0,14:&"{lt. blue}REL files to copy{colon} {white}{pound}!y"+es$+"q"
 	return
 
 ' 11/24/2026: the REL files (y of them), each to its drive, with ++ 2 (the
@@ -176,7 +186,7 @@
 {:rels}
 	a$=b0$+"++ 2":&,7,bv,2:for f=1 to nf:t$=left$(tt$(f),1):n$=mid$(tt$(f),2)
 	if t$="r" then gosub {:drive}:gosub {:mine}:if a then gosub {:rel}
-	next:for i=7 to 14:&,70,0,i:&"{$1b}q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
+	next:for i=7 to 14:&,70,0,i:&es$+"q":next:&,70,0,9:&"{lt. blue}From device {pound}!b to the drives set up{colon}{f6}":return
 
 ' one REL file, n$, to drive k. h: the target's command channel, 15 when
 ' it's the boot disk's device (two lfns on one device's command channel
@@ -184,7 +194,8 @@
 ' rl the record length, rn the records; l, u, v scratch
 {:rel}
 	d=su%(10+k):r=su%(20+k):g$=mid$(str$(r),2)+":":y=y-1
-	&,70,0,11:&"{white}"+n$+" (REL)"+"{$1b}q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+"{$1b}q"
+	&,70,0,11:&"{white}"+n$+" (REL)"+es$+"q":&,70,0,12:&"{lt. blue}to device {pound}!d{comma} drive {pound}!r"+es$+"q"
+	if instr(fl$,chr$(255)+chr$(d)+chr$(r)) then x=x+1:xf$=xf$+chr$(f):goto {:counts}
 	close 2:close 3:close 14:close 15:open 15,bv,15:h=15:if d<>bv then open 14,d,15:h=14
 	print#h,"s"+g$+n$:input#h,e,e$
 	open 3,bv,3,b0$+n$:input#15,e,e$:if e>=20 then l$=n$+" on the boot disk:"+str$(e)+" "+e$:goto {:rel_fail}
@@ -192,6 +203,9 @@
 	if rl<1 or rn<1 then l$=n$+": no records found":goto {:rel_fail}
 	open 2,d,2,g$+n$+",l,"+chr$(rl):input#h,e,e$:if e>=20 then l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:goto {:rel_fail}
 	v=int(rn/256):print#h,"p"+chr$(2)+chr$(rn-v*256)+chr$(v)+chr$(0):print#2,chr$(255)
+' 12/17/2026: the last record's write makes the whole file: 52 (too large) or
+' 72 (disk full) if there's no room
+	input#h,e,e$:if e>50 then l$=n$+" to"+str$(d)+","+g$+str$(e)+" "+e$:goto {:rel_fail}
 	print#15,"p"+chr$(3)+chr$(1)+chr$(0)+chr$(0):print#h,"p"+chr$(2)+chr$(1)+chr$(0)+chr$(0)
 ' 12/01/2026: X 0 for the sys (the 128's sys loads X from sxreg, 7): ++ 2
 ' takes X and Y both 254 as &,16,254, its build date (asm/ovlver.asm)
@@ -201,9 +215,9 @@
 ' checked: the copy's record length and count, found the same way
 	open 2,d,2,g$+n$:input#h,e,e$:c=2:a=h:gosub {:rel_size}:close 2:close 14:close 15
 	if l=rl and v=rn then w=w+1:goto {:counts}
-	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:counts}
+	x=x+1:xf$=xf$+chr$(f):l$=n$+" to"+str$(d)+","+g$+" not the same:"+str$(l)+" bytes,"+str$(v)+" records, not"+str$(rl)+","+str$(rn):gosub {:log}:goto {:one_scr}
 {:rel_fail}
-	close 2:close 3:close 14:close 15:x=x+1:xf$=xf$+chr$(f):gosub {:log}:goto {:counts}
+	close 2:close 3:close 14:close 15:x=x+1:xf$=xf$+chr$(f):gosub {:full}:gosub {:log}:goto {:one_scr}
 
 ' a REL file's size, file c on the drive whose command channel is a: l its
 ' record length (the last offset in record 1 the drive takes), v its
@@ -213,9 +227,16 @@
 	next:v=.:for u=15 to 0 step -1:v=v+2^u:i=int(v/256):print#a,"p"+chr$(c)+chr$(v-i*256)+chr$(i)+chr$(0):input#a,e,e$:if e then v=v-2^u
 	next:return
 
+' 12/22/2026: e 72 (disk full): drive d, r marked full (fl$), and the log line
+' says the rest of its files aren't tried
+{:full}
+	if e=72 then fl$=fl$+chr$(255)+chr$(d)+chr$(r):l$=l$+"; the rest for it not tried"
+	return
+
 ' a line (l$) added to setup.log on the boot disk (each failure: no file
-' of the copy is open then)
+' of the copy is open then). lf$: the first, which the menu shows
 {:log}
+	if lf$="" then lf$=l$
 	close 5:open 5,bv,5,b0$+"setup.log,s,a":print#5,l$:close 5:return
 
 ' the boot disk's directory (device b, drive su%(20)) into tt$(1-nf).
@@ -239,10 +260,68 @@
 	close 2:return
 ' one entry (a$): shown, then its name and type taken
 {:dir1}
-	&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+"){$1b}q"
+	bl=val(a$):&,70,0,8:&"{white}"+a$+"{lt. blue} ("+mid$(str$(nf),2)+")"+es$+"q"
 	an$=mid$(a$,8):&,15,6,34:n$=a$
 	do:&,15,6,32:loop while a$="" and an$<>""
 	if a$="" or left$(a$,1)="*" or nf>253 then return
-	nf=nf+1:tt$(nf)=left$(a$,1)+n$:return
+	nf=nf+1:tt$(nf)=left$(a$,1)+n$:t$=left$(a$,1):gosub {:drive}:gosub {:mine}:if a then bf(k)=bf(k)+bl
+	return
+
+' 12/22/2026 (the user's): room on each drive checked before anything is
+' copied, so a disk that's too small is caught first, not after files fail.
+' bf(k): the blocks drive k's files take on the boot disk ({:dir1}; im's
+' blocks-free array, which im sets to -1 again after setup, 3186: put back
+' here too). A drive that holds several of Image's drives (d, r the same)
+' needs their sum (nb), checked once. Its room: its blocks free (fr), plus
+' what its files with names that belong there take (rb), as those old copies
+' are scratched first (any such file, so a guess on the high side). Short:
+' "Copy anyway?" [No]; No (rm 0) goes back to the review (su%(8) 1). A drive
+' whose directory can't be read isn't checked: its copies say why they fail
+{:room}
+	t$="x":rm=1:for k=1 to 6:gosub {:mine}:if a and rm then gosub {:room1}
+	next:for k=. to 6:bf(k)=-1:next:&,70,0,10:&es$+"@":if rm=. then su%(8)=1
+	return
+{:room1}
+	d=su%(10+k):r=su%(20+k):nb=.:for j=1 to 6:if su%(10+j)=d and su%(20+j)=r then nb=nb+bf(j):if j<k then nb=-1e9
+	next:if nb<=. then return
+	&,70,0,10:&es$+"@":&"{lt. blue}Room on device {pound}!d{comma} drive {pound}!r..."
+	fr=.:rb=.:m=k:close 15:open 15,d,15:close 2:open 2,d,0,"$"+mid$(str$(r),2):input#15,e,e$
+	if e>=20 then close 2:close 15:return
+	get#2,a$,a$:&,8,2,1:s=st
+	do until s
+	&,8,2,1:s=st:if mid$(a$,7,1)="b" then fr=val(a$):exit
+	if mid$(a$,7,1)=chr$(34) then gosub {:room2}
+	loop
+	close 2:close 15:k=m:&"{f6}":if nb<=fr+rb then return
+	lp=1:&"{yellow}Device {pound}!d drive {pound}!r{colon} the files need"+str$(nb)+" blocks{comma} and it has"+str$(fr+rb)+" (counting old copies). Copy anyway{question} "
+	gosub 94:rm=a:return
+' one of its entries (a$): its blocks counted in rb if the name belongs on
+' this drive (not a d. file, and not one left unclosed)
+{:room2}
+	bl=val(a$):an$=mid$(a$,8):&,15,6,34:n$=a$
+	do:&,15,6,32:loop while a$="" and an$<>""
+	if left$(a$,1)="*" then return
+	gosub {:drive}:if k<>4 and su%(10+k)=d and su%(20+k)=r then rb=rb+bl
+	return
+
+' 12/22/2026: {:mine} and {:drive} at the end, so every gosub to them looks
+' forward from where it is: one to a line before it searches from the start
+' of the program, all of im first, and {:dir1}'s, once a file, made reading
+' a 227-file boot disk take minutes, not seconds
+' a: true if file f (its drive k, from {:drive}) is copied: it belongs on a
+' drive, isn't a d. file, and that drive isn't the boot disk's own
+{:mine}
+	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
+	return
+
+' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
+{:drive}
+	k=.:a$=left$(n$,2):b$=left$(n$,3):if a$="s." then k=1
+	if b$="nm." then k=2
+	if a$="e." then k=3
+	if a$="d." then k=4
+	if a$="u." then k=6
+	if a$="i." or a$="i/" or b$="++ " or b$="ml." or left$(n$,4)="sub." or n$="im 128" then k=5
+	return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"
