@@ -24,7 +24,7 @@
 4030 &"{white}Calls/Log :{yellow}{pound}{back arrow}149{pound}{back arrow}1920{pound}{back arrow}26--{pound}{back arrow}31--{f6}"
 4032 &"{white}Time Used :{yellow}{pound}{back arrow}1410{pound}{back arrow}1921{pound}{back arrow}26--{pound}{back arrow}3137{f6}"
 4034 &"{white}Time Idle :{yellow}{pound}{back arrow}1411{pound}{back arrow}1922{pound}{back arrow}26--{pound}{back arrow}3138{f6}"
-4036 &"{f6}{red}Enter Desired Number To Change,{f6}{lt. blue}RETURN to End: {pound}i1"
+4036 &"{f6}{red}Enter Desired Number To Change,{f6}{lt. blue}"+ek$+" to End: {pound}i1"
 4038 b=val(an$):on-(an$="") goto 4048:on-(b<1 or b>38) goto 4036
 4040 gosub 30:x=b:gosub 1:&,2,2:st(x)=val(a$)
 4042 b$=str$(st(b)):&"{f6}{cyan}Current Value ={pound}$b"

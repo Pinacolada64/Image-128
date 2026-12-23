@@ -80,7 +80,7 @@
 3138 dr=4:a$="d.sub"+str$(sb):gosub 4:goto 3100
 3140 lp=1:&"At this prompt you may select a sub to grab messages from, or to "
 3142 lp=1:&"drop messages into. You may enter {f5}L{f5} to list the subs that are "
-3144 lp=1:&"available. Press RETURN to quit the program. Note that you cannot "
+3144 lp=1:&"available. Press "+ek$+" to quit the program. Note that you cannot "
 3146 lp=1:&"quit while you still have messages that ara grabbed.{f6:2}":return
 3148 lp=1:&"At this prompt you may select a message to grab. Grabbed messages "
 3150 lp=1:&"are removed from the sub that you are in, and the header is kept "
@@ -89,7 +89,7 @@
 3156 lp=1:&"list the messages that are in this sub.{f6:2}":return
 3158 lp=1:&"At this prompt you may select a message to drop. Dropped messages "
 3160 lp=1:&"will be added onto the end of the list of messages for this sub, "
-3162 lp=1:&"and the header will be removed from memory. Just press RETURN to "
+3162 lp=1:&"and the header will be removed from memory. Just press "+ek$+" to "
 3164 lp=1:&"exit to Grab mode. You may also enter {f5}L{f5} to list the headers "
 3166 lp=1:&"that are currently in memory.{f6:2}":return
 3168 rem "i.MU (c)nissa 210305 lh"

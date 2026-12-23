@@ -61,7 +61,8 @@
 4106 im=.:gosub{$34}46:ifac%=16thenmm=5:gosub{$33}000
 ' 11/19/2026: ll%=sw, not ak$ from sw: the ML's akfix (trace.asm) keeps
 ' ak$ ll% wide, so the idle screen's width is ll%'s too
-4108 ll%=sw:pf=.:poke{sym:modclmn},sw
+' 12/18/2026: ek$, the key's name in prompts (im 380): the console's
+4108 ek$="RETURN":ll%=sw:pf=.:poke{sym:modclmn},sw
 4110 gosub{$33}3:x=17:gosub{$31}:&,2,2:d3$=a$:x=19:gosub{$31}:&,2,2:close2
 ' 12/03/2026: the Off time (record 19) is changed to text after sub.info (im=6)
 ' puts the time zone back to the BBS's: &,15 shows a time in the user's zone, and
@@ -134,7 +135,7 @@
 ' loop) for 4-13; 0 (GOTO) for 14-21, the modules, which don't come back.
 ' 11/30/2026: and for 7, 5 (Garbage Collect): it runs i.MM after (4670)
 ' ? draws the menu (4730), as any other key not here does from 4230
-4222 x=instr("17823456T+-{pound}?RFWCDIA{back arrow}",a$):ifx=.then4230
+4222 x=instr("17823456T+-{pound}?RFWCDIA{back arrow}r",a$):ifx=.then4230
 4223 a%=4600+10*x:ifx>13orx=7then:&,66,0
 4224 &,66,1:on-(x<4)goto4200:goto4204
 4226 mm=x:goto{$37}0
@@ -155,7 +156,7 @@
 ' text)
 ' also, sorted
 4272 p=.:a$="1 Set Time,5 Garbage Collect,2 View BAR,6 Reset Modem,3 View Blocks Free,7 Set Password,4 View Clock/Calls,8 View Logs,":gosub4288
-4274 a$="A AutoMaintenance,I IM Configurator,C Copy Files,R Reload LO,D Display Files,T Toggle Carrier,F Feedback/Mail {$ba},W WF Editor,+ Default Color +,- Default Color -,{back arrow} Image Terminal,Spc Redraw Screen,{pound} Answer Modem,":gosub4288
+4274 a$="A AutoMaintenance,I IM Configurator,C Copy Files,R Reload LO,D Display Files,T Toggle Carrier,F Feedback/Mail {$ba},W WF Editor,+ Default Color +,- Default Color -,r Run a Module,{back arrow} Image Terminal,Spc Redraw Screen,{pound} Answer Modem,":gosub4288
 4278 i=.:do while i<wc%(.,.):i=i+1:ifwc%(0,i)then:&,60,1,16,wc%(10,i),c$:b$=chr$(wc%(0,i))+" "+c$:gosub4292
 4280 loop
 ' an odd number of items: close the row the last one started
@@ -268,7 +269,7 @@
 4720 cm$="Answering Call":gosub{$39}:im=7:goto{$34}46
 ' ?: the menu
 4730 goto4270
-' the modules (x 14-21, &,66,0): R reloads i.lo; F, C, D and I run i.VF,
+' the modules (x 14-22, &,66,0): R reloads i.lo; F, C, D and I run i.VF,
 ' i.CP, i.RF and i.IM themselves through 4890, which sets idletool, so they
 ' come back to idle when they quit
 4740 b$="reload":x=11:mm=4:gosub{$33}000:f1=3:pr$="":goto{$33}02
@@ -293,6 +294,25 @@
 ' {back arrow}: Image Terminal
 4810 poke{sym:clock},.:poke53248,1:&"{clear}{f6:2}Loading Image Terminal...":gosub{$33}04:b$="term":x=11
 4812 mm=4:gosub{$33}000:a$="t":goto{$37}0
+' 12/19/2026 (the user's): r (unshifted): run a module, asked for as i.main's R
+' does (class, name, device and drive, a value for its variable). RETURN for
+' the drive is the Module disk; sub. modules always come from there (im 74).
+' An i. module's goto 300 comes back here through i.main (idletool); i/ and
+' i/lo- modules load over this one, so i.lo (3244, 3246) runs them. Nobody is
+' logged on: a module that needs a user's record isn't for this. Lightbar
+' Asc left off (not plain ASCII), so sub.lightbar draws its bar
+4820 gosub4890:zz=1:&,52,16,0:poke53252,1:&"{clear}{f6}{cyan}Run a Module{f6:2}{white}3{equal}i.  4{equal}i/  5{equal}sub.  6{equal}i/lo-{f6}"
+4821 &"{lt. blue}Which Class {cyan}(3-6){colon} {white}{pound}i1":x=val(an$)-2:ifx<1orx>4thengoto{$33}230
+4822 an$=mid$("i.   i/   sub. i/lo-",x*5-4,5):&,15,6,32:b$=a$+"":poke53252,16-len(b$)
+4823 &"{f6}{lt. blue}Run{cyan}{colon} {white}{pound}$b{pound}i0":c$=an$+"":poke53252,10:ifc$=""thengoto{$33}230
+4824 dr=5:ifx=3then4827
+4825 gosub{$33}49:ifan$="  "thena=.:else:gosub{$33}50
+4826 ifathenx=6:gosub{$33}90:goto{$33}248
+4827 &"{f6}{lt. blue}Enter Value for {cyan}"+mid$("mmlmimlm",x*2-1,2)+"{lt. blue}{colon} {white}{pound}i1":a=val(an$):a$=c$
+4828 &"{f6}":poke53252,ll%:onx-1goto4830,4831,4832:mm=a:goto{$37}1
+4830 lm=a:goto{$33}244
+4831 im=a:gosub{$37}4:goto{$33}248
+4832 lm=a:a$="lo-"+a$:goto{$33}246
 ' 10/28/2026: before F, C, D and I: SuperCPU off (4470), modem off hook, time
 ' left 101 (their carrier checks pass), no clock display, idletool set
 4890 gosub 4470:print#131,"ath1":tr%=101:poke{sym:clock},.:poke 53248,1:poke {sym:idletool},1:return

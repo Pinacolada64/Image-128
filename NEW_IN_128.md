@@ -33,8 +33,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   handler for ever.
 - **The Lt. Kernal's multiplexer.** Several 128s on one Lt. Kernal hard
   drive: `&,13`'s locks between stations, setup on Lt. Kernal LUs, and
-  `++ chatmode`, a chat room between stations (Sysop Commands, "`LTK`: Lt.
-  Kernal Chat").
+  `++ chatmode`, a chat room between stations (the
+  [`LTK` command](SYSOP_COMMANDS.md#ltk-lt-kernal-chat)).
 
 ## Setting up
 
@@ -119,8 +119,21 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **The login banners** ("Good evening, ...​", "Xpress Login Active!", "SysOp
   Instant Login", and now "Welcome, New User!") are reversed bars across
   the caller's screen, the text centered, in 40 and 80 columns.
+- **Atari 8-bit callers** get ATASCII: their Delete/Back Space key is
+  recognized as they connect, and Return, the cursor, reverse and the line
+  graphics come out as the Atari's. Also mode 6 in Terminal Parameters.
+- **A new user's settings:** the computer type sets the screen size, line
+  feeds, translation and U/D protocol (asking first if this call's width or
+  translation differs), then the protocol, editor, cursor menus, More prompt and
+  time zone are asked, and the Terminal Parameters menu shows them all. Changing
+  the computer type there offers its usual settings too. The thank-you screen,
+  shown even before anyone has used `MX`, tells them about `MX`'s macros. Their
+  prompts name the key their computer has: RETURN, or ENTER on an IBM or Tandy
+  (`ek$`, set by `gosub 380`, for any module's prompts).
 - **The new user's messages** are word-wrapped for any screen width, in
   sentence case, not laid out for 40 columns in Title Case.
+- **Holding the space bar** stops stacked commands (`SB4^R3^Q`), as the Image
+  1.2 manual says, and a prompt that repeats by itself.
 - **An idle caller** is told "Sorry, Idle Time Exceeded." when the idle
   time (IM, flag 16) ends the call; "Time Limit Exceeded." is for the
   session's time running out (3.0 said that for both).
@@ -149,6 +162,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   menu. Two to start with: `i/lo-online`, how long the caller was connected
   ("1 hour, 4 minutes and 9 seconds"), and `i/lo-stats`, the old logoff
   menu's activity readout (Sysop Commands, "Logoff Mods").
+- **`r` on the idle screen** runs a module, as the main prompt's `R` does,
+  and comes back to idle (SYSOP_COMMANDS.md, "The idle screen").
 - **Idle tools:** the idle screen's `5` (Garbage Collect) shows the memory
   figures (`i.MM`) after it collects, and a key goes back to the idle
   screen, as `F`, `C`, `D` and `I` do (Sysop Commands, "The idle screen").
@@ -192,6 +207,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **Testing:** `i.test calls` and `i.test clocks` try the `&` calls and the
   clock sources on a running BBS (they're on `features.d81`); `tools/` runs the BBS, setup and the
   overlays in VICE's x128 from scripts (Debugging techniques).
+  `i.test clockrate` checks the clock's speed, for a BBS in an emulator, and
+  `i.tests` is a menu of them.
 - **`tools/ltk_start.py`** starts the BBS on VICE's Lt. Kernal, with tcpser
   as the modem; `ltk_copy.py` copies modules onto its LUs (tools/README).
 - **The build** compiles in parallel (574 s to 50 s) and closes up the

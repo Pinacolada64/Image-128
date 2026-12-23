@@ -62,7 +62,7 @@
 3084 if a<.and u1$<>"S" then gosub 92:goto 3006
 3086 on-(u1$="P") goto 3444:gosub 3166:gosub 290:if an$="" then an$="*"
 3088 t$=an$:gosub 3288
-3090 &"{clear}{pound}n4 {white}Y{lt. blue}es  {white}N{lt. blue}o  {white}S{lt. blue}tart  {white}A{lt. blue}bort  {white}E{lt. blue}very  {white}J{lt. blue}ump 8{f6} (RETURN=No){f6}{white}":tz=.
+3090 &"{clear}{pound}n4 {white}Y{lt. blue}es  {white}N{lt. blue}o  {white}S{lt. blue}tart  {white}A{lt. blue}bort  {white}E{lt. blue}very  {white}J{lt. blue}ump 8{f6} ("+ek$+"=No){f6}{white}":tz=.
 3092 open 1,s1,0,"$"+s1$+t$:get#1,a$,a$:&,8,1,1:lp=1:&:&"{f6}"
 3094 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{white} {pound}$b{f6}":goto 3124
 3096 a=val(a$):an$=mid$(a$,8):b$=mid$(a$,26,1):&,15,6,34:c$=a$:a$=b$
@@ -94,14 +94,14 @@
 3146 gosub 3516:goto 3006
 3148 for x=1 to 15:close x:next:return
 3150 a=40:gosub 3278
-3152 &"{cyan}{f6} Command (RETURN=Menu): {white}{f6:2} ":gosub 289:c$=an$:a$=left$(c$,1):b$=mid$(c$,3):if a$="" then 3006
+3152 &"{cyan}{f6} Command ("+ek$+"=Menu): {white}{f6:2} ":gosub 289:c$=an$:a$=left$(c$,1):b$=mid$(c$,3):if a$="" then 3006
 3154 di=.:if mid$(c$,2,1)=":" or a$="v" then di=1:if a$="n" or a$="s" then gosub 93:if a=.then 3006
 3156 on digoto 3158:close 15:open 15,s1,15:print# 15,"i":print# 15,c$:goto 3340
 3158 close 15:open 15,s1,15:print# 15,"i":print# 15,left$(c$,1)+s1$+b$:goto 3340
 3160 close 15:open 15,a,15:print# 15,"i":poke {sym:sxreg},15:sys 65481:sys 65484:close 15:a=st:return
 3162 gosub 3282:if an$="Y" then 3204
 3164 goto 3006
-3166 a=16:gosub 3278:&"{f6}{cyan} Pattern (RETURN=*):  {white}":gosub 289:return
+3166 a=16:gosub 3278:&"{f6}{cyan} Pattern ("+ek$+"=*):  {white}":gosub 289:return
 ' 12/19/2026: 3168-3200, a second file picker, went: nothing jumped there. The
 ' one at 3090 stays, not sub.sysdos im=3: Jump 8, R for the last answer, and
 ' each file against the room on the target
@@ -135,14 +135,14 @@
 3256 gosub 3510:on-(rn=1) goto 3258:sys {sym:protostart}
 3258 for u1=2 to rn:sys {sym:protostart}+28:next:b$="{white}Ok":return
 3260 on-(u1$="C" or u1$="P") goto 3262:return
-3262 &"{f6}{cyan}RETURN = {f5}*{f5}":return
+3262 &"{f6}{cyan}"+ek$+" = {f5}*{f5}":return
 3263 d$="       "
-3264 &"{clear}{pound}n5":b%=8:f=8:gosub 3290:on abgoto 3264:gosub 3292:on abgoto 3264:gosub 3294:a=16:gosub 3278:&"{f6} {cyan}Filename (RETURN=Menu):{white}{f6} ":gosub 3286
+3264 &"{clear}{pound}n5":b%=8:f=8:gosub 3290:on abgoto 3264:gosub 3292:on abgoto 3264:gosub 3294:a=16:gosub 3278:&"{f6} {cyan}Filename ("+ek$+"=Menu):{white}{f6} ":gosub 3286
 3266 on-(an$="") goto 3368:f$=an$:dr=.:a$=f$+",s,r":gosub 4:if e%then 3388
 3268 gosub 3532:gosub 3282:&"{pound}f1":if an$<>"P" then 3272
 3270 &,18,1:&,52,12,1:close 4:open 4,4:close 4:on-(st<>.) goto 3006:gosub 3060:open 4,4,y
 3272 &,2,2:s=st:lp=-(len(a$)<>80):&:on-(rc+s=.) goto 3272:gosub 3548:&,52,12,0:goto 3006
-3274 &"{clear}{pound}n5":b%=8:y=.:gosub 3290:on abgoto 3274:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}RETURN{rvrs off} {pound}g1":goto 3006
+3274 &"{clear}{pound}n5":b%=8:y=.:gosub 3290:on abgoto 3274:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}"+ek$+"{rvrs off} {pound}g1":goto 3006
 3276 print# 14,"s" t1$c$:goto 3138
 ' a: the most characters the next input takes
 3278 poke {sym:llen},a:return
@@ -164,7 +164,7 @@
 3302 &"{f6:2} {white}C{lt. blue}opy  {white}A{lt. blue}bort  {white}R{lt. blue}edo  {white}M{lt. blue}ore  {white}D{lt. blue}elete Some":goto 3320
 3304 &"{pound}f1":f%=t:goto 3086
 3306 &"{pound}f1":gosub 3148:t=.:goto 3088
-3308 a=3:gosub 3278:&"{f6:2} Delete which (RETURN=None):  ":gosub 3284:zy=val(an$):if an$="" then 3320
+3308 a=3:gosub 3278:&"{f6:2} Delete which ("+ek$+"=None):  ":gosub 3284:zy=val(an$):if an$="" then 3320
 3310 if zy<1 or zy>tthen 3320
 3312 tt$(zy)="[Deleted]":goto 3128
 3314 for i=1 to t:&"{f6}"+str$(i)+":"+tt$(i)
@@ -173,7 +173,7 @@
 3320 gosub 3282:y$=an$
 3322 on instr("ARMDC",y$) goto 3004,3306,3304,3308,3130
 3324 goto 3320
-3326 &"{f6}{pound}{back arrow}16{white}[{rvrs on}{cyan}RETURN{rvrs off}{white}]":goto 3282
+3326 &"{f6}{pound}{back arrow}16{white}[{rvrs on}{cyan}"+ek$+"{rvrs off}{white}]":goto 3282
 3328 lp=.:&"{clear}{pound}q0":gosub 89:&"{pound}{back arrow}00{yellow} {$b0}{pound}o{$c0:18}{$ae}{f6:2}"
 3330 &" {$ad}{pound}o{$c0:18}{$bd}{f6}"
 3332 &"{home}{f6}    {lt. blue}{pound}$b":gosub 88:&"{home}{lt. green}{pound}n9{pound}n4":return
@@ -182,7 +182,7 @@
 3338 a=b%:gosub 3160:on-(a<>.) goto 3146:return
 3340 gosub 5:close 15:b$=e$:gosub 3216:gosub 3328:goto 3006
 3342 c=len(c$):t$=right$(c$,2):c$=left$(c$,c-2)
-3344 on-(gl=1) goto 3350:&"{f6:2}[N]ew Name   [S]kip   [R]eplace{f6}(RETURN=New Name){f6}Old:  {pound}$c{pound}{back arrow}38"
+3344 on-(gl=1) goto 3350:&"{f6:2}[N]ew Name   [S]kip   [R]eplace{f6}("+ek$+"=New Name){f6}Old:  {pound}$c{pound}{back arrow}38"
 3346 gosub 3282:on instr("SR",an$) goto 3142,3350
 3348 close 2:&"{f6}{yellow}New:  ":a=16:gosub 3286:if an$="" then 3344:else c$=an$+t$:goto 3138
 3350 close 2:c$=c$+t$:goto 3276
@@ -207,7 +207,7 @@
 3384 if y<22 or y>80 then y=ll%
 3386 return
 3388 a$=f$+",p,r":dr=.:gosub 4:on-(e%=.) goto 3358:gosub 3428:a=3:gosub 3278
-3390 rc=.:&"{f6}Record (A=All, RETURN=Quit): ":gosub 3284:gosub 3442:x=y:on-(an$="")-(an$="A")*2 goto 3368,3414
+3390 rc=.:&"{f6}Record (A=All, "+ek$+"=Quit): ":gosub 3284:gosub 3442:x=y:on-(an$="")-(an$="A")*2 goto 3368,3414
 3392 if x=.then:&"{f6}":goto 3368
 3394 gosub 1:d=.:if e%=50 then:&"{f6}{pound}$e{f6}":goto 3390
 3396 &"{clear}{f6}{rvrs on}{lt. blue}    Record #"+str$(x)+"{rvrs on}    {rvrs off}{f6:2}":e=1
@@ -289,9 +289,9 @@
 3550 gosub 89:goto 3554
 3552 &,8,1,1:if mid$(a$,7,1)<>"b" then b%=b%+1:&"{pound}h4{pound}#4{pound}%b":goto 3552
 3553 &"{pound}h4Total Files: {pound}#0{pound}%b{f6}":close 1
-3554 a=16:gosub 3278:p$="{f6}{green}Device, Drive (RETURN=Menu){lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
+3554 a=16:gosub 3278:p$="{f6}{green}Device, Drive ("+ek$+"=Menu){lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
 3555 if athen:&"{f6}{orange}Device Not Present{f6}":goto 3554
-3556 &"{f6}{green}Pattern (RETURN=*){lt. blue}:":gosub 289:if an$="" then an$="*"
+3556 &"{f6}{green}Pattern ("+ek$+"=*){lt. blue}:":gosub 289:if an$="" then an$="*"
 3557 b%=-1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&"{f6}{white}0000":goto 3552
 3590 "Der Deutscher 950301"
 3592 rem "converted for Image 2.0 190604 x-tec"

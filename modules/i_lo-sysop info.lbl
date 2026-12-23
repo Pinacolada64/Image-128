@@ -11,7 +11,9 @@
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 
-4500 dr=3:a$="e.sysop":gosub4:x=id:gosub1
+' 12/18/2026: no e.sysop: nothing to ask or check (i/lo.new makes it when an
+' Image BBS owner applies; SF can, too)
+4500 dr=3:a$="e.sysop":gosub4:on-(e%<>.)goto4510:x=id:gosub1
 4502 a=.:&,2,2:on-(a$="n")goto4510:ifa$="{^}"thena=1:goto4512
 4504 ifac%<=3then4510
 4506 ifmid$(d1$,4,2)=mid$(a$,4,2)then4510

@@ -85,7 +85,7 @@
 4218 for i=0 to 15:gosub 4282:next:k$=" {$c0:38}{f6}"
 4220 gosub 4206:&" ##  OnTime OffTime Check Active?{f6:2}"
 4222 for i=0 to 15:a%=i+1:a$=c$(i):&" {pound}#2{pound}# {pound}%a) {pound}$a{f6}":next
-4224 &"{pound}$kEdit Which (RETURN to Quit)? {pound}i1":if an$="" then 4276
+4224 &"{pound}$kEdit Which ("+ek$+" to Quit)? {pound}i1":if an$="" then 4276
 4226 a=val(an$):on-(a<1 or a>16) goto 4220:a=a-1
 4228 gosub 4206:a%=a+1:&"Alarm #{pound}%a:{f6:2}"
 4230 b=am%(1,a):gosub 4004:&" 1) On Time:  {pound}$a{f6}"
@@ -97,7 +97,7 @@
 ' 11/02/2026: am%(3,a)'s high byte is the alarm's days (the IRQ's alarm3:
 ' bit 0 Sunday ... bit 6 Saturday, 0 every day), its low byte the checkmark
 4240 a%=am%(3,a)and 127:k=a%:gosub 4460:&" 4) Checkmark {pound}%a ({pound}$c) is Triggered{f6}":gosub 4295:&" 5) Days: {pound}$a{f6}"
-4242 &"{pound}$kChange Which (RETURN to Abort)? {pound}i1":if an$="" then i=a:gosub 4282:goto 4220
+4242 &"{pound}$kChange Which ("+ek$+" to Abort)? {pound}i1":if an$="" then i=a:gosub 4282:goto 4220
 ' 11/02/2026: 2 (Off Time) to 4248, its prompt (4250 skipped it)
 4244 &"{f6}":x=val(an$):on xgosub 4246,4248,4258,4270,4297:goto 4228
 4246 p$="Turn On Time":goto 4250

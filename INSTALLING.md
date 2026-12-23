@@ -7,9 +7,11 @@ where Image's drives are, how to set the clock, and the sysop's and the
 board's details; then it copies the files from the boot disk to the drives
 chosen and writes the configuration files.
 
-> **Not done yet.** The file copy doesn't copy the System (`s.`) and
-> Etcetera (`e.`) files yet, nor any RELative (REL) file: below, "What
-> the file copy doesn't do yet", for how to put them on by hand.
+> **Use a disk set.** The build makes Image 128 on a set of disks, two for a
+> 1581 or seven for a 1541 (below, "The disk sets"). Setup copies every disk's
+> files, Image BBS 3.0's System (`s.`) and Etcetera (`e.`) files
+> included. `build/image128.d81` alone, the set's first disk, hasn't got
+> those: below, "What the file copy doesn't do yet".
 
 ## Getting Image BBS 128
 
@@ -20,12 +22,13 @@ the boot disk is built from the source:
 1. Get the files: `git clone https://github.com/Pinacolada64/Image-128.git`,
    or on the repository's page, *Code*, then *Download ZIP*.
 2. Build the disk, on Linux: `asm/build.sh` writes `build/image128.d81`,
-   the boot disk (a 1581 disk). It needs C64List, run under Wine, and
+   the boot disk (a 1581 disk),
+   and the disk sets (below). It needs C64List, run under Wine, and
    VICE's `c1541`: the Programmer's Reference Guide, "C64List", says
    where to get C64List, and README.md, "Building", how to try the disk
    in VICE.
-3. Boot it (below). On a real 128, put the disk image on a 1581 (or a
-   drive that takes `.d81` images) first.
+3. Boot it (below). On a real 128, write the set's disks to floppies first
+   (or use a drive that takes `.d81` or `.d64` images).
 
 **Keeping up to date.** `master` is the tested version. To update: `git
 pull`, `asm/build.sh` again, then copy the modules (and ML parts) that
@@ -38,6 +41,61 @@ https://github.com/Pinacolada64/Image-128/issues. Say which build (the
 boot screen's first line has its date, `Image BBS 128 v1.0 2026-Nov-30
 12:55:22`), 40 or 80 columns, your drives, and what you saw: the screen,
 or the error and its line number.
+
+## The disk sets
+
+`asm/build.sh` puts Image 128 on two sets of disks, in `build/`. Use the one
+for the drive you boot from. Each disk is named `image 128 1/2`, `image 128
+2/2` and so on, so setup knows which disk it's reading.
+
+**For a 1581**, two `.d81` disks:
+
+- `image128-disk-1-of-2.d81`: the boot disk: `boot 128`, the machine
+  language, `im 128`, setup, every module and overlay, and Image 128's own
+  settings files (`e.lightbar`, `e.ecs.main`, `nm.times`, `s.timezones`...)
+- `image128-disk-2-of-2.d81`: Image BBS 3.0's data files, from its
+  release's `MASTER D2` disk: the screens and menus (`s.`, 114 of them),
+  and `e.say`, `e.text`, `e.modem` and `e.termkeys`
+
+**For a 1541**, seven `.d64` disks, `image128-disk-1-of-7.d64` to
+`image128-disk-7-of-7.d64`, sorted by what's on them, as Image 1.2's disks
+were:
+
+- disk 1: booting and setup (`boot 128`, the machine language, `im 128`, the
+  `sub.` modules, setup, the overlays, Image 128's settings files)
+- disk 2: networking (NetMail's modules, `i.NM/` and `i/NM.`, and its
+  overlays, `++ net`, `++ path`, `++ netsub` and `++ netlist`)
+- disk 3: logging on and off (`i/lo`)
+- disk 4: the sysop's modules (`i/IM.`, `i/SM.`)
+- disks 5 and 6: the main modules (`i.`), the other `i/` modules, and the
+  overlays setup can do without: `++ xmodem`, `++ punter`, `++ chatmode` and
+  `++ visual`
+- disks 6 and 7: Image BBS 3.0's data files, as on the 1581 set's second disk
+
+`build/disksets.txt` lists each disk's contents and the room left on it.
+Every disk also has `++ copier` and `++ 2`, the two copiers setup uses.
+
+**Setting up from a set.** Boot from disk 1. After setup has copied disk
+1's files, it asks for the next disk:
+
+```
+Put disk 2 of 7 in device 8, then hit a key:
+```
+
+It reads the disk's name, and if it's another disk, says
+`That's not disk 2 of 7.` and asks again. After the last disk, it asks for
+disk 1 again: setup writes `bd.data` on it, and it stays your boot disk,
+since the BBS boots from it (`boot 128` and the machine language).
+
+Image's six drives have to be drives other than the one you boot from (a
+hard drive, a 1581, a RAMLink...): a drive that is the boot disk keeps only
+disk 1's files. If files fail to copy, `setup.log` goes on the disk that's
+in the drive then.
+
+The build finds Image BBS 3.0's release as `~/Documents/c64/image30-231231.zip`;
+without it, the sets have only Image 128's own files.
+`build/image128.d81` is still made: it's the 1581 set's first disk under
+its old name, which the test tools use.
 
 ## Booting Image 128
 
@@ -93,7 +151,7 @@ whole setup by itself (DEBUG_TECHNIQUES.md).
 
 ## The parts
 
-Setup is a menu of four parts, each with a check mark once it's done.
+Setup is a menu of five parts, each with a check mark once it's done.
 Return takes the first part not done yet, so pressing Return all the way
 through sets up a system with every default. Inside a part, each item
 shows its default: a number asks that item, Return the next one not asked
@@ -105,32 +163,49 @@ yet, `D` (or Return once all are asked) is done.
 | 2, Clock and Time Zone | how the clock is set at boot: by hand, or from a CMD device, a Lt. Kernal, a DS12C887, an Ultimate, a TeensyROM, or the last AutoMaint date. Then the system's time zone, from a list; with daylight saving time, setup also sets the alarms that change the clock (SYSOP_COMMANDS.md, "Daylight saving time") |
 | 3, Sysop Information | the sysop's account, user 1: handle, password (typed twice), first and last name, e-mail address |
 | 4, BBS Information | the board's name, the main prompt, the chat entry and exit messages, the credits a new user gets |
+| 5, Modem | the modem (tcpser, or a Hayes type at 2400 or 19200; `IM` can set up others later), whether it's on the user port or a SwiftLink or Turbo232 at `$DE00`, and its speed. Then it's tested: setup sends `AT` and says whether it answered. Without a modem, leave it at "No modem": with one set up, the BBS waits for it to answer each time it starts |
 
 ## Review, copy, write
 
-`R` (or Return once the four parts are done) shows the review: the drives'
-table, the clock and time zone, the sysop's handle and the board's name.
+`R` (or Return once the five parts are done) shows the review: the drives'
+table, the clock and time zone, the sysop's handle, the board's name and
+the modem.
 A number goes back to that part; `C` (or Return) goes on:
 
 1. **The file copy** (`sub.su.copy`): each file on the boot disk goes to
    the drive it belongs on, by its name's prefix (DATA_FILES.md, "Where
    they are"): `i.`, `i/`, `sub.`, `++ `, `ml.` and `im 128` to the Module
-   drive, `nm.` to E-Mail, `d.` to Directory, `u.` to User. A drive that
+   drive, `s.` to System, `nm.` to E-Mail, `e.` to Etcetera, `d.` to Directory, `u.` to User. A drive that
    is the boot disk itself keeps its files where they are. Each file is
    copied with `++ copier`, then compared with the boot disk's; an old copy
    on the drive is scratched first. `bd.data` and `boot 128` stay on the
    boot disk. The boot disk's directory is read first, each name shown
-   as it's read, with a count; then the copy has the screen to itself:
+   as it's read, with a count. Then each drive that gets files is checked
+   for room: if its blocks free, plus what any old copies of its files take,
+   are fewer than the files need, setup says how many it needs and has and
+   asks "Copy anyway?" (No goes back to the review, where you can pick
+   another drive). Then the copy has the screen to itself:
    each file, the device and drive it goes to, and the Good, Bad and
    Bytes counts. A file that fails is written to `setup.log` on the boot
    disk with the reason, and the copy asks: `R` copies the failed files
    again, `V` shows `setup.log`, `G` goes on and `B` goes back to the
-   review (then "Keep setup.log?": No deletes it). The boot frame comes
-   back after the copy.
+   review (then "Keep setup.log?": No deletes it). A drive that fills up
+   (72, disk full) isn't tried again: the rest of its files count as failed,
+   and `setup.log` has one line for them. The boot frame comes
+   back after the copy. With a disk set, each disk's files in turn ("The disk
+   sets", above), with the room checked again for each disk.
+
+   RELative (REL) files can't be copied as a stream of bytes, so they're
+   copied after the rest, as Copier 3.0 copies them: the original's record
+   length and number of records found by positioning in it a bit at a
+   time, the copy made with the same, and its records copied one at a time
+   with `++ 2`, Copier 3.0's copier. Each copy is checked by finding its
+   record length and number of records again.
 2. **The configuration files** (`sub.su.write`): `bd.data` on the boot
    drive (where `e.data` is, and the main prompt), then `u.config` (the
    sysop's account), `u.index`, `e.stats`, `e.data` and `e.access` on the
-   drives chosen, and the day's log.
+   drives chosen, and the day's log. With a modem, `sub.su.modem` then
+   writes `e.i.modem` and `e.modem`.
 
 Setup ends by reminding you to run `IM` once online, to finish the
 configuration, and the Base Editors for the message bases and the U/D and
@@ -142,18 +217,13 @@ U/X libraries. Then the BBS boots.
   has only a few of them (`s.visual`, `s.visual 80`, `s.m.protos`, and
   the time zone and DST files, `s.timezones` and `s.dstrules`); the rest
   are on the Image BBS 3.0
-  release's `MASTER D2` disk. They aren't copied to the System drive.
+  release's `MASTER D2` disk, which the disk sets have (above). From
+  `image128.d81` alone they aren't copied to the System drive.
 - **Etcetera files (`e.`):** the shipped tables and settings (`e.macros`,
-  `e.say` and the rest, DATA_FILES.md) aren't copied to the Etcetera drive
-  either; setup writes only its own (`e.stats`, `e.data`, `e.access`).
-- **REL files:** a RELative file can't be copied as a stream of bytes, so
-  the copy counts any it finds as not copied. Setup makes the REL files a
-  new system needs (`u.config`, `u.index`, `e.stats`, `e.data`,
-  `e.access`); any other, from an older system or the release disk, has to
-  be copied with a tool that knows REL files (a file copier on the 128,
-  or the Lt. Kernal's own).
+  `e.say` and the rest, DATA_FILES.md) aren't on `image128.d81`
+  either (the disk sets have 3.0's); setup writes its own (`e.stats`, `e.data`, `e.access`).
 
-Until then, put the System and Etcetera files on by hand. With c1541, from
+Without a disk set, put the System and Etcetera files on by hand. With c1541, from
 the 3.0 release disk to the drive's disk image, giving `,s` for a SEQ file:
 
 ```

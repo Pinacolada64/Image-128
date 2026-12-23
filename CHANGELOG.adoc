@@ -27,6 +27,12 @@ no printer on, Read a File goes back to the whole menu.
 that name. On a BBS set up before this, copy `+i.CP 128+` to the Module
 drive, then in ``+IM+``{apos}s ECS editor: Find `+CP3+`, Edit its Filename to `+CP 128+`,
 Save. After that you can scratch `+i.CP.v3.1+`.
+* *Setup checks for room before it copies:* a drive that's too small for
+its files is caught before anything is copied ("Copy anyway?" [No]), and
+once a drive fills up (72, disk full) the rest of its files aren't tried.
+Setup's own messages and `+setup.log+`'s lines wrap between words, and the
+boot frame no longer keeps "Insert All System Disks" when setup starts.
+Copy the new `+im 128+`, `+sub.su.copy+` and `+sub.su.drives+`.
 
 === December 21, 2026
 
@@ -40,6 +46,11 @@ and that is what was filed. It answers the question now. Editing a post
 with E went wrong the same way: after the editor the message base didn't
 check which overlay was loaded, so the edit was saved blank. Copy the new
 ``pass:c[++ visual]``, `i/MM.sb-edit` and `i/MM.sb-mail` to the Module drive.
+* *Extra minutes in the message bases:* set them in `+IM+`, Base Editors,
+Editor Utils, Reledit, `+M+` (0 to 100; 20 until you do). They were
+always 20. `+IM+`'s Run Sigedit no longer has its unfinished message base
+part: add and edit message bases in Reledit. Copy the new `+i.SB+`,
+`+i/SM.reledit+` and `+i/SM.sigedit+` to the Module drive.
 * *`+IM+`, Base Editors, Editor Utils, B Run Sigedit* runs the SIG editor
 (`+i/SM.sigedit+`). It used to say "This function for future use", as in
 Image 3.0. Copy the new `+i.SM+` to the Module drive.
@@ -58,6 +69,11 @@ second name. `+e.ecs.main+` no longer has it, and the local help menu
 `+ME+` still works until you take it out: in ``+IM+``{apos}s ECS editor, use Find,
 Delete and Save. Copy the new `+s.menu 4+` to the System drive
 too.
+* *Disk sets.* The build makes Image 128 on two 1581 disks or seven 1541
+disks (`+image128-disk-1-of-2.d81+`, `+image128-disk-1-of-7.d64+` and so on),
+the second 1581 disk and the last 1541 disks with Image BBS 3.0's System and
+Etcetera files. Setup copies each disk in turn and asks for the next
+(Setting up, "The disk sets").
 * *The status area's Area field* shows a name with colors in it, such as
 the User List's or a U/D library's, up to its full 21 columns. The colors
 used to count as characters, so such a name was cut short.
@@ -154,7 +170,7 @@ cursor (#11).
 
 === November 14, 2026
 
-* *`+LTK+`* (Lt. Kernal Chat) is in the command set a new system starts with,
+* *<<ltk,`+LTK+`>>* (Lt. Kernal Chat) is in the command set a new system starts with,
 `+e.ecs.main+`. A BBS set up before then needs the entry added in `+IM+`.
 
 === November 11, 2026

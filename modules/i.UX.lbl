@@ -19,7 +19,7 @@
 3010 a=abs(int(val(left$(mid$(an$,2),4)))):return
 3012 a=abs(int(val(an$))):return
 3014 return
-3016 &"{f6} (RETURN To Keep Same){f6:2}":return
+3016 &"{f6} ("+ek$+" To Keep Same){f6:2}":return
 3018 &"{pound}$jname?: {pound}i0":return
 3020 &"{clear}{f6}{pound}q0End Of Transfer.{f6}":gosub 3510:im=1:goto 443
 3022 a$=bb$(bn):gosub 3006:p$="U/D Ex#"+mid$(str$(bn),2)+": "+a$:cm$=p$:on-(sg=.) goto 3008:p$=sg$+" SIG{f6:2}"+p$:return

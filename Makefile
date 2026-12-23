@@ -88,6 +88,9 @@ BOOK_ADOCS := $(OUT)/sysop-manual.adoc
 # Needs asciidoctor-pdf, the asciidoctor-lists and pygments.rb gems, and
 # Python Pygments; tools/pygments has the imagebasic lexer and the imagebbs
 # style, found through PYTHONPATH (as in ImageBBS3).
+# tools/table-widths.rb: the PDF's table columns as wide as their contents
+# need (what tools/autowidth.lua does for the others)
+TABLEWIDTHS := tools/table-widths.rb
 PRG_DOCS := IM_ROUTINES.adoc PRINT_USING.adoc DATA_FILES.adoc BASIC_VARIABLES.adoc \
 	DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
 PRG_SRC := $(wildcard docs/prg-*.adoc docs/includes/*.adoc docs/images/*.svg) $(PRG_DOCS)
@@ -124,9 +127,9 @@ $(SYSOP_MANUAL): $(XML)/sysop-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMO
 
 prg: $(PRG_PDF) $(PRG_HTML)
 
-$(PRG_PDF): $(PRG_SRC) tools/pygments/imagebbs_lexer.py
+$(PRG_PDF): $(PRG_SRC) tools/pygments/imagebbs_lexer.py $(TABLEWIDTHS)
 	@mkdir -p $(dir $@)
-	PYTHONPATH=tools/pygments asciidoctor-pdf $(PRG_FLAGS) docs/prg-master.adoc -o $@
+	PYTHONPATH=tools/pygments asciidoctor-pdf -r ./$(TABLEWIDTHS) $(PRG_FLAGS) docs/prg-master.adoc -o $@
 
 $(PRG_HTML): $(PRG_SRC) tools/pygments/imagebbs_lexer.py
 	@mkdir -p $(dir $@)

@@ -40,7 +40,7 @@
 4060 on-(l+a<ll%)goto4010:&"{f6}":l=.:return
 4062 s=a:gosub4022:q=a:forx=stolen(an$):ifmid$(an$,x,1)<>"-"andmid$(an$,x,1)<>"{f1}"thennext:q=.:return
 4064 a=x+1:gosub4022:s=q:q=a:a=s:forx=1to1:next:return
-4066 &"{f6}(RETURN) To Keep The Same.{f6:2}"
+4066 &"{f6}("+ek$+") To Keep The Same.{f6:2}"
 4068 q=a:gosub4020:b$=w$:pl=b:&,1,32:&"{f6}"
 4070 ifan$=""thenan$=b$
 4072 ifbthena=val(an$)
@@ -55,8 +55,10 @@
 4090 x=1:gosub1:&,2,2:e=val(a$):ife=0thens=0:close2:return
 4092 ifs>eors<1thens=1
 4094 ifq<sorq>ethenq=e
-4096 ifsy$="Sig"then:&" # Name{pound}{back arrow}39    Accs SIGOp{pound}{back arrow}15Sub    U/D    U/X  {f6}{pound}vz"
-4098 ifsy$<>"Sig"then:&" ## Title{pound}{back arrow}31Type O/C{pound}{back arrow}39     Dv:Drv SubOp"
+4096 ifsy$="Sig"andll%>79then:&" # Name{pound}{back arrow}30Accs SIGOp{pound}{back arrow}44Sub    U/D    U/X{f6}{pound}vz":goto4102
+4097 ifsy$="Sig"then:&" # Name{pound}{back arrow}39    Accs SIGOp{pound}{back arrow}15Sub    U/D    U/X  {f6}{pound}vz"
+4098 ifsy$<>"Sig"andll%>79then:&" ## Title{pound}{back arrow}32Type O/C{pound}{back arrow}41Dv:Drv{pound}{back arrow}47SubOp{pound}{back arrow}59Password{pound}{back arrow}73Accs{f6}{pound}vz":goto4102
+4099 ifsy$<>"Sig"then:&" ## Title{pound}{back arrow}31Type O/C{pound}{back arrow}39     Dv:Drv SubOp"
 4100 ifsy$<>"Sig"then:&"{pound}{back arrow}18Password{pound}{back arrow}33Accs{f6}{pound}vz"
 4102 fora=stoq:x=a+1:gosub1:forx=1to7+3*(sy$="Sig"):&,2,2:tt$(x)=a$:next
 4104 a%=a:b%=val(tt$(4)):d$=tt$(1):p%=val(tt$(2)):ifb%<1thenb%=0
@@ -68,18 +70,22 @@
 4116 ifsy$<>"Sig"thend$=tt$(1):d%=val(tt$(5)):g%=val(tt$(6)):a$=c$:gosub4006:gosub4076
 4118 ifa$="---"orc$="---"then:&"{pound}#3{pound}# {pound}%a (EMPTY RECORD)":goto4132
 4120 ifsy$<>"Sig"then4126
+4121 ifll%>79then:&"{pound}#2{pound}# {pound}%a {pound}$c{pound}{back arrow}30{pound}#4{pound}# {pound}%p {pound}vn{pound}#0{pound}%b{pound}{back arrow}44{pound}$j {pound}$k {pound}$l":goto4124
 4122 &"{pound}#2{pound}# {pound}%a {pound}$c{pound}{back arrow}39    {pound}#4{pound}# {pound}%p {pound}vn{pound}#0{pound}%b {pound}{back arrow}15{pound}$j {pound}$k {pound}$l"
 4124 y=sh+rc:goto4132
 4126 gosub4076
+4127 ifll%>79then:&"{pound}#3{pound}# {pound}%a {pound}$a{pound}{back arrow}32{pound}$l {pound}$b{pound}{back arrow}41{pound}#2{pound}# {pound}%d:{pound}#0{pound}%g{pound}{back arrow}47{pound}vn{pound}#0{pound}%b{pound}{back arrow}59{pound}$d{pound}{back arrow}73{pound}#4{pound}# {pound}%p {pound}$f":y=sh+rc:goto4132
 4128 &"{pound}#3{pound}# {pound}%a {pound}$a{pound}{back arrow}31{pound}$l {pound}$b{pound}{back arrow}39     {pound}#2{pound}# {pound}%d:{pound}#0{pound}%g{pound}{back arrow}11{pound}vn":y=sh+rc
 4130 &"{pound}#0{pound}%b{pound}{back arrow}18{pound}$d{pound}{back arrow}33{pound}#4{pound}# {pound}%p {pound}$f":y=y+sh+rc
 4132 &"{f6}{pound}vz":y=y+sh+rc
 4134 ifythena=e
 4136 next:close2:return
 4138 &,5:a$=mid$(str$(v),2):lp=.:&"{clear}{f6}{pound}{back arrow}09RELEDIT V{pound}$a (Rev. {pound}#0{pound}%a){f6:2}"
-4140 &"{pound}{back arrow}11(C)1990 New Image{f6:2}":gosub4046
+4140 &"{pound}{back arrow}11(C)1990 New Image{f6}{pound}{back arrow}10Updated Dec 21, 2026{f6:2}":gosub4046
 4142 &"{f6}Edit: S - Sub{f6}{pound}{back arrow}06U - U/D{f6}{pound}{back arrow}06X - U/X{f6}{pound}{back arrow}06G - SIG{f6}":ifnnthen:&"{pound}{back arrow}06N - NetSubs{f6}"
+4143 &"{f6}{pound}{back arrow}06M - Minutes{f6}"
 4144 &"{f6}RELEDIT: {pound}g1"
+4145 ifan$="M"thengosub4700:goto4138
 4146 a=-(an$="S")-4*(an$="U")-7*(an$="X")-10*(an$="G")-13*(an$="N"andnn>.)
 4148 ifa=.thensg=.:&"Quit{f6}":sb=.:ud=.:ux=.:sg=.:nn=.:gosub304:return
 4150 sy$=mid$("SubU/DU/XSigNetSubs",a,3-4*(a=13)):s=1:q=.:&sy$+"{f6}"
@@ -235,8 +241,8 @@
 4448 ifc$<>"---"andp%>.then4452
 4450 p%=.:oc=.:b%=.:d%=.:g%=.:f2=.:d$="PASS"
 4452 ifb%<1thenb%=-1
-4454 gosub4004:x=1:gosub1:&,2,2:a=val(a$):ifz>aandc$="---"then4494
-4456 ifz>aandc$<>"---"thenx=1:gosub1:print#2,z;r$;re$:a=z
+4454 gosub4004:x=1:gosub1:&,2,2:a=val(a$):gosub4716:ifz>aandc$="---"then4494
+4456 ifz>aandc$<>"---"thenx=1:gosub1:print#2,z;r$;re$;mn$:a=z
 4458 a$=c$:gosub4012:c$=a$:x=z+1:gosub1
 4460 print#2,d$r$p%r$c$r$b%r$d%r$g%r$mid$(str$(oc),2,1)
 4462 ifsy$="Sub"thensb=a
@@ -344,4 +350,20 @@
 4666 gosub5:ife%=0thenxx=xx+1:goto4664
 4668 next:goto4324
 4670 copr.1990 new image 12/06/90 11:55p
-4672 rem "i/SM.reledit (c)nissa 210307 lh
+4672 rem "i/SM.reledit (c)nissa 210307 lh, 2026-12-21 rs
+' 12/21/2026: M, the extra minutes callers get in the message bases (i.SB
+' adds them going in and takes them back coming out), 0-100: field 3 of
+' e.Sub's record 1, after the count and re$. 20 when it isn't there. 4456
+' keeps it (4716 reads it) when a new base raises the count.
+4700 sy$="Sub":gosub4004:ife%thenclose2:&"{f6}No Subs Configured.{f6}":return
+4702 x=1:gosub1:&,2,2:e=val(a$):b$="":c$="":gosub4718
+4704 a=20:ifc$<>""andc$<":"thena=int(val(c$))
+4706 a%=a:&"{f6}Extra minutes in the message bases: {pound}%a{f6}0-100, 0 for none, "+ek$+" keeps it: {pound}i1"
+4708 ifan$=""ortr%<1thenclose2:return
+4710 a=int(val(an$)):ifa<0ora>100then4706
+4712 ifb$=""thenb$=re$
+4714 x=1:gosub1:print#2,e;r$;b$;r$;a:close2:&"{f6}Saved.{f6}":return
+4716 mn$="":ifst=.then:&,2,2:ifst=.then:&,2,2:mn$=r$+a$
+4717 return
+4718 ifst=.then:&,2,2:b$=a$:ifst=.then:&,2,2:c$=a$
+4719 return

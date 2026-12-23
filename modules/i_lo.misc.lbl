@@ -38,7 +38,7 @@
 ' 11/07/2026: the prompt says how to leave (any other key: Done, as before),
 ' and No at Scan Another? (4360) leaves too, not back here: its N (No) was
 ' this prompt's N (Net Log), so answering No to the scan started another
-4300 poke 53252,1:&"{clear}[A]ctivity [I]dle [N]et Log or Return{colon} {pound}g1"
+4300 poke 53252,1:&"{clear}[A]ctivity [I]dle [N]et Log or "+ek$+"{colon} {pound}g1"
 4301 a$="r":on instr("AIN",an$) goto 4304,4306,4360
 4302 &"Done{f6}":return
 4304 &"Activity{f6}":gosub 4320:b$="log"+an$:gosub 36:goto 4314

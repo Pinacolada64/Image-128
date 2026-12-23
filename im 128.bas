@@ -74,6 +74,10 @@
 ' 11/26/2026 (the user's): not cm$=a$:gosub 9 here as well as on 29: the
 ' Area window showed the overlay's name ("punter") and then, from 29,
 ' "++ punter"
+' 12/18/2026: the caller's translation tables from file a$ on the Module disk
+' (t.ascii, t.atascii: tools/transtables.py), over the ones in memory; e% the
+' drive's status, as 29
+27 dr=5:gosub 3:a$=dr$+a$:&,7,dv%,10:goto 5
 28 dr=5:gosub 3:if "++ "+a$=ml$ then e%=.:return
 29 ml$="++ "+a$:cm$=ml$:gosub 9:a$=dr$+ml$:&,7,dv%,2:goto 5
 30 dr=3:a$="e.stats":goto 4
@@ -239,9 +243,18 @@
 312 &,15,6,140:uu$=an$:an$=a$
 313 for ct=1 to 9:hs$(ct)=hs$(ct+1):next:hs$(10)=an$:return
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-314 &p$+"{colon} {pound}v7{f6}":return
+' 12/18/2026: holding the space bar stops stacked commands, as the 1.2 manual
+' says ("their only recourse is to hold down the spacebar to stop them"), and
+' a loop at a prompt. kp% is the key read while the line above printed (the
+' ML's outstr): a space drops the rest (uu$). 316: what's typed while the key
+' is down is thrown away, until half a second passes without any, so it
+' isn't in the next prompt's input
+314 &p$+"{colon} {pound}v7{f6}":if kp%<>32 then return:else 316
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 315 for ct=1 to 10:a%=10-ct:a$=hs$(ct):&"{uparrow}{pound}%a{colon} {pound}$a{f6}":next:an$="":uu$="":return
+316 uu$="":&"{f6}Commands Stopped.{f6}"
+317 do:poke {sym:ndx},0:poke {sym:ridbs},peek({sym:ridbe}):&,22,5:loop while tr%>0 and (peek({sym:ndx})>0 or peek({sym:ridbs})<>peek({sym:ridbe}))
+318 &"{f6}":goto 6
 320 gosub 31:x=ac%+1:gosub 1:&,2,2:ag$=a$:&,2,2:close 2
 321 if len(fl$)<len(a$) then fl$=fl$+mid$(a$,len(fl$)+1)
 322 if len(fl$)>len(a$) then fl$=a$
@@ -278,6 +291,12 @@
 ' to a (0-9). sub.misc 60040 pads uf$ to 5 at logon
 377 a=val(mid$(uf$,b,1)):return
 378 uf$=left$(uf$,b-1)+chr$(a+48)+mid$(uf$,b+1):return
+' 12/18/2026 (the user's): ek$, what the key is called on computer type co%
+' (3500): ENTER on an IBM or a Tandy, both for Other Type; for prompts,
+' &"Press "+ek$+" to...". The console (zz) is a Commodore
+380 ek$="RETURN":if zz then return
+381 if co%=5 or co%=8 then ek$="ENTER":else if co%=9 then ek$="RETURN/ENTER"
+382 return
 390 dr=3:a$="e.text":gosub 4:gosub 1:&,2,2:close 2:&"{f6}{pound}$a{f6}":return
 400 rem**subroutine modules**
 427 a$="turbo":goto 74
@@ -412,7 +431,7 @@
 3008 dimc$,c%,c1$,c2$,c3$,ca,cc,cc$,cd%,ch$,cm$,cn,co$,co%,cr,ct,ct%
 3010 dimd$,d%,d1$,d1%,d2$,d2%,d3%,d3$,d4$,d5$,d6$,da%,db%,dc,dc%,dd$,df%,dr,dr$,dv%
 ' 3012 dimdf%
-3014 dime$,e%,e1,em,ef$,ep$,es$,ec,ec%
+3014 dime$,e%,e1,em,ef$,ep$,es$,ec,ec%,ek$
 3016 dimf$,f%,f1,f2,f3,f4,ff$,fl,fl$,f1$,f2$,f3$,f4$,f5$,f6$,f7$,f8$
 3018 dimg$,g%
 3020 dimh$,h%,hx$
@@ -612,7 +631,7 @@
 ' on that row leaves no old digits behind. Between the name and the count,
 ' the device,drive (dv%, dr$: gosub 61 set them, through gosub 2) at 16 and
 ' its type at 22, the count's colon at 33: a 40-column line
-3190 read b$:&"{f6}{rvs off}{lt. blue} {pound}$b Disk{pound}{back arrow}16{white}"+mid$(str$(dv%),2)+","+left$(dr$,len(dr$)-1)+"{pound}{back arrow}22"+tt$(dv%)+"{pound}{back arrow}33{lt. blue}{colon}{cyan}"+str$(a)+"{$1b}q":next:q=.:return
+3190 read b$:&"{f6}{rvs off}{lt. blue} {pound}$b Disk{pound}{back arrow}16{white}"+mid$(str$(dv%),2)+","+left$(dr$,len(dr$)-1)+"{pound}{back arrow}22"+tt$(dv%)+"{pound}{back arrow}33{lt. blue}{colon}{cyan}"+str$(a)+es$+"q":next:q=.:return
 
 ' new: from 3100- report ok/error
 3192 gosub 5:c$="{lt. green}":if e% then c$="{lt. red}"
@@ -717,7 +736,10 @@
 3409 i=ti+30
 3410 on sgn(peek({sym:ndx})) goto 3412:if ti<i and ti>i-31 then 3410
 3411 c=278-c:gosub 3405:goto 3409
-3412 get an$:c=$8f:z1$="":z2$="":goto 3405
+' 12/17/2026 (the user's): both lines blank (s$, 3400's 36 spaces), not "":
+' &,69 with "" leaves what's on the row, so "Insert All System Disks..." stayed
+' as the frame's first line when setup started
+3412 get an$:c=$8f:z1$=left$(s$,36):z2$=z1$:goto 3405
 ' &,69,<column>,<row>,<text>,<color>
 
 ' color index
@@ -744,7 +766,7 @@
 ' 11/05/2026: one Esc @ (the 128 editor clears to the end of its window,
 ' botline: & output passes Esc sequences to it now, shdlr.asm), not 18 lines
 ' of spaces printed one at a time
-3414 &,70,0,6:&"{$1b}@":&,70,0,6:return
+3414 &,70,0,6:&es$+"@":&,70,0,6:return
 
 
 ' computer types:

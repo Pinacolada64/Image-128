@@ -102,12 +102,17 @@ finish() {
 
 # the ML's module .bin files and the RS-232 drivers, which ml.asm and
 # rs232.asm embed
-for module in wedge editor gc ecs struct swap1 swap2 swap3; do
+# (atascii.bin: t.atascii's code, tools/transtables.py)
+for module in wedge editor gc ecs struct swap1 swap2 swap3 atascii; do
 	spawn "$here" "$module.asm" "$C64LIST" "$module.asm" "-bin:$module.bin" -ovr
 done
 spawn "$here" rs232_user.asm "$C64LIST" rs232_user.asm -bin:rs232_user.bin -ovr
 spawn "$here" rs232_swift.asm "$C64LIST" rs232_swift.asm -bin:rs232_swift.bin -ovr
 finish
+
+# where rs232.asm expects each driver's vectbl: its first entry is NMI's, $18
+[ "$(od -An -tu1 -j48 -N1 "$here/rs232_user.bin" | tr -d ' ')$(od -An -tu1 -j28 -N1 "$here/rs232_swift.bin" | tr -d ' ')" = 2424 ] ||
+	{ echo "build.sh: an RS-232 driver's vectbl moved: user_vectbl, swift_vectbl in rs232.asm" >&2; exit 1; }
 
 # then the rest at once: the ML, ml.rs232 (the loader, rs232.asm, with
 # both drivers embedded; im loads it at protostart and runs it with &,16:
@@ -250,6 +255,8 @@ done
 # system needs before any s.* files are copied: setup's Clock part lists the
 # zones from s.timezones (sub.info im=8), and sub.clocks reads s.dstrules
 python3 "$repo/tools/dstfiles.py" "$build/dst" >/dev/null
+# 12/18/2026: t.ascii and t.atascii, the translation tables im line 27 loads
+python3 "$repo/tools/transtables.py" "$build/trans"
 
 cd "$build"
 rm -f image128.d64 image128.d71 image128.d81
@@ -272,6 +279,8 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
+	-write "$build/trans/t.ascii" t.ascii \
+	-write "$build/trans/t.atascii" t.atascii \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null
 c1541 image128.d81 -list
 # 11/05/2026: the optional features' files on a disk of their own, which
@@ -282,3 +291,7 @@ c1541 image128.d81 -list
 rm -f features.d81
 c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1
+# 12/21/2026: the distribution sets (the user's): two 1581 disks (this one
+# and 3.0's data files) and 1541 disks, image128-disk-N-of-X.d81/.d64;
+# disksets.txt says what's on each (tools/disksets.py)
+python3 "$repo/tools/disksets.py" --build "$build"

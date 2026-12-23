@@ -274,7 +274,7 @@ back to 15 (`wtrap`), so ``im``'s error handler starts there.
 
 ==== `i.VL`: the variable list
 
-`VL` loads `i.VL` (`im` line 70 with `a$="VL"`), which lists every simple
+*Running it.* `VL` loads `i.VL` (`im` line 70 with `a$="VL"`), which lists every simple
 variable and its value, then asks "View Arrays?" (line 94). It runs the
 whole listing in bank 1: `bank 1:gosub 3004:bank 15` on line 3002.
 
@@ -369,7 +369,9 @@ C64List 4.04, which builds the modules that use the preface
 `im` by number), leaves BASIC 7.0's keywords as letters: `instr(` reads as
 variables (?type mismatch), `print using` as `print us in g`. 4.06
 tokenizes them, but only with `+{include:..\Basic70.bas}+`, and it won't
-take the preface. So `asm/build.sh` checks each preface module with
+take the preface.
+
+*Running it.* `asm/build.sh` checks each preface module with
 `tools/basic7.py` (11/24/2026); one that uses BASIC 7.0 is built from a
 copy converted for 4.06, `+modules/.406.<name>.lbl+` (to406.py's
 conversion: `Basic70.bas` for the preface, `+{renumber}+`, and the
@@ -379,7 +381,7 @@ stays as it is, and the build says which modules it converted. An
 into it), so a `print using` in `columns.lbl` counts for each module that
 includes it (11/24/2026).
 
-`basic7.py` reads the code as BASIC 7.0's tokenizer does: at each place,
+*How it works.* `basic7.py` reads the code as BASIC 7.0's tokenizer does: at each place,
 the first keyword that matches, so crunched code hides keywords
 (`+ifb>cdorb+` reads `c DO rb`; `+2^xorf+`, `XOR`). A keyword counts as a use
 where a statement starts (and isn't run into a letter), a function's
@@ -553,22 +555,9 @@ for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
 
 === Lists in columns: `sub.columns`
 
-`sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
+*Using it.* `sub.columns` (11/20/2026) prints `tt$(1)` to `tt$(n)` in as many columns as
 fit the caller's width, 1 to 4, down the first column and then the next.
 An `i.` or `i/` module calls it through `im` 432: `im=1:gosub 432`.
-
-The routine itself is `modules/columns.lbl` (11/23/2026), an
-`+{include:}+`: `sub.columns` includes it, and so do
-`sub.info` (time zones) and `sub.param1` (protocols), which call it as
-`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
-`sub.columns` load in its place, and `im` 75 load it again afterwards: two
-disk loads a list. Another module that lists in columns can include
-it the same way. The include has no line numbers: the host has its first
-line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
-lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
-it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
-of any `sub.` module loaded after it. The host must include
-`equates.asm` too (`sareg`, `sctop`, `scbot`).
 
 [cols=",",options="header",]
 |===
@@ -582,7 +571,20 @@ of any `sub.` module loaded after it. The host must include
 zones keep the 11-character zone, and ``sub.param1``'s protocols show from
 10.
 
-The columns: `pass:c[(ll% + 1) / (number + widest item + 2)]`, kept within 1-4 and
+*The source.* The routine itself is `modules/columns.lbl` (11/23/2026), an
+`+{include:}+`: `sub.columns` includes it, and so do
+`sub.info` (time zones) and `sub.param1` (protocols), which call it as
+`gosub 61800` themselves, and `i.t` (Image Term's menus, 12/15/2026), at 3800. A `sub.` module that called `im` 432 had
+`sub.columns` load in its place, and `im` 75 load it again afterwards: two
+disk loads a list. Another module that lists in columns can include
+it the same way. The include has no line numbers: the host has its first
+line, `61800 if n<1 then return`, just before the `+{include:}+`, and the 15
+lines in it follow as 61801-61815, which must be free. An `i.` or `i/` module puts
+it among its own lines (`i.t`: 3800-3815): at 61800 it would hide the 60000s
+of any `sub.` module loaded after it. The host must include
+`equates.asm` too (`sareg`, `sctop`, `scbot`).
+
+*How it works.* The columns: `pass:c[(ll% + 1) / (number + widest item + 2)]`, kept within 1-4 and
 no more than `n`, each `ll% / columns` wide. The MCI tab starts each one
 but the first. The widest item comes from <<widest,`&,15,8`>>, which counts as
 <<center,`&,15,7`>> does: control characters (colors, reverse) nothing, and MCI
@@ -653,6 +655,22 @@ Control codes (checked 11/15/2026 by `tests/standin/ansiout.bas` with
 |Esc (`$1b`) |dropped |Esc (11/15/2026; before, dropped)
 |anything else under 32 |dropped |dropped
 |===
+
+An ATASCII caller (an Atari 8-bit; 12/18/2026) has flag 16 on too, but other
+tables: `im` line 27 (`a$="t.atascii":gosub 27`) loads them from the Module
+disk with `&,7,dv%,10`, over `$1480-$165f`, and `a$="t.ascii"` puts the ASCII
+ones back. ``tblcta``'s first byte says which are there: 0 is ASCII, so
+`peek({sym:tblcta})` tests for the others. When it isn't 0, `outmod` calls the
+code the file has at `tblcta1` (`asm/atascii.asm`) for each character, and
+sends the byte it returns, with all 8 bits: Return is 155, Delete 126, Clear
+125, the bell 253, the cursor keys 28-31, and reverse is bit 7 of each
+character, until Rvs Off or Return. Home, colours and the other control codes
+are dropped; flags 17-19 do nothing. Another terminal's tables can be added the
+same way, as a file (`tools/transtables.py` makes both).
+
+A caller is taken for an Atari when the key they press for Backspace/Delete as
+they connect is 126 (`i.lo` 3555); `i.lo` 3240 puts the ASCII tables back after
+the call. `tools/atascii_test.py` checks every code.
 
 So the ANSI functions it makes itself are only CUU, CUD, CUF, CUB (one
 place each), CUP to 1;1, ED 2 and SGR. And `&,70,column,row` (`cursposn`,
@@ -947,7 +965,8 @@ and the login module `i/lo-sysop info` has callers fill theirs in and
 check it (SYSOP_COMMANDS.md).
 
 A REL file of 250-byte records; record _n_ is user ID _n_'s. ``SF``'s
-Create (or `i/lo.new`, when there's no file) writes `+^+` to a record for
+Create (or `i/lo.new`, when there's no file and the new caller runs an
+Image BBS) writes `+^+` to a record for
 each user. A record is one of:
 
 * `+^+`: nothing yet; `i/lo-sysop info` asks the caller to fill it in.
@@ -1147,13 +1166,11 @@ A proof of concept (11/12/2026): on a multiplexed Lt. Kernal hard drive,
 where up to 16 computers (stations, the host adapter's ports 0-15) share
 one drive, callers at different stations chat in one room, and the sysop
 comes in at any station by turning `Cht` on (and leaves by turning it
-off). `modules/i.ltk chat.lbl` runs it from the main prompt: the ECS
-command `LTK` (`e.ecs.main`; how to use it is in SYSOP_COMMANDS.md,
-"``LTK``: Lt. Kernal Chat"). The source is `asm/chatmode.asm`, whose header
-has the details; `asm/build.sh` writes it to the disk as `pass:c[++ chatmode]`
-with the other overlays (since 11/14/2026), and Image's own Lt. Kernal
-code (`+use_ltk+`, intro.asm) is on.
+off).
 
+*Running it.* `modules/i.ltk chat.lbl` runs it from the main prompt: the ECS
+command `LTK` (`e.ecs.main`; how to use it is in SYSOP_COMMANDS.md,
+"``LTK``: Lt. Kernal Chat").
 `LTK` is a long ECS entry (32 bytes, `asm/ecs.asm` has the layout): flag
 `$c0` (active, used, a module, long), access `$ff $03` (all groups), the
 command at bytes 3-9, the module's name (without `i.`) at 10-23. The
@@ -1162,11 +1179,17 @@ command's letters must be stored shifted, `$c1`-`$da` (`LTK` is
 `4c 54 4b 20 43 48 41 54`). Written unshifted, the command is never
 matched ("Unknown Command").
 
+*The source.* `asm/chatmode.asm`, whose header has the details;
+`asm/build.sh` writes it to the disk as `pass:c[++ chatmode]` with the other
+overlays (since 11/14/2026), and Image's own Lt. Kernal code (`+use_ltk+`,
+intro.asm) is on.
 A sent line's text is read through `cmpptr` (`$fc`/`$fd`), which the
 whole BBS changes behind the overlay's back (in 80 columns, with im's IRQ
 running; the stand-ins don't show it): `cmwrmine` and `cmkey6` set it
 again from the line's buffer (`cmlnptr`) right before reading the text
 (11/14/2026; it sent the right length with the wrong bytes before).
+
+*Using it.* Once `gosub 28` has loaded it, it has four calls:
 
 [width="100%",cols="50%,50%",options="header",]
 |===
@@ -1219,7 +1242,7 @@ logoff.)
 An online station's tick isn't watched: only stations in the room time
 out.
 
-`tests/standin/chatmode.bas` (one station) and `tests/standin/chat2.bas`
+*Trying it.* `tests/standin/chatmode.bas` (one station) and `tests/standin/chat2.bas`
 (two x128s on one emulated Lt. Kernal, ports 0 and 1) try it:
 `+tools/ltk_chatmode.py+`, `+tools/ltk_chat2.py+`.
 
@@ -1268,6 +1291,21 @@ c$="s":m$="":x=0:n=60:im=3:gosub 437:if n=0 then 300
 `tt$(1)` to `tt$(n)`. A `sub.` module can't use it: loading `sub.sysdos`
 takes its place.
 
+=== The distribution disk sets: `tools/disksets.py`
+
+`asm/build.sh` ends by running `tools/disksets.py`, which writes the sets the sysop installs from (INSTALLING.md, "The disk sets"), and `build/disksets.txt`, what's on each disk:
+
+* two 1581 disks: `image128-disk-1-of-2.d81`, a copy of `build/image128.d81` renamed, and `image128-disk-2-of-2.d81`, Image BBS 3.0's `s.`, `e.` and `nm.` files from its release's `MASTER D2` disk that `image128.d81` hasn't got (its `e.lightbar`, `e.ecs.main` and the rest are the 128's own). `today.`, `read me` and `e.errmsg` aren't taken: the first are on `features.d81`, and nothing opens `e.errmsg`;
+* 1541 disks, `image128-disk-N-of-X.d64`, by group, in this order: boot and setup, networking, login (`i/lo`), sysop (`i/IM.`, `i/SM.`), the main modules (`i.`), the other `i/` modules, then 3.0's `s.` and `e.` files. `GROUPS` and `NET` in the script say which file is in which. A group goes on the disk in use if it fits, else on a new one; networking has a disk of its own; a group bigger than a disk goes on as far as it needs. A disk holds 664 blocks and 144 files.
+
+Every disk has `++ copier` and `++ 2`: `sub.su.copy` loads them from the disk in the boot drive. The release is read from `~/Documents/c64/image30-231231.zip` (`--release` for another); without it the sets have only Image 128's files.
+
+c1541 can't read or write a REL file (`e.say` and `e.text` are), so the files are copied with `tools/cbmdisk.py`: it reads any file of a `.d64` or `.d81` (a REL file with its record length) and writes it onto a disk c1541 formatted, allocating blocks in the BAM as the DOS does and writing a REL file's side sectors (and on a 1581 its super side sector). The 1541 set's REL files are checked by setup itself, which positions in each to copy it.
+
+How setup knows a set: each disk is named `image 128 n/x`. `sub.su.copy`'s `{:hname}` takes `n` and `x` from the header line `{:dir}` reads, into `su%(55)` and `su%(56)` (`i/su.config` DIMs `su%()`); any other name is a set of one. After a disk's files (and its REL files, and the failed files' menu), `{:askdisk}` asks for disk `n`: `{:header}` initializes the drive and reads only the header line, and the question comes back until the disk is `n` of the same set (`m`, kept from the first disk). Disk 1 is asked for again at the end: `sub.su.write` writes `bd.data` on the boot drive, and the BBS boots from it. `{:mine}` copies `++ copier` and `++ 2` from disk 1 only.
+
+`tools/setup_test.py --set D1,D2,...` runs a whole setup from a set: a copy of each disk, the first booted (drive 8 a 1541 for `.d64`), and at each "Put disk n of x" disk `n` attached to drive 8 through the monitor. `--drive9` with `--hd-drives 1,2,3,4,5,6` puts every drive on device 9, so every file is copied; `--minutes` gives the slow 1541 copy more time.
+
 === Test programs
 
 `tests/standin/` programs are petcat source, not C64List: `+\+` is the `£`
@@ -1279,10 +1317,13 @@ Image's trap off; call `&,37` to try it. See `tests/standin/README.md`.
 
 `i.test calls` (`modules/i.test calls.lbl`, ported from Image BBS 3's
 core/tests, #26) shows Image's `&` calls ten to a page, each with a test
-or a demo. It's on `build/features.d81`, not `image128.d81`: copy it and its
+or a demo.
+
+*Running it.* It's on `build/features.d81`, not `image128.d81`: copy it and its
 pages (`i/test calls 0`, `20`, `40`, `60`) to the Module drive, then run
 it as a module: `R` at the main prompt, class 3, `test calls`.
-Each line of a page is an item's number and what it tries
+
+*Using it.* Each line of a page is an item's number and what it tries
 (`+1) &,1  Input an$+`): type the number to run it (for `&,1` to `&,70`, the call's own); `P1`
 to `P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image
 128's own functions:
@@ -1299,7 +1340,7 @@ to `P8` turn to a page, `Q` quits to the main prompt. Page 8 has Image
 |77 |`&` output speed, at 1 and 2 MHz
 |===
 
-The tests themselves are in four sub-modules, `i/test calls 0`, `20`, `40`
+*The source.* The tests themselves are in four sub-modules, `i/test calls 0`, `20`, `40`
 and `60` (calls 0-19, 20-39, 40-59, 60-77), which `i.test calls` loads as
 an item needs one: they no longer fit in one module. #27 fixed `&,20`,
 `&,21` and `&,26` from what this found.
@@ -1313,3 +1354,18 @@ the clock saved in e.data record 37, `U` to an Ultimate; `I` talks to
 the Ultimate's Command Interface itself (its ID, the DOS target's
 identify string, ``+GET_TIME+``'s raw reply). In VICE, which has no
 Ultimate, try it with the DS12C887 (`-ds12c887rtc -ds12c887rtcbase 0xd700`).
+
+`i.test clockrate` (`modules/i.test clockrate.lbl`) checks that the BBS's
+clock runs at the right speed, mostly for a BBS in an emulator: `R`, class
+3, `test clockrate`. The clock is CIA #1's time-of-day clock, which counts
+the mains' cycles; bit 7 of `$dc0e` (56334) says which mains: 0 for 60 Hz,
+1 for 50 Hz. Set wrong, the clock runs 1.2 times too fast or at 0.83 of its
+speed. `T` counts 20 seconds and says which it is; `5` and `6` set the bit
+(until the next reset). With a DS12C887 at `$d700`, which keeps real time in
+VICE too, it also tells when the whole emulator is fast or slow; without one
+it can only compare the clock with `TI`.
+
+`i.tests` (`modules/i.tests.lbl`, also ported) is a menu of these modules:
+`R`, class 3, `tests`. Quitting a test it ran goes back to the menu (5988,
+`$1764`, is 165 meanwhile). To add one, put its name in the DATA lines and
+end it with `a$="tests":on -(peek(5988)=165) goto 70:goto 300`.

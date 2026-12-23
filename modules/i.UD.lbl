@@ -19,7 +19,7 @@
 3014 br=a+1:ifbr<1orbr>rnthenbr=1
 3016 return
 3018 &"{f6}{white}No {pound}$js In This {pound}$h.{f6}":return
-3020 &"{f6}{lt. green} (RETURN To Keep Same){f6:2}":return
+3020 &"{f6}{lt. green} ("+ek$+" To Keep Same){f6:2}":return
 3022 &"{green}{pound}$jname?{lt. blue}: {pound}i0":return
 3024 &"{clear}{f6}{pound}q0End Of Transfer.{f6}":gosub3497:im=1:goto443
 3026 a$=bb$(bn):gosub3006:p$="{green}U/D#"+mid$(str$(bn),2)+": {lt. blue}"+a$+"{white}":cm$=p$
