@@ -551,7 +551,8 @@ for 40 columns looks cramped in 80, and one written for 80 is cut mid-word in
   margin (`gosub 89`), so start wrapped text at the left, after `gosub 88`.
 * Titles, menus, tables and boxes keep their own line breaks, with each line
   under 40 columns. A list of options can use
-  <<_lists_in_columns_sub_columns,`sub.columns`>>.
+  <<_lists_in_columns_sub_columns,`sub.columns`>>, and one to choose
+  from <<sub-lightbar,`sub.lightbar`>>.
 
 === Lists in columns: `sub.columns`
 
@@ -611,6 +612,101 @@ cost more than the `&` calls. And `s.timezones` has its colors in the file
 ----
 61002 &"{f6}Available Protocols{colon}{f6:2}":n=x:x=1:s=10:gosub61800:x=n
 ----
+
+[[sub-lightbar]]
+=== Choosing from a list: `sub.lightbar`
+
+`sub.lightbar` lets the caller choose one entry of a list: a highlight bar
+moved with the cursor keys, or a numbered list for a caller whose cursor
+can't be moved. `i.ED` uses it for access groups, computers, flags and time
+zones, and `i.tests` for its menu. It has no line of its own in `im`; an `i.`
+or `i/` module calls it through line 74:
+
+[source,imagebasic]
+----
+tt$(1)="Read":tt$(2)="Write":tt$(3)="Scratch":n=3:x=1
+b$="What Next"+"":im=1:a$="lightbar":gosub 74
+if tr%<1 or a=0 then 300
+on a goto 3100,3200,3300
+----
+
+[cols="1,4",options="header",]
+|===
+|Set |To
+|`tt$(1)` to `tt$(n)` |the entries
+|`n` |how many, 1 to 254. With `n` under 1, `a` is 0 at once
+|`b$` |a title, `""` for none
+|`x` |the entry the bar starts on; 1 if it isn't 1 to `n`
+|===
+
+[cols="1,4",options="header",]
+|===
+|Comes back |As
+|`a` |the entry chosen, 1 to `n`, or 0 if none was
+|`x` |the entry the bar was on. Leave it alone and the next call starts there; after a numbered list it changes only if an entry was chosen
+|===
+
+`tt$()`, `n` and `b$` are unchanged. It also changes `a$`, `a%`, `an$`, `k$`
+and `k1` to `k8`, and loading it changes `dr`, `dv%`, `dr$` and `cm$`: use
+`gosub 3` again before you open a file.
+
+*Things to watch for:*
+
+* Check `tr%` after the call: if the caller hangs up or runs out of time, it
+  comes back with `a` at 0, and a menu that only asks again would go round for
+  ever.
+* Keep entries to plain text. They're cut to the screen's width with `left$`,
+  which counts colors and other control characters too.
+* The bar's list stays on the screen, with the help line blanked and the
+  cursor at its start. Clear the screen, or print a `+{f6}+`, before you go on.
+* `sub.lightbar` is loaded from the Module drive for each call, so a list that
+  comes up again and again reads the disk each time.
+
+==== What the caller sees
+
+[cols="3,2,3",options="header",]
+|===
+|Who |Gets |Drawn with
+|the console, logged on there (`Loc` left on) |the bar, on rows 1-15: 13 entries a page |<<display-string-on-console,`&,69`>>, so nothing goes to the modem
+|a Commodore graphics or ANSI caller, `ZZ` too |the bar, on the caller's whole screen (`mp%` rows): 21 entries a page on 24 |<<position-cursor,`&,70`>> and `&`
+|a plain ASCII caller (`Asc` left on, `Ans` left off) |a numbered list, then "Which (1-_n_, RETURN for none)?" |`&`
+|===
+
+Those checkmarks are read with <<lightbar-interface,`&,52`>>: flags 4, 16 and
+18. If `mp%` is under 10, a caller's bar uses rows 1-15 too.
+
+[cols="1,2",options="header",]
+|===
+|Key |Does
+|kbd:[CRSR up], kbd:[CRSR down] |one entry, round from the last to the first and back
+|kbd:[CRSR left], kbd:[CRSR right] |a page back or forward
+|kbd:[CLR] (on an ANSI terminal, Home) |the first entry
+|kbd:[RETURN] |chooses the entry
+|`Q` or `←` |chooses nothing
+|===
+
+An ANSI terminal's cursor keys arrive as Esc, `[` or `O`, and a letter;
+`sub.lightbar` puts them together. A numbered list can be stopped with the
+space bar or `/`.
+
+==== How it's drawn
+
+On the console, `&,69` can't draw on row 0, and with the screen mask off rows
+16-23 are in the mask's buffer, not on the screen. That's why the console's
+list keeps to rows 1-15: the title, 13 entries and the help line.
+
+For a caller, what's sent is kept short, as it goes over the modem: an entry
+is sent at its own length, not padded to the row, and when the bar moves within
+a page only the row it left, the row it's on and the number in the help line
+are sent again. A full page of 21 still takes 6 to 7 seconds at 19200 bps (in
+x128), so for a long list that's only to be read,
+<<_lists_in_columns_sub_columns,`sub.columns`>> is quicker. At the end it sets
+`usrlin` to 0, so the More prompt doesn't come up because of the rows `&,70`
+went to.
+
+*Trying it.* `i.test lightbar` offers a list of 30 entries, one of 5, and the
+files on the System disk. Run it with `R`, class 3, `test lightbar`, or from
+`i.tests`.
 
 [[outmod]]
 === What an ASCII or ANSI caller gets: `outmod`

@@ -243,7 +243,8 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   modules (Programming, "Lists in columns").
 - **`sub.lightbar`** lets the caller choose an entry from a list: a highlight
   bar at the console and for Commodore graphics and ANSI callers, a numbered
-  list for the rest. `i.test lightbar` shows it.
+  list for the rest. `i.test lightbar` shows it
+  (Programming, "Choosing from a list").
 - **`sub.sysdos`'s file picker** (`im=3`), for a module that works on several
   files (Programming, "Picking files from a directory").
 - **Testing:** `i.test calls` and `i.test clocks` try the `&` calls and the
