@@ -215,6 +215,9 @@ one as if you'd typed it:
 | `UD` | goes to the U/D directories |
 | `SA` | scans them all for new files |
 
+To stop them, hold down the space bar: the BBS says "Commands Stopped." and
+drops the rest.
+
 The BBS keeps the last ten commands you typed this call:
 
 - `^?` lists them, numbered 0-9, and drops any stacked commands still

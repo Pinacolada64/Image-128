@@ -15,4 +15,7 @@
 - **The Programmer's Reference** (`docs/prg-*.adoc` and the Makefile's
   `PRG_DOCS`) is where the details go: line numbers, variables, `&` calls,
   why it's done that way.
+- **Alpha Testing** (`ALPHA_TESTING.adoc`) lists what hasn't been tried. When
+  something merges with parts untested, add a check a tester can do; take one
+  out once it's been confirmed. Don't reuse a check's ID (H1, C2).
 - The sysop docs come as `.adoc` and `.md`: change both.

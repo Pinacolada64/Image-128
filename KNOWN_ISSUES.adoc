@@ -2,7 +2,8 @@
 
 Problems known in this alpha of Image BBS 128, and their state. Each is
 fixed on a branch of its own; PULL_REQUESTS.md lists them as they're
-merged.
+merged. What hasn't been tried yet, and how to report what you find, is in
+the next chapter, Alpha Testing (ALPHA_TESTING.md).
 
 === Open
 

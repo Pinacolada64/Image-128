@@ -7,6 +7,33 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 22, 2026
 
+- **`ED`, the account editor, is new inside:** both pages show every field by
+  name; dates have an editor of their own; the access group, computer,
+  protocol, time zone and flags are picked from lists; and `ED5` goes straight
+  to account 5. A record too long for the disk is refused at the field, not
+  when it's saved. On a BBS set up before this, copy the new `i.ED`, then turn
+  on Ignore Extra for `ED` in `IM`'s ECS editor (#157).
+- **`NEW` sets things up by computer type:** screen size, line feeds,
+  translation and U/D protocol, then asks for the editor, cursor menus and
+  More prompt. Atari 8-bit callers get ATASCII, also as `AT6`. This changes
+  the machine language, `im 128` and most modules: copy them all, and
+  `t.ascii` and `t.atascii` to the Module drive (#164).
+- **Setup has a Modem part,** which checks that the modem answers. Copy the
+  new `ml.rs232`, `i/su.config` and `sub.su.modem` (#163).
+- **`IM`'s Modem Config has No Modem** (`J`, `B`, then `5`), so the BBS starts
+  without waiting for one. Copy the new `i/IM.modem` (#176).
+- **The idle screen's `r` runs a module** without logging on, and comes back.
+  Copy the new `i.lo`, `i.main` and `i/lo.idle` (#177).
+- **Holding the space bar stops stacked commands** and says "Commands
+  Stopped." Copy the new `im 128` (#167).
+- **A number at the main prompt that isn't one of your macros** says "Unknown
+  Command"; it used to run itself for ever. Copy the new `i.main` (#166).
+- **`i.tests`, a menu of the test modules, and `i.test clockrate`,** which
+  checks the clock's speed, are on `features.d81` (#175).
+- **Sysop Commands covers the callers' commands** too, such as `SB`, `UD`,
+  `EP` and `PF` (#197).
+- **Alpha Testing** is a new chapter: what hasn't been tried yet, as checks
+  anyone can do, and what to put in a report (ALPHA_TESTING.md).
 - **Copier 3.0 (`CP3`) shows its defaults, and Return takes them.** The Device
   and Drive prompts have the default in brackets: 8 for the source, 9 for the
   target (8 if the source isn't 8), drive 0. Return at Device used to pick

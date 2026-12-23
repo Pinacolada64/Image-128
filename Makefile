@@ -42,7 +42,7 @@
 
 DOCS := PORTING_NOTES.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
 	BASIC_VARIABLES.adoc SYSOP_COMMANDS.adoc STATUS_LINE.adoc editor.adoc \
-	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc PRINT_USING.adoc \
+	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc ALPHA_TESTING.adoc PRINT_USING.adoc \
 	modules/TODO.adoc \
 	docs/loop-report.adoc IMAGE_3_1.adoc IM_ROUTINES.adoc
 OUT := build/docs
@@ -75,7 +75,7 @@ FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/
 # The sysop's manual: each doc has one "== " heading, its chapter; what's
 # new, setting up and running the BBS. build/docs/sysop-manual.adoc
 # includes them, as a book.
-SYSOP_DOCS := NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
+SYSOP_DOCS := NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc ALPHA_TESTING.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
 	VISUAL_EDITOR.adoc STATUS_LINE.adoc CHANGELOG.adoc
 SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
 BOOK_ADOCS := $(OUT)/sysop-manual.adoc
