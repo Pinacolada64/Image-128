@@ -36,18 +36,19 @@ body:
     id: build
     attributes:
       label: Build
-      description: The first line of the boot screen, with its date and time.
+      description: "The first line of the boot screen, with its date and time. If you're a caller, the first line the BBS sends when you connect."
       placeholder: Image BBS 128 v1.0 2026-Nov-30 12:55:22
     validations:
       required: true
   - type: dropdown
     id: computer
     attributes:
-      label: Computer
+      label: The BBS's computer
       options:
         - Real Commodore 128
         - VICE
         - Something else (say what under "Anything else")
+        - I don't know (I'm a caller)
     validations:
       required: true
   - type: dropdown

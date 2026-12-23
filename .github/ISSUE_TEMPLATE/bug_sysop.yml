@@ -1,5 +1,5 @@
-name: Bug report
-description: Something in Image BBS 128 went wrong.
+name: "Bug report: I'm a sysop"
+description: Something went wrong on the Image BBS 128 system you run.
 labels: ["bug"]
 body:
   - type: markdown

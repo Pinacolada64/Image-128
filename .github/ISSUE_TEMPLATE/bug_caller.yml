@@ -1,0 +1,82 @@
+name: "Bug report: I'm a caller"
+description: Something went wrong while you were calling an Image BBS 128 system.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us! Fill in what you can. It helps to tell the BBS's sysop too: they can look in its error log.
+        Please leave out passwords, phone numbers and other callers' names: anyone can read this page.
+  - type: textarea
+    id: did
+    attributes:
+      label: What I did
+      description: "The commands you typed, starting from the main prompt if you can."
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What I saw
+      description: "If there was an error, copy all of it, with its numbers."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What I expected
+      description: "Leave this out if it's obvious."
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The first line the BBS sends when you connect. If you missed it, leave this empty.
+      placeholder: image bbs 128 v1.0 alpha 1
+  - type: input
+    id: bbs
+    attributes:
+      label: Which BBS
+      description: Its name.
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When it happened
+      description: The date, time and your time zone, as near as you know. The sysop can use it to find the error in the BBS's log.
+      placeholder: December 23, about 9:15 PM Eastern
+  - type: input
+    id: terminal
+    attributes:
+      label: Your terminal program and computer
+      placeholder: CCGMS on a C64
+    validations:
+      required: true
+  - type: dropdown
+    id: columns
+    attributes:
+      label: Your screen
+      options:
+        - 40 columns
+        - 80 columns
+        - Something else, or I don't know
+  - type: dropdown
+    id: graphics
+    attributes:
+      label: Your graphics mode
+      options:
+        - Commodore graphics (PETSCII)
+        - ANSI
+        - ASCII
+        - ATASCII
+        - I don't know
+  - type: input
+    id: connection
+    attributes:
+      label: How you connect
+      placeholder: a WiFi modem at 9600, or telnet
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Photos or screenshots (drag them in here), or a capture from your terminal program.

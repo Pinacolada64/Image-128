@@ -7,8 +7,8 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 23, 2026
 
-* *Forms for reporting bugs and alpha test results* on GitHub's Issues page;
-Installing and Alpha Testing link to them.
+* *Forms for reporting bugs and alpha test results* on GitHub's Issues page,
+with a bug report for sysops and one for callers; Installing and Alpha Testing link to them.
 
 === December 22, 2026
 
