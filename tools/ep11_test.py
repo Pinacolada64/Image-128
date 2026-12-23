@@ -24,7 +24,7 @@ takes --port + 100 and + 19000).
 
 It runs in warp mode, but at normal speed while the BBS answers, while the
 caller types and in the editor: in warp the SwiftLink loses the odd byte sent to the BBS. The console's flags are poked as the lightbar would set them:
-carrier from Dsr (flag 60), as VICE puts the modem's DCD there, not Dcd (58).
+carrier from DSR (flag 60), as VICE puts the modem's DCD there, not DCD (58).
 """
 import argparse, os, re, shutil, socket, sys, threading, time
 
