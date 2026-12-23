@@ -1002,8 +1002,9 @@ gives it to `pass:c[++ visual]` (`vesc`, 7174), whose Esc `I` and Esc `D` then
 insert and delete lines on the caller's screen with the same codes, instead of
 drawing the rows again.
 
-`tools/ep11_test.py` tries option 11 on a running BBS, `tools/visesc.py` the
-editor's keys, and `i.test esc` ten of the codes on a caller's own screen.
+`tools/ep11_test.py` boots a BBS, calls it over telnet and tries option 11 as a
+caller; `tools/visesc.py` tries the editor's keys, and `i.test esc` ten of the
+codes on a caller's own screen.
 
 [[s-timezones]]
 ==== A time zone: `s.timezones`
