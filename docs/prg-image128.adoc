@@ -438,14 +438,20 @@ quantity`.
 * *What `&` reads and sets is global*: `&,1` takes `p$` and `w$` and answers in
 `an$`, `&,2` in `a$`, `&,52` in `a%`. Don't make a local of a name an `&` call
 in there uses. (MCI's `+£!n+` and `+£$a+` print the local.)
+* *An error in what was handed over names the `fn` line,* not the `gosub`: the
+values are only checked once `fn` names them. `?type mismatch in 3100` says
+which subroutine was called wrongly; look for the `gosub 3100(` that did it.
+* *A number handed to an integer is rounded down,* as in `a%=9.7`, with no
+error: `gosub 3100(9.7)` to `fn a%` gives 9, and -12.5 gives -13. One too big
+for an integer, such as 40000, is `?illegal quantity`.
 * `def fn z(x)` while `x` is local: `fn z(5)` works with the local `x`, not 5.
 
 .Errors
 [cols=",",options="header",]
 |===
 |Error |Why
-|`?illegal quantity` |`fn` names more or fewer than were handed over (or none were)
-|`?type mismatch` |a string for a number, or the other way round
+|`?illegal quantity` |`fn` names more or fewer than were handed over (or none were), or a number is too big for an integer
+|`?type mismatch` |a string for a number, or the other way round. `"5"` is a string too: it isn't converted
 |`?syntax error` |no `)` after the values, or something that isn't a variable's name after `fn` or `def`
 |`?return without gosub` |`def` outside a subroutine
 |`?out of memory` |more than 2K of locals: recursion too deep
