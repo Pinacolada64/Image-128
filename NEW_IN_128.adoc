@@ -34,8 +34,8 @@ which leaves `+im+` more room.
 error handler for ever.
 * *The Lt. Kernal's multiplexer.* Several 128s on one Lt. Kernal hard
 drive: ``+&,13+``{apos}s locks between stations, setup on Lt. Kernal LUs, and
-``pass:c[++ chatmode]``, a chat room between stations (Sysop Commands, {quot}``+LTK+``:
-Lt. Kernal Chat").
+``pass:c[++ chatmode]``, a chat room between stations (the <<ltk,`+LTK+`
+command>>).
 
 === Setting up
 
