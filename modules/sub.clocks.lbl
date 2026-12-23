@@ -475,8 +475,10 @@
 	gosub {:sub.dst_alarm_set}:if v<>u then b=v:dm=di:gosub {:sub.dst_alarm_set}
 {:sub.dst_alarms_save}
 ' its load address from the file, then the 128 bytes
+' 12/23/2026: no gosub 5 after gosub 4: im 4 runs on into 5, which reads the
+' drive's status. Read twice, it was always "ok"
 	dr=3:a$="e.alarms,p,r":gosub 4:get# 2,a$,b$:close 2:h$=chr$(asc(a$+chr$(.)))+chr$(asc(b$+chr$(.)))
-	gosub 3:print# 15,"s"dr$"e.alarms":a$="e.alarms,p,w":gosub 4:gosub 5:if e% then close 2:return
+	gosub 3:print# 15,"s"dr$"e.alarms":a$="e.alarms,p,w":gosub 4:if e% then close 2:return
 	print# 2,h$;:for i=. to 127:print# 2,chr$(peek({sym:alarmtb}+i));:next:close 2:e%=.:return
 
 {:sub.dst_alarm_time}
@@ -512,7 +514,7 @@
 
 {:sub.dst_rule}
 ' c$'s line in s.dstrules -> dq$; e%=1 if there isn't one
-	dr=1:a$="s.dstrules,s,r":gosub 4:gosub 5:dq$="":if e% then close 2:e%=1:return
+	dr=1:a$="s.dstrules,s,r":gosub 4:dq$="":if e% then close 2:e%=1:return
 	e%=1
 {:sub.dst_rule_line}
 	&,2,2:if left$(a$,1)=c$ then dq$=a$:e%=.
@@ -627,4 +629,4 @@
 {:sub.to_bcd}
 	a=16*int(a/10)+a-int(a/10)*10:return
 
-	rem "sub.clocks (c)nissa 2026-10-09 rs"
+	rem "sub.clocks (c)nissa 2026-10-09 rs, 2026-12-23 rs"

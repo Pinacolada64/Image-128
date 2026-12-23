@@ -12,7 +12,6 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
   to come from Image BBS 3.0's.
 - **Forms for reporting bugs and alpha test results** on GitHub's Issues page,
   with a bug report for sysops and one for callers; Installing and Alpha Testing link to them.
-
 - **The lightbar's `Dcd` and `Dsr` labels are now `DCD` and `DSR`.** A BBS
   that's already set up keeps its own labels: change them in `IM` H's Lightbar
   Labels (page 4), or copy the new `e.lightbar` if you haven't changed any.
@@ -23,6 +22,12 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
   unchecked. The help text and `i.LB` had it the other way round, as `Trb`. On a
   BBS that's already set up, uncheck it in Lightbar Defs (page 4, 9) unless you
   want debug mode, and copy the new `s.lightdefs` and `i.LB`.
+- **Missing files and failed saves are noticed** in several places that took them
+  for a success. Setup says when `d.data` isn't there, converting from Image
+  BBS 64; Lightbar Labels and DST Rules show the drive's error when a save
+  fails; and posts have no stray `^` line when there's no `nm.origin`. Copy the
+  new `i/IM.lightbar`, `i/IM.dstrules`, `i/MM.sb-post`, `sub.clocks`,
+  `sub.info`, `sub.su.convert` and `i/test calls 0`.
 
 ## December 22, 2026
 
