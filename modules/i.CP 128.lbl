@@ -16,7 +16,9 @@
 3000 cm=.:gosub 3042:rem "i.CP 128"
 3002 a$="2":gosub 28:poke 142,.:b$="":d$=""
 3004 ve=1.2:gosub 3034
-3006 &,18:t$="Off":if tnthen t$="On":gg=int(rnd(.)*3)
+' 12/22/2026: the menu and the message boxes (3328) are 40 columns wide, centered on
+' a wider screen: im's 89 sets the MCI left margin ({pound}q0 clears it), 88 takes it off
+3006 &,18:gosub 89:t$="Off":if tnthen t$="On":gg=int(rnd(.)*3)
 3008 &"{clear}{pound}n2{lt. blue} {$b0}{$c0:36}{$ae}{f6} {$dd}{pound}{back arrow}14{white}Copier 3.0{lt. blue}{pound}{back arrow}38{$dd}{f6}"
 3010 &" {$ab}{$c0:36}{$b3}{f6} {$dd}{pound}{back arrow}38{$dd}{f6}"
 3012 &" {$dd} {white}B    Blocks Free{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd} {white}C    Copy{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd} {white}D    Directory{pound}{back arrow}38{lt. blue}{$dd}{f6}"
@@ -25,10 +27,10 @@
 3018 &" {$dd} {white}Q    Quit{pound}{back arrow}38{lt. blue}{$dd}{f6}"
 3020 &" {$dd} {white}R    Read a File{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd} {white}S    Scratch (Multi){pound}{back arrow}38{lt. blue}{$dd}{f6}"
 3022 &" {$dd} {white}T    Tone:  {rvrs on} {pound}$t {rvrs off}{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd}{pound}{back arrow}38{$dd}{f6} {$dd} {white}@    DOS Command{pound}{back arrow}38{lt. blue}{$dd}{f6} {$dd}{pound}{back arrow}38{$dd}{f6}"
-3024 &"{lt. blue} {$ad}{$c0:36}{$bd}{f6:2}{white}   CP:  "
+3024 &"{lt. blue} {$ad}{$c0:36}{$bd}{f6:2}{white}   CP:  ":gosub 88
 3026 gl=.:gosub 3282:u1$=an$:if u1$="H" and cm=1 then 3040
 3028 on instr("CD@T",an$) goto 3070,3070,3070,3054
-3030 on instr("RBSG",an$) goto 3263,3274,3070,3008
+3030 on instr("RBSG",an$) goto 3263,3274,3070,3006
 3032 on-(an$="F")-(an$=r$or an$="Q")*2 goto 3550,3036:goto 3026
 3034 for x=1 to 15:close x:next:gosub 82:gosub 3544:return
 3036 gosub 3034:&,18,1:goto 300
@@ -42,8 +44,8 @@
 3050 if e$="cmd" then cm=1:dp=dn:dn=30
 3052 goto 3044
 3054 tn=1-tn:t$="Off":if tnthen gg=int(rnd(.)*3):t$="On"
-3056 &"{home}{pound}n9{pound}n6":if cmthen:&"{pound}n1"
-3058 &"{lt. blue} {$dd} {white}T    Tone:  {rvrs on} {pound}$t {rvrs off}{pound}n6   CP:  ":goto 3026
+3056 gosub 89:&"{home}{pound}n9{pound}n4":if cmthen:&"{pound}n1"
+3058 &"{lt. blue} {$dd} {white}T    Tone:  {rvrs on} {pound}$t {rvrs off}{pound}n6   CP:  ":gosub 88:goto 3026
 3060 gosub 3526:gosub 3282:y=.:if an$="L" then y=7:goto 3026
 3062 return
 3064 &,25,gg:return
@@ -138,7 +140,7 @@
 3264 &"{clear}{pound}n5":b%=8:f=8:gosub 3290:on abgoto 3264:gosub 3292:on abgoto 3264:gosub 3294:a=16:gosub 3278:&"{f6} {cyan}Filename (RETURN=Menu):{white}{f6} ":gosub 3286
 3266 on-(an$="") goto 3368:f$=an$:dr=.:a$=f$+",s,r":gosub 4:if e%then 3388
 3268 gosub 3532:gosub 3282:&"{pound}f1":if an$<>"P" then 3272
-3270 &,18,1:&,52,12,1:close 4:open 4,4:close 4:on-(st<>.) goto 3016:gosub 3060:open 4,4,y
+3270 &,18,1:&,52,12,1:close 4:open 4,4:close 4:on-(st<>.) goto 3006:gosub 3060:open 4,4,y
 3272 &,2,2:s=st:lp=-(len(a$)<>80):&:on-(rc+s=.) goto 3272:gosub 3548:&,52,12,0:goto 3006
 3274 &"{clear}{pound}n5":b%=8:y=.:gosub 3290:on abgoto 3274:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}RETURN{rvrs off} {pound}g1":goto 3006
 3276 print# 14,"s" t1$c$:goto 3138
@@ -172,9 +174,9 @@
 3322 on instr("ARMDC",y$) goto 3004,3306,3304,3308,3130
 3324 goto 3320
 3326 &"{f6}{pound}{back arrow}16{white}[{rvrs on}{cyan}RETURN{rvrs off}{white}]":goto 3282
-3328 lp=.:&"{clear}{pound}q0{yellow} {$b0}{pound}o{$c0:18}{$ae}{f6:2}"
+3328 lp=.:&"{clear}{pound}q0":gosub 89:&"{pound}{back arrow}00{yellow} {$b0}{pound}o{$c0:18}{$ae}{f6:2}"
 3330 &" {$ad}{pound}o{$c0:18}{$bd}{f6}"
-3332 &"{home}{f6}    {lt. blue}{pound}$b{home}{lt. green}{pound}n9{pound}n4":return
+3332 &"{home}{f6}    {lt. blue}{pound}$b":gosub 88:&"{home}{lt. green}{pound}n9{pound}n4":return
 3334 if an$="" then 3338
 3336 b%=val(an$)
 3338 a=b%:gosub 3160:on-(a<>.) goto 3146:return
@@ -284,10 +286,10 @@
 3544 &,40
 3546 z%=(peek({sym:fretop}+1)-peek({sym:strend}+1))*256+peek({sym:fretop})-peek({sym:strend}):return
 3548 poke 144,sand 255:a=rc:gosub 12:rc=a:return
-3550 goto 3554
+3550 gosub 89:goto 3554
 3552 &,8,1,1:if mid$(a$,7,1)<>"b" then b%=b%+1:&"{pound}h4{pound}#4{pound}%b":goto 3552
 3553 &"{pound}h4Total Files: {pound}#0{pound}%b{f6}":close 1
-3554 p$="{f6}{green}Device, Drive (RETURN=Menu){lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
+3554 a=16:gosub 3278:p$="{f6}{green}Device, Drive (RETURN=Menu){lt. blue}":gosub 6:on-(an$="Q" or an$="") goto 3006:an$="xx"+an$:gosub 350
 3555 if athen:&"{f6}{orange}Device Not Present{f6}":goto 3554
 3556 &"{f6}{green}Pattern (RETURN=*){lt. blue}:":gosub 289:if an$="" then an$="*"
 3557 b%=-1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$:&"{f6}{white}0000":goto 3552
