@@ -56,9 +56,11 @@ def show(raw):
 # goes in the first group whose test it passes
 NET = re.compile(r'^(\+\+ (net|path|netsub|netlist)|i\.nm/|i/nm\.|i/im\.netmail|i/lo-net|'
                  r'i/sm\.(netfile|scan netlog|conmenu))', re.I)
+# not needed to boot or to run setup, so with the other modules: disk 1 is full
+LATER = {'++ xmodem', '++ punter', '++ chatmode', '++ visual'}
 GROUPS = [
     ('Boot and setup', lambda n: bool(re.match(r'^(boot 128|ml\.|im 128|sub\.|i/su\.|\+\+ |e\.|s\.|nm\.)', n))
-        and not NET.match(n)),
+        and not NET.match(n) and n not in LATER),
     ('Networking', lambda n: bool(NET.match(n))),
     ('Login', lambda n: n.startswith('i/lo')),
     ('Sysop', lambda n: bool(re.match(r'^i/(im|sm)\.', n, re.I))),
@@ -84,9 +86,9 @@ def pack(files, kind, cap, entries, every):
     """the 1541 set: groups in order, a group that doesn't fit what's left
     starting a new disk (one bigger than a disk goes on as far as it must);
     networking has a disk of its own (as Image 1.2's disks had). Each disk: a list of (group, file)"""
-    room = lambda d: cap - sum(f.blocks(kind) for _, f in d)
-    disks = [[]]
     ev = sum(f.blocks(kind) for f in every)
+    room = lambda d: cap - ev - sum(f.blocks(kind) for _, f in d)
+    disks = [[]]
     byg = {}
     for g, f in files:
         byg.setdefault(g, []).append(f)
@@ -94,12 +96,12 @@ def pack(files, kind, cap, entries, every):
         fs = byg[g]
         size = sum(f.blocks(kind) for f in fs)
         cur = disks[-1]
-        fits = size <= room(cur) - (0 if cur else ev) and len(cur) + len(fs) + len(every) <= entries
+        fits = size <= room(cur) and len(cur) + len(fs) + len(every) <= entries
         if cur and (g in (1, 2) or not fits):   # networking on a disk of its own
             disks.append([])
         for f in fs:
             cur = disks[-1]
-            if f.blocks(kind) > room(cur) - (0 if cur else ev) or len(cur) + 1 + len(every) > entries:
+            if f.blocks(kind) > room(cur) or len(cur) + 1 + len(every) > entries:
                 disks.append([])
             disks[-1].append((g, f))
     return disks

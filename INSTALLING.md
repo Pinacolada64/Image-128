@@ -67,7 +67,9 @@ were:
   overlays, `++ net`, `++ path`, `++ netsub` and `++ netlist`)
 - disk 3: logging on and off (`i/lo`)
 - disk 4: the sysop's modules (`i/IM.`, `i/SM.`)
-- disks 5 and 6: the main modules (`i.`) and the other `i/` modules
+- disks 5 and 6: the main modules (`i.`), the other `i/` modules, and the
+  overlays setup can do without: `++ xmodem`, `++ punter`, `++ chatmode` and
+  `++ visual`
 - disks 6 and 7: Image BBS 3.0's data files, as on the 1581 set's second disk
 
 `build/disksets.txt` lists each disk's contents and the room left on it.
