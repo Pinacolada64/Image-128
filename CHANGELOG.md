@@ -13,6 +13,17 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 - **Forms for reporting bugs and alpha test results** on GitHub's Issues page,
   with a bug report for sysops and one for callers; Installing and Alpha Testing link to them.
 
+- **The lightbar's `Dcd` and `Dsr` labels are now `DCD` and `DSR`.** A BBS
+  that's already set up keeps its own labels: change them in `IM` H's Lightbar
+  Labels (page 4), or copy the new `e.lightbar` if you haven't changed any.
+- **Lightbar Defs says "(missing text)"** for a checkmark with no help text, such
+  as when `s.lightdefs` isn't on the System drive. It showed `^`. Copy the new
+  `i/IM.lightbar`.
+- **Checking the lightbar's left `Dbg` turns debug mode on,** and it starts
+  unchecked. The help text and `i.LB` had it the other way round, as `Trb`. On a
+  BBS that's already set up, uncheck it in Lightbar Defs (page 4, 9) unless you
+  want debug mode, and copy the new `s.lightdefs` and `i.LB`.
+
 ## December 22, 2026
 
 - **The visual editor inserts and deletes lines:** Esc then `I`, Esc then `D`.
