@@ -7,6 +7,31 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 22, 2026
 
+* *`+ED+`, the account editor, is new inside:* both pages show every field by
+name; dates have an editor of their own; the access group, computer, protocol,
+time zone and flags are picked from lists; and `+ED5+` goes straight to
+account 5. A record too long for the disk is refused at the field, not when
+it's saved. On a BBS set up before this, copy the new `+i.ED+`, then turn on
+Ignore Extra for `+ED+` in ``+IM+``{apos}s ECS editor (#157).
+* *`+NEW+` sets things up by computer type:* screen size, line feeds,
+translation and U/D protocol, then asks for the editor, cursor menus and More
+prompt. Atari 8-bit callers get ATASCII, also as `+AT6+`. This changes the
+machine language, `+im 128+` and most modules: copy them all, and `+t.ascii+`
+and `+t.atascii+` to the Module drive (#164).
+* *Setup has a Modem part,* which checks that the modem answers. Copy the new
+`+ml.rs232+`, `+i/su.config+` and `+sub.su.modem+` (#163).
+* *``+IM+``{apos}s Modem Config has No Modem* (`+J+`, `+B+`, then `+5+`), so
+the BBS starts without waiting for one. Copy the new `+i/IM.modem+` (#176).
+* *The idle screen's `+r+` runs a module* without logging on, and comes back.
+Copy the new `+i.lo+`, `+i.main+` and `+i/lo.idle+` (#177).
+* *Holding the space bar stops stacked commands* and says "Commands Stopped."
+Copy the new `+im 128+` (#167).
+* *A number at the main prompt that isn't one of your macros* says "Unknown
+Command"; it used to run itself for ever. Copy the new `+i.main+` (#166).
+* *`+i.tests+`, a menu of the test modules, and `+i.test clockrate+`,* which
+checks the clock's speed, are on `+features.d81+` (#175).
+* *Sysop Commands covers the callers' commands* too, such as `+SB+`, `+UD+`,
+`+EP+` and `+PF+` (#197).
 * *Alpha Testing* is a new chapter: what hasn't been tried yet, as checks
 anyone can do, and what to put in a report (ALPHA_TESTING.md).
 * *Copier 3.0 (`+CP3+`) shows its defaults, and Return takes them.* The Device
@@ -30,7 +55,7 @@ Save. After that you can scratch `+i.CP.v3.1+`.
 * *Setup checks for room before it copies:* a drive that's too small for
 its files is caught before anything is copied ("Copy anyway?" [No]), and
 once a drive fills up (72, disk full) the rest of its files aren't tried.
-Setup's own messages and `+setup.log+`'s lines wrap between words, and the
+Setup's own messages and ``+setup.log+``{apos}s lines wrap between words, and the
 boot frame no longer keeps "Insert All System Disks" when setup starts.
 Copy the new `+im 128+`, `+sub.su.copy+` and `+sub.su.drives+`.
 
@@ -48,7 +73,7 @@ check which overlay was loaded, so the edit was saved blank. Copy the new
 ``pass:c[++ visual]``, `i/MM.sb-edit` and `i/MM.sb-mail` to the Module drive.
 * *Extra minutes in the message bases:* set them in `+IM+`, Base Editors,
 Editor Utils, Reledit, `+M+` (0 to 100; 20 until you do). They were
-always 20. `+IM+`'s Run Sigedit no longer has its unfinished message base
+always 20. ``+IM+``{apos}s Run Sigedit no longer has its unfinished message base
 part: add and edit message bases in Reledit. Copy the new `+i.SB+`,
 `+i/SM.reledit+` and `+i/SM.sigedit+` to the Module drive.
 * *`+IM+`, Base Editors, Editor Utils, B Run Sigedit* runs the SIG editor
@@ -87,7 +112,7 @@ modules").
 
 * *Choosing files is the same everywhere.* Multi-Scratch in `+CP+`, the
 Lt. Kernal File Utility, a U/D library's `+UM+`, Image Terminal's
-Multi-Upload, `+UX+`'s Multi-Download and one version of `+DE+` (`+i.DE2+`) now
+Multi-Upload, ``+UX+``{apos}s Multi-Download and one version of `+DE+` (`+i.DE2+`) now
 share one file picker, in `+sub.sysdos+` (#180, #182, #183). Update
 `+sub.sysdos+` together with `+i.CP+`, `+i/SM.lk util+`, `+i/MM.ud-local+`,
 `+i.t+`, `+i.UX+` and `+i.DE2+`.

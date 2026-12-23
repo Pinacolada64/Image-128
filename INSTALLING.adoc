@@ -65,16 +65,16 @@ were:
 * disk 1: booting and setup (`+boot 128+`, the machine language, `+im 128+`, the
 `+sub.+` modules, setup, the overlays, Image 128's settings files)
 * disk 2: networking (NetMail's modules, `+i.NM/+` and `+i/NM.+`, and its
-overlays, `+++ net+`, `+++ path+`, `+++ netsub+` and `+++ netlist+`)
+overlays, ``pass:c[++ net]``, ``pass:c[++ path]``, ``pass:c[++ netsub]`` and ``pass:c[++ netlist]``)
 * disk 3: logging on and off (`+i/lo+`)
 * disk 4: the sysop's modules (`+i/IM.+`, `+i/SM.+`)
 * disks 5 and 6: the main modules (`+i.+`), the other `+i/+` modules, and the
-overlays setup can do without: `+++ xmodem+`, `+++ punter+`, `+++ chatmode+` and
-`+++ visual+`
+overlays setup can do without: ``pass:c[++ xmodem]``, ``pass:c[++ punter]``, ``pass:c[++ chatmode]`` and
+``pass:c[++ visual]``
 * disks 6 and 7: Image BBS 3.0's data files, as on the 1581 set's second disk
 
 `+build/disksets.txt+` lists each disk's contents and the room left on it.
-Every disk also has `+++ copier+` and `+++ 2+`, the two copiers setup uses.
+Every disk also has ``pass:c[++ copier]`` and ``pass:c[++ 2]``, the two copiers setup uses.
 
 *Setting up from a set.* Boot from disk 1. After setup has copied disk
 1's files, it asks for the next disk:
