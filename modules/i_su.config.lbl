@@ -23,6 +23,9 @@
 '              Kernal); su%(11-16), su%(21-26) the chosen device and
 '              drive of drives 1-6 (dv%() and dr%() stay the boot drive
 '              until sub.su.write, so modules load from the boot disk)
+'   su%(55)    the copy's disk in the drive, su%(56) the disks in its set
+'              (sub.su.copy, from the disk's name "image 128 n/x"; 1 and 1
+'              for a disk that isn't in a set)
 '   su$(1-5)   sysop: handle, password, first and last name, e-mail
 '   su$(6-10)  BBS: name, main prompt, chat entry, chat exit, new user credits
 '   su$(11-13) clock: method (ck$), time zone (tz$), the method's name

@@ -32,6 +32,16 @@
 ' (the user's): they were {$1b} in the strings, as es$ came out empty in the
 ' first try, 11/07/2026, before im DIMmed it (3014, 11/10/2026).
 '
+' 12/21/2026 (the user's): a distribution set (tools/disksets.py: two 1581
+' disks, or 1541 disks) is named "image 128 n/x" on each disk. {:hname}
+' takes n and x (su%(55), su%(56)) from the name {:dir} reads; after a
+' disk's files are copied, {:askdisk} asks for the next one, checks its
+' name, and reads its directory; after the last, disk 1 again, as
+' sub.su.write writes bd.data on it and the BBS boots from it. ++ copier
+' and ++ 2 are on every disk (loaded from the disk in the drive), and
+' copied from disk 1 only. setup.log goes on the disk in the drive. A
+' disk that isn't named so is a set of one, as before.
+'
 ' The directory read into tt$() (free here: the drive scan fills it again
 ' when the Drives table is shown), each the type's letter then the name.
 ' su%(8) = 1 when a file failed and the sysop chose not to go on: the
@@ -50,9 +60,14 @@
 	gosub 3414:z3$="Copying System Files...":gosub 3404:su%(8)=.
 	bv=su%(10):b0$=mid$(str$(su%(20)),2)+":":n=.:for k=1 to 6:if su%(10+k)<>bv or su%(20+k)<>su%(20) then n=1
 	next:if n=. then:&"{f6}{lt. blue}Every drive is the boot disk{colon} nothing to copy.{f6}":return
-	for k=. to 6:bf(k)=.:next:b=bv:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
-	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at"+es$+"q"
-	gosub {:room}:if su%(8) then return
+	for k=. to 6:bf(k)=.:next:b=bv:su%(55)=1:su%(56)=1:&"{f6}{lt. blue}Reading the boot disk ({pound}!b)...":gosub {:dir}
+' 12/21/2026: a disk set (the comment at the top): each disk's files, then
+' the next disk, until the last, or B at the failed files' menu. 12/22/2026:
+' the room checked for each disk ({:room}), once its directory is read; No
+' there is as B
+	do
+	&,70,0,8:&"{lt. blue}"+mid$(str$(nf),2)+" files to look at"+mid$(" on disk "+mid$(str$(su%(55)),2)+" of"+str$(su%(56)),1,-20*(su%(56)>1))+es$+"q"
+	gosub {:room}:if su%(8) then exit
 ' 11/08/2026: setup.log on the boot disk, the files that failed and why (a
 ' name with no prefix, so it isn't copied itself); a new one each time
 ' 12/01/2026: made with ,s,w: {:log} appends (,s,a), and append to a file
@@ -76,8 +91,13 @@
 	if a and t$="r" then y=y+1
 	if a and t$<>"r" then gosub {:one}
 	next:if y then gosub {:rels}
-	gosub {:screen}
-	&,70,0,17:if x=. then:&"{white}Done!{f6}":return
+	gosub {:screen}:&,70,0,17:if x then gosub {:failed}:if su%(8) then exit
+	if su%(55)>=su%(56) then exit
+	n=su%(55)+1:gosub {:askdisk}:loop
+' disk 1 back: the BBS boots from it, and sub.su.write writes bd.data there
+	for k=. to 6:bf(k)=-1:next:if su%(55)<>1 then n=1:gosub {:askdisk}
+	if su%(8)=. and x=. then:&,70,0,17:&"{white}Done!"+es$+"q{f6}"
+	return
 
 ' 12/01/2026 (the user's): files failed (x of them, xf$): R)e-copy them,
 ' V)iew setup.log, G)o on, or B)ack to the review (su%(8) 1, as "No" to the
@@ -85,7 +105,8 @@
 ' BASIC 7.0 (instr, do...loop: the user's), so the build makes this module
 ' with C64List 4.06 (tools/basic7.py)
 ' the menu until G or B (or a re-copy that worked: a 3); R and V come back
-' to it (each sets a again: what they call uses a)
+' to it (each sets a again: what they call uses a). 12/21/2026: a gosub, for
+' each disk of a set
 ' 12/17/2026 (the user's): the count's line is word-wrapped (lp=1, which ends
 ' it with a Return: no f6); {:screen} has cleared its rows, so no Esc Q
 {:failed}
@@ -252,7 +273,7 @@
 ' far, so a long listing (a Lt. Kernal LU's 217 files) shows progress; for
 ' the distribution disks later too. BASIC 7.0: do...loop, exit
 {:dir}
-	nf=.:close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:s=st
+	nf=.:close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:s=st:gosub {:hname}
 	do until s
 	&,8,2,1:s=st:if mid$(a$,7,1)="b" then exit
 	if mid$(a$,7,1)=chr$(34) then gosub {:dir1}
@@ -270,16 +291,21 @@
 ' 12/22/2026 (the user's): room on each drive checked before anything is
 ' copied, so a disk that's too small is caught first, not after files fail.
 ' bf(k): the blocks drive k's files take on the boot disk ({:dir1}; im's
-' blocks-free array, which im sets to -1 again after setup, 3186: put back
-' here too). A drive that holds several of Image's drives (d, r the same)
+' blocks-free array, which im sets to -1 again after setup, 3186: {:copy}
+' puts it back too). A drive that holds several of Image's drives (d, r the same)
 ' needs their sum (nb), checked once. Its room: its blocks free (fr), plus
 ' what its files with names that belong there take (rb), as those old copies
 ' are scratched first (any such file, so a guess on the high side). Short:
 ' "Copy anyway?" [No]; No (rm 0) goes back to the review (su%(8) 1). A drive
-' whose directory can't be read isn't checked: its copies say why they fail
+' whose directory can't be read isn't checked: its copies say why they fail.
+' A disk set: bf(k) isn't cleared between its disks, so it's what the drive
+' needs so far, and rb counts what the disks before put there: still right.
+' "Copy anyway?" Yes: that drive isn't checked for the next disks (bf(k) far
+' below 0). n$ "": or {:mine}, on disks after the first, says no to every
+' drive when the last name read was ++ copier or ++ 2
 {:room}
-	t$="x":rm=1:for k=1 to 6:gosub {:mine}:if a and rm then gosub {:room1}
-	next:for k=. to 6:bf(k)=-1:next:&,70,0,10:&es$+"@":if rm=. then su%(8)=1
+	t$="x":n$="":rm=1:for k=1 to 6:gosub {:mine}:if a and rm then gosub {:room1}
+	next:&,70,0,10:&es$+"@":if rm=. then su%(8)=1
 	return
 {:room1}
 	d=su%(10+k):r=su%(20+k):nb=.:for j=1 to 6:if su%(10+j)=d and su%(20+j)=r then nb=nb+bf(j):if j<k then nb=-1e9
@@ -294,7 +320,8 @@
 	loop
 	close 2:close 15:k=m:&"{f6}":if nb<=fr+rb then return
 	lp=1:&"{yellow}Device {pound}!d drive {pound}!r{colon} the files need"+str$(nb)+" blocks{comma} and it has"+str$(fr+rb)+" (counting old copies). Copy anyway{question} "
-	gosub 94:rm=a:return
+	gosub 94:rm=a:if a then bf(k)=-1e9
+	return
 ' one of its entries (a$): its blocks counted in rb if the name belongs on
 ' this drive (not a d. file, and not one left unclosed)
 {:room2}
@@ -312,6 +339,7 @@
 ' drive, isn't a d. file, and that drive isn't the boot disk's own
 {:mine}
 	a=.:if k and t$<>"d" then a=su%(10+k)<>bv or su%(20+k)<>su%(20)
+	if su%(55)>1 and (n$="++ copier" or n$="++ 2") then a=.
 	return
 
 ' the drive (k, 1-6) file n$ belongs on, by its name; 0: the boot disk's
@@ -323,5 +351,37 @@
 	if a$="u." then k=6
 	if a$="i." or a$="i/" or b$="++ " or b$="ml." or left$(n$,4)="sub." or n$="im 128" then k=5
 	return
+
+' 12/21/2026: the disk's name, from its directory's header line (a$, which
+' {:dir} and {:header} read): "image 128 n/x" sets su%(55) to n and su%(56)
+' to x; any other name, 1 and 1
+{:hname}
+	su%(55)=1:su%(56)=1:i=instr(a$,chr$(34)):if i=. then return
+	h$=mid$(a$,i+1,16):i=instr(h$,chr$(34)):if i then h$=left$(h$,i-1)
+	if left$(h$,10)<>"image 128 " then return
+	i=instr(h$,"/"):if i<12 then return
+	a=val(mid$(h$,11)):i=val(mid$(h$,i+1)):if a<1 or i<a then return
+	su%(55)=a:su%(56)=i:return
+
+' just the disk's name: the drive initialized (a disk was changed), then
+' the directory's header line
+{:header}
+	close 15:open 15,b,15,"i"+mid$(str$(su%(20)),2):close 15
+	close 2:open 2,b,0,"$"+mid$(str$(su%(20)),2):get#2,a$,a$:&,8,2,1:close 2:goto {:hname}
+
+' 12/21/2026 (the user's): disk n of the set in the boot drive (device b):
+' asked for until the disk there is named so (m: the disks in the set,
+' kept when a disk from elsewhere is put in), then its directory read into
+' tt$() for the copy (not disk 1's: it's wanted back only at the end)
+{:askdisk}
+	m=su%(56)
+	do
+	&,70,0,19:&"{yellow}Put disk {pound}!n of {pound}!m in device {pound}!b{lt. blue}{comma} then hit a key{colon} "+es$+"q"
+	gosub 7:gosub {:header}:a=su%(55)=n and su%(56)=m:su%(56)=m
+	if a=. then:&,70,0,20:&"{lt. red}That's not disk {pound}!n of {pound}!m."+es$+"q"
+	loop until a
+	&,70,0,19:&es$+"@"
+	if n=1 then return
+	&,70,0,7:&"{lt. blue}Reading disk {pound}!n ({pound}!b)..."+es$+"q":gosub {:dir}:return
 
 	rem "sub.su.copy (c)nissa 2026-11-07"

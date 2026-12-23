@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""disksets.py: the distribution disk sets, from the build's boot disk and
+Image BBS 3.0's data disk.
+
+    tools/disksets.py [--release ZIP] [--build DIR]
+
+Writes, in build/:
+  image128-disk-1-of-2.d81   the boot disk (build/image128.d81, renamed)
+  image128-disk-2-of-2.d81   3.0's data files (MASTER D2: the s. and e.
+                             files, e.errmsg, e.say and e.text, REL files)
+  image128-disk-N-of-X.d64   the same files on 1541 disks, by kind: boot
+                             and setup, networking, login, sysop, the main
+                             modules, the other i/ modules, then 3.0's s.
+                             and e. files
+  disksets.txt               what's on each disk
+
+Each disk's name is "image 128 N/X": setup's file copy (sub.su.copy)
+reads it, copies the disk's files, and asks for the next one, then for
+disk 1 again. "++ copier" and "++ 2", which the copy loads from the disk
+in the drive, are on every disk.
+
+From 3.0's data disk: every s. and e. file and nm. file that the boot disk
+hasn't got (the boot disk's own e.lightbar, e.ecs.main... are the 128's),
+not "read me", not e.errmsg (nothing opens it), and not the today. files
+(they're on build/features.d81).
+The release is ~/Documents/c64/image30-231231.zip (asm/build.sh's
+RELEASE_ZIP in ImageBBS3); without it, the sets have no 3.0 data and a
+warning says so.
+"""
+import argparse, os, re, sys, zipfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cbmdisk import Disk
+
+D2 = 'MASTER D2 231231.d81'
+# 3.0's files not taken: nothing opens e.errmsg (DATA_FILES.md)
+SKIP30 = {'e.errmsg'}
+D64_ENTRIES = 144   # 18 directory blocks of 8
+D81_ENTRIES = 296
+
+
+def show(raw):
+    """a disk name as text: PETSCII's unshifted letters lower case"""
+    out = []
+    for ch in raw:
+        c = ord(ch)
+        if 0x41 <= c <= 0x5a:
+            out.append(chr(c + 32))
+        elif 0xc1 <= c <= 0xda:
+            out.append(chr(c - 0x80))
+        else:
+            out.append(ch)
+    return ''.join(out)
+
+
+# the 1541 set's groups, in order: (title, test on the shown name). A file
+# goes in the first group whose test it passes
+NET = re.compile(r'^(\+\+ (net|path|netsub|netlist)|i\.nm/|i/nm\.|i/im\.netmail|i/lo-net|'
+                 r'i/sm\.(netfile|scan netlog|conmenu))', re.I)
+GROUPS = [
+    ('Boot and setup', lambda n: bool(re.match(r'^(boot 128|ml\.|im 128|sub\.|i/su\.|\+\+ |e\.|s\.|nm\.)', n))
+        and not NET.match(n)),
+    ('Networking', lambda n: bool(NET.match(n))),
+    ('Login', lambda n: n.startswith('i/lo')),
+    ('Sysop', lambda n: bool(re.match(r'^i/(im|sm)\.', n, re.I))),
+    ('Main modules', lambda n: n.startswith('i.')),
+    ('Other modules', lambda n: n.startswith('i/')),
+    ('3.0 system files', lambda n: n.startswith('s.')),
+    ('3.0 etcetera files', lambda n: True),
+]
+# on every disk: the copy loads them from the disk in the drive
+EVERY = ('++ copier', '++ 2')
+
+
+def group_of(name, from30):
+    if from30:
+        return 6 if name.startswith('s.') else 7
+    for i, (_, test) in enumerate(GROUPS[:6]):
+        if test(name):
+            return i
+    return 5
+
+
+def pack(files, kind, cap, entries, every):
+    """the 1541 set: groups in order, a group that doesn't fit what's left
+    starting a new disk (one bigger than a disk goes on as far as it must);
+    networking has a disk of its own (as Image 1.2's disks had). Each disk: a list of (group, file)"""
+    room = lambda d: cap - sum(f.blocks(kind) for _, f in d)
+    disks = [[]]
+    ev = sum(f.blocks(kind) for f in every)
+    byg = {}
+    for g, f in files:
+        byg.setdefault(g, []).append(f)
+    for g in sorted(byg):
+        fs = byg[g]
+        size = sum(f.blocks(kind) for f in fs)
+        cur = disks[-1]
+        fits = size <= room(cur) - (0 if cur else ev) and len(cur) + len(fs) + len(every) <= entries
+        if cur and (g in (1, 2) or not fits):   # networking on a disk of its own
+            disks.append([])
+        for f in fs:
+            cur = disks[-1]
+            if f.blocks(kind) > room(cur) - (0 if cur else ev) or len(cur) + 1 + len(every) > entries:
+                disks.append([])
+            disks[-1].append((g, f))
+    return disks
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--release', default=os.path.expanduser('~/Documents/c64/image30-231231.zip'))
+    ap.add_argument('--build', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build'))
+    a = ap.parse_args()
+    build = os.path.abspath(a.build)
+    boot = Disk.open(os.path.join(build, 'image128.d81'))
+    ours = boot.files()
+    have = {show(f.name) for f in ours}
+
+    data30 = []
+    if os.path.exists(a.release):
+        with zipfile.ZipFile(a.release) as z:
+            d2 = os.path.join(build, 'release30', D2)
+            os.makedirs(os.path.dirname(d2), exist_ok=True)
+            open(d2, 'wb').write(z.read(D2))
+        for f in Disk.open(d2).files():
+            n = show(f.name)
+            if re.match(r'^(s|e|nm)\.', n) and n not in have and n not in SKIP30:
+                data30.append(f)
+    else:
+        print(f'disksets.py: no {a.release}: the sets have no 3.0 data files', file=sys.stderr)
+
+    every = [f for f in ours if show(f.name) in EVERY]
+    if len(every) != len(EVERY):
+        sys.exit(f'disksets.py: {", ".join(EVERY)} not all on image128.d81')
+    report = []
+
+    # the 1581 set: the boot disk, renamed, and 3.0's data
+    for old in os.listdir(build):
+        if re.match(r'image128-disk-\d+-of-\d+\.d(64|81)$', old):
+            os.remove(os.path.join(build, old))
+    d1 = Disk.open(os.path.join(build, 'image128.d81'))
+    d1.set_name('image 128 1/2')
+    d1.save(os.path.join(build, 'image128-disk-1-of-2.d81'))
+    d2 = Disk.blank('d81', 'image 128 2/2', 'ib')
+    for f in every + data30:
+        d2.add(f)
+    d2.save(os.path.join(build, 'image128-disk-2-of-2.d81'))
+    report.append('1581 set:')
+    report.append(f'  image128-disk-1-of-2.d81  the boot disk: {len(ours)} files, {d1.free_blocks()} blocks free')
+    report.append(f'  image128-disk-2-of-2.d81  3.0\'s data files: {len(data30)} files, {d2.free_blocks()} blocks free')
+
+    # the 1541 set
+    files = [(group_of(show(f.name), False), f) for f in ours if show(f.name) not in EVERY]
+    files += [(group_of(show(f.name), True), f) for f in data30]
+    disks = pack(files, 'd64', 664, D64_ENTRIES, every)
+    x = len(disks)
+    report.append(f'1541 set ({x} disks; ++ copier and ++ 2 on each):')
+    for i, content in enumerate(disks, 1):
+        d = Disk.blank('d64', f'image 128 {i}/{x}', 'ib')
+        fs = [f for _, f in content]
+        for f in every + fs:
+            d.add(f)
+        name = f'image128-disk-{i}-of-{x}.d64'
+        d.save(os.path.join(build, name))
+        groups = []
+        for g, _ in content:
+            if GROUPS[g][0] not in groups:
+                groups.append(GROUPS[g][0])
+        report.append(f'  {name}  {", ".join(groups)}: {len(fs) + len(every)} files, {d.free_blocks()} blocks free')
+    open(os.path.join(build, 'disksets.txt'), 'w').write('\n'.join(report) + '\n')
+    print('\n'.join(report))
+
+
+if __name__ == '__main__':
+    main()
