@@ -11,7 +11,7 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 moves the rest to a new line, and Delete at the start of one joins it to the
 line above. `+Ctrl-O+` inserts a line and `+Ctrl-K+` or `+Ctrl-U+` deletes one,
 as Esc `+I+` and Esc `+D+` do. Copy the new ``pass:c[++ visual]``, `+s.visual+`
-and `+s.visual 80+` (#214).
+and `+s.visual 80+` (#215).
 
 === December 22, 2026
 
