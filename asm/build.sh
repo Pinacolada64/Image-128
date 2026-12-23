@@ -109,6 +109,10 @@ spawn "$here" rs232_user.asm "$C64LIST" rs232_user.asm -bin:rs232_user.bin -ovr
 spawn "$here" rs232_swift.asm "$C64LIST" rs232_swift.asm -bin:rs232_swift.bin -ovr
 finish
 
+# where rs232.asm expects each driver's vectbl: its first entry is NMI's, $18
+[ "$(od -An -tu1 -j48 -N1 "$here/rs232_user.bin" | tr -d ' ')$(od -An -tu1 -j28 -N1 "$here/rs232_swift.bin" | tr -d ' ')" = 2424 ] ||
+	{ echo "build.sh: an RS-232 driver's vectbl moved: user_vectbl, swift_vectbl in rs232.asm" >&2; exit 1; }
+
 # then the rest at once: the ML, ml.rs232 (the loader, rs232.asm, with
 # both drivers embedded; im loads it at protostart and runs it with &,16:
 # 0 user port, 1 SwiftLink), the overlays, boot; and for a full build im

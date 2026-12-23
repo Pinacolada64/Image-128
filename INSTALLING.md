@@ -67,7 +67,9 @@ were:
   overlays, `++ net`, `++ path`, `++ netsub` and `++ netlist`)
 - disk 3: logging on and off (`i/lo`)
 - disk 4: the sysop's modules (`i/IM.`, `i/SM.`)
-- disks 5 and 6: the main modules (`i.`) and the other `i/` modules
+- disks 5 and 6: the main modules (`i.`), the other `i/` modules, and the
+  overlays setup can do without: `++ xmodem`, `++ punter`, `++ chatmode` and
+  `++ visual`
 - disks 6 and 7: Image BBS 3.0's data files, as on the 1581 set's second disk
 
 `build/disksets.txt` lists each disk's contents and the room left on it.
@@ -149,7 +151,7 @@ whole setup by itself (DEBUG_TECHNIQUES.md).
 
 ## The parts
 
-Setup is a menu of four parts, each with a check mark once it's done.
+Setup is a menu of five parts, each with a check mark once it's done.
 Return takes the first part not done yet, so pressing Return all the way
 through sets up a system with every default. Inside a part, each item
 shows its default: a number asks that item, Return the next one not asked
@@ -161,11 +163,13 @@ yet, `D` (or Return once all are asked) is done.
 | 2, Clock and Time Zone | how the clock is set at boot: by hand, or from a CMD device, a Lt. Kernal, a DS12C887, an Ultimate, a TeensyROM, or the last AutoMaint date. Then the system's time zone, from a list; with daylight saving time, setup also sets the alarms that change the clock (SYSOP_COMMANDS.md, "Daylight saving time") |
 | 3, Sysop Information | the sysop's account, user 1: handle, password (typed twice), first and last name, e-mail address |
 | 4, BBS Information | the board's name, the main prompt, the chat entry and exit messages, the credits a new user gets |
+| 5, Modem | the modem (tcpser, or a Hayes type at 2400 or 19200; `IM` can set up others later), whether it's on the user port or a SwiftLink or Turbo232 at `$DE00`, and its speed. Then it's tested: setup sends `AT` and says whether it answered. Without a modem, leave it at "No modem": with one set up, the BBS waits for it to answer each time it starts |
 
 ## Review, copy, write
 
-`R` (or Return once the four parts are done) shows the review: the drives'
-table, the clock and time zone, the sysop's handle and the board's name.
+`R` (or Return once the five parts are done) shows the review: the drives'
+table, the clock and time zone, the sysop's handle, the board's name and
+the modem.
 A number goes back to that part; `C` (or Return) goes on:
 
 1. **The file copy** (`sub.su.copy`): each file on the boot disk goes to
@@ -200,7 +204,8 @@ A number goes back to that part; `C` (or Return) goes on:
 2. **The configuration files** (`sub.su.write`): `bd.data` on the boot
    drive (where `e.data` is, and the main prompt), then `u.config` (the
    sysop's account), `u.index`, `e.stats`, `e.data` and `e.access` on the
-   drives chosen, and the day's log.
+   drives chosen, and the day's log. With a modem, `sub.su.modem` then
+   writes `e.i.modem` and `e.modem`.
 
 Setup ends by reminding you to run `IM` once online, to finish the
 configuration, and the Base Editors for the message bases and the U/D and
