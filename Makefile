@@ -76,7 +76,7 @@ FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/
 # new, setting up and running the BBS. build/docs/sysop-manual.adoc
 # includes them, as a book.
 SYSOP_DOCS := NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc ALPHA_TESTING.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
-	VISUAL_EDITOR.adoc STATUS_LINE.adoc CHANGELOG.adoc
+	VISUAL_EDITOR.adoc STATUS_LINE.adoc UPCOMING.adoc CHANGELOG.adoc
 SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
 BOOK_ADOCS := $(OUT)/sysop-manual.adoc
 
