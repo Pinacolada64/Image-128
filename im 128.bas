@@ -239,9 +239,18 @@
 312 &,15,6,140:uu$=an$:an$=a$
 313 for ct=1 to 9:hs$(ct)=hs$(ct+1):next:hs$(10)=an$:return
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
-314 &p$+"{colon} {pound}v7{f6}":return
+' 12/18/2026: holding the space bar stops stacked commands, as the 1.2 manual
+' says ("their only recourse is to hold down the spacebar to stop them"), and
+' a loop at a prompt. kp% is the key read while the line above printed (the
+' ML's outstr): a space drops the rest (uu$). 316: what's typed while the key
+' is down is thrown away, until half a second passes without any, so it
+' isn't in the next prompt's input
+314 &p$+"{colon} {pound}v7{f6}":if kp%<>32 then return:else 316
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 315 for ct=1 to 10:a%=10-ct:a$=hs$(ct):&"{uparrow}{pound}%a{colon} {pound}$a{f6}":next:an$="":uu$="":return
+316 uu$="":&"{f6}Commands Stopped.{f6}"
+317 do:poke {sym:ndx},0:poke {sym:ridbs},peek({sym:ridbe}):&,22,5:loop while tr%>0 and (peek({sym:ndx})>0 or peek({sym:ridbs})<>peek({sym:ridbe}))
+318 &"{f6}":goto 6
 320 gosub 31:x=ac%+1:gosub 1:&,2,2:ag$=a$:&,2,2:close 2
 321 if len(fl$)<len(a$) then fl$=fl$+mid$(a$,len(fl$)+1)
 322 if len(fl$)>len(a$) then fl$=a$
