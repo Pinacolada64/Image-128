@@ -12,6 +12,10 @@ scnoff:
 	beq sc1
 	jsr scrnon
 sc1:
+; 11/25/2026: NO SCROLL: Pau while it holds (status.asm). Here as well as in
+; out: outchr's characters come here and go to prtscn without passing out,
+; and the 128 editor's print waited for NO SCROLL itself, with no Pau
+	jsr pausewt
 	jsr crsroff
 	jsr cleanup
 sc1a:
@@ -222,51 +226,44 @@ scroll3:
 	rts
 
 ; scroll in 80 columns: rows 1-23 up a row, as above, but the VDC copies
-; them itself (one block copy for the characters, one for the
-; attributes), then row 23 is cleared. With the screen mask on, rows
-; 16-23 are in vdcsave, so a row at a time (scrollm).
+; them itself, then row 23 is cleared. 12/15/2026: as few block copies as
+; the rows allow (it was a row at a time with the screen mask on or a
+; window top: 46 copies). Mask off: one run. Mask on: rows 16-23 are in
+; vdcsave, at another address, so three: the rows on the screen, row 16 to
+; row 15, and the rest of vdcsave.
 scrollv:
-	lda scnmode
-	beq scrollm
-	lda sctop	; 128: a window top below row 0: a row at a time too
-	bne scrollm
-	lda vdcscrn
-	jsr scrollv1
-	lda vdcattr
-	jsr scrollv1
-	ldx #23
-	jsr vdcline
-	jmp scroll3
-; .a: high byte of the screen or attribute base
-scrollv1:
-	sta vdc_dst+1
-	sta vdc_src+1
-	lda #0
-	sta vdc_dst
-	lda #VDC_COLS	; from row 1
-	sta vdc_src
-	lda vdcrowlo+23	; 23 rows
-	sta vdc_count
-	lda vdcrowhi+23
-	sta vdc_count+1
-	jmp vdc_copy
-
-scrollm:
 	ldx sctop	; 128: from the window's top (c64 had no window)
-scrollm1:
+scrollv1:
 	stx vdcm_row
+	lda #23		; the run ends before row .a:
+	ldy scnmode
+	bne scrollv2	; mask off: all of them
+	cpx #16
+	bcs scrollv2	; in vdcsave: the rest of it
+	lda #16
+	cpx #15
+	beq scrollv2	; row 15, from row 16
+	lda #15		; on the screen: up to row 14, from row 15
+scrollv2:
+	sta scrollv_end
+	sec
+	sbc vdcm_row
+	sta vdcm_rows	; (0, a window top of 23: copies nothing)
 	jsr vdcrow	; destination: row .x
 	jsr vdcmcopy
 	inx
 	jsr vdcrow	; source: row .x+1
 	jsr vdcmswap
 	jsr vdcmcpy1
-	ldx vdcm_row
-	inx
+	ldx scrollv_end
 	cpx #23
-	bcc scrollm1
+	bcc scrollv1
+	lda #1
+	sta vdcm_rows
 	jsr vdcline	; row 23
 	jmp scroll3
+scrollv_end:
+	byte 0
 
 scline:
 	bit mode	; 80 columns?
@@ -424,6 +421,14 @@ out:
 	cmp #2
 	beq out1
 	bcc out4
+; 11/24/2026: &,15,9 (using.asm) capturing: the screen's character to its
+; buffer instead
+	lda usecap
+	beq out2
+	jsr usechr
+	jmp out4
+out2:
+	jsr pausewt	; 11/25/2026: NO SCROLL: Pau while it holds (status.asm)
 	ldx #1
 	jsr setmode
 	inc scnlock
@@ -556,7 +561,7 @@ dispstr:
 	sta dispstr4+1
 	stx dispstr1+1
 	sty dispstr1+2
-	jsr evalbyt
+	jsr thmmap	; the color, through the theme (ml.asm, 12/10/2026)
 	stx dispstr5+1
 	txa
 	and #$80
@@ -607,6 +612,20 @@ dispstr9:
 dispstr4:
 	cpy #0
 	bcc dispstr5
+; 11/30/2026: in 80 columns this path is a status row's left half (16-24,
+; columns 0-39), kept on the VIC screen, where the IRQ writes too; vdcstat
+; copies a changed row to the VDC up to 8 jiffies later. Copy it now
+; (vdcsrow, which also keeps its checksum, so vdcstat doesn't copy it
+; again), for the rows vdcstat copies: 24, and 16-23 with the mask on
+	bit mode
+	bpl dispstr7
+	ldx dispstr6+1	; the row
+	lda scnmode
+	beq dispst11	; the mask on
+	cpx #24
+	bne dispstr7
+dispst11:
+	jsr vdcsrow
 dispstr7:
 	dec scnlock
 	rts
@@ -944,7 +963,34 @@ vdcrinit:
 	sta vdc_dst+1
 	jsr vdcrini2
 	lda color
+	jsr vdc_fill
+; rows 23 and 24's parts (columns 40-79): reverse spaces in white, as the
+; VIC's rows are (row 23 the mask's, sub.display's $81; row 24 tdisp, the
+; IRQ keeping tcolr white), so both bars run on to column 79. One fill of
+; 120 from row 23, column 40 (row 24's columns 0-39 between aren't used:
+; vdcright is the right halves). Row 24: setup draws it at boot, and
+; nothing clears it (scclear stops at row 23); row 23: vdcmask draws it
+; each time the mask goes on. (sub.display drew row 24 with &,69 before.)
+	lda #<(7*VDC_COLS+40)
+	sta vdc_dst
+	lda #>($1400+7*VDC_COLS+40)
+	sta vdc_dst+1
+	jsr vdcrini3
+	lda #$a0	; reverse space
+	jsr vdc_fill
+	lda #<(7*VDC_COLS+40)
+	sta vdc_dst
+	lda #>($1c00+7*VDC_COLS+40)
+	sta vdc_dst+1
+	jsr vdcrini3
+	lda vdccolor+1	; white
+	ora #VDC_ATTR_ALT	; the status rows' lowercase set (vdcsrow)
 	jmp vdc_fill
+vdcrini3:
+	lda #120
+	sta vdc_count
+	lda #0
+	sta vdc_count+1
 vdcrini1:
 	rts
 vdcrini2:
@@ -1068,10 +1114,12 @@ vdcmcpy1:
 	sta vdc_dst
 	lda vdcr_atr+1
 	sta vdc_dst+1
+; 12/15/2026: vdcm_rows rows (1, but for scrollv's runs)
 vdccopy80:
-	lda #VDC_COLS
+	ldy vdcm_rows
+	lda vdcrowlo,y
 	sta vdc_count
-	lda #0
+	lda vdcrowhi,y
 	sta vdc_count+1
 	jmp vdc_copy
 
@@ -1131,6 +1179,7 @@ vdcst1:
 	cpx #16
 	bcs vdcst1
 vdcst2:
+	jsr stat_vdc	; the indicators' labels (status.asm)
 	lda #0
 	sta vdcst_force
 	pla
@@ -1219,6 +1268,29 @@ vdcs_d2:
 	cpy #40
 	bcc vdcs5
 	jsr lbar2_putc	; (row 16: the other page's colors)
+; row 24: columns 40-79 (vdcrinit's reverse spaces) take the left half's
+; color too, which the IRQ flashes white and gray while the clock isn't
+; set (irq1, timeset); each flash changes the checksum, so it comes here
+	ldx vdcs_row
+	cpx #24
+	bne vdcs9
+	lda vdcr_atr
+	clc
+	adc #40
+	sta vdc_dst
+	lda vdcr_atr+1
+	adc #0
+	sta vdc_dst+1
+	lda #40
+	sta vdc_count
+	lda #0
+	sta vdc_count+1
+	lda tcolr
+	and #$0f
+	tax
+	lda vdccolor,x
+	ora #VDC_ATTR_ALT
+	jsr vdc_fill
 vdcs9:
 	ldx vdcs_row
 	rts
@@ -1229,6 +1301,7 @@ vdcr_atr:	word 0
 vdcm_scr:	word 0
 vdcm_atr:	word 0
 vdcm_row:	byte 0
+vdcm_rows:	byte 1	; how many rows vdcmcpy1 copies
 vdcs_row:	byte 0
 vdcs_a:		byte 0
 vdcs_b:		byte 0
@@ -1294,73 +1367,13 @@ trace0a:
 	jsr trace2
 trace1:
 	dec scnlock
-	jmp vdcstat	; 80 columns: the status lines to the VDC
+; 11/19/2026: akfix (trace.asm: ak$ rebuilt when ll% changes) ends with
+; jmp vdcstat (80 columns: the status lines to the VDC); here, the same 3
+; bytes, as $e000-$fbff has no room
+	jmp akfix
 
-; free memory: fretop - strend (c64: lda 51 / sbc 49 ..., where the C64
-; keeps them; the 128's are two bytes on)
-trace2:
-	sec
-	lda fretop
-	sbc strend
-	tay
-	lda fretop+1
-	sbc strend+1
-	tax
-	cpy oldmem
-	bne trace3
-	cpx oldmem+1
-	beq trace4
-trace3:
-	sty oldmem
-	stx oldmem+1
-	tya
-	jsr decimal
-	ldy #4
-trace3a:
-	lda decchr,y
-	ora #$80
-	sta sdisp+14,y
-	dey
-	bpl trace3a
-trace4:
-	lda flag_trc_addr
-	and #flag_trc_l_mask
-	beq trace7
-	lda curlin	; c64: 57
-	ldx curlin+1	; c64: 58
-	cmp oldline
-	bne trace5
-	cpx oldline+1
-	beq trace7
-trace5:
-	sta oldline
-	stx oldline+1
-	jsr decimal
-	ldy #4
-trace5a:
-	lda decchr,y
-	ora #$80
-	sta sdisp+23,y
-	dey
-	bpl trace5a
-	ldx #0
-	ldy #200
-trace6:
-; pause trace with Ctrl key
-	lda shflag	; c64: 653
-	and #CONTROL_KEY; 4
-	beq trace7
-	dex
-	bne trace6
-	dey
-	bne trace6
-trace7:
-	rts
-
-oldline:
-	word 0
-oldmem:
-	word 0
+; trace2, the mask's numbers (P=, V=, L=): trace.asm, in the shared bottom
+; 16K ($e000-$fbff has no room, 11/15/2026)
 
 dspidle:
 	sta idlesec

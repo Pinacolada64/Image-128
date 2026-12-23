@@ -24,7 +24,8 @@
 3010 &,16,.,34,m%(.,2),"B","","Command Set"
 3012 &,16,.,34,m%(.,3),"C","","Payroll Editor"
 ' 10/29/2026: "Module Editors" (was "Logon Editor"): its submenu edits the
-' Login Mods, AutoMaint Mods, Wall Ads and Quicklist
+' Login Mods, AutoMaint Mods, Wall Ads and Quicklist (11/27/2026: and the
+' Logoff Mods)
 3014 &,16,.,34,m%(.,4),"D","","Module Editors"
 3016 &,16,.,34,m%(.,5),"E","","Access Groups"
 3018 &,16,.,34,m%(.,6),"F","","File Lists"
@@ -56,18 +57,22 @@
 3062 n=8:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
 3064 a$="netmail":gosub 3198:fl=1:gosub 3002:fl=.:goto 3062
 3066 a$="netmail":gosub 3198:goto 3062
-3068 &,28,1:n=5:dim m%(16,n),fb%(29,15),a%(60):if tr%<1 then 3006
+3068 &,28,1:n=6:dim m%(16,n),fb%(29,15),a%(60):if tr%<1 then 3006
 3070 &,16,.,34,m%(.,1),"A","","Login Mods"
 ' 10/29/2026: "AutoMaint Mods" (was "Maint Mods"): 14 characters, all
 ' this menu's 17-wide columns (3352) leave for an item's text
 3072 &,16,.,34,m%(.,2),"B","","AutoMaint Mods"
 3074 &,16,.,34,m%(.,3),"C","","Wall Ads"
 3076 &,16,.,34,m%(.,4),"D","","Quicklist"
-3078 &,16,.,34,m%(.,5),"E","","Main Menu"
-3080 n=5:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
+' 11/27/2026: E, Logoff Mods (i/IM.logon 4098: the Login Mods editor on
+' e.logoffmods, which i/lo.logoff runs)
+3078 &,16,.,34,m%(.,5),"E","","Logoff Mods"
+3079 &,16,.,34,m%(.,6),"F","","Main Menu"
+3080 n=6:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
 3082 a$="logon":gosub 3198:fl=1:gosub 3002:fl=.:goto 3068
-' 11/02/2026: D, Lightbar Labels (i/IM.lightbar 4400): n=5
-3084 &,28,1:n=5:zz%=8:dim am%(3,15),m%(16,n),b$(zz%*16-1),c$(60),a%(60)
+' 11/02/2026: D, Lightbar Labels (i/IM.lightbar 4400); 12/10/2026: E,
+' Color Theme (4600): n=6
+3084 &,28,1:n=6:zz%=8:dim am%(3,15),m%(16,n),b$(zz%*16-1),c$(60),a%(60)
 ' 11/02/2026: the lightbar help text (s.lightdefs, b$()) is read by
 ' i/IM.lightbar's lightbar editor (4090), the one part that shows it, not
 ' here for every Lightbar/Alarms choice (3100 checks tr% after the menu)
@@ -75,8 +80,8 @@
 3094 &,16,.,34,m%(.,2),"B","","Alarms"
 3096 &,16,.,34,m%(.,3),"C","","NetMail Alarms"
 3098 &,16,.,34,m%(.,4),"D","","Lightbar Labels"
-3099 &,16,.,34,m%(.,5),"E","","Main Menu"
-3100 n=5:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
+3099 &,16,.,34,m%(.,5),"E","","Color Theme":&,16,.,34,m%(.,6),"F","","Main Menu"
+3100 n=6:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
 3102 a$="lightbar":gosub 3198:goto 3100
 3104 &,28,1:n=7:zz%=6:dim m%(20,n)
 3106 a=1:a$="System":gosub 3124
@@ -93,7 +98,6 @@
 3126 &,16,.,42,m%(.,a),chr$(192+a),"",left$(a$+" Disk:     ",15)+b$:return
 ' 11/02/2026: H, DST Rules (i/IM.dstrules), after G (Time Zone): n=15
 3128 &,28,1:n=15:dim m%(22,n):gosub 33
-3129 x=20:gosub 1:&,2,2:pt$=a$
 3130 x=38:gosub 1:&,2,2:lk%=val(a$)
 3132 x=39:gosub 1:&,2,2:a%(2)=val(a$)
 3134 x=40:gosub 1:&,2,2:a%(3)=val(a$)
@@ -117,7 +121,9 @@
 3168 &,16,.,46,m%(.,10),"J","","BBS Name:           "+left$(bn$,15)
 3170 &,16,.,46,m%(.,11),"K","","System ID           "+cc$
 3172 &,16,.,46,m%(.,12),"L","","New User Credits:  "+str$(nc)
-3173 &,16,.,46,m%(.,13),"M","","Prime Time         "+pt$
+' 11/15/2026: Prime Time from p1%-p3% (3365), as Pinacolada's i.IM-2021 did,
+' instead of e.data record 20 as it was when the module loaded (3129, gone)
+3173 gosub 3365:&,16,.,46,m%(.,13),"M","","Prime Time:        "+b$
 3174 &,16,.,46,m%(.,14),"N","","Chat Messages"
 3176 &,16,.,46,m%(.,15),"O","","Main Menu"
 3178 n=15:gosub 3360:a=lm:if tr%<1 or lm=nor lm=.then 3006
@@ -150,7 +156,7 @@
 3218 for i=1 to n:a%=i:b%=val(left$(tt$(i),3)):c%=val(mid$(tt$(i),5))
 3220 &"{lt. green}{pound}#2{pound}# {pound}%a{blue}) {lt. green}ID{white}{pound}#0{pound}%b{pound}{back arrow}17{pound}#4{pound}# {pound}%c {lt. green}Credits{f6}":i=i+rc*n:next
 3222 &"{white}{pound}vjA{green}dd{blue}/{white}D{green}elete{blue}/{white}E{green}dit{blue}/{white}Q{green}uit{blue}: {white}{pound}g1"
-3224 on-(an$="A")-2*(an$="D")-3*(an$="E") goto 3236,3246,3254
+3224 on instr("ADE",an$) goto 3236,3246,3254
 3226 &"Quit{f6}":if cf=.then 3234
 3228 &"{f6}{white}Save Changes? ":gosub 96:if a=.then 3234
 3230 dr=6:a$="u.payroll":gosub 18
@@ -251,16 +257,23 @@
 3344 if q1=6 then b$="TeensyROM"
 3345 if q1=7 then b$="AutoMaint Date"
 3346 return
-3348 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}           Image BBS V3.0{pound}{back arrow}37{blue}  {f6}"
+3348 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}         Image BBS 128 v1.0{pound}{back arrow}37{blue}  {f6}"
 3350 &"{rvrs on} {cyan}        Configuration Editor{pound}{back arrow}37{rvrs off} {rvrs on}{blue} {f6}{rvrs on}  {rvrs off}{pound}{back arrow}38{rvrs on} {f6}"
 3352 &,16,2,34,m%(.,1),n,17,2,n/2+.5,2,6,.:lm=a%+1:&,70,.,n/2+8.5:&"{white}":return
-3354 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}           Image BBS V3.0{pound}{back arrow}37{blue}  {f6}"
+3354 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}         Image BBS 128 v1.0{pound}{back arrow}37{blue}  {f6}"
 3356 &"{rvrs on} {cyan}        Configuration Editor{pound}{back arrow}37{rvrs off} {rvrs on}{blue} {f6}{rvrs on}  {rvrs off}{pound}{back arrow}38{rvrs on} {f6}"
 3358 &,16,2,42,m%(.,1),n,36,1,n,2,6,.:lm=a%+1:&,70,.,n+8:&"{white}":return
-3360 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}           Image BBS V3.0{pound}{back arrow}37{blue}  {f6}"
+3360 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}         Image BBS 128 v1.0{pound}{back arrow}37{blue}  {f6}"
 3362 &"{rvrs on} {cyan}        Configuration Editor{pound}{back arrow}37{rvrs off} {rvrs on}{blue} {f6}{rvrs on}  {rvrs off}{pound}{back arrow}38{rvrs on} {f6}"
 3364 &,16,2,46,m%(.,1),n,36,1,n,2,6,.:lm=a%+1:&,70,.,n+8:&"{white}":return
+' Prime Time in b$, e.g. "Not Set", " 60, 1A-9A", "240, 12A-11P": p1% minutes a
+' call, p2% to p3% the hours (0-23), shown 12-hour: (h+11) mod 12+1, A before noon
+' (i.IM-2021 showed 12 noon as 12A, and midnight as 0A)
+3365 b$="Not Set":on -(p1%<1) goto 999:pa=p2%:gosub 3367:b$=right$(str$(p1%),3)+", "+c$+"-"
+3366 pa=p3%:gosub 3367:b$=b$+c$:return
+' hour pa (0-23) as 12-hour text in c$: 0 12A, 11 11A, 12 12P, 13 1P
+3367 c$=mid$(str$(pa+11-12*int((pa+11)/12)+1),2)+mid$("AP",1-(pa>11),1):return
 ' copyright line: plain text, not a rem; -crunch would take out its spaces, so
-' they're written as {$20}
-3366 copr.{$20}1994{$20}new{$20}image{$20}9/18/94
-3368 rem "i.IM (c)nissa 200519 lh"
+' they're written as {$20}. 11/15/2026: was 3366, and the rem 3368
+3370 copr.{$20}1994{$20}new{$20}image{$20}9/18/94
+3372 rem "i.IM (c)nissa 200519 lh"

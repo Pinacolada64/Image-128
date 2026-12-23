@@ -36,6 +36,17 @@ outmod:
 	lda $fe
 	jmp outm
 outmod0:
+; 12/18/2026: tblcta's first byte (PETSCII 0, which is never sent): 0, the
+; ASCII tables (intro.asm); not 0, another terminal's, loaded with &,7,dv%,10
+; (t.atascii: asm/atascii.asm). Those have their own code at tblcta1: it
+; takes the character in $fe, and returns carry clear with the byte to send
+; in .a, or carry set to send nothing
+	lda tblcta
+	beq outmod0f
+	jsr tblcta1
+	bcc outmod1j
+	rts
+outmod0f:
 	lda flag_ans_addr
 	and #flag_ans_r_mask
 	tax
@@ -76,6 +87,7 @@ outmod1:
 	cmp #32
 	pla
 	bcc outmod1a
+outmod1j:
 	jmp outm
 outmod1a:
 	pha
@@ -91,6 +103,13 @@ outmod1a:
 	beq outmodl
 	cpx #0
 	beq outmod3
+; 11/15/2026: Esc goes out as it is in ANSI, so BASIC and the ML can send
+; ANSI sequences outmod doesn't make itself (Esc [ L, Esc [ M, Esc [ K...):
+; the "[", digits and capitals after it translate to themselves (capitals
+; as shifted PETSCII, $c1-$da). Without ANSI (plain ASCII) it's still
+; dropped, as are the other control codes not handled below
+	cmp #ascii_escape
+	beq outmod1j
 	cmp #cursor_up
 	beq outmodup
 	cmp #cursor_down
@@ -118,17 +137,12 @@ outmodm:
 	beq outmodm1
 	jsr outmodr0
 outmodm1:
+	lda #13
+	jsr outm
 	lda flag_asc_addr
 	and #flag_asc_r_mask
-
-; TODO clean this up, can eliminate php/plp
-	php
-	lda #13
-	plp
-	beq outmodm2
-	jsr outm
+	beq outmod3
 	lda #10
-outmodm2:
 	jmp outm
 
 outmodup:
@@ -149,6 +163,7 @@ ansicom:
 	lda #'['
 	jsr outm
 	pla
+outmod1k:
 	jmp outm
 
 outmodr0:
@@ -165,9 +180,7 @@ outmodr:
 
 outmodl:
 	cpx #0
-	bne outmodl1
-	jmp outm
-outmodl1:
+	beq outmod1k
 	lda #'2'
 	jsr ansicom
 	{alpha:ascii}		; .encoding "ascii"

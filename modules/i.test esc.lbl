@@ -19,7 +19,7 @@
 {:3000}
 	pr$="i."+"test esc":rem "i.test esc" {usedef:__BuildDate} {usedef:__BuildTime}
 	cm$="Esc Test"+"":gosub 9:&,52,16,3:if a%=. then {:esc_ok}
-	&"{f6}These are Commodore 128 screen codes{colon} switch{f6}to Commodore translation (AT1) first.{f6}":goto 300
+	&"{f6}These are Commodore 128 screen codes{colon} switch{f6}to Commodore translation (AT1) first.{f6}":goto {:quit}
 {:esc_ok}
 	&,18,0:&"{clear}{f6}{white}This shows the C128 screen editor's Esc{f6}codes{comma} one at a time. After each{comma} say{f6}whether your screen looked as described.{f6:2}"
 	&"A C128 in 128 mode with a terminal that{f6}passes them on should do them all.{f6:2}Ready{question} ":gosub 96:if a=. then {:esc_end}
@@ -32,7 +32,10 @@
 	&"{lt. blue}Esc "+l$+"  "+left$(n$+"{space:24}",24)+"{white}"+mid$("No Yes",3*-(mid$(b$,t,1)="Y")+1,3)+"{f6}":next
 	&"{f6}Computer type{colon} "+co$+"{f6:2}Hit a key{colon} {pound}g1"
 {:esc_end}
-	&,18,1:goto 300
+	&,18,1
+' back to i.tests if it ran this, else the main prompt
+{:quit}
+	a$="tests":on -(peek(5988)=165) goto 70:goto 300
 ' the tests: the letter (lower case: built as $41-$5a, the unshifted key, as
 ' the stand-in sends it; "Q" would be $d1), what it does, what it should show
 	data "q","Erase to end of line","the 3 line is 3abc* (the rest erased)"

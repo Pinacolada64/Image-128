@@ -22,7 +22,9 @@
 ' DOS stuff:
 {assign:18	=18	} ' im.seq_write
 {assign:19	=19	} ' im.file_scratch
+{assign:24	=24	} ' im.border_color: a = the color, if the lightbar's right Dbg is on
 ' TODO: 128: move im.getFreeDirEntry (60) and im.getBlocksFree (61) here
+{assign:27	=27	} ' im.load_translation: a$="t.ascii" or "t.atascii"
 {assign:28	=28	} ' im.load_protocol
 
 ' file access:
@@ -72,7 +74,9 @@
 {assign:85	=85	} ' im.prompt_leave_feedback
 
 ' messages:
-{assign:90	=90	} ' im.center
+{assign:88	=88	} ' im.margin_off (MCI left margin 0)
+{assign:89	=89	} ' im.margin_40 (MCI left margin: a 40-column block centered)
+{assign:90	=90	} ' im.center_bar (q$ as a centered header bar)
 {assign:92	=92	} ' im.msg_canceled
 
 {assign:93	=93	} ' im.are_you_sure.no
@@ -105,6 +109,7 @@
 {assign:375	=375	} '
 {assign:377	=377	} ' im: uf$'s flag b into a; 11/09/2026
 {assign:378	=378	} ' im: uf$'s flag b set to a; 11/09/2026
+{assign:380	=380	} ' im: ek$, RETURN or ENTER, by computer type co%; 12/18/2026
 
 ' TODO: 128, move to 3x-5x range
 {assign:390	=390	} ' im.open_e_text
@@ -114,6 +119,7 @@
 {assign:429	=429	} ' im.sub_comm2
 {assign:430	=430	} ' im.sub_param1
 {assign:431	=431	} ' im.sub_param2
+{assign:432	=432	} ' im.sub_columns (11/20/2026)
 {assign:436	=436	} ' im.sub_menus
 {assign:437	=437	} ' im.sub_sysdos
 {assign:438	=438	} ' im.sub_stats

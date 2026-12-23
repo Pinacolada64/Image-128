@@ -10,6 +10,7 @@
 {alpha:alt}
 {include:..\Basic70.bas}
 {crunch:on}
+{include:"..\asm\equates.asm"}
 
 4000 rem modem/rs232 config
 4002 &,27,3:dim mr%(15,51)
@@ -19,9 +20,11 @@
 4008 for i=1 to len(b$):if an$=mid$(b$,i,1) then a$=an$:&"{pound}$a{f6}":i=len(b$)+1:next:return
 4010 next:on-(tr%<1) goto {$39}99:goto 4006
 4012 jf=.:mt$="0":dr=3:a$="e.i.modem":gosub {$34}:if e%then gosub 4022
-4014 p=.:on 1+lk%goto 4020:p=(peek(57092) and 15):&"{f6:2}{lt. blue}Edit Modem Config for Which"
-4016 &" Port?{f6}{yellow}({cyan}RETURN = {pound}!p){white}: {pound}i1"
-4018 if (val(an$)>1 and val(an$)<15) or an$="0" then p=val(an$)
+' 11/25/2026: the port from lockinit (ltkprt), as sub.modem 60110 reads it
+4014 p=.:on 1+lk%goto 4020:p=peek({sym:ltkprt}):&"{f6:2}{lt. blue}Edit Modem Config for Which"
+4016 &" Port?{f6}{yellow}({cyan}"+ek$+" = {pound}!p){white}: {pound}i1"
+' 11/25/2026: ports 0-15 (was 0 and 2-14: >1 and <15; KNOWN_ISSUES.md)
+4018 if (val(an$)>0 and val(an$)<16) or an$="0" then p=val(an$)
 4020 x=p+1:gosub {$31}:&,2,2:mt$=a$:&,2,2:in$=a$:&,2,2:m$=a$:&,2,2:au$=a$
 4021 close 2:return
 4022 dr=3:gosub {$36}1:gosub {$36}0:if a<>0 or bf<15 then:&"{f6}Disk Full!{pound}w2":return
@@ -80,12 +83,14 @@
 4112 &"{pound}g1":a=val(an$):on-(tr%<1) goto {$39}99:on a+1 goto 4124,4114:goto 4116
 4114 &"{pound}v7{pound}g1":on-(an$=chr$(13)) goto 4116:a=10+val(an$):&mid$(str$(val(an$)),2)
 4116 if len(mt$)=1 then:&"{f6:2}{yellow}You Must First Setup a Modem!{f6:2}  {white}>Any Key<{pound}g1":goto 4030
-4118 on-(a>13) goto 4124:on-(a=13) goto 4119:a$=mid$(mt$,a,1)
+' 11/17/2026: flags 1-12 go on to 4120 (they fell through to 4119, flag 13's
+' S2 prompt, so e.g. 3, Auto-Answer, asked for S2)
+4118 on-(a>13) goto 4124:on-(a=13) goto 4119:a$=mid$(mt$,a,1):goto 4120
 4119 gosub 4204:goto 4030
 4120 on agosub 4134,4142,4146,4152,4158,4164,4170,4176,4180,4186,4192,4198
 4122 mt$=left$(mt$,a-1)+a$+mid$(mt$,a+1):jf=1:goto 4030
 4124 on-(an$<>"X" and tr%>0) goto 4130:&" {gray3}Exit{f6}":on jfgoto 4026:&,28,3:return
-4130 on-(an$="A")-2*(an$="B")-3*(an$="C")-4*(an$="D") goto 4216,4238,4380,4030
+4130 on instr("ABCD",an$) goto 4216,4238,4380,4030
 4131 if an$="R" and lk%>0 then:&"{gray3} Re-Select{f6}":on jfgosub 4026:&,28,3:goto 4000
 4132 an$="X":goto 4124
 4134 &" {gray3}(Flag 1){f6:2}{cyan}What is the Max. Connection Rate For{f6}This Modem?{f6}"
@@ -128,7 +133,7 @@
 ' from hx$;
 ' "00" (not set) is 27, ESC, which Image always sent: then a caller's +++
 ' can't take the modem to command mode. 43 is +, the Hayes default
-4204 gosub 4210:&" {gray3}(Flag 13){f6:2}{cyan}Hayes escape character (S2), 0-255{f6}{yellow}43{lt. blue} is +, the Hayes default{f6}{yellow}27{lt. blue} is ESC: a caller's +++ does nothing{f6:2}{white}Return keeps"+str$(s)+": {pound}i1"
+4204 gosub 4210:&" {gray3}(Flag 13){f6:2}{cyan}Hayes escape character (S2), 0-255{f6}{yellow}43{lt. blue} is +, the Hayes default{f6}{yellow}27{lt. blue} is ESC: a caller's +++ does nothing{f6:2}{white}"+ek$+" keeps"+str$(s)+": {pound}i1"
 4205 a=int(val(an$)):if an$="" or a<. or a>255 or tr%<1 then return
 4206 mt$=left$(mt$+"00",12)+mid$(hx$,a/16+1,1)+mid$(hx$,(a and 15)+1,1)+mid$(mt$+"00",15):jf=1:return
 ' s: S2 from mt$ 13-14, two of hx$'s digits: instr() gives each one's value
@@ -139,7 +144,7 @@
 4216 &" {gray3}(Edit Init){f6:2}"
 4218 if len(mt$)=1 then:&"{f6:2}{yellow}You Must First Setup a Modem!{f6:2}  {white}>Any Key<{pound}g1":goto 4030
 4220 &"{cyan}Current (Customizable) Init String:{f6}":a$=in$:if in$="{^}" then a$="<None>"
-4222 &"{pound}$a{f6}{cyan}Enter New Init String (35 Char. Max.):{f6}RETURN{shft space}to Keep The Same.{f6}"
+4222 &"{pound}$a{f6}{cyan}Enter New Init String (35 Char. Max.):{f6}"+ek$+"{shft space}to Keep The Same.{f6}"
 4224 p$="":w$=in$:pl=.:poke 53249,pl:poke 53252,35:&,1,40
 4226 on-(an$<>"") goto 4228:gosub {$39}2:goto 4030
 4228 in$=an$:dr=3:a$="e.i.modem":gosub {$34}:x=p+1:gosub {$31}
@@ -150,16 +155,16 @@
 4238 &" {gray3}(Setup){f6}"
 4240 &"{f6:2}{yellow} 1) {lt. blue}Setup New Modem Config{f6}{yellow} 2) {lt. blue}Import Setup From nimodem.dat File{f6}"
 4242 &"{yellow} 3) {lt. blue}Import Setup From 1.2 e.modrc File{f6}"
-4243 &"{yellow} 4) {lt. blue}Create/Edit nimodem.dat File{f6}"
-4244 &"{yellow} X) {lt. blue}Exit Sub-Menu{f6:2}":a$="Exit":b$="1234X":gosub 4004:a=val(an$)
-4246 on agoto 4248,4500,4350,4700:goto 4030
+4243 &"{yellow} 4) {lt. blue}Create/Edit nimodem.dat File{f6}{yellow} 5) {lt. blue}No Modem{f6}"
+4244 &"{yellow} X) {lt. blue}Exit Sub-Menu{f6:2}":a$="Exit":b$="12345X":gosub 4004:a=val(an$)
+4246 on a goto 4248,4500,4350,4700,4290:goto 4030
 4248 &"{f6} {yellow}NOTE: {white}This option will setup the basic{f6}files needed to configure a"
 4250 &" modem setup{f6}from scratch.  It is recommended that{f6}you IMPORT from an "
 4252 &"nimodem.dat file since importing will add the base result codes needed."
 4254 &"{f6:2}Continue? :":gosub {$39}4:if a=.then 4240
 4256 gosub 4232:if a=.then 4240
 4258 poke 53252,25:&"{f6:2}{cyan}Enter Modem Brand/Name{white}:{f6}:{pound}i1":if an$="" then 4240
-4260 &,15,1:m$=an$:poke 53252,20:&"{up}{white}:{gray3}{pound}$m{f6:2}{cyan}Enter Author (RETURN=New Image){f6}{white}:{pound}i1"
+4260 &,15,1:m$=an$:poke 53252,20:&"{up}{white}:{gray3}{pound}$m{f6:2}{cyan}Enter Author ("+ek$+"=New Image){f6}{white}:{pound}i1"
 4262 if an$="" then an$="New Image Software"
 4264 &,15,1:au$=an$:poke 53252,35:&"{up}{white}:{gray3}{pound}v7{f6:2}{cyan}Enter Custom Init String{white}:{f6}:{pound}i0"
 4266 in$=an$:mt$="1EMYH0H1N10000":for a=1 to 12
@@ -174,6 +179,13 @@
 4282 &"{f6}{lt. blue} Be sure to (C)ustomize Result Codes to{f6}add all needed result codes"
 4284 &" for this{f6}modem or it will not operate correctly!{f6:2}"
 4286 &"{white}>Hit a Key<{pound}g1{f6}":goto 4030
+' 5) no modem (12/19/2026): type 0, as setup leaves it and 4024 makes the
+' empty records: the BBS doesn't wait for a modem when it starts. e.data's
+' record 32 goes back to the user port's driver: the SwiftLink's can wait for
+' ever in its output if the cartridge isn't there
+4290 &" {gray3}(No Modem){f6}":gosub 4232:if a=. then 4240
+4292 mt$="0":in$="{^}":m$="No Modem":au$="{^}":dr=3:a$="e.i.modem":gosub {$34}:x=p+1:gosub {$31}:print# 2,mt$r$in$r$m$r$au$:close 2
+4294 gosub {$33}3:x=32:gosub {$31}:print# 2,"0":close 2:jf=.:goto 4030
 4300 rem"Import From nimodem.dat File"
 4350 &"{f6}Import Setup From 1.2 e.modrc File:{f6:2}":gosub 4232:if a=.then 4240
 4352 dr=3:a$="e.modrc":gosub {$34}:if e%then:&"File Not Found!{f6}":goto 4240
@@ -198,7 +210,7 @@
 4392 next:&"{f6:2}":c$="":c%=.:d=.:on-(f>.) goto 4394:d=1:on-(t<49) goto 4398:goto 4426
 4394 &,60,1,26,mr%(3,f),c$:c%=mr%(2,f)
 4396 &"{yellow}RC#{white}{pound}!c{yellow}: {lt. blue}{pound}$c{f6}  {gray3}(Flag = {white}{pound}%c{gray3}){f6:2}"
-4398 &"{cyan}Enter New Result Code Text {yellow}(26 Char.){f6}{cyan} RETURN to Keep The Same"
+4398 &"{cyan}Enter New Result Code Text {yellow}(26 Char.){f6}{cyan} "+ek$+" to Keep The Same"
 4400 if d=.then:&";{f6} Enter {f5}DEL{f5} To Delete"
 4402 &".{f6}{white}":p$="":w$=c$:pl=1:poke 53249,pl:poke 53252,26:&,1,40
 4404 if an$<>"" then:on-(an$="DEL" and d=.) goto 4428:c$=an$

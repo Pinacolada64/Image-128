@@ -1,5 +1,5 @@
 ; read.asm -- "++ read": Image's file reader. i.RF (the idle screen's D),
-; i.UD, i.UX, i.DX, i.CP v3.1, i.t, i/SM.lk util and sub.local load it with
+; i.UD, i.UX, i.DX, i.CP 128, i.t, i/SM.lk util and sub.local load it with
 ; a$="read":gosub 28 and call it with &,16,x,y.
 ;
 ; No source survives: disassembled from the 3.0 release's "++ read" (MASTER
@@ -23,7 +23,7 @@
 
 	orig protostart	; c64: $c000
 L_c000:
-	jmp L_c01d
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 	byte $06
 L_c004:
 	byte $00
@@ -862,5 +862,10 @@ L_ca3b:
 	byte $c3,$4f,$50,$52,$2e,$31,$39,$39
 	byte $31,$20,$ce,$45,$57,$20,$c9,$4d
 	byte $41,$47,$45
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = L_c01d
+{include:"ovlver.asm"}
+
+
 L_end:
 

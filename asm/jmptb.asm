@@ -23,7 +23,8 @@
 	word setmode	;&,18
 	word getversn	;&,19
 
-	word swap3_swap_address+12	; 20 - read_interface_byte
+	word swap3_swap_address+15	; 20 - read_interface_byte (11/20/2026: was +12,
+				; swap3's jmp copyrite, so &,20 printed the copyright)
 	; Reads a byte from the interface table
 	; &,20,x,y
 	; x = index (see table)
@@ -88,3 +89,11 @@
 			; back-links (varbl.asm); for the struct module
 	word vdccellx	;&,72 (128): a VIC screen cell to the VDC (vdc.asm), or
 			; with row+32 the whole row (lbar2.asm's vdccellx)
+	word usevarn	;&,73 (128): usevar, a number variable as text (varbl.asm);
+			; for swap2's btmvar (&,9)
+; 11/29/2026: the editor's four entries, for swap1's useeditr (&,54):
+; through caller, which swaps the editor in at protostart (and swap1 out)
+	word editor_swap_address	;&,74 entry1: no text
+	word editor_swap_address+3	;&,75 entry2: re-enter main
+	word editor_swap_address+6	;&,76 entry3: re-enter, not a command
+	word editor_swap_address+9	;&,77 entry4: ++ visual's dot command

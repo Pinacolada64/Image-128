@@ -19,7 +19,7 @@
 3106 &"{white}{pound}#2{pound}%a:{pound}#5{pound}%b {pound}$a{f6}":x=x+rc*50:next
 3108 &"{f6}Options: List Edit Quit{f6:2}>"
 3110 &"{pound}g1":if tr%=0 then return
-3112 on-(an$="Q")-2*(an$="L")-3*(an$="E") goto 3114,3116,3120:goto 3110
+3112 on instr("QLE",an$) goto 3114,3116,3120:goto 3110
 3114 &"Quit{f6:2}":on tzgosub 3008:goto 3100
 3116 &"List{f6:2}":goto 3104
 3118 &,28,1:goto 300

@@ -60,11 +60,11 @@
 3093 ifz$="SM"andmid$(fl$,8,1)<>"0"andzz=1then3562
 3094 g%=.:gosub3010:ifa>.anda<=rnthenbr=a-1:goto3110
 3095 on-(zz=.)goto3096:on-(z$="VT")-(z$="SL")*2goto3500,3512
-3096 x=3:g%=1:on-(a$="S")-(a$="V")*2-(a$="O")*3goto3126,3210,3270
+3096 x=3:g%=1:on instr("SVO",a$)goto3126,3210,3270
 3098 on-(a$="{f2}")-(z$="FR")*2goto3104,3186:ifrn=.then3086
 3100 ifa$="A"thenbr=.:al=1:goto3110
 3101 g%=.:on-(a$="")goto3110
-3102 g%=.:on-(a$="R")-(a$="L")*2-(a$="D")*3goto3126,3106,3270:goto3088
+3102 g%=.:on instr("RLD",a$)goto3126,3106,3270:goto3088
 3104 im=1:gosub436:goto3088
 3106 gosub3008:a=a-(a=.):&"{f6:2}":ifa>rnthena=1
 3108 forbr=atorn:gosub3044:br=br+rn*a:next:br=.:goto3088
@@ -75,7 +75,7 @@
 3116 forj=1to4:&,2,2:next:gosub3002:gosub3528:onrcgosub3016:ifd%(br)=.thengosub3382:goto3122
 3117 ifal=1then:&"{f6}Next: {pound}g1{f6}":goto3120
 3118 &"{f6:2}{lt. blue}[A]gain, [F]oward, [R]eply{pound}q0?: {pound}g1":ifan$="R"thena=1:&"Reply{f6}":goto3120
-3119 on-(an$="A")-(an$="F")*2goto3496,3495:r%=.:a=.
+3119 on instr("AF",an$)goto3496,3495:r%=.:a=.
 3120 ifa=1thenr%=1:goto3126
 3122 r%=.:on-(sh=47org%=.)goto3088:br=br+1:on-(br>rn)goto3110:gosub3044:goto3116
 3124 x=2:gosub390:goto3088
@@ -140,7 +140,7 @@
 3236 s=st:iffr$<>na$thengosub3058:goto3230
 3238 &"{f6}(A,D,E,R,S,? For Help) "
 3240 gosub7:on-(a$="R")goto3246:ifa$="A"ortr%=.then3038
-3242 on-(a$="D")-(a$="E")*2-(a$="{f2}")*3-(a$="S")*4goto3250,3254,3244,3248:goto3240
+3242 on instr("DE{f2}S",a$)goto3250,3254,3244,3248:goto3240
 3244 gosub3334:goto3238
 3246 &"Read{f6}":gosub3054:goto3238
 3248 &"Save{f6}":gosub3058:goto3230
@@ -160,7 +160,7 @@
 3270 rem pu$=an$
 3272 on-((left$(an$,1)="O")and(right$(an$,1)="!"))goto234:f%(.)=rn:ifrn=.then3366
 3274 p$="MD":&"{f6}{lt. blue}Delete:{f6}{cyan}[A]ll, [S]ome, [N]one Of Your Mail?{f6:2}{lt. blue}MD: {white}{pound}g1"
-3276 on-(an$="A")-(an$="S")*2goto3278,3288:goto3286
+3276 on instr("AS",an$)goto3278,3288:goto3286
 3278 &"All{f6:2}{pound}q0":gosub93:ifa=.then3274
 3280 dr=2:gosub3:print#15,"s"dr$+left$("m."+na$,16):gosub30:i=-rn:x=25
 3282 gosub16:ifid=1thenx=24:st(x)=.:gosub17
@@ -174,8 +174,8 @@
 3296 gosub3002:forj=1to4:&,2,2:next:tt$(.)=ed$(i):gosub3002
 3298 kk=kk+1:&,2,2:tt$(kk)=a$:gosub3034:onagoto3036:ifa$<>"{^}"then3298
 3300 &"{pound}q0{f6}(A,D,F,R,S,? For Help): ":gosub7
-3302 ontr%+1goto3042:on-(a$="A")-(a$="D")*2-(a$="F")*3goto3042,3306,3308
-3304 rs=.:on-(a$="S")-(a$="{f2}")*2-(a$="R")*3gosub3056,3338,3342:onrsgoto3320:goto3300
+3302 ontr%+1goto3042:on instr("ADF",a$)goto3042,3306,3308
+3304 rs=.:on instr("S{f2}R",a$)gosub3056,3338,3342:onrsgoto3320:goto3300
 3306 &"Delete{f6}":gosub93:ona+1goto3300:gosub3014:rn=rn-1:f%(i)=f%(i)+1
 3307 lh=lh+1:goto3320
 3308 onms+1goto3300:&"File Away{f6:2}"
@@ -234,7 +234,10 @@
 3404 b$=mid$(tt$(.),26):&"{pound}{back arrow}39 {lt. blue}Subj: {white}{pound}$b{f6}{pound}q0":a=aorrc:return
 3406 dr=2:a$="nm.config":gosub4:nn=.:ife%then3414
 3408 input#2,nn,af%,pn$,v$:close2:ifv$<"900610"then3414
-3410 ml$="":a$="path":gosub28:gosub5:ife%then3414
+' 11/19/2026: no gosub 5 after gosub 28: im 29 already reads the drive's
+' status (goto 5), and a second read gives 00, OK, so a failed load of ++
+' path wasn't seen and the next line called whatever was at protostart
+3410 ml$="":a$="path":gosub28:ife%then3414
 3412 dr=2:gosub3:a$=dr$+"nm.nodelist":&,16:gosub5:ife%=0thenreturn
 3414 &:close2:&,52,28,0:nf=.:&"{f6}No Network Configured...{f6:2}{pound}w2":return
 3416 &"{f6}":gosub3426:p$="{f6}Destination Node":gosub6
@@ -272,7 +275,7 @@
 3474 close2:&"Unknown Node #!{f6}":return
 3476 poke53252,q:return
 3478 a$="a":b$="em log":gosub36:ife%thena$="w":gosub36
-3479 print#2,"{blue}{pound}vj {cyan}{pound}$q       E-Mail Log"
+3479 print#2,"{blue}{pound}vj {cyan}       E-Mail Log"
 3480 print#2,"{blue}{pound}vj"
 3481 ad$=nn$:hr$=d1$:&,15
 3482 print#2,"{cyan}Type:{white} "+fd$+"{pound}{back arrow}39  {cyan}On  : {white}{$04}"+hr$
@@ -330,7 +333,7 @@
 3600 mm=1:goto3650
 3620 mm=2:goto3650
 3640 &"Forward{pound}q0{f6:2}{lt. blue}Forward As [{yellow}E{lt. blue}]-Mail Or [{yellow}N{lt. blue}]et-Mail ? {pound}g1"
-3642 on-(an$="E")-(an$="N")*2goto3644,3646
+3642 on instr("EN",an$)goto3644,3646
 3644 gosub3600:f1=f1-(f1=.):fb=1:fd=1:return
 3646 mm=3:goto3650
 3648 mm=4

@@ -42,7 +42,7 @@
 4060 if a=.then close 2:goto 4014
 4062 goto 4032
 4064 &"{clear}{gray3}{rvrs on}Add Words{rvrs off}{white}!{f6:2}":gosub 4006:c=y:d=y:x=y+1:if y=.then y=1
-4066 &"{f6}{white}Input Word{f6}{gray3}<{white}{rvrs on}RETURN{rvrs off}{gray3}> {white}to End: {pound}i1":on tr%+1 goto 4117
+4066 &"{f6}{white}Input Word{f6}{gray3}<{white}{rvrs on}"+ek$+"{rvrs off}{gray3}> {white}to End: {pound}i1":on tr%+1 goto 4117
 4068 if an$="" then if c=dthen 4074
 4070 if an$="" then 4080
 4072 x=x+1:c=c+1:tt$=an$:goto 4076

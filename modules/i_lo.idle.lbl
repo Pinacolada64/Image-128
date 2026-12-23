@@ -11,6 +11,7 @@
 ' can't take 3_0-preface.lbl's line numbers, so jumps to lines in im are written
 ' as {$33} for 3, {$39} for 9 and so on
 {alpha:alt}
+{include:..\quoters.lbl}
 {include:..\Basic70.bas}
 {include:"..\asm\equates.asm"}
 
@@ -19,7 +20,9 @@
 ' 10/26/2026: d1$ is the clock's own string (the ML rewrites it in place, $0e00),
 ' and BASIC 7's x$=d1$ copies only its pointer: lt$ (and ld$, d5$ below) kept
 ' showing the current time, so the time used at logoff came out 0. +"" copies it
-4008 lt$=d1$+"":lt%=mn%:poke53248,.:mm=.:f1=.:gosub4470:goto{$33}000
+' 11/27/2026: ls, the TOD clock's seconds at connect (d1$ has none), for
+' i/lo-online's time connected (also 4760)
+4008 lt$=d1$+"":ls=peek(56329):lt%=mn%:poke53248,.:mm=.:f1=.:gosub4470:goto{$33}000
 4010 &,18,1:an$=d3$:&,15,1:&,69,5,17,an$,$8c:&,69,5,18,d2$,$8c:&,69,5,19,d6$,$8c
 4012 &,69,5,20,l2$,$8c:ifpt%then:&,69,16,20,"*PRIMETIME*",$8c
 4014 &,52,41,3:&,69,31,17," Res O"+mid$("ff n  ",a%*3+1,3),$8c:kk=a%
@@ -37,16 +40,17 @@
 ' after a message from 4043 (idlemsgt: when, in seconds; ti counts on from
 ' 4202's reset, and 4200 sets 65535 so a fresh idle screen isn't held)
 4040 ifti/60-peek({sym:idlemsgt})-256*peek({sym:idlemsgt}+1)<30andti/60>=peek({sym:idlemsgt})+256*peek({sym:idlemsgt}+1)thenreturn
-' TODO: clear Area line first
-4041 cm$="System Idle":&,69,5,21,cm$,$8a:return
-4042 cm$="Connected":&,69,5,21,cm$,$85:return
+' 12/18/2026: padded again (21 characters), in the text: no string made a pass
+4041 cm$="System Idle":&,69,5,21,"System Idle{space:10}",$8a:return
+4042 cm$="Connected":&,69,5,21,"Connected{space:12}",$85:return
 ' 10/27/2026: cm$ on the status line, held there 30 seconds (4040)
 4043 gosub{$39}:poke{sym:idlemsgt},(ti/60)and255:poke{sym:idlemsgt}+1,ti/15360:return
 4044 gosub{$38}4:&,52,7,3:ifa%thenpt%=1-pt%:ifp1%<1thenp1%=30
 4046 b%=val(mid$(fl$,18,2)):b%=b%-101*(b%=.):onpt%+1goto4050
-' TODO: move for 80 columns:
-4048 fory=1to5:&,69,26,y+16,mid$("PRIME",y,1),135:next:goto4052
-4050 fory=1to5:&,69,26,y+16,mid$("     ",y,1),140:next
+' 11/17/2026: PRIME down the right edge, rows 17-21: column sw-1 (39 in 40
+' columns, 79 in 80), as sub.display has it (it was 26)
+4048 fory=1to5:&,69,sw-1,y+16,mid$("PRIME",y,1),135:next:goto4052
+4050 fory=1to5:&,69,sw-1,y+16,mid$("     ",y,1),140:next
 4052 return
 4100 a=.:gosub{$33}75:b$="logoff":x=10:mm=4:gosub{$33}000:&,52,4:&,52,5:tr%=.
 4102 f1=.:&,28,1:dr=3:b$="e.idle cmds":a$=b$:gosub{$34}:ife%thenwc=.:close2:goto4106
@@ -55,9 +59,16 @@
 ' file (32-byte records) counts as none until i.edit idlecmds converts it
 4104 wc=1:dimwc%(17,30):&,60,2,0,wc%(0,0),b$,dv%:ifwc%(1,0)<>36thenwc=.:wc%(0,0)=.
 4106 im=.:gosub{$34}46:ifac%=16thenmm=5:gosub{$33}000
-4108 ak$=left$(" {$c0:78}",sw-1)+"{f6}":pf=.:poke{sym:modclmn},sw
+' 11/19/2026: ll%=sw, not ak$ from sw: the ML's akfix (trace.asm) keeps
+' ak$ ll% wide, so the idle screen's width is ll%'s too
+' 12/18/2026: ek$, the key's name in prompts (im 380): the console's
+4108 ek$="RETURN":ll%=sw:pf=.:poke{sym:modclmn},sw
 4110 gosub{$33}3:x=17:gosub{$31}:&,2,2:d3$=a$:x=19:gosub{$31}:&,2,2:close2
-4112 an$=a$:&,15:d2$=an$+"M":&,52,44,1:uf$="00100"+tz$:im=6:gosub{$34}47
+' 12/03/2026: the Off time (record 19) is changed to text after sub.info (im=6)
+' puts the time zone back to the BBS's: &,15 shows a time in the user's zone, and
+' until then that was still the last caller's, so the Off time was an hour out
+' after a caller in the next zone
+4112 d2$=a$:&,52,44,1:uf$="00100"+tz$:im=6:gosub{$34}47:an$=d2$:&,15:d2$=an$+"M"
 4114 lc=.:em=.:zz=.:gs=.:cf=.:cr=.:lf=1:nl=.:ul=.:le=.:pm=1:c9=.
 4116 &,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:ifa=.then:&,52,2,4
 4118 i%=.:ac%=16:dc%=.:ct%=.:tc%=.:u$="":sy$="":ba$="":na$="":ph$="":id=.
@@ -122,9 +133,10 @@
 ' place in the string), run by a%=line:&,66: 1 (GOSUB) for x 1-13, which
 ' return, then 4200 for 1-3 (i/lo.misc redraws the screen) or 4204 (the
 ' loop) for 4-13; 0 (GOTO) for 14-21, the modules, which don't come back.
+' 11/30/2026: and for 7, 5 (Garbage Collect): it runs i.MM after (4670)
 ' ? draws the menu (4730), as any other key not here does from 4230
-4222 x=instr("17823456T+-{pound}?RFWCDIA{back arrow}",a$):ifx=.then4230
-4223 a%=4600+10*x:ifx>13then:&,66,0
+4222 x=instr("17823456T+-{pound}?RFWCDIA{back arrow}r",a$):ifx=.then4230
+4223 a%=4600+10*x:ifx>13orx=7then:&,66,0
 4224 &,66,1:on-(x<4)goto4200:goto4204
 4226 mm=x:goto{$37}0
 4227 im=x:gosub{$37}4:goto4200
@@ -136,7 +148,7 @@
 4266 gosub4040:goto4204
 ' 10/27/2026: ? comes here from 4224 now, so no test for it (and no 4300)
 ' 10/29/2026: from ?'s block (4730) now, and from 4230 for a key not listed
-4270 poke53248,1:poke{sym:usrlin},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
+4270 poke53248,1:poke{sym:usrlinm},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
 ' 10/27/2026: the menu, two items to a row: each item ("key)text") through 4292,
 ' which puts it in the left column or the right by p. The built-in keys are
 ' lists in a$, each item ending in a comma (4288 takes them apart); then the
@@ -144,7 +156,7 @@
 ' text)
 ' also, sorted
 4272 p=.:a$="1 Set Time,5 Garbage Collect,2 View BAR,6 Reset Modem,3 View Blocks Free,7 Set Password,4 View Clock/Calls,8 View Logs,":gosub4288
-4274 a$="A AutoMaintenance,I IM Configurator,C Copy Files,R Reload LO,D Display Files,T Toggle Carrier,F Feedback/Mail {$ba},W WF Editor,+ Default Color +,- Default Color -,{back arrow} Image Terminal,Spc Redraw Screen,{pound} Answer Modem,":gosub4288
+4274 a$="A AutoMaintenance,I IM Configurator,C Copy Files,R Reload LO,D Display Files,T Toggle Carrier,F Feedback/Mail {$ba},W WF Editor,+ Default Color +,- Default Color -,r Run a Module,{back arrow} Image Terminal,Spc Redraw Screen,{pound} Answer Modem,":gosub4288
 4278 i=.:do while i<wc%(.,.):i=i+1:ifwc%(0,i)then:&,60,1,16,wc%(10,i),c$:b$=chr$(wc%(0,i))+" "+c$:gosub4292
 4280 loop
 ' an odd number of items: close the row the last one started
@@ -178,12 +190,18 @@
 4416 &,28,3:close2:poke53248,.:goto4040
 4420 f3=2:poke53248,1:poke{sym:clock},.:&"{clear}":im=3:a$="bar":gosub{$37}4:poke53248,.:goto4040
 4430 f3=3:poke53248,1:poke{sym:clock},.:&"{clear}{f6} {rvrs on}{cyan} Blocks Free On System Disks {f6:2}"
-4432 dr=1
-4434 b$="System":d$="Mail":gosub4438:b$="Etc.":d$="Dir.":gosub4438
-' 11/07/2026: drive 5 is the Module disk (was Program), as im 3504 names it
-4436 b$="Module":d$="User":gosub4438:&"{f6:2}":poke53248,.:poke{sym:ndx},.:goto4040
-4438 c$=str$(bf(dr)):f$=str$(bf(dr+1))
-4440 a$="{lt. red} {pound}$b {gray3}Disk{white}:{pound}{back arrow}15{pound}$c{f6}{lt. red} {pound}$d {gray3}Disk{white}:{pound}{back arrow}15{pound}$f{f6}":&:dr=dr+2:return
+' 11/26/2026 (the user's): one disk to a line, with its device,drive and the
+' drive's type, as the boot's blocks-free lines (im 3188-3190): sub.sysdos
+' im=2 names each device on the bus from its ROM into tt$(8)-tt$(30) (no
+' reset, no disk access); gosub 61 gives the count (a: bf() if it has one)
+' and sets dv% and dr$ (gosub 2). Device,drive at 16, type at 22, the
+' count's colon at 33. Drive 5 is the Module disk (was Program), as im 3504
+' names it (11/07/2026)
+4432 im=2:a$="sysdos":gosub{$37}4:n$="System,Mail,Etc.,Dir.,Module,User,"
+4434 forq=1to6:dr=q:gosub{$36}1:i=instr(n$,","):b$=left$(n$,i-1):n$=mid$(n$,i+1):gosub4438:next:q=.
+4436 &"{f6}":poke53248,.:poke{sym:ndx},.:goto4040
+4438 c$=mid$(str$(dv%),2)+"{comma}"+left$(dr$,len(dr$)-1):d$=tt$(dv%):f$=str$(a)
+4440 &"{lt. red} {pound}$b {gray3}Disk{pound}{back arrow}16{white}{pound}$c{pound}{back arrow}22{pound}$d{pound}{back arrow}33{gray3}{colon}{white}{pound}$f{f6}":return
 ' SuperCPU detection / enable:
 ' 10/27/2026: as 4480-4482 did: with flag $34 set, 4470 sets flag $35 (and
 ' pokes 53371), 4472 clears it (and pokes 53370); with $34 clear, neither
@@ -224,7 +242,10 @@
 ' nothing: 5 garbage collect, 6 reset modem, T, + and -, {pound} answer. The loop
 ' puts "System Idle" back on nearly every pass (4232, 4040), so the ends of
 ' 5 and 6, T, + and - show theirs through 4043, which holds it 30 seconds
-4670 cm$="Garbage Collecting":gosub{$39}:&,40:cm$="Garbage Collected":goto4043
+' 11/30/2026: 5 then shows i.MM's memory figures (an idle tool, through 4890:
+' it comes back to idle on a key), right after the collection, when bank 1's
+' Free RAM is all there is (no unused strings left counted as strings)
+4670 cm$="Garbage Collecting":gosub{$39}:&,40:gosub4890:a$="MM":goto{$37}0
 4680 cm$="Resetting Modem":gosub{$39}:mm=6:gosub{$33}000:cm$="Modem Reset":goto4043
 ' T, toggle carrier status:
 ' poke53258,16-peek(53258):return
@@ -248,13 +269,13 @@
 4720 cm$="Answering Call":gosub{$39}:im=7:goto{$34}46
 ' ?: the menu
 4730 goto4270
-' the modules (x 14-21, &,66,0): R reloads i.lo; F, C, D and I run i.VF,
+' the modules (x 14-22, &,66,0): R reloads i.lo; F, C, D and I run i.VF,
 ' i.CP, i.RF and i.IM themselves through 4890, which sets idletool, so they
 ' come back to idle when they quit
 4740 b$="reload":x=11:mm=4:gosub{$33}000:f1=3:pr$="":goto{$33}02
 4750 gosub4890:a$="VF":goto{$37}0
 ' W: the sysop logged in locally, then i.lo.wf
-4760 gosub4470:c=a:a=.:lt$=d1$+"":poke{sym:carrst},.:&,52,16,1:&,52,4,1:zz=1
+4760 gosub4470:c=a:a=.:lt$=d1$+"":ls=peek(56329):poke{sym:carrst},.:&,52,16,1:&,52,4,1:zz=1
 4761 &,52,17,1:&,52,5,1
 4762 &,52,10,3:fl=-(a%=1):poke 53251,101:poke{sym:clock},.:nl=1
 4763 poke 53248,1:&,52,16,1:k=.:i%=1:id=i%:gosub{$33}5:x=id:gosub{$31}
@@ -273,6 +294,25 @@
 ' {back arrow}: Image Terminal
 4810 poke{sym:clock},.:poke53248,1:&"{clear}{f6:2}Loading Image Terminal...":gosub{$33}04:b$="term":x=11
 4812 mm=4:gosub{$33}000:a$="t":goto{$37}0
+' 12/19/2026 (the user's): r (unshifted): run a module, asked for as i.main's R
+' does (class, name, device and drive, a value for its variable). RETURN for
+' the drive is the Module disk; sub. modules always come from there (im 74).
+' An i. module's goto 300 comes back here through i.main (idletool); i/ and
+' i/lo- modules load over this one, so i.lo (3244, 3246) runs them. Nobody is
+' logged on: a module that needs a user's record isn't for this. Lightbar
+' Asc left off (not plain ASCII), so sub.lightbar draws its bar
+4820 gosub4890:zz=1:&,52,16,0:poke53252,1:&"{clear}{f6}{cyan}Run a Module{f6:2}{white}3{equal}i.  4{equal}i/  5{equal}sub.  6{equal}i/lo-{f6}"
+4821 &"{lt. blue}Which Class {cyan}(3-6){colon} {white}{pound}i1":x=val(an$)-2:ifx<1orx>4thengoto{$33}230
+4822 an$=mid$("i.   i/   sub. i/lo-",x*5-4,5):&,15,6,32:b$=a$+"":poke53252,16-len(b$)
+4823 &"{f6}{lt. blue}Run{cyan}{colon} {white}{pound}$b{pound}i0":c$=an$+"":poke53252,10:ifc$=""thengoto{$33}230
+4824 dr=5:ifx=3then4827
+4825 gosub{$33}49:ifan$="  "thena=.:else:gosub{$33}50
+4826 ifathenx=6:gosub{$33}90:goto{$33}248
+4827 &"{f6}{lt. blue}Enter Value for {cyan}"+mid$("mmlmimlm",x*2-1,2)+"{lt. blue}{colon} {white}{pound}i1":a=val(an$):a$=c$
+4828 &"{f6}":poke53252,ll%:onx-1goto4830,4831,4832:mm=a:goto{$37}1
+4830 lm=a:goto{$33}244
+4831 im=a:gosub{$37}4:goto{$33}248
+4832 lm=a:a$="lo-"+a$:goto{$33}246
 ' 10/28/2026: before F, C, D and I: SuperCPU off (4470), modem off hook, time
 ' left 101 (their carrier checks pass), no clock display, idletool set
 4890 gosub 4470:print#131,"ath1":tr%=101:poke{sym:clock},.:poke 53248,1:poke {sym:idletool},1:return

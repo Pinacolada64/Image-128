@@ -9,19 +9,19 @@
 
 4000 onlmgoto4012,4108
 4002 dr=3:a$="e.macros":goto4
-4004 fort=1tolen(tt$):ifmid$(tt$,t,1)="{back arrow}"thentt$=left$(tt$,t-1)+"{f6}"+mid$(tt$,t+1)
-4006 next:return
+4004 do:t=instr(tt$,"{back arrow}"):if t thentt$=left$(tt$,t-1)+"{f6}"+mid$(tt$,t+1)
+4006 loop while t:return
 4008 gosub4002:ife%then:&:close2:fl=1:return
 4010 x=1:&,2,2:mc=val(a$):return
-4012 &"{f6:2}{rvrs on}   <>-     IMAGE V3.0     -<>   {rvrs off}{f6}{rvrs on}   <>-Macro Editor/Creator-<>   {rvrs off}{f6:2}"
+4012 &"{f6:2}{rvrs on}   <>-   IMAGE 128 V1.0   -<>   {rvrs off}{f6}{rvrs on}   <>-Macro Editor/Creator-<>   {rvrs off}{f6:2}"
 4014 lp=1:&"Keyboard Colors are active.{f6}Use the {f5}{back arrow}{f5} when you want a >RETURN< in"
 4016 lp=1:&" your macro."
 4018 poke53252,78:goto4078
 4020 &"{f6:2}You Must [C]reate The File First"
 4022 fl=.:&"{f6:2}C)reate, E)dit, L)ist, A)dd, Q)uit {f6:2}MC-]: {pound}g1{pound}v7{f6}"
 4024 iftr%<1then4148
-4026 on-(an$="C")-(an$="E")*2goto4082,4030
-4028 on-(an$="L")-(an$="A")*2-(an$="Q")*3goto4062,4048,4148:goto4022
+4026 on instr("CE",an$)goto4082,4030
+4028 on instr("LAQ",an$)goto4062,4048,4148:goto4022
 4030 gosub4008:onflgoto4020
 4032 z%=mc:&"{f6:2}There Are {pound}%z Macros, Edit Which?: {pound}i1":x=val(an$)+1
 4034 ifan$=""orx=.orx>mc+1thenclose2:goto4022
@@ -55,7 +55,7 @@
 4090 mc=int(val(an$)):ifmc<1then4088
 4092 gosub4002
 4094 fori=2tomc:x%=i-1
-4096 &"{f6}RETURN On Blank Will End!{f6:2}"
+4096 &"{f6}"+ek$+" On Blank Will End!{f6:2}"
 4098 &"{f6}Enter Macro #{pound}%x (78 CHRS){f6:2}":pl=.:&,1,43:iftr%<1then4148
 4100 ifan$=""thenx=mc:goto4104
 4102 tt$=an$:gosub4004:x=i:gosub1:print#2,tt$

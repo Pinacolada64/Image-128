@@ -31,34 +31,65 @@
 3085 z%=.:y%=.:a=st(21)+st(22)+.5:ifa>1thenz%=100*st(21)/a:y%=100-z%
 3086 an$=left$("U="+mid$(str$(z%),2)+" I="+mid$(str$(y%),2)+"     ",10)
 3087 &,69,14,22,an$,$81:return
-3100 &,28,1:&,52,34,.:poke{sym:ptrlinm},.:poke{sym:usrlin},.:poke{sym:clock},.:poke53248,1:&"{lt. red}{clear}":gosub12
+3100 &,28,1:&,52,34,.:poke{sym:usrlin},.:poke{sym:usrlinm},.:poke{sym:clock},.:poke53248,1:&"{lt. red}{clear}":gosub12
 3102 poke53248,.:b$="connect":x=11:gosub3080:&,52,5,zz:&,25:gosub33:x=43:gosub1
 3103 &,2,2:an$=mid$(a$,cn-int(cn/len(a$))*len(a$)+1,1):&,15,2:poke{sym:mask},asc(an$)
 3104 close2:&,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:ifathen:&,52,4,4
-3106 tr%=4:on-(zz=.)goto3114:qb$="Local Console":nl=1:ll%=40:gosub90:&,52,16,.:&"{f6}"
+' 11/19/2026 (user): the console's width is the screen's, sw (40 or 80), not
+' 40: ll% and l9% (which Instant Login's ll%=l9% takes); ak$ follows ll%
+3106 tr%=4:on-(zz=.)goto3114:qb$="Local Console":nl=1:ll%=sw:l9%=sw:&,52,16,.:&"{f6}"
 3107 &,22,5
 3108 &"{f6} Press RETURN For Normal Login or{f6} Press {f5}I{f5} For Instant Login: {pound}g1"
 3110 a=-(an$="I"):&mid$("InstantNormal",8-a*7,7)+"{f6}":onagoto3234:goto3116
 3114 im=7:gosub446:lm=1
 3115 goto3500
 3116 gosub3594:dr=1:a$="s.login":gosub3050:a$="lo."+"login":gosub3052:goto72
-3118 b$="logon":x=10:gosub3080:a$="lo."+"on":gosub72
+3118 b$="logon":x=10:gosub3080:x=1:gosub3236:a$="lo."+"on":gosub72
 3119 a$="lo."+"mail":gosub72:ifa=.then3122
 3120 a$="EM":goto70
 3122 goto300
-3200 &,52,51,3:if a% then a$="lo."+"logoff":gosub72:onf1goto3202:goto3004
+' 11/27/2026: i/lo.logoff runs the logoff modules (e.logoffmods) and leaves
+' f1=1: on to Leave Feedback? (3201) and Bye, as with checkmark 51 off. A
+' module can set f1 to something else (5: back to the BBS, 3004)
+3200 &,52,51,3:if a% then a$="lo."+"logoff":gosub72:on-(f1<>1)goto3004
 3201 ifi%=.then:&"{f6}Leave Feedback? : ":gosub94:onagosub3418
 3202 &,52,$22,.:an$=ff$:&,15,1:&"{f6:2} {green}Bye{comma} {lt. green}{pound}v7{green}!{f6:2}":dr=1:a$="s.end":gosub3050
-3203 oni%ork%goto3204:im=3:gosub446:ll%=40:gosub90
+' 11/19/2026: back to 40 for the next caller, but sw at the console (zz):
+' (zz<>.) is -1 there. A refused login comes through here too
+3203 oni%ork%goto3204:im=3:gosub446:ll%=40-(sw-40)*(zz<>.)
 3204 ifi%ork%then:&"{f6}{lt. blue}Update User File?:{white} ":gosub96:im=1:onagosub445
 3220 &,52,$22,.:on-(ac%=16)goto3230:im=3:gosub446:im=1:gosub446
 3222 a$="lo."+"off":gosub72
-3230 lm=1
+3230 lm=1:x=.:gosub3236:gosub3240
 ' 10/27/2026: always i/lo.idle; it checks lightbar flag 55 itself (4400) to show
 ' New Messages instead of Calls/Log, which was all i/lo.idle2 did
 3231 a$="lo."+"idle"
 3232 goto72
 3234 a$="lo."+"instant":goto72
+' 11/14/2026: this station online (x=1, at logon, with na$) or offline (x=0,
+' on the way back to idle: after a logoff, and at boot, which also clears
+' a station a crash left online) for ++ chatmode (i.ltk chat, the LTK
+' command), on a multiplexed Lt. Kernal.
+' 11/19/2026 (user): only with a Lt. Kernal configured: lk%, its device
+' number from e.data 38 (im 3138; 0 if there isn't one). gosub 28 loads ++
+' chatmode and reads the drive's status (29: goto 5), so e% is the load's
+' error, e.g. no ++ chatmode on the disk. lq%, which was to stop it loading
+' again, is gone: set after im 3168's &,27,1 mark, every &,28,1 (im 300,
+' 302) dropped it, so the overlay was loaded at every boot, logon and logoff
+3236 if lk%=. then return
+3237 a$="chatmode":gosub28:if e% then return
+3238 a$=na$:&,16,4,x
+3239 return
+' 12/18/2026: the ASCII translation tables back, after an Atari caller
+' (3555): tblcta's first byte is 0 in them
+3240 ifpeek({sym:tblcta})thena$="t.ascii":gosub27
+3242 return
+' 12/19/2026: i/lo.idle's r (run a module): an i/ or an i/lo- module (a$),
+' which loads over i/lo.idle, then a key and back to the idle screen. An i/lo-
+' module starts at 4500 (as i.main's R)
+3244 gosub73:goto3248
+3246 on-(p1$<>"i/"+a$)gosub{$37}7:gosub{$34}500
+3248 &"{f6}{yellow}Press a key{colon} {pound}g1":goto3230
 3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9
 3401 a$="lo."+"automaint":gosub72:b$="automaint":x=11:gosub3080
 3402 gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
@@ -87,27 +118,33 @@
 3516 &" ANSI/Graphics Detected {f6}":return
 3520 mm=2:goto3000
 3526 gosub3600:mm=9:goto3000
-3530 &,52,16,.:&,52,17,1:&,52,18,.:&,52,19,.:cm$="ASCII Re-Detect":gosub9
+3530 gosub3240:&,52,16,.:&,52,17,1:&,52,18,.:&,52,19,.:cm$="ASCII Re-Detect":gosub9
 3532 goto3546
 3536 poke{sym:carrst},.:&,52,16,1:&,52,17,1:&"{f6}":&,52,16,.:&"{pound}b1":&,52,16,1:&,22,5
 3538 cm$="Call Connected":gosub9:tr%=7:gosub12
 3542 gosub82:&,40:a$="{f6}CONNECTION{shft space}CONFIRMED: "+str$(qb)+"{f6}":&"{pound}$a"
 3544 a%=.:ifqb<1200then:&,52,3,3:ifa%then3506
-3546 mp%=.:ll%=80:poke{sym:usrlin},mp%:poke{sym:ptrlinm},.:poke{sym:modclmn},ll%
+3546 mp%=.:ll%=80:poke{sym:usrlinm},mp%:poke{sym:usrlin},.:poke{sym:modclmn},ll%
 3548 gosub3510:onbgoto3568:&"{f6}HIT YOUR BACKSPACE/DELETE KEY"
 3550 &,52,16,.:&"{pound}b1: ":&,52,16,1
 3552 &,22,5:&,4:a=peek({sym:sareg})and127:if(peek({sym:carrst})and128)<>128ortr%<1then3508
 3553 &,52,42,3:ifa%=1thentr%=.
 3554 on-(a=13)-2*(a=.)goto3548,3552
+' 12/18/2026: an Atari 8-bit's Delete/Back Space is ATASCII 126: its
+' translation tables loaded (im line 27). nl stays 0: they're shown the ASCII
+' callers' files. 40 columns unless they say so (3574); no color to ask about.
+' Without t.atascii on the Module disk, they're an ASCII caller
+3555 ifa=126thena$="t.atascii":gosub27:a=127:ifpeek({sym:tblcta})thennl=.:&,52,17,.:&,52,18,.:&,52,19,.:goto3567
 3556 &,52,28,3:ifa%thenon-(a=1)goto3520
 3560 on-(a<>8anda<>20anda<>127)goto3548:nl=-(a=20):&,52,16,1-nl
 3562 &,52,47,3:ifa%thendr=1:a$="s.detect":mm=13:gosub3000:goto3568
 3564 b$="ASCII":ifnlthenb$="Commodore Graphics":&"{pound}k7"
-3566 &"{f6:2}{pound}$b {pound}k0{cyan}Mode Detected{yellow}.{pound}q0{f6:2}":on-(tr%<1)goto3508
+3566 &"{f6:2}{pound}$b {pound}k0{cyan}Mode Detected{yellow}.{pound}q0{f6:2}":on-(tr%<1)goto3508:goto3568
+3567 &"{f6:2}Atari ATASCII Mode Detected.{f6:2}":on-(tr%<1)goto3508:tr%=5:goto3574
 3568 tr%=5:on-(nl>.)goto3574:&,52,17,1:&,52,18,.:&,52,19,.
 3570 &"{f6}{lt. blue}Does Your Terminal Support{cyan}:{f6} {lt. blue}ANSI Color{cyan}?: ":gosub96:&,52,18,a:b=a
 3572 &" {lt. blue}IBM Style Graphics{cyan}?: ":gosub96:&,52,19,a:nl=-2*(a+b=2)
-3574 &"{lt. blue}Are You in 80 Columns{cyan}?: ":a=-(nl=1):ona+1gosub96,94:ll%=40+(40*a):l9%=ll%
+3574 &"{lt. blue}Are You in 80 Columns{cyan}?: ":a=-(nl=1orpeek({sym:tblcta})>.):ona+1gosub96,94:ll%=40+(40*a):l9%=ll%
 3575 poke{sym:modclmn},ll%:j$=ak$
 3576 &,52,41,3:ona%goto3504:&,52,40,3:on1-a%goto3526
 3578 a=.:b$="":ifl2=1thenb$="Temporarily "
@@ -116,8 +153,13 @@
 3584 on-(a<3andtr%>.)goto3580:goto3508
 3586 &"{f6}{green}Password Accepted{lt. green}.{f6}":on-(l2<>1)goto3526:l2=.:&,52,40,.
 3588 gosub33:x=21:gosub1:print#2," 0Off":close2:goto3526
-3594 a$="":fora=1toll%-2:a$=a$+"{$c0}":next:ak$=" "+a$+"{f6}":return
-3600 gosub90:dr=1:on-(mid$(d1$,4,2)="12")goto3604
-3602 a$="s.logo"+str$(int(rnd(.)*7)+1):gosub13:&"{pound}u0":return
-3604 a$="s.logo"+str$(int(rnd(.)*6)+8):gosub13:&"{pound}u0":return
+' 11/19/2026: ak$ follows ll% by itself now (the ML's akfix, trace.asm)
+' between statements; this built it a character at a time
+3594 return
+' 3600 gosub90:dr=1:on-(mid$(d1$,4,2)="12")goto3604
+' 3602 a$="s.logo"+str$(int(rnd(.)*7)+1):gosub13:&"{pound}u0":return
+' if it's December, read "s.logo" + (8-13)
+' 3604 a$="s.logo"+str$(int(rnd(.)*6)+8):gosub13:&"{pound}u0":return
+3600 x=int(rnd(.)*7)+1:if mid$(d1$,4,2)="12" then x=int(rnd(.)*6)+8
+3602 dr=1:a$="s.logo"+str$(x):gosub 13:&"{pound}u0":return
 3999 rem "i.lo (c)nissa 230313 lh-ad-rs"

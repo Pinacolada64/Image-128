@@ -21,7 +21,7 @@
 3016 &,2,2:iflen(a$)+len(h$)<254thenh$=h$+a$+r$:on-(st=0)goto3016
 3018 dr=2:a$="nm.nodes":gosub4:onsgn(e%)goto3036:&,2,2:a=val(a$):ifnn>athen3036
 3020 x=nn+1:gosub1:&,2,2:nn$=a$:&,2,2:&,2,2:bb$=a$:close2
-3022 gosub90:lp=1:&"{clear}{f6}{blue}{pound}vj{pound}$q{pound}{back arrow}09 {cyan}Network Graffiti V3.0{pound}{back arrow}39 {blue}{pound}vj{pound}q0{f6:2}":goto3038
+3022 q$="{cyan}Network Graffiti V3.0":&,15,7,0,q$:lp=1:&"{clear}{f6}{blue}{pound}vj"+q$+"{f6}{blue}{pound}vj{pound}q0{f6:2}":goto3038
 3024 poke{sym:mjump},255:&,3,2:return
 3026 ifh$<>""thenprint#2,h$:print#2,"{lt. blue}By{white} "na$"{blue} @ {white}"nn$:goto3030
 3028 print#2,"{lt. blue}By{white} "na$"{blue} @ {white}"nn$:ifnnthenprint#2,"{lt. blue}At {white}"bb$r$kk$
@@ -42,12 +42,15 @@
 3058 ifnntheno$="nm.G.temp":gosub3032:gosub3026
 3060 &"{pound}h6ed on the NetWall.{f6}":return
 3062 &"{f6:2} (E)dit (K)ill (V)iew (W)eed: {pound}g1{pound}v7{f6}":iftr%<1oran$=chr$(13)thenreturn
-3064 on-(an$="V")-2*(an$="E")-3*(an$="K")-4*(an$="W")gosub3008,3096,3066,3070:goto3062
+3064 on instr("VEKW",an$)gosub3008,3096,3066,3070:goto3062
 3066 &"{f6}Are You Sure? ":gosub94:ifathendr=2:gosub3:print#15,"s"dr$"nm.wall"
 3068 return
 3070 &"How Many Days Back? {pound}i1":a=val(an$):a$=d1$:ifa<1ora>99thenreturn
 3072 a=val(mid$(a$,6,2))-a:b=val(mid$(a$,4,2)):c=val(mid$(a$,2,2))
-3074 ifa<1thena=a+asc(mid$("{blue:2}{red}{blue}{green}{blue}{green}{blue:2}{green}{blue}{green}",b,1)):b=b-1:ifb<1thenb=12:c=c-1
+' 12/18/2026: a month back until there's a day: it went back one only, so over
+' about a month's days made a date like 11/88, and entries since it were killed.
+' A day more for February (b=3) in a leap year
+3074 do while a<1:a=a+asc(mid$("{blue:2}{red}{blue}{green}{blue}{green}{blue:2}{green}{blue}{green}",b,1))-(b=3 and (c and 3)=.):b=b-1:c=c+(b<1):b=b-12*(b<1):loop
 3076 tt$=right$(str$(100+c),2)+right$(str$(100+b),2)+right$(str$(100+a),2)
 3078 a$=tt$:&"Weed writings older than {pound}$a? ":gosub94:ifa=0thenreturn
 3080 dr=2:gosub3:print#15,"s"dr$"nm.temp"

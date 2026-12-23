@@ -20,16 +20,19 @@ xchrout2:
 
 ; * output character, and
 ; * get response character
+; 12/15/2026: getchr0, which doesn't show the cursor: in 80 columns it was
+; moved, colored and shown after each character, then hidden for the next,
+; about a tenth of the time & output took. outstr shows it once, at the end
 output:
 	jsr outchr
-	jsr getchr
-	ldx #$a0
+	jsr getchr0
+	ldx #0		; Abt off
 	lda $fe
 	beq output1a
 	cmp #cursor_home ;  control-s for flow control
 	beq output2
 output0:
-	ldx #$a0
+	ldx #0		; Abt off
 	cmp #'/'
 	beq output1
 	cmp #' '
@@ -38,17 +41,16 @@ output0:
 	bne output1a
 output1:
 	sta chat
-	ldx #$c1 ;  reverse capital "A"
+	ldx #1		; Abt on
 output1a:
-	stx tdisp+30
+	pha
+	lda #stat_abt
+	jsr draw_status_line
+	pla
 	rts
 output2:
-	lda #$d0 ;  reverse capital "P"
-	sta tdisp+30
-	jsr xgetchr0
-	lda #$a0
-	sta tdisp+30
-	lda $fe
+	jsr pausecs	; Pau until the next key (status.asm: drawn at once in 80
+	lda $fe		; columns, 11/25/2026)
 	jmp output0
 
 setoutmd:
@@ -351,8 +353,10 @@ inchr:
 ; * get character
 ; * with case setting
 getchr:
+	jsr crsron
+getchr0:
 	jsr vdcstat	; 80 columns: the status lines to the VDC
-	jsr getkbd
+	jsr getkbd0
 	bne getchr1
 	jsr carchk4
 	bne getchr7
@@ -420,6 +424,8 @@ getchr8:
 	pha
 	lda #0
 	jsr settsr
+	lda #1		; the idle time ended the call (im 240)
+	sta idleout
 	pla
 getchr8a:
 	jsr dspidle

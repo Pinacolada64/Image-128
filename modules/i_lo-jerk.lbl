@@ -8,8 +8,9 @@
 {alpha:alt}
 
 4500 &"{f6}{gray3}Vote for Jerk Award? ":gosub96:ona+1goto999
-4502 a=8:gosub11:q=a:gosub90:a$="n.$Jerk Award":dr=1:gosub13
-4504 &"{f6:2}{pound}{back arrow}12{lt. red}{rvrs on} Port Commodore {rvrs off}{f6}{pound}{back arrow}13{green}Presents....{f6:2}{pound}{back arrow}10{white}The {rvrs on}{purple}JERK{green}{rvrs off} Award!!{f6}"
+4502 a=8:gosub11:q=a:a$="n.$Jerk Award":dr=1:gosub13
+4504 q$="{lt. red}{rvrs on} Port Commodore {rvrs off}":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}":q$="{green}Presents....":&,15,7,0,q$:&q$
+4505 q$="{white}The {rvrs on}{purple}JERK{green}{rvrs off} Award!!":&,15,7,0,q$:&"{f6:2}"+q$+"{f6}"
 4506 a$="e.jerks":dr=3:gosub4:ife%then:&"{f6}Not configured{pound}w2":goto4600
 4508 x=17:gosub1:&,2,2:d=val(a$):x=1:gosub1:&,2,2:ifa$="{^}"then4550
 4510 ifa$="{$ff}"then4550
@@ -20,7 +21,7 @@
 4520 ifn$<>"{^}"then4514
 4522 &"{f6:2}{gray3}V)ote, A)dd A New Nominee Or Q)uit?{f6}15 Name Maximum.{f6}> {pound}g1{lt. green}{pound}v7{f6}"
 4524 iftr%<1then4600
-4526 on-(an$="V")-(an$="A")*2-(an$="Q")*3goto4528,4554,4600:goto4522
+4526 on instr("VAQ",an$)goto4528,4554,4600:goto4522
 4528 c=1:a$="e.jvoters,s,r":dr=3:gosub4:ife%then4600
 4530 onqgoto4534:forx=1tod:&,2,2:ifna$=a$thenx=d:c=.
 4532 next:on-(c<>.)goto4534:&"{f6:2}Sorry, You've Already Voted{pound}w2":goto4600

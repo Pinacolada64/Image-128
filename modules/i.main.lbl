@@ -3,6 +3,7 @@
 ' C64List leaves the number as it is (it wrote [n] otherwise): 77
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
+{include:"..\asm\equates.asm"}
 {step:2}
 ' original: 863 bytes
 ' modified: 851 bytes
@@ -10,7 +11,9 @@
 {:3000}
 	pr$="i."+"main":on mm goto {:3010},{:3004},{:3006}
 {:3002}
-	&,28,1:&,11:lc=1:&,27,1:sy$="":goto 200
+' 12/19/2026: a module the idle screen's r ran (idletool) quit to the main
+' prompt, as most do: go back to the idle screen instead
+	if peek({sym:idletool})=1 then {:to_idle}:else:&,28,1:&,11:lc=1:&,27,1:sy$="":goto 200
 {:3004}
 '	p$=po$:return
 	p$=po$:cm$=p$+"":gosub 9
@@ -20,11 +23,15 @@
 	if zz then on -(an$="R")-2*(an$="RL") goto {:3030},{:reload_module}
 	if val(an$) then gosub {:3020}:if a$<>"" then uu$=a$:goto {:3002}
 '	rem if an$="NORM"then mm=.:goto 2006
-	&"{f6}{lt. red}{pound}vj{pound}$q{lt. blue} {rvrs on} Unknown Command. Enter {f5}?{f5} For Help. {f6}{lt. red}{pound}vj":goto {:3002}
+	q$="{lt. blue} {rvrs on} Unknown Command. Enter {f5}?{f5} For Help. ":&,15,7,0,q$:&"{f6}{lt. red}{pound}vj"+q$+"{f6}{lt. red}{pound}vj":goto {:3002}
 {:3020}
 '	a%=val(an$):a$="{^}":if a%<1ora%>4then return
-	a%=val(an$):if a%<1 or a%>4 then return
-	dr=3:a$="e.macs":gosub 4:a$="{^}":if e%=0 then x=id*4-4+a%:gosub 1:&,2,2
+' 12/18/2026: a$ is the command to run, "" if none ({:3010} says "Unknown
+' Command"). Out of range, a$ still held the number typed, and a macro not
+' set is "{^}", which repeats the last command (im 311): the number again. So
+' either one ran itself for ever. val in a, not a%: 40000 doesn't fit in a%
+	a=val(an$):a$="":if a<1 or a>=5 then return
+	a%=a:dr=3:a$="e.macs":gosub 4:a$="":if e%=0 then x=id*4-4+a%:gosub 1:&,2,2:if a$="{^}" then a$=""
 	close 2:return
 {:3030}
 '	&,52,$30,3:on a%+1 goto {:3032}
@@ -78,6 +85,8 @@
 ' not 4000: load it through 77 as 73 does, then run it at 4500
 {:3054}
 	lm=a:a$="lo-"+a$:dr=5:on -(p1$<>"i/"+a$) gosub {$37}7:gosub {$34}500:goto {:3002}
+{:to_idle}
+	mm=.:f1=3:&,18,1:a$="lo":goto 70
 {nice:10}
 {:reload_module}
 '	if an$="RL" then a%=-3000*(pr$<>"")-4000*(p1$<>"")-60000*(p2$<>""):&,66,1:goto {:3000}

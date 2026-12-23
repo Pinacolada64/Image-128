@@ -63,6 +63,12 @@ hcd21:
 hcd24:
 	jmp evalfil0
 
+; 11/16/2026: the status line's indicators (status.asm)
+	orig draw_status_line
+	jmp draw_status_line0
+	jmp rs_txwin0	; rs_txwin, $19a2
+	jmp rs_rxwin0	; rs_rxwin, $19a5
+
 
 ;;;
 ;;; & jump table: $1a00
@@ -72,6 +78,19 @@ hcd24:
 {include:"jmptb.asm"}
 ; 11/07/2026: after it, the 80-column lightbar's second page
 {include:"lbar2.asm"}
+; 12/10/2026: the color theme (thmtbl, pagecol: equates.asm), at a fixed
+; address for im and i/IM.lightbar's {sym:}s. As ml.low loads it, Image's
+; own grays
+	addrcheck thmtbl
+	orig thmtbl
+	byte 12		; +0: the mask's values (&,69's color 12, rows 16-24)
+	byte 15		; +1: the mask's labels (&,69's color 15, rows 16-24)
+	byte 15		; +2: the lightbar's background (irq7h)
+	byte 1		; +3: the lightbar's highlight (irq7h)
+; +4 (pagecol): the chat page window's flash, a color each 1/10 second
+; (irq1c). A theme sets it to its highlight, labels, values, background,
+; values, labels
+	byte 1,15,12,11,12,15
 	addrcheck protostart
 
 ;;;
@@ -93,12 +112,51 @@ hcd24:
 wedge_pages = (* - wedge_exec_address) / 256
 
 ;;;
+;;; $3581-$35ff: center_lo.asm (the MCI tab; &,15,7 and &,15,8's stubs)
+;;;
+
+	orig $3581
+{include:"center_lo.asm"}
+
+; 12/10/2026: thmcol: .a, a VIC color (0-15), through the color theme
+; (thmtbl): 12 (the mask's values), 15 (its labels) and 1 (the white bars:
+; rows 22-24) become the theme's values, labels and highlight; other colors
+; as they are. .x changed; .y kept. For thmmap (&,69), irq1 (row 24) and
+; status.asm's r80_row (80 columns' right half). Here: $e000-$fbff and the
+; glue are full
+thmcol:
+	ldx #0
+	cmp #12
+	beq thmcol1
+	inx
+	cmp #15
+	beq thmcol1
+	ldx #3
+	cmp #1
+	bne thmcol9
+thmcol1:
+	lda thmtbl,x
+thmcol9:
+	rts
+	addrcheck glue
+
+;;;
 ;;; glue: $3600-$3fff
 ;;;
 
 	orig glue
 {include:"glue.asm"}
-	addrcheck $4000
+; the mask's numbers, from trace0 (shdlr.asm; $e000-$fbff has no room)
+{include:"trace.asm"}
+; the status line's indicators: shared, for the IRQ and the NMI
+{include:"status.asm"}
+; 11/24/2026: &,15,9, BASIC's PRINT (USING) into a string; its buffer is
+; $3f00-$3ffe
+{include:"using.asm"}
+; 11/29/2026: swaps with bank 1's hidden top, where the modules wait
+{include:"hiswap.asm"}
+
+	addrcheck usebuf
 
 ;;;
 ;;; modules: each starts at its *_load_address from equates.asm, the one
@@ -196,7 +254,24 @@ swap3_pages = (* - swap3_load_address) / 256
 
 {include:"varbl.asm"}
 
+
 	addrcheck resident_lo_end
+
+;;;
+;;; $d000-$dfff: bank 0's RAM under I/O (11/20/2026), run through farcall
+;;; in cfg_io: &,15,7, &,15,8 and their counting. Nothing there may touch
+;;; I/O (output, local). ml.io loads it (boot.asm; split-ml.py)
+;;;
+
+	orig $d000
+{include:"center.asm"}
+{include:"widest.asm"}
+{include:"widest2.asm"}
+	addrcheck locals_exec
+	orig locals_exec
+{include:"locals.asm"}	; 12/18/2026: local variables (the wedge calls it)
+{include:"widest3.asm"}	; 12/21/2026: &,15,8,s,w,a$
+	addrcheck $e000
 
 	orig resident_hi
 
@@ -212,48 +287,8 @@ swap3_pages = (* - swap3_load_address) / 256
 
 {include:"calls.asm"}
 
-swapper0:
-	sta swappg1	; source page
-	sty swappg2	; destination page
-	stx swapsiz	; how many pages to swap
-swapagn0:
-	lda #$d3	; reverse capital "S"
-	sta tdisp+31
-	jsr rsdisab
-	sei
-swappg1 = *+1
-	lda #$00
-	sta fac2+1	; c64: $6a
-swappg2 = *+1
-	lda #$00
-	sta fac2+3	; c64: $6c
-swapsiz = *+1
-	lda #$00
-	sta fac2+4	; c64: $6d
-	ldy #0
-	sty fac2	; c64: $69
-	sty fac2+2	; c64: $6b
-; two pointers: fac2/fac2+1 (c64: $69/$6a) and fac2+2/fac2+3 (c64: $6b/$6c).
-; This used (fac2+1) for the second, which overlaps the first and swapped
-; each page with page zero.
-swapr1:
-	lda (fac2),y	; c64: ($69)
-	tax
-	lda (fac2+2),y	; c64: ($6b)
-	sta (fac2),y	; c64: ($69)
-	txa
-	sta (fac2+2),y	; c64: ($6b)
-	iny
-	bne swapr1
-	inc fac2+1	; c64: $6a
-	inc fac2+3	; c64: $6c
-	dec fac2+4	; c64: $6d
-	bne swapr1
-	cli
-	jsr rsinabl
-	lda #$a0	; reverse space
-	sta tdisp+31
-	rts
+; 11/29/2026: swapper0 and swapagn0 are in hiswap.asm (glue's area),
+; sharing its loop
 
 getversn:
 	lda #version_length
@@ -531,7 +566,7 @@ usetbl0:
 	sta jump+1
 	lda #>caller
 	sta jump+2
-	cpx #>gc_swap_address
+	cpx #>editor_swap_address	; 11/29/2026: the editor too (&,74-77)
 	bcc usetbl2
 	cpx #>romtab
 	bcc jump
@@ -594,6 +629,29 @@ newirq0:
 newirq1:
 	rts
 
+; 12/10/2026: &,69's color (evalbyt, into .x) through the color theme
+; (thmcol), for the status area's rows (16-24): 15, the mask's labels, 12,
+; its values, and 1, rows 22-23's white bars, become the theme's; reverse
+; (bit 7) and the other bits kept. Rows 0-15 as they are. Here, not in
+; dispstr: $e000-$fbff had 36 bytes left
+thmmap:
+	jsr evalbyt
+	lda dispstr6+1	; the row
+	cmp #16
+	bcc thmmap9
+	txa
+	tay
+	and #$0f
+	jsr thmcol
+	sta thmmap1+1
+	tya
+	and #$f0
+thmmap1:
+	ora #0		; (the theme's color)
+	tax
+thmmap9:
+	rts
+
 ; far call to the error handler
 
 farerr:
@@ -604,5 +662,7 @@ farerr:
 	addrcheck arrayres_hi
 	orig arrayres_hi
 {include:"arrays.asm"}
+{include:"ansicup.asm"}	; 11/15/2026: &,70's ANSI cursor position
+{include:"usevarn.asm"}	; 11/27/2026: &,73, for &,9's numbers
 
 	addrcheck resident_hi_end

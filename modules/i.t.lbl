@@ -38,10 +38,12 @@
 3106 im=1:gosub446:gosub3010:gosub3242
 3108 gosub3400:tz=.
 3120 poke53252,40:&,18,1
-3122 a$="s.menu t1":dr=1:gosub14
+' 12/15/2026: the four menus are in here (3700-3744), not read from s.menu t1-t4:
+' without those files 3122 went round forever, as the key prompt was in them too
+3122 gosub3700
 3124 gosub3006:onagoto3014,3150,3200,3350,3300,3474,3476,3502,3554
 3126 on-(an$="0")goto3566:goto3122
-3150 a$="s.menu t2":dr=1:gosub14
+3150 gosub3710
 3152 gosub3006:onagoto3164,3166,3168,3182:goto3120
 3164 gosub349:&"(@=DOS Status){f6}":gosub540:goto3150
 3166 &"{lt. blue}":gosub349:gosub557:x=5:gosub3004:goto3150
@@ -58,18 +60,17 @@
 3188 a%=d2%:&"U/D Drive#  : {pound}%a{f6}New Drive#? : {pound}i1":a=val(an$)
 3190 ifan$<>""anda=>.thend2%=val(an$)
 3192 goto3150
-3200 a$="s.menu t3":dr=1:gosub14
+3200 gosub3720
 3202 gosub3006:onagoto3214,3224,3228,3230,3234,3238,3256:goto3120
-3214 &"{f6}{lt. blue}Available Modes:{f6:2} 1. PETASCII{f6} 2. ASCII{f6} 3. ANSI{f6:2}Which?: {pound}g1{pound}v7{f6}":gosub3006
+3214 b$="Translation":p$="Translation":c$="No Change":gosub3752:gosub3740:gosub3006
 3216 ifa<1ora>3then3200
-3218 &,52,16,0:&,52,18,0:on-(a=3)goto3220:&,52,16,a-1:on-(a-1=1)goto3222:&,52,19,0:goto3222
-3220 &,52,16,1:&,52,18,1
-3222 goto3200
+3218 gosub3660:goto3200
 3224 &"{f6}{lt. blue} (C)BM Or (I)BM Graphics?: {pound}g1{pound}v7{f6}":a=-(an$="I")
 3226 &,52,19,a:goto3200
 3228 im=4:gosub430:x=4:gosub3004:goto3200
-3230 a$=str$(qb):&"{f6}{lt. blue}System Baud Rate Set at{pound}$a{f6}":a$="s.menu t4":dr=1:gosub14
-3232 gosub3006:&,41,a:print#131,"at":gosub3278:goto3200
+3230 a$=str$(qb):&"{f6}{lt. blue}System Baud Rate Set at{pound}$a{f6}":gosub3730
+3232 gosub3006:ifa<1ora>7then3200
+3233 &,41,a:print#131,"at":gosub3278:goto3200
 3234 a=-(tt$="t"):b$=mid$("Tone Pulse",a*5+1,5):tt$="t":ifathentt$="p"
 3236 &"{f6}{lt. blue}Dial Mode: {pound}$b{f6}":x=5:gosub3004:goto3200
 3238 &,52,17,2:&,52,17,3:b$=mid$("ffn ",a%*2+1,2):&"{f6}Linefeeds: O{pound}$b{f6}"
@@ -113,32 +114,41 @@
 3330 &,4:a=peek({sym:sareg}):a$=chr$(a):ifathen:&:t=.:goto3330
 3332 t=t+1:ift<100then3330
 3334 gosub3040:goto3014
-3336 &"{f6}":a=val(mid$(an$,2,2)):ifa$=an$then:&"Edit Which? {pound}i1":a=val(an$)
+3336 &"{clear}":a=pk
 3338 ifa<1ora>20then3350
 3340 p$="BBS Name  ":pl=.:&,60,1,16,s%(1,a),w$:poke53252,16:&,1,32
 3342 ifan$<>""then:&,60,0,16,s%(1,a),an$:tz=1
 3344 p$="BBS Number":pl=.:&,60,1,14,s%(17,a),w$:poke53252,14:&,1,32
 3346 ifan$<>""then:&,60,0,14,s%(17,a),an$:tz=1
-3350 &"{clear}":&,18,0:a=.
-3352 fori=1to20:n%=i:&,60,1,16,s%(1,i),b$
-3354 &,60,1,14,s%(17,i),c$
-3356 &"{pound}#2{pound}# {pound}%n) {pound}$b{pound}{back arrow}24{pound}$c{f6}"
-3358 next:&"{pound}$l{f6}"
-3360 &"Enter: #, Dial, Edit, Load, Save? {pound}i1":a$=left$(an$,1)
-3362 on-(an$="D")-2*(an$="L")-3*(an$="S")-4*(a$="E")goto3386,3390,3392,3336
-3364 a=val(an$):ifa<1ora>20then3120
+3348 gosub3670
+' 12/03/2026: the phone book is a two-column lightbar, as CCGMS's dialing directory is (see 3684)
+3350 &"{clear}":&,18,0:a=.:b$="":c$="":pb$="{space:40}":pw=40:if peek({sym:mode})>127 then pw=80:pb$=pb$+pb$
+3351 if pk<1 or pk>20 then pk=1
+3352 &,69,.,1,left$(" Phone Book{space:7}L Load  S Save  Q Quit"+pb$,pw),$8e
+3353 &,69,.,15,left$(" RETURN Dial  D Dial Address  E Edit"+pb$,pw),$8e:for pn=1 to 10:gosub 3684:next
+3354 pc=pk:gosub 3690
+3355 &,61,.,12:&"{pound}g1":a$=an$
+3356 on-(a$=chr$(13))-2*(a$="D")-3*(a$="L")-4*(a$="S")-5*(a$="E")-6*(a$="Q" or a$="{back arrow}") goto 3364,3386,3390,3392,3336,3120
+3357 if a$="{down}" then pk=pk+1+20*(pk=20)
+3358 if a$="{up}" then pk=pk-1-20*(pk=1)
+3359 if a$="{left}" or a$="{right}" then pk=pk+10+20*(pk>10)
+3360 if a$="{clear}" then pk=1
+3361 if pk=pc then 3355
+3362 pn=pc+10*(pc>10):gosub 3684:pn=pk+10*(pk>10):gosub 3684:goto 3354
+3364 a=pk
 3366 &,60,1,16,s%(1,a),b$:ifb$=""then3350
-3368 gosub3042
+3368 n%=s%(24,a):gosub3042
 3370 &,60,1,14,s%(17,a),an$
-3372 &,15,2:c$=an$
+3372 &,15,2:c$=an$:a=n%and15:ifa>.anda<4thengosub3660
 3374 gosub3010:print#131,"ate0v0":im=9:gosub446
 3376 &"{f6}{lt. blue} Auto Redial?: ":gosub94:r=a
 3378 a%=.:d%=.:gosub3036
+3379 b=int(n%/16):ifb<1orb>7thenb=val(mt$)
 3380 d%=d%+1:&"{f6}Attempt #{pound}%d: Press {f5}C={f5} to Abort":ifpeek({sym:shflag})=2then3350
-3382 b=val(mt$):gosub3600:ifathen:&,18,0:gosub3040:goto3014
+3382 gosub3600:ifathen:&,18,0:gosub3040:goto3014
 3384 on-(d%>9)goto3350:onrgoto3380:goto3350
 3386 b$="Dial Telnet":gosub3042:gosub3414:iffl=.then3350
-3388 b$="Unlisted Number":goto3372
+3388 b$="Unlisted Number":n%=.:goto3372
 3390 gosub3400:goto3350
 3392 gosub3394:goto3350
 3394 &"Saving Phonebook":a$="e.phone":dr=3:gosub19
@@ -168,21 +178,8 @@
 3498 gosub3016:a=rc:&"{f6}{pound}!a Bytes{f6}{pound}%a Good Blks{f6}{pound}%b Bad Blks{f6}"
 3500 x=3:gosub3004:gosub3656:goto3014
 3502 dr=0:gosub3
-3504 &"{f6}{lt. blue}Pattern: ":gosub289:b$="*"
-3506 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-3508 next:an$=an$+b$:&"{f6}"
-3510 close1:open1,dv%,0,"$"+dr$+an$:s=.:bl=.:f%=1:c%=.:sh=.:rc=.
-3512 &"{f6:2} [Y]es [N]o [E]very [S]tart [A]bort{f6}{pound}vj{f6}":get#1,a$,a$:&,8,1,1:lp=1:&"{pound}$a{f6}"
-3514 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3528
-3516 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$
-3518 fori=2to17:ifmid$(f$,i,1)=qt$thenf$=left$(f$,i-1)
-3520 next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":onblgoto3526:&"{pound}{back arrow}32?: {pound}g1":a$=an$
-3522 x=-(a$="Y")-2*(a$="S")-3*(a$="A")-4*(a$="E"):&mid$("No   Yes  StartAbortEvery",x*5+1,5)
-3524 bl=-(a$="E"):onx+1goto3530,3526,3528,3528,3526
-3526 b$=f$+","+t$:tt$(f%)=b$:c%=c%+b%:f%=f%+1:goto3530
-3528 s=1:ifx=3thenf%=1
-3530 &"{f6}":ifrcorshthenbl=.
-3532 on-(s=.andf%<101)goto3514:close1:f%=f%-1:on-(f%<1)goto3120
+' 12/19/2026: the files picked in sub.sysdos (im=3, its notes say what it takes)
+3504 o=dr:o%=dv%:o$=dr$:c$="":m$="":x=11:n=100:im=3:gosub437:f%=n:ifn=.then3120
 3534 bl%=mn%:bl=.:&"{f6:2}Ready To Send {pound}#0{pound}%f Files.{f6}"
 3536 &"{f6} Press {white}{rvrs on}RETURN{rvrs off}{lt. blue} To Begin: {pound}g1{f6}":f=1:bb%=0:gosub3540:gosub3016:gosub3012
 3538 x=4:gosub3004:goto3014
@@ -216,4 +213,79 @@
 3655 return
 3656 &,52,$34,3:on-(a%=.)goto3657:poke53371,0:&,52,$35,1
 3657 return
+' 11/15/2026: each phone book entry's graphics mode and BPS rate, set when it's dialed.
+' A record is s%(0-24,n), 50 bytes: the name is 16 bytes from s%(1,n) (32 in older files),
+' the number 14 bytes from s%(17,n); s%(24,n), the last 2 bytes, holds the settings:
+'   graphics mode + 16 * BPS rate; 0 = not set (dial with the current setting)
+'   graphics mode: 1 PETASCII, 2 ASCII, 3 ANSI
+'   BPS rate: 1 300, 2 1200, 3 2400, 4 4800, 5 9600, 6 19200, 7 38400 (sub.modem 60390)
+' Older e.phone files have 0 there. n% holds the entry's settings from 3368 until it's dialed.
+' 3660: set graphics mode a (from 3218, 3214's menu, and 3372)
+3660 &,52,16,0:&,52,18,0:on-(a=3)goto3664:&,52,16,a-1:on-(a=2)goto3666:&,52,19,0:return
+3664 &,52,16,1:&,52,18,1
+3666 return
+' 3670: edit entry pk's settings (from 3348); Return keeps the one shown
+' 12/15/2026: the choices through columns.lbl (3800), which uses a% and x (x for 3752): so pk, not
+' a, for the entry; w: the graphics mode, b: the rate
+3670 n%=s%(24,pk):w=n%and15:b=int(n%/16)
+3672 &"{f6}{cyan}Graphics Mode:{f6:2}":gosub3752:a%=w:gosub3758
+3674 ifan$>="0"andan$<="3"thenw=val(an$)
+3676 &"{f6}{cyan}BPS Rate:{f6:2}":gosub3754:a%=b:gosub3758
+3678 ifan$>="0"andan$<="7"thenb=val(an$)
+3680 a%=w+16*b:ifa%<>n%thens%(24,pk)=a%:tz=1
+3682 return
+' 3684: draw phone book row pn (1-10): entry pn in columns 0-17, entry pn+10 in 22-39, and
+' between them, in 18-21, an arrow pointing at the chosen entry pk if it's on this row.
+' &,69 draws on the console only (Image Term never has a caller), on rows 1-15: the title
+' and keys on row 1, the entries on rows 2-11, the cursor waiting at the start of the blank
+' row 12 (at the end of a row its blink can leave a character behind), the chosen entry's
+' number, graphics mode and BPS rate on rows 13-14, and more keys on row 15. With the
+' screen mask off, &,69 rows 16-23 go to the mask's buffer, not the screen. In 80
+' columns (the VDC) the entries stay in columns 0-39; the rows of keys and the entry's
+' details are pw (80) wide, as sub.lightbar's are.
+' pk: the chosen entry (1-20), kept for the next visit; pc: the one before; pb$: pw spaces
+' CRSR up/down: the entry above/below (down from 10 is 11, from 20 is 1);
+' CRSR left/right: the other column; CLR: entry 1
+3684 &,60,1,16,s%(1,pn),b$:&,69,.,pn+1,left$(" "+b$+pb$,18),3-126*(pk=pn)
+3685 &,60,1,16,s%(1,pn+10),b$:&,69,22,pn+1,left$(" "+b$+pb$,18),3-126*(pk=pn+10)
+3686 &,69,18,pn+1,mid$("     <-  -> ",1-4*(pk=pn)-8*(pk=pn+10),4),7:return
+' 3690: show entry pk's number, graphics mode and BPS rate (s%(24,pk), see 3660)
+3690 &,60,1,14,s%(17,pk),c$:&,69,.,13,left$(" Number: "+c$+pb$,pw),3
+3691 n%=s%(24,pk):a=n% and 15:b=int(n%/16):if a>3 then a=.
+3692 if b>7 then b=.
+3693 b$=mid$("Not Set PETASCIIASCII   ANSI    ",a*8+1,8)
+3694 c$=mid$("Not Set300    1200   2400   4800   9600   19200  38400  ",b*7+1,7)
+3695 &,69,.,14,left$(" Graphics: "+b$+"  BPS: "+c$+pb$,pw),3:return
 3699 rem "i.t (c)nissa 230310 lh"
+' 12/15/2026: Image Term's menus, as s.menu t1-t4 had them, the options in columns for
+' the screen's width. b$: the title; tt$(1)-tt$(n): the options; x: 1 to number them;
+' c$: option 0, if there is one; p$: the prompt. The key is in an$
+3700 b$="Terminal Options":p$="Term":c$="Return to BBS":n=9:x=1
+3702 tt$(1)="{lt. blue}Terminal Mode":tt$(2)="{lt. blue}DOS Options":tt$(3)="{lt. blue}Term Parameters"
+3704 tt$(4)="{lt. blue}Phone Book":tt$(5)="{lt. blue}Disconnect":tt$(6)="{lt. blue}Upload"
+3706 tt$(7)="{lt. blue}Download":tt$(8)="{lt. blue}Multi-Upload":tt$(9)="{lt. blue}Multi-Download":goto3740
+3710 b$="DOS Options":p$="DOS":c$="Terminal Menu":n=4:x=1
+3712 tt$(1)="{lt. blue}Send Disk Command":tt$(2)="{lt. blue}View Disk Directory"
+3714 tt$(3)="{lt. blue}Read/View File":tt$(4)="{lt. blue}Set Device/Drive":goto3740
+3720 b$="Parameter Options":p$="Param":c$="Terminal Menu":n=7:x=1
+3722 tt$(1)="{lt. blue}Translation":tt$(2)="{lt. blue}Graphics Mode":tt$(3)="{lt. blue}U/D Protocol"
+3724 tt$(4)="{lt. blue}Baud Rate":tt$(5)="{lt. blue}Pulse/Tone Dial":tt$(6)="{lt. blue}Line Feeds"
+3726 tt$(7)="{lt. blue}Function Keys":goto3740
+3730 b$="Set Baud Rate":p$="Baud":c$="":gosub3754
+3734 gosub3746:lp=1:&"{white}This lasts only while you use Image Term. Set the virtual modem to the same rate, and back to its usual one when you leave.{f6}":goto3742
+3740 gosub3746
+3742 s=1:gosub3800:ifc$<>""then:&"{white}0) {lt. blue}{pound}$c{f6}"
+3744 &"{f6} {cyan}{pound}$p Option: {pound}g1{pound}v7{f6}":return
+' 3746: the title, b$, centered on a reversed bar between two lines, ll%-2 wide
+3746 w=ll%-2:a=int((w-len(b$))/2):w$="{space:39}":w$=w$+w$:l$="{$ef:39}"
+3748 &"{f6} {cyan}"+left$(l$+l$,w)+"{f6} {rvrs on}{yellow}"+left$(left$(w$,a)+b$+w$,w)+"{rvrs off}{f6}"
+3750 l$="{$f7:39}":&" {cyan}"+left$(l$+l$,w)+"{f6}":return
+' 3752: the graphics modes, for 3740 or 3758
+3752 n=3:x=1:tt$(1)="{lt. blue}PETASCII":tt$(2)="{lt. blue}ASCII":tt$(3)="{lt. blue}ANSI":return
+' 3754: the BPS rates, as &,41 numbers them
+3754 n=7:x=1:fori=1ton:tt$(i)="{lt. blue}"+mid$(str$(val(mid$("300  1200 2400 4800 9600 1920038400",i*5-4,5))),2)+" Baud":next:return
+' 3758: the list, 0 (not set), and which, with a%, the one now
+3758 b%=a%:s=1:gosub3800:a%=b%:&"{white}0) {lt. blue}Not Set{f6:2}{cyan}Which? [{pound}%a]: {pound}g1{pound}v7{f6}":return
+' columns.lbl's list in columns, at 3800-3815: the first line, then the rest count on from it
+3800 if n<1 then return
+{include:columns.lbl}

@@ -19,7 +19,7 @@ start:
 	jmp install0
 	jmp openroom
 	jmp arraysv0
-	jmp arrayres_hi	; 128: arrays.asm, resident
+	jmp arrres	; 128: arrays.asm, resident
 	jmp collect
 wgone0:
 	jmp wgone
@@ -27,6 +27,7 @@ weval0:
 	jmp weval
 wtrap0:
 	jmp wtrap
+	word $ffff	; loctos (equates.asm), at +27
 wfunc0:
 	tsx
 	txa
@@ -77,6 +78,39 @@ openroo1:
 	bcc openroo1
 openroo2:
 	sty filename_len
+; the name for 80 columns' status area (status.asm's r80_mod): up to 16
+; characters of it, past a drive prefix ("5:", "10:": a ':' in the first
+; three). 11/25/2026: the prefix was counted in the 16, so a long name lost
+; its end: "5:i/emp.startturn" showed as i/emp.starttu (the user's)
+	ldx #0		; x: where the name starts in fbuf
+	ldy #0
+opr_pfx:
+	cpy filename_len
+	bcs opr_pfx2
+	lda fbuf,y
+	iny
+	cmp #':'
+	bne opr_pfx1
+	tya
+	tax		; after the ':'
+opr_pfx1:
+	cpy #3
+	bcc opr_pfx
+opr_pfx2:
+	ldy #0		; y: the place in modname
+opr_mod:
+	cpx filename_len
+	bcs opr_mod1
+	lda fbuf,x
+	sta modname,y
+	inx
+	iny
+	cpy #16
+	bcc opr_mod
+opr_mod1:
+	sty modlen
+	lda #1
+	sta modnew
 	lda fa		; $ba
 	sta fdev
 	lda sa		; $b9
@@ -298,6 +332,17 @@ wgone:
 	jmp error ;outofm
 wgone1:
 	jsr trace	; trace_far: the ML's trace0, in cfg_ml
+; 12/18/2026: local variables (locals.asm, after Steve Davison's modBASIC):
+; BASIC's stack is above the newest ones' GOSUB, so it has returned
+	lda loctos
+	cmp $7d
+	lda loctos+1
+	sbc $7e
+	bcs wgone2
+	jsr glue
+	byte cfg_io
+	word locals_exec+3	; locpop
+wgone2:
 	jsr chrget
 	cmp #'&'
 	beq ampr0
@@ -307,8 +352,42 @@ wgone1:
 	beq load0
 	cmp #newtok
 	beq new0
+	cmp #$8a	; LET without LET, and most others
+	bcc wgone4
+	ldx #4
+wgone3:
+	cmp loctoks,x
+	beq wlocal
+	dex
+	bpl wgone3
+wgone4:
 	jsr chrgot
 	jmp gone1
+wlocal:
+	jsr glue
+	byte cfg_io
+	word locals_exec	; locstmt
+	bcc wgone4	; BASIC's own
+	beq wlocal1
+	lda #>(newstt-1) ; GOSUB: BASIC's own leaves this on the CPU's stack,
+	pha		; and RETURN goes through it (glue.asm, farjmp_newstt)
+	lda #<(newstt-1)
+	pha
+wlocal1:
+	jmp gone2
+loctoks:
+	byte $8a,$8d,$96,$9c,$a5	; RUN, GOSUB, DEF, CLR, FN
+
+; &,28: level 1 (and 0) is im's, on the way back to a main prompt: drop the
+; local variables of subroutines left with GOTO, not RETURN
+arrres:
+	cpx #2
+	bcs arrres1
+	jsr glue
+	byte cfg_io
+	word locals_exec+6	; locclr
+arrres1:
+	jmp arrayres_hi
 
 weval:
 	jsr chrget
@@ -423,11 +502,11 @@ arsv1:
 arytab_hi = $0032	; dirty hack to assemble "lda arytab+1,y"
 	sec
 	lda arytab,y	; c64: $2f
-	sbc vartab	; c64: $2d
+	sbc #<varstart	; c64: $2d
 	sta arryptrs+0,x; $13d0
 ;	lda arytab+1,y	; c64: $30
 	lda arytab_hi,y	; c64: $30
-	sbc vartab+1	; c64: $2e
+	sbc #>varstart	; c64: $2e
 	sta arryptrs+1,x; $13d1
 	inx
 	inx
@@ -447,11 +526,12 @@ arytab_hi = $0032	; dirty hack to assemble "lda arytab+1,y"
 ; stopped the program with ?out of memory (wgone). The reverse G on the
 ; status line while it runs is gc.asm's.
 collect:
-	lda #$c7	; reverse uppercase G
-	sta tdisp+31
+	lda #stat_gc
+	ldx #1
+	jsr draw_status_line
 	jsr glue	; farcall, the first thing in glue.asm (the wedge is
 	byte cfg_rom	; assembled on its own, without its label)
 	word k_garbag
-	lda #$a0
-	sta tdisp+31
-	rts
+	lda #stat_gc
+	ldx #0
+	jmp draw_status_line

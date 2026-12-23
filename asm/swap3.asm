@@ -167,12 +167,18 @@ movdly:
 	jmp <@prtvar0
 
 copymsg:
+; the first thing a caller sees (irqhn hooks it in front of the first string
+; once a session starts), before it's known which graphics mode they're in:
+; lowercase ($41-$5a, letters in either character set), as capitals ($c1-$da)
+; show as graphics in uppercase/graphics mode. Tabbed to column 7, which
+; centers its 26 characters for a 40-column caller:
 ; "----+----+----+----+----+----+----+----+"
-; "       Image BBS 128 v1.0"
+; "       image bbs 128 v1.0 alpha 1"
 	ascii "{f6}{pound}"
 	byte $5f	; back arrow (MCI tab): C64List knows no "backarrow" token, and
-	ascii "07Image BBS 128 v"	; dropped the text after it
+	ascii "07image bbs 128 v"	; dropped the text after it
 	ascii {usedef:version_number}
+	ascii {usedef:version_stage}
 	ascii "{f6}"
 copymsg_end:
 
@@ -462,11 +468,16 @@ tz11:
 	jsr btoa
 	rts
 
+; 11/20/2026: x doubled for the table's words (the asl's result was
+; dropped), and x past the table out of range (bcc: x 0 and 1 were, and 2
+; and up read the bytes after the table as an address); a% from varbuf, which
+; putvar stores (tay put the byte nowhere)
 read_interface_byte:
 	txa
 	asl
+	tax
 	cpx #interface_byte_table_end - interface_byte_table
-	bcc interface_byte_out_of_range
+	bcs interface_byte_out_of_range
 
 	lda interface_byte_table,x
 	sta read_interface_byte_load+1
@@ -476,7 +487,10 @@ read_interface_byte_load:
 	lda $ffff
 	cpy #0
 	bne read_interface_byte_done
-	tay
+	pha
+	jsr <@zero
+	pla
+	sta varbuf+1
 	ldx #var_a_integer
 	jsr <@putvar
 read_interface_byte_done:
@@ -489,8 +503,9 @@ interface_byte_out_of_range:
 write_interface_byte:
 	txa
 	asl
+	tax
 	cpx #interface_byte_table_end - interface_byte_table
-	bcc interface_byte_out_of_range
+	bcs interface_byte_out_of_range
 
 	lda interface_byte_table,x
 	sta write_interface_byte_load+1

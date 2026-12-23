@@ -12,7 +12,7 @@
 {crunch:on}
 
 4000 rem "i/SM.netfile"
-4002 v=1.2:gosub 4062:im=1:gosub 443:return
+4002 gosub 4062:im=1:gosub 443:return
 4004 dr=2:a$=f$+",s,w":gosub 4:if e%then a$=f$+",s,a":gosub 4
 4006 return
 4008 gosub 4038:if e%then tt$="":return
@@ -110,9 +110,9 @@
 4192 gosub 4258:&"{f6}"
 4194 close 1:open 1,dv%,0,"$"+dr$+py$:get#1,a$,a$:&,8,1,1:lp=1:&a$+"{f6}":kk=.
 4196 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{pound}$b{f6}":goto 4210
-4198 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:if g$<>"p" and g$<>"s" then 4196
-4200 for i=2 to 17:if mid$(f$,i,1)=qt$then f$=left$(f$,i-1)
-4202 next:hn=hn+1:on-(hn<hm) goto 4196:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
+4198 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:if g$<>"p" and g$<>"s" then 4196
+4200 &,15,6,34:f$=a$
+4202 hn=hn+1:on-(hn<hm) goto 4196:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
 4204 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):&mid$("No   Yes  StartAbort",x*5+1,5)
 4206 &"{f6}":on x+1 goto 4212,4208,4210,4210
 4208 kk=kk+1:tt$(kk)=f$+","+g$:goto 4212
@@ -143,9 +143,9 @@
 4258 &"{f6}Skip how many? ":poke 53252,4
 4260 hm=.:&"{pound}i1":on tr%+1 goto 4267
 4262 hm=int(abs(val(an$))):return
-4264 if v=1.3 then:&,59,1,q:return
-4266 poke 53252,q:return
+' q: the most characters the next input takes
+4264 poke {sym:llen},q:return
 4267 return
 4268 rem "(c) ACT 940214"
 4270 rem"converted from 1.2 x-tec 171226
-4272 rem "i/SM.netfile (c)nissa 230409 lh"
+4272 rem "i/SM.netfile (c)nissa 230409 lh, 2026-12-22 rs"

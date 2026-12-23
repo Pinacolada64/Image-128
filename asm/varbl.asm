@@ -107,10 +107,10 @@ gvarptr:
 	tay
 	clc
 	lda vars,y
-	adc vartab	; c64: $2d
+	adc #<varstart	; c64: $2d (vartab). 12/18/2026: not vartab: locals.asm moves it
 	tax
 	lda vars+1,y
-	adc vartab+1	; c64: $2e
+	adc #>varstart	; c64: $2e
 	tay
 	rts
 
