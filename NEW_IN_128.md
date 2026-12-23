@@ -124,7 +124,10 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   didn't fit (Sysop Commands, "File transfer protocols").
 - **`++ visual`, a full-screen editor**, alpha: pages, word wrap, a help
   screen (`++ visual`: the full-screen editor).
-- **Insert and delete lines in the visual editor:** Esc then `I`, Esc then `D`.
+- **Split and join lines in the visual editor:** Return in the middle of a line
+  splits it, and Delete at the start of one joins it to the line above.
+- **Insert and delete lines in the visual editor:** `Ctrl-O` and `Ctrl-K`, or Esc
+  then `I`, Esc then `D`.
   A caller on a 128 in 128 mode can turn on C128 Esc Codes in `EP`, and their
   own computer moves the lines, which is quicker (Sysop Commands: `EP`).
 - **ANSI callers** get Esc through for cursor and screen codes, and one

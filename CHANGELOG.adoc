@@ -5,6 +5,14 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+=== December 23, 2026
+
+* *The visual editor splits and joins lines:* Return in the middle of a line
+moves the rest to a new line, and Delete at the start of one joins it to the
+line above. `+Ctrl-O+` inserts a line and `+Ctrl-K+` or `+Ctrl-U+` deletes one,
+as Esc `+I+` and Esc `+D+` do. Copy the new ``pass:c[++ visual]``, `+s.visual+`
+and `+s.visual 80+` (#214).
+
 === December 22, 2026
 
 * *The visual editor inserts and deletes lines:* Esc then `+I+`, Esc then

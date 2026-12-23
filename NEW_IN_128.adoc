@@ -127,7 +127,10 @@ Punter) and ``pass:c[++ xmodem]`` with *Xmodem-1K*, new: on the C64 its 1K block
 didn't fit (Sysop Commands, "File transfer protocols").
 * *``pass:c[++ visual]``, a full-screen editor*, alpha: pages, word wrap, a help
 screen (``pass:c[++ visual]``: the full-screen editor).
-* *Insert and delete lines in the visual editor:* Esc then `+I+`, Esc then
+* *Split and join lines in the visual editor:* Return in the middle of a line
+splits it, and Delete at the start of one joins it to the line above.
+* *Insert and delete lines in the visual editor:* `+Ctrl-O+` and `+Ctrl-K+`, or
+Esc then `+I+`, Esc then
 `+D+`. A caller on a 128 in 128 mode can turn on C128 Esc Codes in `+EP+`, and
 their own computer moves the lines, which is quicker (Sysop Commands: `+EP+`).
 * *ANSI callers* get Esc through for cursor and screen codes, and one

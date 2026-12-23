@@ -96,6 +96,7 @@ Our own calls were mostly 80-column ones, in Commodore graphics and ANSI.
 | C11 | Log on as the sysop from another computer and edit an account with `ED` (in pseudo-local mode, `ZZ`): in Commodore graphics, ANSI and ASCII | both pages fit, the lists you pick from work, and the change is there when you look again |
 | C12 | Call from a Commodore 128 in 128 mode, in Commodore graphics, and turn on C128 Esc Codes (`EP`, 11). If your terminal program doesn't let the codes through, tell us its name | the test's line 2 vanishes and line 3 moves up under line 1; say Yes, and the option says On. In an ordinary terminal it doesn't, and No leaves it Off |
 | C13 | In the visual editor, insert a few lines (Esc, then `I`) and delete some (Esc, then `D`), in Commodore graphics and in ANSI; on a 128, with C128 Esc Codes on and off | the screen matches your text: `Ctrl-L` draws it again, and nothing changes |
+| C14 | In the visual editor, split a line (Return in the middle) and join it again (Delete at its start), and try `Ctrl-O`, `Ctrl-K` and `Ctrl-U` from your usual terminal program | the text moves as the help (`Ctrl-H`) says, and `Ctrl-X` saves what you see. Tell us which keys your program keeps for itself |
 
 ## File transfers
 
