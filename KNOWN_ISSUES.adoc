@@ -13,6 +13,27 @@ Menus drawn by the ``pass:c[++ menu2]`` overlay (``+IM+``{apos}s Configuration E
 others that load it) leave stray cursor cells behind on the VDC screen in
 80 columns.
 
+==== The Programmer's Reference Guide isn't finished
+
+The guide is Image BBS 3.0's, brought over to the 128 a chapter at a time,
+and each chapter is checked against the 128's source as it comes. These are
+still to do:
+
+* New features
+* Programming etiquette
+* The `+sub.+` modules
+* Structures
+* Variables (the ones the machine language uses are there already, in "BASIC
+variables the ML uses")
+* Appendices: the lightbar, the memory map, the overlays' jump tables, the
+`+im+` cross-reference, file formats and the test programs
+
+Until then, 3.0's guide still helps with these, but it describes the C64:
+its memory locations, and some of its line numbers, are different on the 128.
+
+Found a mistake in what's here? Use the _Documentation_ form at
+https://github.com/Pinacolada64/Image-128/issues/new/choose.
+
 === Unconfirmed
 
 Reported but not reproduced yet. Add what you saw (where, 40 or 80

@@ -7,6 +7,9 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 23, 2026
 
+* *A form for typos and mistakes in the manuals,* next to the bug reports.
+Known Issues lists the chapters of the Programmer's Reference Guide still
+to come from Image BBS 3.0's.
 * *Forms for reporting bugs and alpha test results* on GitHub's Issues page,
 with a bug report for sysops and one for callers; Installing and Alpha Testing link to them.
 

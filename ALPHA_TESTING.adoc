@@ -33,8 +33,9 @@ has seen it already. Then go to
 https://github.com/Pinacolada64/Image-128/issues/new/choose and pick a
 form: _Alpha test result_ for a check from this chapter, whether it worked
 or not, or _Bug report_ for anything else that went wrong. There are two
-bug reports, one for sysops and one for callers. You'll need a GitHub
-account, which is free.
+bug reports, one for sysops and one for callers. For a typo or a mistake in
+the manuals, there's _Documentation_. You'll need a GitHub account, which is
+free.
 
 If your callers find something, send them there too. Their form doesn't ask
 about your drives or your build, only for the first line they see when they
