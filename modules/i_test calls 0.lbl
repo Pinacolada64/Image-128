@@ -110,13 +110,14 @@
 
 {:sub.tmp_make}
 ' e.tc.tmp on drive 3 (the e.* files'): tt$(1)-tt$(4), written by &,14 as
-' im 39 writes a file. e%: the drive's error
+' im 39 writes a file. e%: the drive's error (im 18 and 4 run on into 5,
+' which reads it)
 	tt$(1)="The first line":tt$(2)="The second":tt$(3)="The third":tt$(4)="The last line"
-	dr=3:a$="e.tc.tmp":gosub 18:gosub 5:if e% then:&a$:close 2:return
+	dr=3:a$="e.tc.tmp":gosub 18:if e% then:&a$:close 2:return
 	&,14,2,4:close 2:return
 {:sub.tmp_open}
 ' e.tc.tmp opened to read, as file 2
-	dr=3:a$="e.tc.tmp,s,r":gosub 4:gosub 5:if e% then:&a$
+	dr=3:a$="e.tc.tmp,s,r":gosub 4:if e% then:&a$
 	return
 {:sub.tmp_gone}
 ' closed and scratched

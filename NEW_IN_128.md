@@ -99,6 +99,9 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   which colorblind callers can tell apart), saved in `e.data` record 22.
 - **The border color on events** (an error, a new user, feedback, a failed
   login), while the lightbar's right `Dbg` is on.
+- **Checking the lightbar's left `Dbg` turns debug mode on.** It was `Trb`,
+  described as turning troubleshooting mode off. It starts unchecked (Sysop
+  Commands, "Debug mode").
 - **The separator line `ak$`** always as wide as the caller's screen.
 - **A pause indicator:** Ctrl-S, or the 128's NO SCROLL key at the console,
   lights `P` (40 columns) or `Pau` (80); the clock and time left keep

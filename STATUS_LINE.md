@@ -125,7 +125,7 @@ the ML copies it there), as 24-39 hold `P=` and `V=`.
 
 ## Row 23: the receive and transmit windows
 
-While the screen mask is on and the lightbar's right Dsr (check 61) is on,
+While the screen mask is on and the lightbar's right DSR (check 61) is on,
 each byte received scrolls in at the right of the receive window (after
 `R`) and each byte sent at the right of the transmit window (before `T`).
 In 40 columns each window is 10 characters (columns 1-10 and 29-38); in 80

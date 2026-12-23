@@ -27,9 +27,23 @@ your favorite terminal program and look around (C1).
 
 ## Telling us what happened
 
-Put it in the _Issues_ tab at
-https://github.com/Pinacolada64/Image-128/issues. Look there and in Known
-Issues first, in case somebody has seen it already. This is what we need:
+Look in Known Issues and at
+https://github.com/Pinacolada64/Image-128/issues first, in case somebody
+has seen it already. Then go to
+https://github.com/Pinacolada64/Image-128/issues/new/choose and pick a
+form: _Alpha test result_ for a check from this chapter, whether it worked
+or not, or _Bug report_ for anything else that went wrong. There are two
+bug reports, one for sysops and one for callers. For a typo or a mistake in
+the manuals, there's _Documentation_. You'll need a GitHub account, which is
+free.
+
+If your callers find something, send them there too. Their form doesn't ask
+about your drives or your build, only for the first line they see when they
+connect (such as "image bbs 128 v1.0 alpha 1") and when it happened, so you
+can look for the error in `VF`.
+
+The form asks for what we need. If you'd like to write it down while you're
+at the 128, this is what to note:
 
     Test:      T2, Punter upload
     Result:    failed
