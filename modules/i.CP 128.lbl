@@ -15,7 +15,7 @@
 
 3000 cm=.:gosub 3042:rem "i.CP 128"
 3002 a$="2":gosub 28:poke 142,.:b$="":d$=""
-3004 ve=1.2:gosub 3034
+3004 gosub 3034
 ' 12/22/2026: the menu and the message boxes (3328) are 40 columns wide, centered on
 ' a wider screen: im's 89 sets the MCI left margin ({pound}q0 clears it), 88 takes it off
 3006 &,18:gosub 89:t$="Off":if tnthen t$="On":gg=int(rnd(.)*3)
@@ -144,8 +144,8 @@
 3272 &,2,2:s=st:lp=-(len(a$)<>80):&:on-(rc+s=.) goto 3272:gosub 3548:&,52,12,0:goto 3006
 3274 &"{clear}{pound}n5":b%=8:y=.:gosub 3290:on abgoto 3274:gosub 3292:gosub 3294:&"{f6:2} {rvrs on}RETURN{rvrs off} {pound}g1":goto 3006
 3276 print# 14,"s" t1$c$:goto 3138
-3278 if ve>1.2 then:&,59,1,a:return
-3280 poke 53252,a:return
+' a: the most characters the next input takes
+3278 poke {sym:llen},a:return
 3282 &"{pound}g1":goto 3288
 3284 &"{pound}i1":goto 3288
 3286 &"{pound}i0"
