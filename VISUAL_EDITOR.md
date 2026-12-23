@@ -39,14 +39,14 @@ drive; `s.visual 80` in 80 columns):
 | Key | Does |
 |---|---|
 | Cursor keys | move; past the bottom or top row, the next or previous page |
-| Return | the next line (on the last row, the next page) |
-| Delete | delete to the left |
+| Return | the next line (on the last row, the next page). In the middle of a line, the rest of it moves to a new line below |
+| Delete | delete to the left. At the start of a line, join it to the line above |
 | Shift-Del, Ctrl-I | insert a space |
 | Ctrl-D | delete at the cursor |
 | Ctrl-B | delete to the start of the line |
 | Ctrl-W | delete the previous word |
-| Esc, then I | insert a line above the cursor |
-| Esc, then D | delete the cursor's line |
+| Ctrl-O (or Esc, then I) | insert a line above the cursor |
+| Ctrl-K or Ctrl-U (or Esc, then D) | delete the cursor's line |
 | Ctrl-N | go to the end of the line |
 | Rvs On / Rvs Off | reverse on / off |
 | Colour keys | change colour |
@@ -56,6 +56,20 @@ drive; `s.visual 80` in 80 columns):
 | Clear | start over: **the whole text is erased** |
 | Ctrl-X | done: save the lines and leave |
 | Ctrl-H | the help screen |
+
+## Moving text between lines
+
+- **To split a line,** put the cursor on the first character that should go
+  down, and press Return. At the start of a line Return just moves down, so
+  you can step through what you've written; `Ctrl-O` there makes a blank line.
+- **To join two lines,** put the cursor at the start of the second one and press
+  Delete. It goes up with a space between them, and one more Delete takes the
+  space out. If it doesn't all fit, the words that do go up, and if not even
+  one fits, nothing changes.
+
+`Ctrl-U` is there because the BBS doesn't get `Ctrl-K` from ASCII and ANSI
+callers. A Commodore 64 has no Esc key: `Ctrl-:` is the same, if your
+terminal program sends it.
 
 ## Line editor commands
 
@@ -74,8 +88,6 @@ and the editor leaves. The chat key starts chat as usual.
 
 From `modules/TODO.md`:
 
-- split a line with Return in its middle, or join two lines with Delete at
-  column 1
 - show where you are ("Line 37 · Page 2")
 - keys for the start of the line, the first page, and the page with the
   End of Text marker

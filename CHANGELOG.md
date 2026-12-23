@@ -28,6 +28,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
   fails; and posts have no stray `^` line when there's no `nm.origin`. Copy the
   new `i/IM.lightbar`, `i/IM.dstrules`, `i/MM.sb-post`, `sub.clocks`,
   `sub.info`, `sub.su.convert` and `i/test calls 0`.
+- **The visual editor splits and joins lines:** Return in the middle of a line
+  moves the rest to a new line, and Delete at the start of one joins it to the
+  line above. `Ctrl-O` inserts a line and `Ctrl-K` or `Ctrl-U` deletes one, as
+  Esc `I` and Esc `D` do. Copy the new `++ visual`, `s.visual` and
+  `s.visual 80` (#215).
 
 ## December 22, 2026
 

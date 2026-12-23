@@ -453,6 +453,23 @@ class Run:
                     ok = b'\x1b' not in sent and (b'FOUR' in sent.upper())
                 self.check('%s: %s (%d bytes)' % (what, "sent as the 128's Esc code" if on else
                                                  'the rows sent again, no Esc', len(sent)), ok, repr(sent))
+        self.onekey(low)
+
+    def onekey(self, low):
+        """Ctrl-K, Ctrl-O, Return in a line, Delete at column 1: the text ends
+        as it began, one, two, a blank line, four, five"""
+        rest = low[3:] + [MARK.lower()]
+        for what, keys, want in (
+                ('Ctrl-K on the blank line', '\x0b', low[:2] + rest),
+                ('Ctrl-O', '\x0f', low[:2] + [''] + rest),
+                ('Return in "two"', '\x91\x1d\r', ['one', 't', 'wo', ''] + rest),
+                ('Delete at its start', '\x14', ['one', 't wo', ''] + rest),
+                ('Delete the space', '\x14', low[:2] + [''] + rest)):
+            m = self.t.mark()
+            self.t.type(keys)
+            got, con = self.pages(want)
+            self.check('%s: the page (%d bytes)' % (what, self.t.mark() - m), got == con == want,
+                       'want %r\n      caller %r\n      console %r' % (want, got, con))
 
     def go(self):
         a = self.args

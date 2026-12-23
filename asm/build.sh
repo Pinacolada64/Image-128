@@ -218,6 +218,9 @@ done
 # its 2-byte load address) may be up to $f00 - $600 = 2304 bytes
 xsize=$(( $(stat -c %s xmodem.prg) - 2 ))
 [ $xsize -le 2304 ] || { echo "build.sh: ++ xmodem is $xsize bytes: with its 1K buffer and CRC tables it runs past protobuf" >&2; exit 1; }
+# ++ visual's code ends below protobuf too, where it keeps text it's moving
+vsize=$(( $(stat -c %s visual.prg) - 2 ))
+[ $vsize -le 3840 ] || { echo "build.sh: ++ visual is $vsize bytes: past protobuf ($((vsize - 3840)) too many)" >&2; exit 1; }
 python3 "$repo/tools/split-ml.py" ml.prg ml.sym "$build"
 # (the tools read the symbols and the .prg files from asm/)
 [ -z "$convert_all" ] || cp ./*.prg ml.sym "$asm/"
