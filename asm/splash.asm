@@ -1,9 +1,10 @@
-; splash.asm -- "splash test": shows the splash screen, waits for a key,
+; splash.asm -- the splash tests: shows the splash screen, waits for a key,
 ; and puts the text screen back. RUN it on the 40- or the 80-column screen:
 ; it draws the one the editor is on ($d7). A test program for now: boot.asm
 ; doesn't use it.
 ;
-; splash2.asm is "splash test 2", the same with the second design.
+; splash1.asm, splash2.asm and splash3.asm each include this with a design
+; chosen: "splash test", "splash test 2" and "splash test 3".
 ;
 ; The pictures are splash40.dat and splash80.dat, drawn and packed by
 ; tools/splash.py, which describes the packing (unpack, below).
@@ -376,7 +377,14 @@ pic40:
 	embed "splash2-40.dat"
 pic80:
 	embed "splash2-80.dat"
-{else}
+{endif}
+{ifdef:design3}
+pic40:
+	embed "splash3-40.dat"
+pic80:
+	embed "splash3-80.dat"
+{endif}
+{ifdef:design1}
 pic40:
 	embed "splash40.dat"
 pic80:

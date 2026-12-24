@@ -3,15 +3,15 @@
 asm/splash.asm.
 
     tools/splash.py [--preview DIR] [--doodle DIR]
-    tools/splash.py --import FILE --design 1|2
+    tools/splash.py --import FILE --design 1|2|3
 
 Writes the pictures' .dat files in asm/, which are in git, so a build doesn't
 need this (or Pillow): splash40.dat and splash80.dat are design 1 (the C128
-and its modem), splash2-40.dat and splash2-80.dat design 2 (the pyramid and
-the eagle).
+and its modem), splash2-*.dat design 2 (the pyramid and the eagle) and
+splash3-*.dat design 3 (the sphinx).
 
 --preview also writes them as .png files in DIR. --doodle writes the
-40-column ones as Doodle files, "ddsplash 1.prg" and "ddsplash 2.prg", to
+40-column ones as Doodle files, "ddsplash 1.prg" and so on, to
 load and change in Doodle on a C64. --import packs a changed one as the design's
 40-column .dat file, in place of the one drawn here; it lasts until this
 is run again without --import, which draws them all.
@@ -102,7 +102,8 @@ class Screen:
 
     def rect(self, x, y, w, h, color):
         """whole pixels: x and w in this screen's, from 320-pixel units"""
-        a, b = round(x * self.sx), round((x + w) * self.sx)
+        a = round(x * self.sx)
+        b = max(a + 1, round((x + w) * self.sx))
         ImageDraw.Draw(self.im).rectangle((a, y, b - 1, y + h - 1), fill=color)
 
     def text(self, s, row, color, col=None):
@@ -446,9 +447,9 @@ GLYPHS = {
 }
 
 
-def border(s, row):
+def border(s, row, motto):
     """two rows of cells: a stone slab with the hieroglyphs cut into it, and
-    the motto in the middle, in letters twice as high"""
+    the motto (16 characters) in the middle, in letters twice as high"""
     names = ['ankh', 'crook', 'pyramid', 'eye', 'disk', 'phone', 'duck', 'djed', 'pyramid', 'ankh']
     y = row * 8
     s.rect(0, y, 320, 16, LGRAY)
@@ -458,7 +459,7 @@ def border(s, row):
             for dx, c in enumerate(line):
                 if c == '#':
                     s.rect(x + dx, y + 2 + dy, 1, 1, BLACK)
-    for i, c in enumerate('E PLURIBUS MODEM'):
+    for i, c in enumerate(motto):
         for dy, b in enumerate(FONT.get(c, bytes(8))):
             for dx in range(8):
                 if b >> (7 - dx) & 1:
@@ -469,10 +470,11 @@ def border(s, row):
 SAND = [YELLOW] * 9 + [ORANGE] * 4 + [BROWN] * 12
 
 
-def pyramid(s, ax, top, base):
+def pyramid(s, ax, top, base, cap=32):
     """sides at 45 degrees, so each row of cells has the same edges (few
-    characters in 80 columns); its capstone, with the eye, floats"""
-    cut = top + 32
+    characters in 80 columns); its top `cap` lines are left off, for design 2's
+    floating capstone and eye"""
+    cut = top + cap
     def side(x0, x1, solid):
         """the courses of stone between two edges, each edge a function of y"""
         for y in range(cut, base):
@@ -601,24 +603,144 @@ def picture2(s):
     plug(s, 260, 104)
     talon(s, ex - 23, 96)
     talon(s, ex + 25, 96)
-    # the stars, in cells with nothing else in them
+    stars(s)
+
+
+def stars(s, bottom=14):
+    """in cells with nothing else in them"""
     for i in range(60):
-        x, y = (i * 97 + 13) % 40 * 8, (i * 53) % 14 * 8
+        x, y = (i * 97 + 13) % 40 * 8, (i * 53) % bottom * 8
         if not s.im.crop((x * s.sx, y, (x + 8) * s.sx, y + 8)).getbbox():
             s.rect(x + 3, y + 4, 1 / s.sx, 1, WHITE if i % 3 else LGRAY)
 
 
-def scene2(sx):
-    s = Screen(sx)
-    picture2(s)
-    border(s, 15)
-    if sx == 1:
+def below(s, motto):
+    """designs 2 and 3: the border, the tagline and the names"""
+    border(s, 15, motto)
+    if s.sx == 1:
         s.text('IMAGE BBS, THE NEXT GENERATION...', 17, WHITE)
         s.text('FOR THE COMMODORE 128!', 18, WHITE)
         credits(s, 19)
     else:
         s.text('IMAGE BBS, THE NEXT GENERATION... FOR THE COMMODORE 128!', 18, WHITE)
         credits(s, 20)
+
+
+def scene2(sx):
+    s = Screen(sx)
+    picture2(s)
+    below(s, 'E PLURIBUS MODEM')
+    return s
+
+
+# ----- design 3: a sphinx, a paw on the C128 and a paw on the modem
+def sphinx(s, cx, y):
+    """from the front, 80 lines high; cx and y on cell edges. The face is 4
+    cells wide with the headdress around it, so each keeps its color"""
+    mirror = lambda pts: pts + [(2 * cx - a, b) for a, b in reversed(pts)]
+    # the lion's tail, behind, and its haunches
+    curl = ([(cx + 58, y + 50)] + arc(cx + 66, y + 38, 8, 12, 100, 0, 16) + arc(cx + 68, y + 28, 6, 10, 0, -110, 16))
+    for a, b in zip(curl, curl[1:]):
+        for k in range(8):
+            s.ellipse(a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8, 1.7, 1.7, BROWN)
+    s.poly([(cx + 68, y + 15), (cx + 62, y + 14), (cx + 55, y + 18), (cx + 53, y + 25), (cx + 58, y + 24), (cx + 63, y + 22)], ORANGE)
+    for side in (1, -1):
+        s.ellipse(cx + side * 49, y + 53, 18, 18, BLACK)
+        s.ellipse(cx + side * 49, y + 53, 16.5, 16.5, BROWN)
+    # the body: weathered stone, in layers
+    s.poly(mirror([(cx - 14, y + 34), (cx - 34, y + 38), (cx - 50, y + 46), (cx - 57, y + 58), (cx - 58, y + 80)]), BLACK)
+    s.poly(mirror([(cx - 14, y + 36), (cx - 34, y + 40), (cx - 48, y + 48), (cx - 55, y + 59), (cx - 56, y + 80)]), BROWN)
+    for i, ly in enumerate((51, 57, 62, 67, 72, 77)):
+        for k in range(-7, 7):
+            if (k * 5 + i * 3) % 7 > 1:
+                s.rect(cx + 8 * k, y + ly, 8, 1, BLACK)
+    # the headdress: its hood, then the two lappets on the chest
+    hood = [(cx, y), (cx - 11, y + 1), (cx - 19, y + 6), (cx - 23, y + 14), (cx - 28, y + 28), (cx - 35, y + 42),
+            (cx - 31, y + 45), (cx - 16, y + 45)]
+    s.poly(mirror([(a - 1.5 if a < cx else a, b) for a, b in hood[:-1]] + [(cx - 14, y + 47)]), BLACK)
+    s.poly(mirror(hood), YELLOW)
+    for side in (1, -1):
+        X = lambda x: cx + side * x
+        s.poly([(X(15), y + 40), (X(33), y + 40), (X(26), y + 57), (X(15), y + 57)], BLACK)
+        s.poly([(X(16), y + 40), (X(31), y + 42), (X(24.5), y + 55), (X(16), y + 55)], YELLOW)
+    for ly in range(17, 56, 4):              # its stripes
+        s.rect(cx - 36, y + ly + 2, 20, 1, BLACK)
+        s.rect(cx + 16, y + ly + 2, 20, 1, BLACK)
+    for x in (-10, -5, 5, 10):               # over the top of the head
+        s.line([(cx + x * .7, y + 1), (cx + x * 1.4, y + 9)], BLACK, s.sx)
+    s.rect(cx - 21, y + 10, 42, 1, BLACK)    # the headband
+    s.rect(cx - 21, y + 14, 42, 1, BLACK)
+    # the cobra on it
+    s.rect(cx - 4, y + 3, 8, 12, BLACK)
+    s.ellipse(cx, y + 6, 3, 3, YELLOW)
+    s.rect(cx - 1, y + 8, 2, 7, YELLOW)
+    # the face
+    s.rect(cx - 16, y + 16, 32, 32, BLACK)
+    s.poly(mirror([(cx - 15, y + 16), (cx - 15, y + 30), (cx - 12, y + 39), (cx - 6, y + 45), (cx, y + 46)]), ORANGE)
+    for side in (1, -1):
+        X = lambda x: cx + side * x
+        s.line([(X(3), y + 20), (X(7), y + 18), (X(13), y + 20)], BLACK, s.sx)          # the brow
+        s.poly([(X(3), y + 26), (X(6), y + 22.5), (X(10), y + 22.5), (X(13), y + 25.5), (X(9), y + 28), (X(5), y + 28)], BLACK)
+        s.poly([(X(4.5), y + 26), (X(6.5), y + 24), (X(9.5), y + 24), (X(11.5), y + 25.6), (X(8.5), y + 27), (X(5.5), y + 27)], ORANGE)
+        s.ellipse(X(8), y + 25.3, 1.6, 1.8, BLACK)
+        s.line([(X(12), y + 26), (X(15), y + 26)], BLACK, s.sx)                          # the kohl
+        s.line([(X(1.5), y + 27), (X(3), y + 33)], BLACK, 1)                             # the nose
+        s.line([(X(0), y + 34), (X(3), y + 33)], BLACK, 1)
+        s.line([(X(0), y + 39), (X(4), y + 38), (X(7), y + 36.5)], BLACK, s.sx)          # and the smile
+    # the beard
+    s.poly([(cx - 5, y + 45), (cx + 5, y + 45), (cx + 6, y + 63), (cx - 6, y + 63)], BLACK)
+    s.poly([(cx - 3.5, y + 48), (cx + 3.5, y + 48), (cx + 4, y + 62), (cx - 4, y + 62)], YELLOW)
+    for ly in (50, 53, 56, 59):
+        s.rect(cx - 4, y + ly, 8, 1, BLACK)
+
+
+def paw(s, x, y):
+    """3 cells wide and 2 high, over the top of what it holds"""
+    s.rect(x, y, 24, 16, BLACK)
+    s.poly([(x + 1, y), (x + 23, y), (x + 23, y + 8), (x + 1, y + 8)], ORANGE)
+    for i in range(3):                       # the toes, and a claw on each
+        c = x + 4.5 + 7.5 * i
+        s.poly(arc(c, y + 9.5, 3.9, 4.8, 0, 360), ORANGE)
+        s.rect(c - .5, y + 11, 1, 4, BLACK)
+        if i:
+            s.rect(c - 4, y + 8, 1 / s.sx, 7, BLACK)
+    s.rect(x, y, 2, 1, BLACK)
+    s.rect(x + 22, y, 2, 1, BLACK)
+
+
+def wide128(s, x, y):
+    """80 by 24"""
+    s.rect(x - 1, y, 82, 24, BLACK)
+    s.poly([(x + 3, y), (x + 77, y), (x + 80, y + 20), (x, y + 20)], LGRAY)
+    s.rect(x, y + 21, 80, 3, LGRAY)
+    for i in range(2):
+        s.rect(x + 6, y + 1 + 2 * i, 68, 1, BLACK)
+    for r in range(4):
+        n = 16 if r < 3 else 13
+        for i in range(n):
+            s.rect(x + 6 + 3 * i, y + 6 + 3 * r, 2, 2, BLACK)
+        for i in range(4):
+            s.rect(x + 60 + 3 * i, y + 6 + 3 * r, 2, 2, BLACK)
+    s.rect(x + 15, y + 18, 24, 1, BLACK)
+
+
+def scene3(sx):
+    s = Screen(sx)
+    for ax in (28, 292):
+        pyramid(s, ax, 56, 120, 0)
+    s.ellipse(28, 20, 13, 13, WHITE)         # the moon
+    s.ellipse(34, 17, 11.5, 11.5, BLACK)
+    title(s, 1, .68, 59.7)
+    sphinx(s, 160, 40)
+    wide128(s, 72, 96)
+    s.rect(167, 95, 66, 25, BLACK)
+    modem(s, 168, 96, 64)
+    s.rect(152, 112, 16, 8, BLACK)           # the cable between them
+    s.rect(152, 114, 16, 1, GRAY)
+    paw(s, 104, 88)
+    paw(s, 192, 88)
+    stars(s)
+    below(s, 'ANSWER THE MODEM')
     return s
 
 
@@ -787,20 +909,20 @@ def main():
     ap.add_argument('--preview', metavar='DIR', help='also write .png files')
     ap.add_argument('--doodle', metavar='DIR', help='also write the 40-column pictures as Doodle files')
     ap.add_argument('--import', metavar='FILE', dest='imported', help='a Doodle file to use for a 40-column picture')
-    ap.add_argument('--design', type=int, choices=(1, 2), help='which design --import is for')
+    ap.add_argument('--design', type=int, choices=(1, 2, 3), help='which design --import is for')
     a = ap.parse_args()
     if bool(a.imported) != bool(a.design):
         ap.error('--import and --design go together')
     asm = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'asm')
     if a.imported:
-        name = f"splash{'2-' if a.design == 2 else ''}40.dat"
+        name = f"splash{('', '2-', '3-')[a.design - 1]}40.dat"
         with open(a.imported, 'rb') as f:
             data = undoodle(f.read())
         with open(os.path.join(asm, name), 'wb') as f:
             f.write(data)
         print(f'{name}: {len(data)} bytes, from {a.imported}')
         return
-    for design, scene in (('', scene1), ('2-', scene2)):
+    for design, scene in (('', scene1), ('2-', scene2), ('3-', scene3)):
         for n, packer, rgb in ((40, pack40, lambda c: VICRGB[c]), (80, pack80, lambda c: RGBI[VDCCOL[c]])):
             name = f'splash{design}{n}'
             s = scene(n // 40)
@@ -810,7 +932,7 @@ def main():
             if a.preview:
                 preview(s, cs, os.path.join(a.preview, name + '.png'), rgb)
             if a.doodle and n == 40:
-                with open(os.path.join(a.doodle, f"ddsplash {2 if design else 1}.prg"), 'wb') as f:
+                with open(os.path.join(a.doodle, f"ddsplash {design[:1] or 1}.prg"), 'wb') as f:
                     f.write(doodle(cs))
             data = packer(cs)
             with open(os.path.join(asm, name + '.dat'), 'wb') as f:
