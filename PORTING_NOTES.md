@@ -213,8 +213,10 @@ still reaches its label (a `$ff` offset is the giveaway).
 - A module that needs BASIC 7 keywords includes `Basic70.bas` and is
   built with C64List 4.06 (`build.sh` picks it); 4.06 won't take the
   preface's numeric `{assign}`s, so such a module can't use the preface.
-  sub.stack and i.VL were written that way; sub.modem, i/IM.modem,
-  sub.misc2 and i/lo.idle were converted. Converting one:
+  sub.stack and i.VL were written that way; sub.modem, i/IM.modem
+  and sub.misc2 were converted. Or keep the preface and leave
+  `Basic70.bas` out, as i/lo.idle does: `build.sh` then builds it from a
+  4.06 copy that `tools/basic7.py` makes. Converting one the first way:
   swap the preface for `Basic70.bas`, write each jump into `im` with its
   first digit as a byte (`gosub {$33}`, `goto {$39}99`), build, and check
   the program is byte for byte the 4.04 build before changing any code. A

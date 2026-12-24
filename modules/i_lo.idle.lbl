@@ -34,6 +34,7 @@
 4024 &,69,31,21,"         ",$8c:&,69,31,21,str$(uh)+"/"+mid$(str$(ur),2),$8c
 4026 &,69,2,22,right$(str$(ca+1e5),5),$81:&,69,10,22,right$(str$(cn+1e5),3),$81
 4028 return
+' a: how many of Sys, Acs and Loc's left checks are on
 4030 &,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:return
 ' status line: "System Idle", but not until 30 seconds after a message from
 ' 4043. idlemsgt: when that was, in seconds of ti (4200 sets 65535: no
@@ -41,7 +42,6 @@
 ' padded in the text, so no string is made on each pass
 4040 ifti/60-peek({sym:idlemsgt})-256*peek({sym:idlemsgt}+1)<30andti/60>=peek({sym:idlemsgt})+256*peek({sym:idlemsgt}+1)thenreturn
 4041 cm$="System Idle":&,69,5,21,"System Idle{space:10}",$8a:return
-4042 cm$="Connected":&,69,5,21,"Connected{space:12}",$85:return
 ' cm$ on the status line, held there 30 seconds (4040)
 4043 gosub9:poke{sym:idlemsgt},(ti/60)and255:poke{sym:idlemsgt}+1,ti/15360:return
 ' Prime Time: checked every 10 minutes
@@ -67,7 +67,7 @@
 ' that's still the last caller's
 4112 d2$=a$:&,52,44,1:uf$="00100"+tz$:im=6:gosub447:an$=d2$:&,15:d2$=an$+"M"
 4114 lc=.:em=.:zz=.:gs=.:cf=.:cr=.:lf=1:nl=.:ul=.:le=.:pm=1:c9=.
-4116 &,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:ifa=.then:&,52,2,4
+4116 gosub4030:ifa=.then:&,52,2,4
 4118 i%=.:ac%=16:dc%=.:ct%=.:tc%=.:u$="":sy$="":ba$="":na$="":ph$="":id=.
 4120 poke{sym:idlemax},3:poke53248,.:&,52,16,1:&,52,17,1:&,52,18,.:&,52,19,.
 ' unlink every screen line: the 128 keeps the links in a bitmap at ldtb2 (4
@@ -127,10 +127,10 @@
 4228 lm=x:mm=8:a$="lo-"+a$:goto72
 4230 k=k+(k>.):on-(a$=" "ork=1)goto4200:on-(a$<>""and(a$<"{f1}"ora$>"{f8}"))gosub4270
 4231 &,52,43,3:ona%goto4204
-4232 im=5:gosub446:onagoto4006,4264,4266:gosub4040:goto4204
+4232 im=5:gosub446:onagoto4006,4264:gosub4040:goto4204
 4264 cm$="Ring Detected":gosub9:&,69,5,21,cm$,$83:goto4202
-4266 gosub4040:goto4204
 ' ?: the menu (also for a key not listed, 4230)
+{:key_menu}
 4270 poke53248,1:poke{sym:usrlinm},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
 ' two items to a row, each through 4292. The built-in keys are lists in a$,
 ' each item ending in a comma (4288 takes them apart); then the idle commands
@@ -150,12 +150,14 @@
 4292 ifp=.then:&"{cyan}{rvrs on}{$a1}{lt. blue}"+b$+"{pound}{back arrow}20":p=1:return
 4294 &b$+"{pound}{back arrow}38{blue}{rvrs off}{$a1}{f6}":p=.:return
 ' view 1, clock and calls. Lightbar flag 55 (Alt, right) shows New Messages
-' (4403-4404) instead of Calls/Log (4401-4402)
-4400 f3=1:poke53248,1:poke{sym:clock},1:y%=st(24):z%=st(23):w%=st(29):&,52,$37,3:if a% then 4403
-4401 x%=st(20):&"{clear}{f6}{pound}{back arrow}22{lt. red}{rvrs on} Feedback   {pound}#3{pound}# {pound}%z {f6}{pound}{back arrow}22{rvrs on} SysOp Mail {pound}#3{pound}# {pound}%y {gray1} {f6}"
-4402 &"{pound}{back arrow}22{lt. red}{rvrs on} Calls/Log  {pound}#3{pound}# {pound}%x {gray1} {f6}{pound}{back arrow}22{lt. red}{rvrs on} New Users  {pound}#3{pound}# {pound}%w {gray1} {f6}":goto 4406
-4403 x%=st(15)+st(16):&"{clear}{f6}{pound}{back arrow}20{lt. red}{rvrs on} Feedback     {pound}#3{pound}# {pound}%z {f6}{pound}{back arrow}20{rvrs on} SysOp Mail   {pound}#3{pound}# {pound}%y {gray1} {f6}"
-4404 &"{pound}{back arrow}20{lt. red}{rvrs on} New Messages {pound}#3{pound}# {pound}%x {gray1} {f6}{pound}{back arrow}20{lt. red}{rvrs on} New Users    {pound}#3{pound}# {pound}%w {gray1} {f6}"
+' instead of Calls/Log
+{:key_calls}
+4400 f3=1:poke53248,1:poke{sym:clock},1:y%=st(24):z%=st(23):w%=st(29)
+' c$: a row's start (its column and colour); b$: the third row's name; d$: two
+' more spaces for the wider box
+4401 c$="22":b$="Calls/Log  ":d$="":x%=st(20):&,52,$37,3:ifa%thenc$="20":b$="New Messages ":d$="  ":x%=st(15)+st(16)
+4402 c$="{pound}{back arrow}"+c$+"{lt. red}{rvrs on} ":&"{clear}{f6}"+c$+"Feedback   "+d$+"{pound}#3{pound}# {pound}%z {f6}"+c$+"SysOp Mail "+d$+"{pound}#3{pound}# {pound}%y {gray1} {f6}"
+4403 &c$+b$+"{pound}#3{pound}# {pound}%x {gray1} {f6}"+c$+"New Users  "+d$+"{pound}#3{pound}# {pound}%w {gray1} {f6}"
 ' the last callers, from e.last. Flag $36: in colour
 4406 &"{pound}{back arrow}23{rvrs on}                {f6}{up}":&,27,3:diml%(30,9):dr=3:gosub3
 4408 &,60,2,.,l%(.,.),dr$+"e.last",dv%:gosub5:ife%then4416
@@ -168,8 +170,10 @@
 4415 next
 4416 &,28,3:close2:poke53248,.:goto4040
 ' view 2, BAR
+{:key_bar}
 4420 f3=2:poke53248,1:poke{sym:clock},.:&"{clear}":im=3:a$="bar":gosub74:poke53248,.:goto4040
 ' view 3, blocks free
+{:key_blocks}
 4430 f3=3:poke53248,1:poke{sym:clock},.:&"{clear}{f6} {rvrs on}{cyan} Blocks Free On System Disks {f6:2}"
 ' one disk to a line, as the boot does: sub.sysdos im=2 names each device on
 ' the bus from its ROM into tt$(8)-tt$(30) (no reset, no disk access); gosub 61
@@ -196,14 +200,8 @@
 4500 &,52,25,.:b$="update time":x=11:gosub{$33}080:close2:im=11:a$="clocks":gosub74:return
 ' daylight saving time (4209)
 4510 &,52,64,.:im=12:a$="clocks":gosub74:return
-' what each key does (4223, 4224)
-' 2, 3, 4: the views (BAR, Blocks Free, Clock/Calls)
-{:key_bar}
-4640 goto4420
-{:key_blocks}
-4650 goto4430
-{:key_calls}
-4660 goto4400
+' what each key does (4223, 4224); 2, 3 and 4 are the views (4400-4440), ? the
+' menu (4270)
 ' 5: garbage collect, then i.MM's memory figures (it comes back to idle on a
 ' key), right after the collection, when bank 1's Free RAM is all there is
 {:key_garbage}
@@ -220,17 +218,16 @@
 4690 &,52,$3a,2:&,22,3:&,52,$3a,3:b%=a%:&,52,$3b,3:cm$="DCD "+mid$("Normal  Inverted",1+8*b%,6+2*b%)+": "+mid$("OKWrong",1+2*a%,2+3*a%):goto4043
 ' + and -: the default colour, stepped once
 {:key_plus}
-4700 gosub4474:n=n+1:ifn>15thenn=1
-4702 goto4476
+4700 gosub4474:n=n+1:goto4712
 {:key_minus}
-4710 gosub4474:n=n-1:ifn<1thenn=15
-4712 goto4476
+4710 gosub4474:n=n-1
+' 1-15, round from either end
+4712 ifn>15thenn=1
+4714 ifn<1thenn=15
+4716 goto4476
 ' {pound}: answer the modem
 {:key_answer}
 4720 cm$="Answering Call":gosub9:im=7:goto446
-' ?: the menu
-{:key_menu}
-4730 goto4270
 ' R: reload i.lo
 {:key_reload}
 4740 b$="reload":x=11:mm=4:gosub3000:f1=3:pr$="":goto302
