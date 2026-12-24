@@ -1,0 +1,38 @@
+' i/PK.copy: copies a package's files, as i/PK.plan's answers (ji$, jb$())
+' say. The receipt comes first, so an install that stops can be removed. Each
+' file is written as pk.tmp and checked; only then is an old one renamed or
+' scratched, and pk.tmp given its name.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{include:pk_helpers.lbl}
+{crunch:on}
+{step:1}
+
+{number:4000}
+	jo=1:a$="copier":gosub 28:if e% then return
+	close 15:gosub 3800:jd=3:gosub 3810:open 2,dv%,2,dr$+"e.pk."+jn$+",s,w":input#h,e,e$:if e>=20 then x$="e.pk."+jn$:goto {:failed}
+	do:&,2,3:jl$=a$+"":print#2,jl$:loop until jl$="^":close 2
+	an$=d1$:&,15:t$="--- "+an$+"M: installing "+jt$+" "+js$:gosub 3845
+	gosub 3860:for i=1 to jf:&,2,3:jl$=a$+"":gosub 3830:x$=jx$:y$=mid$(ji$,i,1)
+	&"{f6}{cyan}"+x$:if y$="s" then:&,16,4:t$="s"+str$(jd)+" "+x$:gosub 3840:&" {yellow}skipped":goto {:next_file}
+	gosub 3810:print#h,"s"dr$"pk.tmp":input#h,e,e$
+	open 2,dv%,2,dr$+"pk.tmp,"+jy$+",w":input#h,e,e$:if e>=20 then {:failed}
+	&,16,2:close 2:input#h,e,e$:if e>=20 then {:failed}
+	open 2,dv%,2,dr$+"pk.tmp,"+jy$+",r":input#h,e,e$:if e>=20 then {:failed}
+	a%=1:b%=.:&,16,5,2:close 2:gosub 3850:if a=. then e=.:e$="the copy doesn't match":goto {:failed}
+' each step is noted before it's done: a removal copes with one that wasn't
+	if y$="r" then t$="r"+str$(jd)+" "+x$+"="+jb$(i):gosub 3840:gosub 3810:print#h,"r"dr$jb$(i)"="x$:input#h,e,e$:if e>=20 then {:failed}
+	if y$="d" then t$="x"+str$(jd)+" "+x$:gosub 3840:gosub 3810:print#h,"s"dr$x$:input#h,e,e$
+	t$="c"+str$(jd)+" "+x$:gosub 3840:gosub 3810:print#h,"r"dr$x$"=pk.tmp":input#h,e,e$:if e>=20 then {:failed}
+	&" {lt. green}copied"
+{:next_file}
+	next:gosub 3820:gosub 3870:jo=.:return
+
+{:failed}
+	close 2:t$="! "+x$+":"+str$(e)+" "+e$:gosub 3840:gosub 3820:gosub 3870
+	&"{lt. red}"+mid$(t$,3)+"{f6}{yellow}Not installed. Remove it to undo what was done.{f6}":return
+
+	rem "i/PK.copy 2026-12-14 rs"

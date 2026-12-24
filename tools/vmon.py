@@ -14,7 +14,20 @@ PROMPT = re.compile(rb'\(C:\$[0-9a-f]{4}\) $')
 class X128:
     def __init__(self, args=(), cols=80, wait=4, port=MON):
         self.port = port   # another for each x128 run at once (tools/netpair.py)
-        self.p = subprocess.Popen(['x128', f'-{cols}col', '+sound', '-remotemonitor', '-remotemonitoraddress',
+        # 12/17/2026: JiffyDOS and the Lt. Kernal don't work together: with the
+        # host adapter, settings of its own (the stock ROMs), not your vicerc
+        # 12/19/2026: which made it a PAL 128 on 50 Hz: the BBS's clock ran at 0.83
+        if '-cartcrt' in args and '-config' not in args:
+            args = ['-config', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ltk.vicerc'),
+                    '-ntsc', '-power60', *args]
+        # and VICE 3.8 or later (3.7.1's x128 crashes at reset with it): the
+        # one in ~/vice-3.8 if it's there. X128=... names another, for any run
+        x128 = os.environ.get('X128')
+        if not x128:
+            x128 = os.path.expanduser('~/vice-3.8/bin/x128')
+            if '-cartcrt' not in args or not os.path.exists(x128):
+                x128 = 'x128'
+        self.p = subprocess.Popen([x128, f'-{cols}col', '+sound', '-remotemonitor', '-remotemonitoraddress',
                                    f'127.0.0.1:{port}', *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(wait)
 

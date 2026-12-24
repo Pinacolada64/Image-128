@@ -160,6 +160,8 @@ You can do these without a modem.
 |S13 |The idle screen's `+r+`: run a module, and have somebody call while it's running |the module finishes, the idle screen comes back, and the BBS takes the next call
 |S14 |Sign on as `+NEW+` at the console |the same questions as a caller gets, and an account that works
 |S15 |Pick a section of Sysop Commands about a caller's command, such as `+UD+`, `+EP+` or `+PF+`, and follow it as you use the command |the BBS does what the manual says. Those sections were written from the program, not by trying each command, so tell us about anything that differs
+|S16 |On a copy of your system, `+UP+`: update from a disk of newer files, then `+R+` puts one of them back. A real CMD drive or SD2IEC is a good one to try |each file on its own drive, 0 failed, and the old version back after `+R+`
+|S17 |On a copy of your system, `+PK+`: install an add-on, use it, then remove it with `+R+` |it works; afterward its files and command are gone, except scores you chose to keep
 |===
 
 === Lt. Kernal hard drives

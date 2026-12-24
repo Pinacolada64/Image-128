@@ -12,6 +12,17 @@ password prompt on the screen. Copy the new `+i/lo.idle+`.
 
 === December 23, 2026
 
+* *``+PK+`` installs, lists, removes and makes add-ons,* each one package file with
+a checksum for every file in it (Sysop Commands, "``+PK+``") (#156).
+* *``+UP+`` updates Image's own files* from a disk: each goes to the drive it
+belongs on, and the one it replaces is kept, so you can put it back. On a BBS
+that's already set up, copy `+i.UP+` and add the command (Sysop Commands,
+"``+UP+``") (#160).
+* *A board's serial number shows at logon,* as `+S# G0895+` under the copyright
+line. A build has none, and shows none, until `+tools/serial.py+` sets it in
+`+boot 128+`. Copy the new `+boot 128+` and `+ml.+` files together.
+* *`+EXTRA_MODULES=+`* _directory_ `+asm/build.sh+` also builds modules kept
+outside the repository, onto a disk of their own, `+build/extra.d81+`.
 * *A form for typos and mistakes in the manuals,* next to the bug reports.
 Known Issues lists the chapters of the Programmer's Reference Guide still
 to come from Image BBS 3.0's.
