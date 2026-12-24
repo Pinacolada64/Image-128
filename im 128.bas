@@ -780,7 +780,7 @@
 ' 3510 rem &"{f6}RS232 Interface Type:{f6}Enter 0 for User Port{f6}Enter 1 for SwiftLink/Turbo232{f6}> {pound}i1"
 ' 3512 rem a=val(an$):ifa<0ora>1then3510
 ' 3514 rem gosub 33:x=32:gosub 1:print#2,an$:close2:return
-3999 rem copr. 2023-2026 new image software {usedef:__BuildDate}
+3999 rem based on image bbs, copr. new image software. 128 version copr. 2023-2026 ryan sherwood and contributors {usedef:__BuildDate}
 
 ' error trap stuff
 4000 &,38:cm$=cm$+"":p$=p$+"":pr$=pr$+"":p1$=p1$+"":p2$=p2$+""

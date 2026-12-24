@@ -69,3 +69,8 @@ Don't add `+{:labels}+` to it: one label makes C64List renumber every line from 
 
 `+asm/vdc.asm+` is the TADA client's 8563 VDC code; `+&,69+` (`+dispstr+` in
 `+asm/shdlr.asm+`) uses it in 80 columns.
+
+=== Copyright
+
+Based on Image BBS, (C) New Image Software. 128 version (C) 2023-2026 Ryan
+Sherwood and contributors.
