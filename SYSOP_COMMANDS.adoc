@@ -935,7 +935,7 @@ itself, not add-ons.
 |===
 |File |Goes to
 |`+s.+` |drive 1, System
-|`+i.+`, `+i/+`, `+sub.+`, ``pass:c[++]``, `+ml.rs232+` |drive 5, Module
+|`+i.+`, `+i/+`, `+sub.+`, ``pass:c[++]``, `+t.+`, `+ml.rs232+` |drive 5, Module
 |`+im 128+`, `+boot 128+`, the other `+ml.+` files |the boot disk
 |===
 

@@ -892,7 +892,7 @@ itself, not add-ons.
 | File | Goes to |
 |---|---|
 | `s.` | drive 1, System |
-| `i.`, `i/`, `sub.`, `++`, `ml.rs232` | drive 5, Module |
+| `i.`, `i/`, `sub.`, `++`, `t.`, `ml.rs232` | drive 5, Module |
 | `im 128`, `boot 128`, the other `ml.` files | the boot disk |
 
 It passes over everything else (`e.`, `u.`, `nm.`, `bd.data`...): those hold

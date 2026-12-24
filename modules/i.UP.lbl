@@ -5,7 +5,7 @@
 ' Where a file goes, by its name ({:place}; sub.su.copy's rules, but for the
 ' boot files, which are loaded from the boot disk):
 '   s.                                     1  System
-'   i. i/ sub. "++ " ml.rs232              5  Module
+'   i. i/ sub. "++ " t. ml.rs232           5  Module
 '   im 128, boot 128, the other ml. files  0  the boot disk
 ' Anything else (e., u., nm., bd.data...) is the sysop's own, and passed over.
 '
@@ -131,6 +131,7 @@
 {:place}
 	jd=-1:if left$(jn$,2)="s." then jd=1
 	if left$(jn$,2)="i." or left$(jn$,2)="i/" or left$(jn$,4)="sub." or left$(jn$,3)="++ " then jd=5
+	if left$(jn$,2)="t." then jd=5
 	if left$(jn$,3)="ml." or jn$="im 128" or jn$="boot 128" then jd=.
 	if jn$="ml.rs232" then jd=5
 	return

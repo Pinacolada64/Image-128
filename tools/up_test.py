@@ -184,6 +184,7 @@ def main():
     new = {n: pat(i + 50, 900) for i, n in enumerate(('i.CP', 'i/MM.ud-download', 'im 128', 'i.new', 'e.data', 's.big,s', 's.small,s'))}
     new['sub.same'] = old['sub.same']
     new['s.big,s'] = pat(9, 12000)
+    new['t.atascii'] = pat(11, 480)
     for d, files in ((SYS, old), (NEW, new), (DATA, {'s.small,s': pat(70, 300), 'fill': pat(1, 254 * 3132)})):
         if os.path.exists(d):
             os.remove(d)
@@ -204,6 +205,7 @@ def main():
         check(n + "'s old one is kept", n in kept and get(SYS, kept[n]) == old[n])
     check('backup name', re.fullmatch(r'up\.2612171230\.0\d', kept.get('i.CP', '')) is not None)
     check('i.new added', get(SYS, 'i.new') == new['i.new'])
+    check('t.atascii added, on drive 5', get(SYS, 't.atascii') == new['t.atascii'])
     check('sub.same not touched', 'sub.same' not in kept)
     check('e.data not copied', get(SYS, 'e.data') is None and get(DATA, 'e.data') is None)
     check('s.small updated on drive 1', get(DATA, 's.small,s') == new['s.small,s'])
