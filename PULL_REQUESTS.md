@@ -57,7 +57,7 @@ None.
 | `new-user` | `ada4c93` | | i/lo.new: redesign started (work in progress); sub.param1 menus printed by the module, option 10 the editor; editor for ASCII callers; DATA_FILES.md: s.m.protos' format. Now on master alone (`network` is merged). |
 | `ltk-clock` | `bcd9d0a` | | ++ ltk clock: swr.ml relocated, the Lt. Kernal (DS1216 SmartWatch) clock on the 128; a DS1216 joyport device for VICE 3.8. Now on master alone (`visual-editor` is merged). |
 | `zmodem` | `828fd35` | | PORTING_NOTES.md: ZMODEM, a possibility for the 128. Now on master alone (`xmodem-1k` is merged, #28). |
-| `serial-registry` | `b29ef87` | | Serial number at logon ("S# A0001"); tools/serial.py; owners DB design. Moves bsnpre/bsnval to `$0af5`. |
+| `serial-registry` | `b29ef87` | | An early version of the serial number at logon. Superseded by `serial-logon`. |
 | `clocks-ultimate-write` | `985c34d` | | No commits of its own yet (created at `visual-editor`'s tip, now merged; checked out in Image-128-vdc). Local. |
 | `editor-scale` | `2dfd9ba` | | 2023: tests/print-cols.asm, `.# Scale` printing a ruler as wide as the caller's terminal (work in progress). On GitHub only, no local branch. |
 

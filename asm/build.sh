@@ -14,6 +14,11 @@
 # its other files stay as they are). im and the modules don't change with
 # the ML: they reach it through the fixed addresses in equates.asm.
 #
+# 12/23/2026: EXTRA_MODULES=DIR asm/build.sh also builds the modules in DIR
+# (named as in modules/: i_xx.name.lbl; they can include what modules/ can),
+# for modules kept outside this repo. They go on a disk of their own,
+# build/extra.d81, never on image128.d81 or the disk sets.
+#
 # C64List runs under wine: 4.04 for the assembly (as make.bat), 4.06 for
 # "im 128.bas" (4.04 ignores {tokenizer}, so BASIC 7.0 keywords wouldn't be
 # tokenized). Override where they are with C64LIST and C64LIST_406.
@@ -56,6 +61,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$here")
 build="$repo/build"
 mkdir -p "$build"
+if [ -n "$EXTRA_MODULES" ]; then
+	extradir=$(cd "$EXTRA_MODULES" && pwd) || exit 1
+	compgen -G "$extradir/*.lbl" >/dev/null || { echo "build.sh: EXTRA_MODULES: no .lbl modules in $extradir" >&2; exit 1; }
+fi
 if [ -n "$convert_all" ]; then
 	python3 "$repo/tools/asm406.py" "$here" "$build/asm406"
 	asm=$here
@@ -64,7 +73,7 @@ fi
 
 JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 jobdir=$(mktemp -d "${TMPDIR:-/tmp}/image128-build.XXXXXX")
-trap 'rm -rf "$jobdir"' EXIT
+trap 'rm -rf "$jobdir" "$repo"/modules/.extra.* "$repo"/modules/.406..extra.*' EXIT
 WINEDEBUG=-all wineserver -p30 2>/dev/null || true
 
 compile() {
@@ -140,6 +149,7 @@ modwrites=()
 # on features.d81, not image128.d81: they're for trying the BBS, not
 # running it, and they'd make a package of their own (modules/TODO.md)
 featwrites=()
+extrawrites=()
 if [ $mode = all ]; then
 	# imdate: the build's date and time as im's clock strings have it (z$,
 	# d1$): the weekday (1 = Sunday), YYMMDD, the hour 1-12 plus 80 after
@@ -159,8 +169,21 @@ if [ $mode = all ]; then
 	# and i/* (4000; the listing names have "_" for "/"), the same way; a jump
 	# to a line C64List can't find stops the build too
 	cd "$repo/modules"
-	for f in sub.*.lbl i.*.lbl i_*.lbl; do
+	# EXTRA_MODULES' are built from copies here, .extra.<name>.lbl (not in
+	# git; removed at exit), so their includes' paths are the modules' own
+	extras=()
+	if [ -n "$EXTRA_MODULES" ]; then
+		rm -f .extra.*
+		for f in "$extradir"/*.lbl; do
+			n=$(basename "$f")
+			[ ! -e "$n" ] || { echo "build.sh: EXTRA_MODULES: $n is in modules/ too" >&2; exit 1; }
+			cp "$f" ".extra.$n"
+			extras+=(".extra.$n")
+		done
+	fi
+	for f in sub.*.lbl i.*.lbl i_*.lbl "${extras[@]}"; do
 		m=${f%.lbl}
+		m=${m#.extra.}
 		disk=${m//_//}
 		crunch=; grep -q '{crunch:on}' "$f" && crunch=-crunch
 		# a module that includes Basic70.bas (BASIC 7.0 keywords: dec, do...)
@@ -187,6 +210,9 @@ if [ $mode = all ]; then
 			esac
 		fi
 		spawn "$repo/modules" "modules/$f" "$list" "$src" "-prg:..\\build\\$m.prg" $crunch -ovr
+		case $f in
+		.extra.*) extrawrites+=(-write "$m.prg" "$disk"); continue ;;
+		esac
 		case $disk in
 		i.test*|i/test*) featwrites+=(-write "$m.prg" "$disk") ;;
 		*) modwrites+=(-write "$m.prg" "$disk") ;;
@@ -295,6 +321,12 @@ c1541 image128.d81 -list
 rm -f features.d81
 c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1
+# EXTRA_MODULES' disk (none without it: not one left from an earlier build)
+rm -f extra.d81
+if [ ${#extrawrites[@]} -gt 0 ]; then
+	c1541 -format "image 128 extra,ix" d81 extra.d81 "${extrawrites[@]}" >/dev/null
+	c1541 extra.d81 -list
+fi
 # 12/21/2026: the distribution sets (the user's): two 1581 disks (this one
 # and 3.0's data files) and 1541 disks, image128-disk-N-of-X.d81/.d64;
 # disksets.txt says what's on each (tools/disksets.py)
