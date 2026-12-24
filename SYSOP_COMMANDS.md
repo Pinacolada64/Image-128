@@ -1045,13 +1045,13 @@ stays there for 30 seconds before `System Idle` comes back:
 > Files (`i.RF`), `I` IM Configurator (`i.IM`), and `5`, after its
 > garbage collection, the memory figures (`i.MM`).
 >
-> **How one starts.** Each key's code is a block of `i/lo.idle` at
-> 4600 + 10 × its place in the key string (4222). A tool's block goes
-> through 4890, which turns the SuperCPU off, takes the modem off hook
+> **How one starts.** `i/lo.idle` looks the key up in a few short strings
+> (4222-4224), and the key's place in its string picks the line to run. A tool's
+> line goes through 4890, which turns the SuperCPU off, takes the modem off hook
 > (`ath1`), sets `tr%` to 101 so the module's carrier checks pass, turns
 > the clock display off and sets `idletool` (2799) to 1; then it loads
-> the module (`a$="MM":goto 70`). Those blocks are run by GOTO
-> (`&,66,0`, 4223), not GOSUB: a module loaded from inside a GOSUB
+> the module (`a$="MM":goto 70`). Those lines are run by GOTO
+> (4224), not GOSUB: a module loaded from inside a GOSUB
 > leaves the GOSUB's frame on BASIC 7's stack.
 >
 > **Writing one.** At the module's exit, `on peek({sym:idletool}) goto`
