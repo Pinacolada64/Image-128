@@ -223,6 +223,8 @@ chosen: its overlay isn't loaded yet.
 | `e.loginmods` | PRG | the login modules | `IM` Login Mods (`i/IM.logon`) |
 | `e.logoffmods` | PRG | the logoff modules (the same format), run by `i/lo.logoff` when checkmark 51 is on | `IM` Logoff Mods (`i/IM.logon`) |
 | `e.maintmods` | SEQ | the modules AutoMaint runs | `IM` AutoMaint Mods (`i/IM.logon`) |
+| `e.pk.<id>` | SEQ | a package's receipt: its manifest, and what was installed (docs/packages.md) | `PK` (`i.PK`) |
+| `installer.log` | SEQ | every install and removal, step by step | `PK` |
 | `update.log` | SEQ | every file updated or restored, and which `up.` file is its old version (_created_) | `UP` (`i.UP`) |
 | `e.sysoplist` | PRG | the accounts Instant Login offers | `i/IM.logon` |
 | `e.macros` | REL | the macros | `IM` Macros Editor (`i/IM.macros`) |
@@ -239,8 +241,8 @@ The commands sysops add at the main prompt, a record each. `im` loads
 the file at boot with `&,42,4` (line 3106), to `ecsdefs` in
 `asm/ecs.asm`; the load address in the file (`$c300` in the release's,
 the C64's) isn't used. `i/IM.ecs` saves it with `&,42,5`, which writes
-the whole table area, used or not: the release's file is 1794 bytes,
-the load address and 1792 bytes of records.
+the whole table area, used or not: the release's file is 1730 bytes,
+the load address and 1728 bytes of records (`tools/ecsfile.py` lists them).
 
 The records follow one another with no gaps: 8 bytes for a short
 record, 32 for a long one, as bit 3 of each record's first byte says.

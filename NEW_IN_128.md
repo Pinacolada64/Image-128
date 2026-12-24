@@ -198,6 +198,9 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
   Feedback/Mail, Copy Files and Display Files and come back.
 - **`IM` H's Lightbar Defs** reads the lightbar help text (`s.lightdefs`, a
   line for each checkmark) from `i/IM.lightbar`, not `i.IM`.
+- **`PK`** installs add-ons, such as games, from a single package file, and puts
+  in the command or login module they need. It lists them, removes them
+  cleanly, and makes packages of your own (Sysop Commands, "`PK`").
 - **`UP`** updates Image's own files from a disk: each goes to the drive it
   belongs on, is compared after it's copied, and the one it replaces is kept,
   so you can put it back (Sysop Commands, "`UP`").

@@ -14,7 +14,20 @@
 ;           the same, 1 if not; b% = the number of the first byte that
 ;           differs, or of the first byte past the end of the shorter file
 ;           (its low 16 bits)
+; &,16,4    read a 3-byte count from #3, as &,16,2, then that many bytes
+;           more, written nowhere: a% = 0, or 1 if #3 ended first; b% =
+;           their CRC (Xmodem's: CCITT, $1021, from 0) as a 16-bit integer
+;           (b%+65536 if it's negative). "Good:" counts the blocks
+; &,16,5[,lfn]  the same for all of #3 (or file lfn, as &,16,5,2), to its
+;           end: a% = 1 if the drive gave an error (a file that isn't there)
+; &,16,6    the length of the file &,16,5 read: a% = its low 16 bits (add
+;           65536 if it's negative), b% = its high byte
 ; &,16,255  a% = 2, the protocol number
+;
+; 12/14/2026: &,16,4 and &,16,5 are for packages (docs/packages.md): they
+; check one before anything is copied from it, skip a file in it, and check
+; a copy. And &,16,2 with a count of 0 copies nothing: it read a byte, then
+; counted down from 0 to $ffffff, so it copied the rest of #3.
 ;
 ; &,16,1 then &,16,0 into the same #2 writes a file behind its length;
 ; &,16,2 on that copies the file back out, stopping at its end (so more
@@ -64,6 +77,7 @@ pscr	= $0400+80
 ; then 0, 1, 2, 3
 	jmp ovlchk	; &,16,254 first (ovlver.asm)
 proto:
+	sty crclfn	; &,16,5's file number, if it has one
 	inx
 	beq protonum
 	txa		; 128: in 80 columns, the counter line from the VDC
@@ -82,12 +96,37 @@ proto:
 	beq copysome	; &,16,2
 	dex
 	beq jcompare	; &,16,3
+	dex
+	beq jcrcsome	; &,16,4
+	dex
+	beq jcrcall	; &,16,5
+	dex
+	beq crclen	; &,16,6
 	rts
 
 jcount:
 	jmp count
 jcompare:
 	jmp compare
+jcrcsome:
+	jmp crcsome
+jcrcall:
+	jmp crcall
+
+; &,16,6: flenwas, as a% and b%
+crclen:
+	lda flenwas+1
+	sta varbuf
+	lda flenwas
+	sta varbuf+1
+	ldx #var_a_integer
+	jsr putvar
+	lda #0
+	sta varbuf
+	lda flenwas+2
+	sta varbuf+1
+	ldx #var_b_integer
+	bne putvar
 
 ; &,16,255: a% = 2
 protonum:
@@ -102,16 +141,29 @@ putvar:
 
 ; &,16,2: the count to copy is the first 3 bytes of #3
 copysome:
+	jsr getcount
+	php
+	jsr clrchn
+	plp
+	bne copy
+	rts		; a count of 0: nothing to copy
+
+; flen: the first 3 bytes of #3, left open for input, its status from 0.
+; Z set if they're all 0
+getcount:
 	ldx #3
 	jsr chkin
+	lda #0
+	sta status
 	jsr getin
 	sta flen
 	jsr getin
 	sta flen+1
 	jsr getin
 	sta flen+2
-	jsr clrchn
-	jmp copy
+	ora flen+1
+	ora flen
+	rts
 
 ; &,16,0: count = $ffffff, so the copy ends at end of file
 copyall:
@@ -326,6 +378,148 @@ setab:
 	ldx #var_b_integer
 	jmp putvar
 
+; &,16,5: the CRC of all of #3: no count, and an end of file (status $40)
+; is how it should end
+crcall:
+	ldx crclfn	; the third parameter, 0 if there's none
+	bne crcall1
+	ldx #3
+crcall1:
+	jsr chkin
+	lda #0
+	sta status
+	lda #$ff
+	sta flen
+	sta flen+1
+	sta flen+2
+	lda #$bf	; the status bits that are errors
+	bne crcgo
+; &,16,4: the CRC of the bytes counted by #3's first 3: any status before
+; the last of them is one
+crcsome:
+	jsr getcount
+	lda #$ff
+crcgo:
+	sta crcerr
+	jsr mkcrctab
+	lda #0
+	sta crc
+	sta crc+1
+	tay
+	lda flen
+	ora flen+1
+	ora flen+2
+	beq crcdone
+crc1:
+	lda status	; from the byte before: there's no more to read
+	bne crcend
+	jsr chrin
+	sta pscr,y	; seen as it goes, as the copy's blocks are
+	eor crc		; the table's index: the CRC's high byte and .a
+	tax
+	lda crc+1
+	eor crchi,x
+	sta crc
+	lda crclo,x
+	sta crc+1
+	iny
+	lda flen	; count flen down
+	bne crc3
+	lda flen+1
+	bne crc2
+	dec flen+2
+crc2:
+	dec flen+1
+crc3:
+	dec flen
+	lda flen
+	ora flen+1
+	ora flen+2
+	beq crcdone
+	cpy #254
+	bne crc1
+	jsr crcblok
+	ldy #0
+	beq crc1
+crcend:
+	and crcerr
+	beq crcdone
+	lda #1
+crcdone:
+	pha		; 0, or 1: it ended too soon
+	tya
+	beq crcend1
+	jsr crcblok
+crcend1:
+	jsr clrchn
+	ldx #2		; for &,16,6: how far flen came down from $ffffff
+crcend2:
+	lda flen,x
+	eor #$ff
+	sta flenwas,x
+	dex
+	bpl crcend2
+	lda crc		; b% = the CRC: setab takes it from flen
+	sta flen+1
+	lda crc+1
+	sta flen
+	pla
+	jmp setab
+; a block read: add 1 to "Good:", and show it
+crcblok:
+	lda status	; kept: it says whether #3 has more
+	pha
+	jsr goodblok
+	jsr showblk
+	pla
+	sta status
+	rts
+crcerr:
+	byte 0
+crclfn:
+	byte 0
+flenwas:
+	byte 0,0,0
+crc:
+	byte 0,0	; high byte first
+
+; the CRC tables, past the overlay's end (512 bytes, not in the file): for
+; each byte, the CRC of it shifted in from the high byte. Made once per
+; load, as ++ xmodem's
+mkcrctab:
+	lda crcmade
+	bne mkcrc9
+	ldx #0
+mkcrc1:
+	stx crc
+	lda #0
+	sta crc+1
+	ldy #8
+mkcrc2:
+	asl crc+1
+	rol crc
+	bcc mkcrc3
+	lda crc
+	eor #>$1021
+	sta crc
+	lda crc+1
+	eor #<$1021
+	sta crc+1
+mkcrc3:
+	dey
+	bne mkcrc2
+	lda crc
+	sta crchi,x
+	lda crc+1
+	sta crclo,x
+	inx
+	bne mkcrc1
+	inc crcmade
+mkcrc9:
+	rts
+crcmade:
+	byte 0
+
 ; add 1 to flen and to "Bytes:"; keeps Y
 incpos:
 	inc flen
@@ -436,3 +630,6 @@ showbyt1:
 ovl_entry = proto
 {include:"ovlver.asm"}
 
+; the CRC tables (made by mkcrctab, not in the file), below protobuf
+crchi:
+crclo	= crchi + 256

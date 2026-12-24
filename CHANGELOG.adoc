@@ -7,6 +7,8 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 23, 2026
 
+* *``+PK+`` installs, lists, removes and makes add-ons,* each one package file with
+a checksum for every file in it (Sysop Commands, "``+PK+``") (#156).
 * *``+UP+`` updates Image's own files* from a disk: each goes to the drive it
 belongs on, and the one it replaces is kept, so you can put it back. On a BBS
 that's already set up, copy `+i.UP+` and add the command (Sysop Commands,

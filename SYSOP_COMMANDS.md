@@ -36,6 +36,7 @@ command typed without it is an unknown command.
 | `UU` | a cursor-driven view of the user accounts (`i.UU`) | yes |
 | `RS` | reserves an account for a new user (`i.RS`) | yes |
 | `CP` | the file copier ([Cleaning up a disk: `CP`](#cleaning-up-a-disk-cp)) | yes |
+| `PK` | installs, lists, removes and makes add-ons: games, utilities, login modules ([Packages: `PK`](#pk-packages)) | yes |
 | `UP` | puts newer versions of Image's own files on their drives, and keeps the old ones ([Updating Image's files: `UP`](#up-updating-images-files)) | yes |
 | `DE` | the Direct Download editor, for `DX` ([Leaving a file for one caller: `DE`](#leaving-a-file-for-one-caller-de)) | yes |
 | `MU` | moves messages between message bases (`i.MU`) | yes |
@@ -871,6 +872,84 @@ information, to Feedback.
 The new user application (`i/lo.new`) asks "Are You An IMAGE BBS
 Owner?", and writes the new caller's record (or `n`); it creates
 `e.sysop` if it isn't there.
+
+## `PK`: Packages
+
+Installs, lists and removes add-ons: games, utilities, login modules. An add-on
+comes as one package file, `name.pkg`, made on a PC with `tools/mkpkg.py` (its
+format: docs/packages.md). `PK` copies the files where they belong, and sets up
+what the add-on needs: its command in the Extended Command Set, its place in the
+login and logoff modules, its AutoMaint module. Only the sysop (ID 1) can run it.
+
+### Installing: `I`
+
+1. Say where the package is: one of Image's drives (1-6), or a device (8-30)
+   and its drive, partition or LU. Pick it from the list.
+2. `PK` shows what the package is, its files and the drive each goes to, what it
+   needs, and what it will add. `Check it?` then reads every file in it against
+   its checksum, writing nothing. A damaged package stops here.
+3. Every question comes next, before anything is written. If a file of the same
+   name is there already: `R` renames the old one (to the name the package
+   gives, or one you type), `D` deletes it, `S` skips the new one, `A` aborts.
+   Then it asks about each thing the add-on would add to the BBS: "Add the command
+   PKDEMO (sysop only)?", a login or logoff module, an AutoMaint module. Say No to
+   any you don't want; `IM` can add it later. `PK` also checks that the drives
+   have room.
+4. `Install?` copies the files, checking each copy. If the add-on's command is
+   used already, `PK` asks for another.
+5. Anything `PK` can't do yet (a General Files library entry) is shown as "To
+   do by hand", then the add-on's own notes.
+
+### Making a package: `C`
+
+For an add-on whose files are on this BBS already. (On a PC, `tools/mkpkg.py`
+makes the same packages.)
+
+1. `PK` asks the add-on's short name (lowercase letters, numbers, `.` and `-`:
+   `wordle` makes `wordle.pkg`), title, release number, version, author, and a
+   line about it.
+2. Then the first file. A pattern, such as `s.demo*`, offers every file that
+   fits. The drive suggested goes by the name's prefix. Only PRG, SEQ and USR
+   files can be packed: a game makes its own relative files.
+3. The menu adds the rest, in any order:
+
+| Key | Adds |
+|---|---|
+| `F` | another file, or several |
+| `M` | a file the add-on makes itself, so removing it can clean up. Say Yes to "keep" for scores |
+| `A` | what it adds to the BBS: a command, a login or logoff module, an AutoMaint module, a General Files entry. Pack its module first |
+| `D`, `N` | a line about it, shown before installing; a note, shown after |
+| `U` | another add-on it needs, and its lowest release |
+| `O` | what to rename an old file of the same name to |
+
+4. `S` shows it all, numbered; `C` changes a line and `X` deletes one.
+5. `W` asks where to put it, reads every file for its length and checksum,
+   writes the package, and checks it. If something's wrong (no room, a file gone)
+   you're back at the menu with nothing lost. `Q` leaves without writing it.
+
+### The other choices
+
+- `V` shows a package and checks it, without installing it.
+- `L` lists what's installed. "Not finished" is an install that stopped (a
+  power cut, a full disk): remove it, then install it again.
+- `R` removes an add-on: its files, and what it added to the BBS's lists, unless
+  you've changed those since. It asks about scores and files you may have edited
+  (Return keeps them), and whether an old file it renamed gets its name back. An
+  add-on that another one needs can't be removed first.
+- `S` shows `installer.log`: every install and removal, step by step.
+
+### What to keep in mind
+
+- A package is a program: it can do anything the BBS can. Install those you
+  trust.
+- Each add-on's receipt is `e.pk.<name>` on the Etcetera drive. Don't scratch it:
+  it's how `PK` knows what to remove.
+- On a Lt. Kernal shared by two systems, don't use `PK` on both at once.
+- A login or AutoMaint module starts with the next call or the next AutoMaint;
+  a new command works at once.
+- If typing `PK` gives "Unknown Command", your BBS was set up before there was
+  one. Add it with `IM`'s ECS editor, for the module `PK`; `UP` puts `i.PK` and
+  the `i/PK.` files on the Module drive with the others.
 
 ## `UP`: Updating Image's files
 

@@ -1,0 +1,7 @@
+# What tests/pkg/demo.txt needs ("u pkbase 1").
+n pkbase
+t Package Base
+v 1 1.0
+a Image BBS 128
+i The package demo needs this one.
+f s 1 - s.pkbase = build/pkgsrc/s.pkbase
