@@ -5,6 +5,11 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+=== December 24, 2026
+
+* *The idle screen comes back after `+7+` (Set Password).* It used to leave the
+password prompt on the screen. Copy the new `+i/lo.idle+`.
+
 === December 23, 2026
 
 * *``+PK+`` installs, lists, removes and makes add-ons,* each one package file with

@@ -216,8 +216,10 @@ only goes into `+loadflag+`.
 * A module that needs BASIC 7 keywords includes `+Basic70.bas+` and is
 built with C64List 4.06 (`+build.sh+` picks it); 4.06 won't take the
 preface's numeric ``+{assign}+``s, so such a module can't use the preface.
-sub.stack and i.VL were written that way; sub.modem, i/IM.modem,
-sub.misc2 and i/lo.idle were converted. Converting one:
+sub.stack and i.VL were written that way; sub.modem, i/IM.modem
+and sub.misc2 were converted. Or keep the preface and leave
+`+Basic70.bas+` out, as i/lo.idle does: `+build.sh+` then builds it from a
+4.06 copy that `+tools/basic7.py+` makes. Converting one the first way:
 swap the preface for `+Basic70.bas+`, write each jump into `+im+` with its
 first digit as a byte (`+gosub {$33}+`, `+goto {$39}99+`), build, and check
 the program is byte for byte the 4.04 build before changing any code. A
@@ -381,9 +383,9 @@ pass (T toggled the carrier over and over).
 * *The colour* is printed only when `+$f1+` differs from `+idlecolr+`: the
 views, the menu, and ``pass:c[+]`` and `+-+` print in other colours, but most passes
 print nothing at all.
-* *The status line:* the loop writes "System Idle" (4040) on nearly
-every pass. A message from a key goes through 4043, which notes when in
-`+idlemsgt+`; 4040 leaves it there for 30 seconds. "System Idle" is
+* *The status line:* the loop writes "System Idle" (4530) on nearly
+every pass. A message from a key goes through 4533, which notes when in
+`+idlemsgt+`; 4530 leaves it there for 30 seconds. "System Idle" is
 padded to the field's width, so a longer message doesn't show past it.
 * *The DCD invert flag* (lightbar 58, `+$3a+`) was put back to off every
 eighth frame: `+mxor_compat+` (`+irqhn.asm+`), which copies Image 1.2's

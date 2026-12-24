@@ -3723,7 +3723,7 @@ Therefore, calculated ``gosub``s cannot be used in a `sub.*` module to call line
 ****
 GOSUB frames are on BASIC 7.0's own run-time stack (`$0800`-`$09ff`), not the CPU's.
 `&,66,1` puts its frame there, as BASIC 7.0's `gosub` would; it used to push it onto the CPU's stack, where `return` never found it.
-`&,66,0` is the plain `goto`: the idle screen runs its keys' code with it, so a module loaded from there leaves no GOSUB frame behind.
+`&,66,0` is the plain `goto`: a module loaded from code run with it leaves no GOSUB frame behind.
 ****
 
 '''
