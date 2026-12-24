@@ -412,6 +412,7 @@ def t_install(b):
     b.type('Y', r'Install Package Demo')
     scr = b.type('Y', b.MENU)
     check('the demo is installed', 'is installed' in scr, scr)
+    check('and only that: not the renamed file', scr.count('To do by hand') == 1, scr)
     check('shows the GF entry to do by hand, and the note', 'To do by hand: add a General Files entry' in scr and 'Type PKDEMO' in scr, scr)
     settle(b)
     d, h = directory(TEST), lists(TEST)

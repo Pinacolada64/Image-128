@@ -17,7 +17,8 @@
 
 {number:4000}
 	jh=.:k$=mid$("r h ",jm*2-1,2):a$="e.pk."+jn$+",s,r":dr=3:gosub 4:if e%>=20 then close 2:return
-	do:&,2,2:s=st:if left$(a$,2)=k$ and jh<99 then jh=jh+1:jb$(jh)=mid$(a$,3)
+' (a renamed file's line is an "r" too, but a drive follows: r 5 old=new)
+	do:&,2,2:s=st:if left$(a$,2)=k$ and mid$(a$,3,1)>"9" and jh<99 then jh=jh+1:jb$(jh)=mid$(a$,3)
 	loop until s:close 2
 	jw=.:do while jw<jh:jw=jw+1:t$=jb$(jw):gosub 3885:k$=w$:a=instr("ecs   login logoffmaint ",k$+" "):if k$="logoff" then a=13
 	if jm=1 and mid$(ja$,jw,1)="n" then t$="n "+jb$(jw):gosub 3840:gosub 3820:a=25
