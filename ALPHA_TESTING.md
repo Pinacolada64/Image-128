@@ -27,9 +27,23 @@ your favorite terminal program and look around (C1).
 
 ## Telling us what happened
 
-Put it in the _Issues_ tab at
-https://github.com/Pinacolada64/Image-128/issues. Look there and in Known
-Issues first, in case somebody has seen it already. This is what we need:
+Look in Known Issues and at
+https://github.com/Pinacolada64/Image-128/issues first, in case somebody
+has seen it already. Then go to
+https://github.com/Pinacolada64/Image-128/issues/new/choose and pick a
+form: _Alpha test result_ for a check from this chapter, whether it worked
+or not, or _Bug report_ for anything else that went wrong. There are two
+bug reports, one for sysops and one for callers. For a typo or a mistake in
+the manuals, there's _Documentation_. You'll need a GitHub account, which is
+free.
+
+If your callers find something, send them there too. Their form doesn't ask
+about your drives or your build, only for the first line they see when they
+connect (such as "image bbs 128 v1.0 alpha 1") and when it happened, so you
+can look for the error in `VF`.
+
+The form asks for what we need. If you'd like to write it down while you're
+at the 128, this is what to note:
 
     Test:      T2, Punter upload
     Result:    failed
@@ -94,6 +108,9 @@ Our own calls were mostly 80-column ones, in Commodore graphics and ANSI.
 | C9 | Sign on as `NEW` from an Atari 8-bit computer or its emulator: press your Delete/Back Space key when asked | ATASCII: the text, graphics and reverse video look right, and Return works at every prompt |
 | C10 | The same from an Atari ST, an Amiga, or anything else that isn't a Commodore or a PC | the usual settings it offers for your computer suit it |
 | C11 | Log on as the sysop from another computer and edit an account with `ED` (in pseudo-local mode, `ZZ`): in Commodore graphics, ANSI and ASCII | both pages fit, the lists you pick from work, and the change is there when you look again |
+| C12 | Call from a Commodore 128 in 128 mode, in Commodore graphics, and turn on C128 Esc Codes (`EP`, 11). If your terminal program doesn't let the codes through, tell us its name | the test's line 2 vanishes and line 3 moves up under line 1; say Yes, and the option says On. In an ordinary terminal it doesn't, and No leaves it Off |
+| C13 | In the visual editor, insert a few lines (Esc, then `I`) and delete some (Esc, then `D`), in Commodore graphics and in ANSI; on a 128, with C128 Esc Codes on and off | the screen matches your text: `Ctrl-L` draws it again, and nothing changes |
+| C14 | In the visual editor, split a line (Return in the middle) and join it again (Delete at its start), and try `Ctrl-O`, `Ctrl-K` and `Ctrl-U` from your usual terminal program | the text moves as the help (`Ctrl-H`) says, and `Ctrl-X` saves what you see. Tell us which keys your program keeps for itself |
 
 ## File transfers
 

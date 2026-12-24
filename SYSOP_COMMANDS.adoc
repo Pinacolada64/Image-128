@@ -1172,39 +1172,39 @@ as fast: about a minute.
 ==== `+T+`: carrier detect (DCD)
 
 The modem tells the BBS a caller is connected with its DCD (carrier
-detect) line. Two lightbar checks, both on the page with `+Dcd+` and `+Dsr+`,
+detect) line. Two lightbar checks, both on the page with `+DCD+` and `+DSR+`,
 decide how the SwiftLink driver (`+rs232_swift.asm+`, `+setcarr+`) reads it:
 
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 |Check |Flag |Means
-|`+Dsr+`, left |60 (`+$3c+`) |which 6551 status bit is the carrier: on = DSR (bit 6), off = DCD (bit 5)
-|`+Dcd+`, left |58 (`+$3a+`) |invert the carrier ("Invert DCD Signal"): on = inverted
-|`+Dcd+`, right |59 (`+$3b+`) |"Carrier Present": shown by the BBS, not a setting
+|`+DSR+`, left |60 (`+$3c+`) |which 6551 status bit is the carrier: on = DSR (bit 6), off = DCD (bit 5)
+|`+DCD+`, left |58 (`+$3a+`) |invert the carrier ("Invert DCD Signal"): on = inverted
+|`+DCD+`, right |59 (`+$3b+`) |"Carrier Present": shown by the BBS, not a setting
 |===
 
-(``+Dsr+``{apos}s right check, flag 61, turns the status line's RX/TX windows on;
+(``+DSR+``{apos}s right check, flag 61, turns the status line's RX/TX windows on;
 it has nothing to do with the carrier. The user port driver,
 `+rs232_user.asm+`, reads the carrier from the user port and ignores
-`+Dsr+`; ``+Dcd+``{apos}s inversion, done in the IRQ, applies to both drivers.)
+`+DSR+`; ``+DCD+``{apos}s inversion, done in the IRQ, applies to both drivers.)
 
-*In VICE (`+start-image-128.sh+`), Dsr on, Dcd off, and tcpser without
+*In VICE (`+start-image-128.sh+`), DSR on, DCD off, and tcpser without
 `+-I+`.* A SwiftLink cartridge wires the modem's DCD to the 6551's DSR
 pin, and VICE does the same for the C64 and C128 (`+aciacore.c+`): the
 carrier tcpser sends shows in status bit 6, and bit 5 never changes.
-With `+Dsr+` off the BBS reads that unchanging bit 5, and no setting of
-`+Dcd+` gives a working carrier: not inverted, it sees a caller all the
+With `+DSR+` off the BBS reads that unchanging bit 5, and no setting of
+`+DCD+` gives a working carrier: not inverted, it sees a caller all the
 time; inverted, it never sees one. The second is the easy one to miss.
 The idle screen looks right, the BBS even answers a call (tcpser rings,
 the BBS sends `+ATA+`), but the caller gets only `+AT+` and no logon prompt,
 and the BBS goes back to idle. tcpser's
-`+-I+` (invert DCD) isn't needed: with `+Dsr+` on, the carrier comes through
+`+-I+` (invert DCD) isn't needed: with `+DSR+` on, the carrier comes through
 the right way round.
 
-On real hardware, set `+Dsr+` the way the cartridge is wired (a SwiftLink:
-on), then use `+Dcd+` for a modem that gives its DCD the other way round.
+On real hardware, set `+DSR+` the way the cartridge is wired (a SwiftLink:
+on), then use `+DCD+` for a modem that gives its DCD the other way round.
 
-`+T+` turns the `+Dcd+` inversion on or off (not `+Dsr+`), waits a moment for
+`+T+` turns the `+DCD+` inversion on or off (not `+DSR+`), waits a moment for
 the BBS to read the carrier again, and says which setting it's on and
 whether it's right:
 
@@ -1220,9 +1220,9 @@ whether it's right:
 "OK" and "Wrong" are judged by the idle screen itself: nobody is
 connected there, so a carrier means the setting is the wrong way round.
 Pressing `+T+` while a call is coming in can give `+Wrong+` when the setting
-is right; press it again when the line is quiet. Set `+Dsr+` first: with
+is right; press it again when the line is quiet. Set `+DSR+` first: with
 it off in VICE, `+T+` says `+DCD Inverted: OK+`, but only because the bit it
-reads never changes, and no call gets through. With `+Dsr+` on, the right
+reads never changes, and no call gets through. With `+DSR+` on, the right
 answer in VICE is `+DCD Normal: OK+`.
 
 The settings are the lightbar checkmarks themselves, so they can be
@@ -1230,7 +1230,7 @@ changed there too.
 
 *To keep them:* `+T+` and the lightbar change the checks only until the
 BBS restarts, which sets them from `+e.lightdefs+` (`+im 128+` line 3250).
-Once a call gets through, set the `+Dsr+` and `+Dcd+` left checkmarks the
+Once a call gets through, set the `+DSR+` and `+DCD+` left checkmarks the
 same way in `+IM+`: *H* Lightbar/Alarms, *A* Lightbar Defs, then save;
 `+i/IM.lightbar+` offers to make the saved table active. (Modem Config has
 no carrier setting: its flag 9 is DTR, the BBS's own line to the modem,
@@ -1553,7 +1553,9 @@ out each line to 38 characters.
 
 Lightbar Defs reads the lightbar help text (`+s.lightdefs+`, a line for
 each checkmark) when it starts, the first time in each visit to this
-menu ("Reading Lightbar Help Text...").
+menu ("Reading Lightbar Help Text..."). A checkmark with no line there shows
+"(missing text)"; if they all do, copy `+s.lightdefs+` to the System
+drive (drive 1).
 
 ==== `+B+`: Alarms
 
@@ -1736,6 +1738,13 @@ modules that draw in the mask (`+i/lo.idle+`, `+sub.display+`...) need no change
 In 80 columns the VDC shows each VIC color as the 128's screen editor
 does, and it has no orange: orange (8) is the VDC's dark purple. So
 High Contrast is purple and light blue there.
+
+=== Debug mode: `+Dbg+`
+
+Check the lightbar's left `+Dbg+` checkmark (page 4, check 56) to turn debug
+mode on, and uncheck it to turn it off. It's for module writers: a module
+can show its variables while it's on. The one that does now is `+i.test calls+`, on
+`+features.d81+`, which says "Debug Mode: On" or "Off" when it starts.
 
 === The border color on events: `+Dbg+`
 
@@ -2315,6 +2324,7 @@ Return when they're right:
 |8 |"More?" Prompt |the same menu as `+MP+`
 |9 |Cursor Menus |on or off, as `+MN+`
 |10 |Text Editor |the line editor or the visual one. A caller using ASCII gets the line editor only
+|11 |C128 Esc Codes |for a Commodore 128 in 128 mode, in Commodore C/G: the visual editor inserts and deletes lines quicker. Turning it on shows a test and asks whether it worked
 |===
 
 ==== `+PW+`: Password
@@ -2703,8 +2713,8 @@ where the chip is on a C64; on the 128 that's the MMU).
 * *Modem:* ``+IM+``{apos}s modem configuration: the RS-232 interface (flag 11)
 is the SwiftLink, and the modem profile is "tcpser (VICE)".
 * *Carrier:* tcpser runs without `+-I+`, and VICE's SwiftLink puts its
-DCD on the 6551's DSR bit: set the lightbar's `+Dsr+` left check on and
-`+Dcd+` left off; `+T+` at the idle screen then says `+DCD Normal: OK+`.
+DCD on the 6551's DSR bit: set the lightbar's `+DSR+` left check on and
+`+DCD+` left off; `+T+` at the idle screen then says `+DCD Normal: OK+`.
 Save it in Lightbar Defs ({quot}``+T+``: carrier detect (DCD)", above).
 * *Drives:* the new-system setup's Drives part, for drives 8 and 9.
 

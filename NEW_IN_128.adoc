@@ -102,6 +102,9 @@ Image's own grays or High Contrast (orange and light blue, which
 colorblind callers can tell apart), saved in `+e.data+` record 22.
 * *The border color on events* (an error, a new user, feedback, a failed
 login), while the lightbar's right `+Dbg+` is on.
+* *Checking the lightbar's left `+Dbg+` turns debug mode on.* It was `+Trb+`,
+described as turning troubleshooting mode off. It starts unchecked (Sysop
+Commands, "Debug mode").
 * *The separator line ``+ak$+``* always as wide as the caller's screen.
 * *A pause indicator:* Ctrl-S, or the 128's NO SCROLL key at the
 console, lights `+P+` (40 columns) or `+Pau+` (80); the clock and time left
@@ -127,6 +130,12 @@ Punter) and ``pass:c[++ xmodem]`` with *Xmodem-1K*, new: on the C64 its 1K block
 didn't fit (Sysop Commands, "File transfer protocols").
 * *``pass:c[++ visual]``, a full-screen editor*, alpha: pages, word wrap, a help
 screen (``pass:c[++ visual]``: the full-screen editor).
+* *Split and join lines in the visual editor:* Return in the middle of a line
+splits it, and Delete at the start of one joins it to the line above.
+* *Insert and delete lines in the visual editor:* `+Ctrl-O+` and `+Ctrl-K+`, or
+Esc then `+I+`, Esc then
+`+D+`. A caller on a 128 in 128 mode can turn on C128 Esc Codes in `+EP+`, and
+their own computer moves the lines, which is quicker (Sysop Commands: `+EP+`).
 * *ANSI callers* get Esc through for cursor and screen codes, and one
 cursor-position code where `+&,70+` sent many cursor moves.
 * *Lists in columns:* the time zone and protocol lists, and others that

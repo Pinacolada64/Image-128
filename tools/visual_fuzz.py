@@ -7,7 +7,7 @@
 Runs tests/standin/visual-fuzz.bas (made with tools/standin.sh; run
 asm/build.sh first) in x128, and types N random keys (--keys, 3000) into
 ++ visual through the keyboard buffer: text, the cursor keys, Return,
-Delete and Insert, its control keys (Ctrl-B D W N I V Y L), reverse and
+Delete and Insert, its control keys (Ctrl-B D W N I O K U V Y L), reverse and
 the colours, and now and then Ctrl-X (it leaves; the stand-in checks the
 text and comes back with &,16,2), a dot command, Ctrl-H (the help, then a
 key) and Clear. The keys come from --seed (random if not given), so a run
@@ -47,6 +47,7 @@ KEYS = [
     ('return', 5, 0x0d), ('del', 5, 0x14), ('ins', 2, 0x94),
     ('ctrl-b', 1, 0x02), ('ctrl-d', 2, 0x04), ('ctrl-w', 1, 0x17),
     ('ctrl-n', 1, 0x0e), ('ctrl-i', 1, 0x09),
+    ('ctrl-o', 2, 0x0f), ('ctrl-k', 2, 0x0b), ('ctrl-u', 1, 0x15),
     ('ctrl-v', 2, 0x16), ('ctrl-y', 2, 0x19), ('ctrl-l', 1, 0x0c),
     ('rvs-on', 1, 0x12), ('rvs-off', 1, 0x92),
     ('white', 1, 0x05), ('red', 1, 0x1c), ('green', 1, 0x1e), ('blue', 1, 0x1f),

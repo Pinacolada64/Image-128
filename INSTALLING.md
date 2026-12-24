@@ -36,8 +36,10 @@ changed onto your system's drives; for a Lt. Kernal system,
 `tools/ltk_copy.py` does it (`tools/README.md`). What each change did is
 in its pull request on GitHub and in `PULL_REQUESTS.md`.
 
-**Problems and ideas** go in the repository's *Issues* tab,
-https://github.com/Pinacolada64/Image-128/issues. Say which build (the
+**Problems and ideas** go in the repository's *Issues* tab.
+Start at https://github.com/Pinacolada64/Image-128/issues/new/choose: the
+*Bug report* forms, one for sysops and one for callers, ask for what we
+need. Say which build (the
 boot screen's first line has its date, `Image BBS 128 v1.0 2026-Nov-30
 12:55:22`), 40 or 80 columns, your drives, and what you saw: the screen,
 or the error and its line number.

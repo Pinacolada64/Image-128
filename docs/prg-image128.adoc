@@ -970,6 +970,43 @@ describe it: the time zones (`s.timezones`), the rules (`s.dstrules`), both
 on the System drive and written by `tools/dstfiles.py`, and the BBS's state
 (`e.data` records 45 and 46).
 
+[[uf]]
+=== The caller's terminal settings: `uf$`
+
+`uf$` holds a caller's terminal settings, one digit each, then their time
+zone. `sub.misc` reads it from the user's record (60034) and writes it back
+(60014); `im` 377 reads position `b` into `a` (`a=val(mid$(uf$,b,1))`), and 378
+sets it from `a`. Most are set in the Terminal Parameters menu (`sub.param1`,
+`EP`).
+
+[%autowidth,cols=",,",options="header",]
+|===
+|Position |Holds |`EP` option
+|1 |line feeds: 1 on |5, Line Feeds
+|2 |the More prompt: 0 off, 1 on, 2 messages only (flag 34) |8, "More?" Prompt
+|3 |cursor menus: 1 on (flag 44) |9, Cursor Menus
+|4 |the editor: 0 the line editor, 1 `pass:c[++ visual]` (a plain ASCII caller always gets the line editor) |10, Text Editor
+|5 |C128 Esc Codes: 1 on (below) |11, C128 Esc Codes
+|6-16 |the time zone, 11 characters (<<s-timezones>>) |
+|===
+
+A `uf$` shorter than 5 characters, in an older record, gets `1000` after its
+first digit: More on, the others off.
+
+*C128 Esc Codes* (position 5) says the caller's terminal is a Commodore 128 in
+128 mode whose screen editor carries out the 128's <<esc-codes,Esc codes>>, as
+the console does. Option 11 (`sub.param1` 61620) turns it on only in Commodore
+translation, and only after a test: it prints three lines, sends Esc `d` on the
+second, and asks whether line 2 went. Off needs no test. `sub.editor` (60149)
+gives it to `pass:c[++ visual]` (`vesc`, 7174), whose Esc `I` and Esc `D` then
+insert and delete lines on the caller's screen with the same codes, instead of
+drawing the rows again.
+
+`tools/ep11_test.py` boots a BBS, calls it over telnet and tries option 11 as a
+caller; `tools/visesc.py` tries the editor's keys, and `i.test esc` ten of the
+codes on a caller's own screen.
+
+[[s-timezones]]
 ==== A time zone: `s.timezones`
 
 A line per zone; `sub.info` lists them. A zone is kept as its first 11

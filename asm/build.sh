@@ -218,6 +218,9 @@ done
 # its 2-byte load address) may be up to $f00 - $600 = 2304 bytes
 xsize=$(( $(stat -c %s xmodem.prg) - 2 ))
 [ $xsize -le 2304 ] || { echo "build.sh: ++ xmodem is $xsize bytes: with its 1K buffer and CRC tables it runs past protobuf" >&2; exit 1; }
+# ++ visual's code ends below protobuf too, where it keeps text it's moving
+vsize=$(( $(stat -c %s visual.prg) - 2 ))
+[ $vsize -le 3840 ] || { echo "build.sh: ++ visual is $vsize bytes: past protobuf ($((vsize - 3840)) too many)" >&2; exit 1; }
 python3 "$repo/tools/split-ml.py" ml.prg ml.sym "$build"
 # (the tools read the symbols and the .prg files from asm/)
 [ -z "$convert_all" ] || cp ./*.prg ml.sym "$asm/"
@@ -277,6 +280,7 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/s.visual 80.seq" "s.visual 80,s" \
 	-write "$repo/disk/s.m.protos.seq" "s.m.protos,s" \
 	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
+	-write "$repo/disk/s.lightdefs.seq" "s.lightdefs,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
 	-write "$build/trans/t.ascii" t.ascii \

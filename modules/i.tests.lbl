@@ -25,5 +25,5 @@
 
 ' the tests, without "i.test "; "" ends the list
 {:list}
-	data "calls","clockrate","clocks","lightbar",""
+	data "calls","clockrate","clocks","esc","lightbar",""
 	rem "i.tests 2026-12-19 rs"

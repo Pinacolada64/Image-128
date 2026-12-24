@@ -285,13 +285,14 @@ is printed;
 next character as it is.
 
 The BBS can't tell which it is: the computer type (`co%`) says what the caller
-has, not the mode it's in or what its terminal does with an Esc. So keep these
-codes to the console, or ask the caller first. A check in `AT`, and a user flag
-to keep the answer in, are planned (`modules/TODO.adoc`).
+has, not the mode it's in or what its terminal does with an Esc. So send
+them only to the console, or to a caller with C128 Esc Codes on (<<uf,`uf$`
+position 5>>), which asks them first. `i.test esc` tries the codes on a caller's
+screen.
 
 How it works: Esc goes to the editor's own print (`$c72d`), and so does the
 character after it (`asm/shdlr.asm`). `tests/standin/escq.bas` and
-`escq80.bas` try `@` and `q`.
+`escq80.bas` try `@` and `q`, and `tools/esctest.py` all of them.
 
 === BASIC Editing Modes
 
