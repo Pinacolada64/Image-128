@@ -44,7 +44,7 @@ RGBI = ['000000', '555555', '0000aa', '5555ff', '00aa00', '55ff55', '00aaaa', '5
         'aa0000', 'ff5555', 'aa00aa', 'ff55ff', 'aa5500', 'ffff55', 'aaaaaa', 'ffffff']
 
 FONT = {k: bytes.fromhex(v) for k, v in {
-    '-': '0000007e00000000', '0': '003c6666663c0000', '2': '007c063c607e0000',
+    '0': '003c6666663c0000', '2': '007c063c607e0000',
     '7': '007e060c18300000', '@': '7ec3dbd3dbc37e00', 'A': '003c667e66660000',
     'B': '007c667c667c0000', 'C': '003c6660663c0000', 'D': '007c6666667c0000',
     'E': '007e6078607e0000', 'F': '007e607860600000', 'G': '003e606e663e0000',
@@ -57,6 +57,10 @@ FONT = {k: bytes.fromhex(v) for k, v in {
     'X': '00663c183c660000', '1': '00183818183c0000', '8': '003c663c663c0000',
     '.': '0000000018180000', ',': '0000000018183000', '!': '0018181800180000',
 }.items()}
+
+# '*' in a text: a small bullet, 4 lines high; twice as wide in 80 columns,
+# whose pixels are half as wide
+BULLET = {1: bytes.fromhex('0000183c3c180000'), 2: bytes.fromhex('00003c7e7e3c0000')}
 
 
 class Screen:
@@ -100,10 +104,14 @@ class Screen:
         for i, c in enumerate(s):
             if c == ' ':
                 continue
-            for y, b in enumerate(FONT[c]):
+            if c == '*':        # a bullet between names, in a color of its own
+                glyph, ink = BULLET[self.sx], LGREEN
+            else:
+                glyph, ink = FONT[c], color
+            for y, b in enumerate(glyph):
                 for x in range(8):
                     if b >> (7 - x) & 1:
-                        self.im.putpixel(((col + i) * 8 + x, row * 8 + y), color)
+                        self.im.putpixel(((col + i) * 8 + x, row * 8 + y), ink)
 
 
 def arc(cx, cy, rx, ry, a0, a1, n=64):
@@ -295,11 +303,11 @@ def scene40():
     s.text('FOR THE COMMODORE 128!', 17, WHITE)
     s.rect(8, 147, 304, 1, PURPLE)
     s.text('WRITTEN BY', 19, CYAN)
-    s.text('RAY KELM - JOHN MOORE', 20, WHITE)
-    s.text('JACK FOLLOWAY - LARRY HEDMAN', 21, WHITE)
+    s.text('RAY KELM * JOHN MOORE', 20, WHITE)
+    s.text('JACK FOLLOWAY * LARRY HEDMAN', 21, WHITE)
     s.text('WITH CONTRIBUTIONS FROM', 22, CYAN)
-    s.text('RYAN SHERWOOD - AL DEROSA', 23, LGRAY)
-    s.text('BOB LEARY - FRED DART - JOHN FINLAY', 24, LGRAY)
+    s.text('RYAN SHERWOOD * AL DEROSA', 23, LGRAY)
+    s.text('BOB LEARY * FRED DART * JOHN FINLAY', 24, LGRAY)
     return s
 
 
@@ -310,9 +318,9 @@ def scene80():
     s.text('IMAGE BBS, THE NEXT GENERATION... FOR THE COMMODORE 128!', 17, WHITE)
     s.rect(8, 147, 304, 1, PURPLE)
     s.text('WRITTEN BY', 19, CYAN)
-    s.text('RAY KELM - JOHN MOORE - JACK FOLLOWAY - LARRY HEDMAN', 20, WHITE)
+    s.text('RAY KELM * JOHN MOORE * JACK FOLLOWAY * LARRY HEDMAN', 20, WHITE)
     s.text('WITH CONTRIBUTIONS FROM', 22, CYAN)
-    s.text('RYAN SHERWOOD - AL DEROSA - BOB LEARY - FRED DART - JOHN FINLAY', 23, LGRAY)
+    s.text('RYAN SHERWOOD * AL DEROSA * BOB LEARY * FRED DART * JOHN FINLAY', 23, LGRAY)
     return s
 
 
