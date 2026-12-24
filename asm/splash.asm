@@ -12,7 +12,7 @@
 ; picture still up: the MMU's shared RAM is only for the 8502, so the VIC
 ; sees bank 1 even after intro shares the bottom 16K.
 ;
-; 80 columns: the text screen with a character set of our own (388 of 512
+; 80 columns: the text screen with a character set of our own (387 of 512
 ; characters), so it works with 16K of VDC RAM and has 16 colors. The
 ; KERNAL's DLCHR puts the normal characters back.
 
