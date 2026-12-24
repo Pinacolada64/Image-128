@@ -1157,7 +1157,7 @@ The idle screen does two things every 10 minutes: 36,000 jiffies of
 `+ti+`, counted from the start of its loop (`+i/lo.idle+` 4200-4202 set
 `+ti$+` to `+000000+`).
 
-* It checks Prime Time again (4204, then 4044): the hours from IM's
+* It checks Prime Time again (4204, then 4540): the hours from IM's
 Misc. Features and the lightbar's `+Tsr+` right checkmark. Then it draws
 `+PRIME+` down the screen's right edge, or clears it.
 * It resets the modem (4205: `+i.lo+` 3040, logged as "modem reset"). That

@@ -382,9 +382,9 @@ pass (T toggled the carrier over and over).
 * *The colour* is printed only when `+$f1+` differs from `+idlecolr+`: the
 views, the menu, and ``pass:c[+]`` and `+-+` print in other colours, but most passes
 print nothing at all.
-* *The status line:* the loop writes "System Idle" (4040) on nearly
-every pass. A message from a key goes through 4043, which notes when in
-`+idlemsgt+`; 4040 leaves it there for 30 seconds. "System Idle" is
+* *The status line:* the loop writes "System Idle" (4530) on nearly
+every pass. A message from a key goes through 4533, which notes when in
+`+idlemsgt+`; 4530 leaves it there for 30 seconds. "System Idle" is
 padded to the field's width, so a longer message doesn't show past it.
 * *The DCD invert flag* (lightbar 58, `+$3a+`) was put back to off every
 eighth frame: `+mxor_compat+` (`+irqhn.asm+`), which copies Image 1.2's

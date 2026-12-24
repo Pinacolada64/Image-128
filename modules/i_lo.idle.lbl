@@ -10,11 +10,22 @@
 '
 ' The loop has to stay in lines 4200-4299: tools/netrun.py, ltk_bbs2.py,
 ' ltk_primetime.py and visual_wf.py know the idle screen by them.
+'
+' 4000-4028  entry (by lm); a caller connected; the screen's figures
+' 4100-4128  setup, on the way in from i.lo
+' 4200-4264  the idle loop: alarms, keys, ring detect
+' 4270-4294  ?: the menu
+' 4400-4440  the views: clock and calls, BAR, blocks free
+' 4470-4548  shared: SuperCPU, default colour, clock, status line, Prime Time
+' 4670-4832  what each key does
+' 4890       before a module that comes back to idle
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 {include:..\quoters.lbl}
 {include:"..\asm\equates.asm"}
 
+
+' --- entry ---
 4000 gosub4470:onlmgoto4100,4200,4010:mm=.:f1=3:goto3000:rem i/lo.idle
 4006 cm$="Connected":gosub9:&,69,5,21,cm$,$85
 ' d1$ is the clock's own string: the ML rewrites it in place, and x$=d1$
@@ -34,23 +45,8 @@
 4024 &,69,31,21,"         ",$8c:&,69,31,21,str$(uh)+"/"+mid$(str$(ur),2),$8c
 4026 &,69,2,22,right$(str$(ca+1e5),5),$81:&,69,10,22,right$(str$(cn+1e5),3),$81
 4028 return
-' a: how many of Sys, Acs and Loc's left checks are on
-4030 &,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:return
-' status line: "System Idle", but not until 30 seconds after a message from
-' 4043. idlemsgt: when that was, in seconds of ti (4200 sets 65535: no
-' message). Padded to the field's width, so a longer message leaves no tail;
-' padded in the text, so no string is made on each pass
-4040 ifti/60-peek({sym:idlemsgt})-256*peek({sym:idlemsgt}+1)<30andti/60>=peek({sym:idlemsgt})+256*peek({sym:idlemsgt}+1)thenreturn
-4041 cm$="System Idle":&,69,5,21,"System Idle{space:10}",$8a:return
-' cm$ on the status line, held there 30 seconds (4040)
-4043 gosub9:poke{sym:idlemsgt},(ti/60)and255:poke{sym:idlemsgt}+1,ti/15360:return
-' Prime Time: checked every 10 minutes
-4044 gosub84:&,52,7,3:ifa%thenpt%=1-pt%:ifp1%<1thenp1%=30
-4046 b%=val(mid$(fl$,18,2)):b%=b%-101*(b%=.):onpt%+1goto4050
-' PRIME down the right edge, rows 17-21: column sw-1, as sub.display has it
-4048 fory=1to5:&,69,sw-1,y+16,mid$("PRIME",y,1),135:next:goto4052
-4050 fory=1to5:&,69,sw-1,y+16,mid$("     ",y,1),140:next
-4052 return
+
+' --- setup ---
 ' setup, on the way in from i.lo
 4100 a=.:gosub375:b$="logoff":x=10:mm=4:gosub3000:&,52,4:&,52,5:tr%=.
 4102 f1=.:&,28,1:dr=3:b$="e.idle cmds":a$=b$:gosub4:ife%thenwc=.:close2:goto4106
@@ -67,7 +63,7 @@
 ' that's still the last caller's
 4112 d2$=a$:&,52,44,1:uf$="00100"+tz$:im=6:gosub447:an$=d2$:&,15:d2$=an$+"M"
 4114 lc=.:em=.:zz=.:gs=.:cf=.:cr=.:lf=1:nl=.:ul=.:le=.:pm=1:c9=.
-4116 gosub4030:ifa=.then:&,52,2,4
+4116 gosub{:loc_checks}:ifa=.then:&,52,2,4
 4118 i%=.:ac%=16:dc%=.:ct%=.:tc%=.:u$="":sy$="":ba$="":na$="":ph$="":id=.
 4120 poke{sym:idlemax},3:poke53248,.:&,52,16,1:&,52,17,1:&,52,18,.:&,52,19,.
 ' unlink every screen line: the 128 keeps the links in a bitmap at ldtb2 (4
@@ -77,12 +73,14 @@
 4124 gosub33:x=21:gosub1:&,2,2:l2=val(a$):l2$=mid$(a$,3):close2
 4126 gosub4010:ifpeek({sym:timeset})thena$=d1$:t1=mn%
 4128 a$="clock":gosub28:goto4200
+
+' --- the idle loop ---
 ' back at idle. idletool 0: nothing running was started from here; idlecolr 255:
 ' 4213 sets the colour on its first pass; idlekey 0: a key pressed before now
 ' doesn't count. f3: the view to draw again
 4200 poke{sym:idletool},.:poke{sym:idlecolr},255:poke{sym:idlekey},.:poke{sym:idlemsgt},255:poke{sym:idlemsgt}+1,255:q=.:k=1:im=10:gosub446:poke53248,.:poke53252,.:onf3gosub4400,4420,4430
 4202 t1%=mn%:ti$="000000":gosub4472
-4204 on-(ti>36000)gosub4044
+4204 on-(ti>36000)gosub{:prime_time}
 4205 mm=6:on-(ti>36000)gosub3000:ifmn%<>t1%thent1%=mn%
 4206 &,52,41,3:z%=a%:&,52,40,3:z%=z%+2*a%:on-(z%<>kk)gosub4010
 4208 &,52,4,3:zz=a%:ifzzthenim=4:gosub446:goto4008
@@ -127,8 +125,10 @@
 4228 lm=x:mm=8:a$="lo-"+a$:goto72
 4230 k=k+(k>.):on-(a$=" "ork=1)goto4200:on-(a$<>""and(a$<"{f1}"ora$>"{f8}"))gosub4270
 4231 &,52,43,3:ona%goto4204
-4232 im=5:gosub446:onagoto4006,4264:gosub4040:goto4204
+4232 im=5:gosub446:onagoto4006,4264:gosub{:status_idle}:goto4204
 4264 cm$="Ring Detected":gosub9:&,69,5,21,cm$,$83:goto4202
+
+' --- the menu ---
 ' ?: the menu (also for a key not listed, 4230)
 {:key_menu}
 4270 poke53248,1:poke{sym:usrlinm},16:&"{clear}{f6}{cyan}{$ac}{pound}o{$a2}{pound}o{$a2}{pound}h1{blue}{$bb}{f6}"
@@ -149,6 +149,8 @@
 ' (p=1: on to column 38, the box's edge, and ends the row)
 4292 ifp=.then:&"{cyan}{rvrs on}{$a1}{lt. blue}"+b$+"{pound}{back arrow}20":p=1:return
 4294 &b$+"{pound}{back arrow}38{blue}{rvrs off}{$a1}{f6}":p=.:return
+
+' --- the views ---
 ' view 1, clock and calls. Lightbar flag 55 (Alt, right) shows New Messages
 ' instead of Calls/Log
 {:key_calls}
@@ -168,10 +170,10 @@
 4413 &"{f6}{lt. blue}{pound}$d {yellow}@ {lt. blue}{pound}$t{white}{pound}$m{pound}{back arrow}25{yellow}"
 4414 c$=left$(c$,13):&"{pound}$c{pound}{back arrow}39{rvrs off}"
 4415 next
-4416 &,28,3:close2:poke53248,.:goto4040
+4416 &,28,3:close2:poke53248,.:goto{:status_idle}
 ' view 2, BAR
 {:key_bar}
-4420 f3=2:poke53248,1:poke{sym:clock},.:&"{clear}":im=3:a$="bar":gosub74:poke53248,.:goto4040
+4420 f3=2:poke53248,1:poke{sym:clock},.:&"{clear}":im=3:a$="bar":gosub74:poke53248,.:goto{:status_idle}
 ' view 3, blocks free
 {:key_blocks}
 4430 f3=3:poke53248,1:poke{sym:clock},.:&"{clear}{f6} {rvrs on}{cyan} Blocks Free On System Disks {f6:2}"
@@ -181,9 +183,11 @@
 ' column 16, type at 22, the count's colon at 33
 4432 im=2:a$="sysdos":gosub74:n$="System,Mail,Etc.,Dir.,Module,User,"
 4434 forq=1to6:dr=q:gosub61:i=instr(n$,","):b$=left$(n$,i-1):n$=mid$(n$,i+1):gosub4438:next:q=.
-4436 &"{f6}":poke53248,.:poke{sym:ndx},.:goto4040
+4436 &"{f6}":poke53248,.:poke{sym:ndx},.:goto{:status_idle}
 4438 c$=mid$(str$(dv%),2)+"{comma}"+left$(dr$,len(dr$)-1):d$=tt$(dv%):f$=str$(a)
 4440 &"{lt. red} {pound}$b {gray3}Disk{pound}{back arrow}16{white}{pound}$c{pound}{back arrow}22{pound}$d{pound}{back arrow}33{gray3}{colon}{white}{pound}$f{f6}":return
+
+' --- shared routines ---
 ' SuperCPU on, if flag $34 is set; flag $35 says it's on
 4470 &,52,$34,3:if a% then poke 53371,0:&,52,$35,1
 4471 return
@@ -192,7 +196,7 @@
 4473 return
 ' read and set the default text colour (n)
 4474 gosub33:x=40:gosub1:&,2,2:n=val(a$):close2:return
-4476 gosub33:x=40:gosub1:print#2,n:close2:df%=n:&"{pound}q"+chr$(df%+48):&,16:cm$="Default Color"+str$(n):goto4043
+4476 gosub33:x=40:gosub1:print#2,n:close2:df%=n:&"{pound}q"+chr$(df%+48):&,16:cm$="Default Color"+str$(n):goto{:status_message}
 ' lightbar Trc right (Time: Reset Clock): re-read the clock with sub.clocks
 ' im=11, by the method saved in e.data record 37, quietly. Nothing for manual or
 ' the last AutoMaint date (that would set the clock back). sub.clocks takes
@@ -200,6 +204,30 @@
 4500 &,52,25,.:b$="update time":x=11:gosub{$33}080:close2:im=11:a$="clocks":gosub74:return
 ' daylight saving time (4209)
 4510 &,52,64,.:im=12:a$="clocks":gosub74:return
+' a: how many of Sys, Acs and Loc's left checks are on
+{:loc_checks}
+4520 &,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:return
+' status line: "System Idle", but not until 30 seconds after a message from
+' 4533. idlemsgt: when that was, in seconds of ti (4200 sets 65535: no
+' message). Padded to the field's width, so a longer message leaves no tail;
+' padded in the text, so no string is made on each pass
+{:status_idle}
+4530 ifti/60-peek({sym:idlemsgt})-256*peek({sym:idlemsgt}+1)<30andti/60>=peek({sym:idlemsgt})+256*peek({sym:idlemsgt}+1)thenreturn
+4531 cm$="System Idle":&,69,5,21,"System Idle{space:10}",$8a:return
+' cm$ on the status line, held there 30 seconds (4530)
+{:status_message}
+4533 gosub9:poke{sym:idlemsgt},(ti/60)and255:poke{sym:idlemsgt}+1,ti/15360:return
+' Prime Time: checked every 10 minutes
+{:prime_time}
+4540 gosub84:&,52,7,3:ifa%thenpt%=1-pt%:ifp1%<1thenp1%=30
+4542 b%=val(mid$(fl$,18,2)):b%=b%-101*(b%=.):onpt%+1goto{:no_prime}
+' PRIME down the right edge, rows 17-21: column sw-1, as sub.display has it
+4544 fory=1to5:&,69,sw-1,y+16,mid$("PRIME",y,1),135:next:goto4548
+{:no_prime}
+4546 fory=1to5:&,69,sw-1,y+16,mid$("     ",y,1),140:next
+4548 return
+
+' --- the keys ---
 ' what each key does (4223, 4224); 2, 3 and 4 are the views (4400-4440), ? the
 ' menu (4270)
 ' 5: garbage collect, then i.MM's memory figures (it comes back to idle on a
@@ -208,14 +236,14 @@
 4670 cm$="Garbage Collecting":gosub9:&,40:gosub4890:a$="MM":goto70
 ' 6: reset modem
 {:key_modem}
-4680 cm$="Resetting Modem":gosub9:mm=6:gosub3000:cm$="Modem Reset":goto4043
+4680 cm$="Resetting Modem":gosub9:mm=6:gosub3000:cm$="Modem Reset":goto{:status_message}
 ' T: toggles lightbar flag 58 ($3a), Invert DCD; the ML's carrier_update then
 ' sets carrst and the check mark from it, so don't poke carrst itself. The
 ' message says whether the result is right: nobody is connected here, so
 ' Carrier Present (59, $3b) should be off; "Wrong" means press T again. &,22,3
 ' lets carrier_update (every 8th frame) run first; b% keeps flag 58
 {:key_carrier}
-4690 &,52,$3a,2:&,22,3:&,52,$3a,3:b%=a%:&,52,$3b,3:cm$="DCD "+mid$("Normal  Inverted",1+8*b%,6+2*b%)+": "+mid$("OKWrong",1+2*a%,2+3*a%):goto4043
+4690 &,52,$3a,2:&,22,3:&,52,$3a,3:b%=a%:&,52,$3b,3:cm$="DCD "+mid$("Normal  Inverted",1+8*b%,6+2*b%)+": "+mid$("OKWrong",1+2*a%,2+3*a%):goto{:status_message}
 ' + and -: the default colour, stepped once
 {:key_plus}
 4700 gosub4474:n=n+1:goto4712
