@@ -1216,6 +1216,15 @@ back. The idle screen comes back when the module is done, also after an `i.`
 module that ends at the main prompt. Nobody is logged
 on, so it isn't for modules that work on the caller's record.
 
+### Your own keys: idle commands
+
+Run `i.edit idlecmds` to give a key of your own to a module. Each command has
+a key, a class (3 `i.`, 4 `i/`, 5 `sub.`, 6 `i/lo-`), a filename without the
+class's prefix, a value and the text `?` shows. They're saved in `e.idle cmds`
+on the Etcetera drive; the modules are on the Module disk. An `i/` or `i/lo-`
+module waits for a key when it's done, so you can read its screen, and then
+the idle screen comes back. As with `r`, nobody is logged on.
+
 ### `3`: blocks free
 
 `3` (View Blocks Free) lists the six system disks as boot does (The

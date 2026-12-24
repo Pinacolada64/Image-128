@@ -104,10 +104,12 @@
 ' the idle commands (e.idle cmds) before the built-in keys
 4216 b=.:lm=1:fori=1towc%(0,0):ifasc(a$)=wc%(0,i)thenb=i:i=wc%(0,0)+1
 4218 next:on-(b=.)goto4222:&,60,1,16,wc%(10,b),cm$:gosub9:&,60,1,14,wc%(2,b),a$
-' by its class, wc%(9,b) (0: 4), as i.main's R: 3 i. (mm; replaces i.lo, so it
-' quits to the main prompt), 4 i/ (lm, back to idle through mm=8), 5 sub. (im,
-' back here), 6 i/lo- (as 4)
-4220 x=wc%(1,b):a=wc%(9,b):on-(a=3)-2*(a=5)-3*(a=6)goto4226,4227,4228:lm=x:mm=8:goto72
+' a: its value; x: its class, 1-4 as the r key has it (wc%(9,b) is 3-6; 0, an
+' older file's, is i/). A sub. module comes straight back here; the rest are
+' run as r runs them, so they come back to idle too
+4219 a=wc%(1,b):x=wc%(9,b)-2:ifx<1thenx=2
+4220 ifx=3thenim=a:gosub74:goto4200
+4221 gosub4890:zz=1:&,52,16,0:&"{clear}":dr=5:goto{:run_module}
 ' the built-in keys, in three strings; a key's place in its string picks its
 ' label from the list after it, so a new key goes in both, at the same place.
 ' 1, 7, 8: i/lo.misc's Set Time, Set Password, View Logs (lm 1-3); im line 80
@@ -120,9 +122,6 @@
 4224 x=instr("5RFWCDIA{back arrow}r",a$):onxgoto{:key_garbage},{:key_reload},{:key_files},{:key_wf},{:key_copy},{:key_display},{:key_config},{:key_maint},{:key_term},{:key_run}
 ' any other key: the menu, from 4230
 4225 goto4230
-4226 mm=x:goto70
-4227 im=x:gosub74:goto4200
-4228 lm=x:mm=8:a$="lo-"+a$:goto72
 4230 k=k+(k>.):on-(a$=" "ork=1)goto4200:on-(a$<>""and(a$<"{f1}"ora$>"{f8}"))gosub4270
 4231 &,52,43,3:ona%goto4204
 4232 im=5:gosub446:onagoto4006,4264:gosub{:status_idle}:goto4204
@@ -305,6 +304,9 @@
 4825 gosub349:ifan$="  "thena=.:else:gosub350
 4826 ifathenx=6:gosub390:goto{$33}248
 4827 &"{f6}{lt. blue}Enter Value for {cyan}"+mid$("mmlmimlm",x*2-1,2)+"{lt. blue}{colon} {white}{pound}i1":a=val(an$):a$=c$
+' run a module: x its class (1-4), a$ its name, a its value, dr its drive (also
+' from 4221)
+{:run_module}
 4828 &"{f6}":poke53252,ll%:onx-1goto4830,4831,4832:mm=a:goto71
 4830 lm=a:goto{$33}244
 4831 im=a:gosub74:goto{$33}248
