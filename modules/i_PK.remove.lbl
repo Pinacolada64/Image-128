@@ -3,6 +3,9 @@
 ' sysop may have edited ("f" lines with flag c), are kept unless the sysop
 ' says not to. An old file the install renamed can have its name back. The
 ' receipt goes last, so a removal that stops can be done again.
+' z$ has a letter for each "f" line (k: ask), and q counts the files' lines
+' after the manifest, which come in the same order: "c" (copied) or "s"
+' (skipped). 12/24/2026: it had the names, and over ~20 of them was too long.
 
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
@@ -13,12 +16,13 @@
 {step:1}
 
 {number:4000}
-	k=.:y=.:z$="":for i=1 to 6:jb%(i)=.:next:a$="e.pk."+jn$+",s,r":dr=3:gosub 4
+	k=.:y=.:q=.:z$="":for i=1 to 6:jb%(i)=.:next:a$="e.pk."+jn$+",s,r":dr=3:gosub 4
 	do:&,2,2:s=st:jl$=a$+"":a$=left$(jl$,2):if jl$="^" then y=1
 	if y=. and a$="d " then k=k+1:jb$(k)=mid$(jl$,5,1)+mid$(jl$,3,1)+mid$(jl$,7)
 	if y=. and a$="f " then jb%(val(mid$(jl$,5,1)))=1
-	if y=. and a$="f " and mid$(jl$,7,1)="c" then z$=z$+"/"+mid$(jl$,21)+"/"
-	if y and a$="c " then k=k+1:n$=mid$(jl$,5):b$="-":if instr(z$,"/"+n$+"/") then b$="k"
+	if y=. and a$="f " then z$=z$+mid$("-k",1-(mid$(jl$,7,1)="c"),1)
+	if y and (a$="c " or a$="s ") then q=q+1
+	if y and a$="c " then k=k+1:n$=mid$(jl$,5):b$=mid$(z$,q,1)
 	if y and a$="c " then jb$(k)=b$+mid$(jl$,3,1)+n$
 	if y and a$="r " then k=k+1:jb$(k)="r"+mid$(jl$,3,1)+mid$(jl$,5)
 	if jl$<>"" then l$=jl$
@@ -48,4 +52,4 @@
 	gosub 3:print#15,"r"dr$x$"="y$:gosub 5:t$="renamed "+y$+" to "+x$:if e%>=20 then t$="! "+t$+":"+str$(e%)+" "+e$:&"{lt. red}"+e$
 	goto {:log_it}
 
-	rem "i/PK.remove 2026-12-14 rs"
+	rem "i/PK.remove 2026-12-24 rs"
