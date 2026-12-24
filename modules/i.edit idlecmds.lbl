@@ -165,10 +165,10 @@
 	if an$="" then {:edit}
 ' 10/27/2026: not one of the idle screen's own keys: i/lo.idle checks these
 ' items first (4216), so one on its key would take that key over. r$ is
-' i/lo.idle's key string (4222), and Space. (A loop, not a struct scan:
+' i/lo.idle's keys (4222-4224), and Space. (A loop, not a struct scan:
 ' &,60,8 matches on any shared bit, and &,60,6 writes into a flags word,
 ' which these records don't have spare)
-	a$=an$:r$="12345678RFWCDITA{back arrow}+-{pound}? ":for i=1 to len(r$):if a$=mid$(r$,i,1) then i=98
+	a$=an$:r$="12345678RFWCDITA{back arrow}+-{pound}?r ":for i=1 to len(r$):if a$=mid$(r$,i,1) then i=98
 	next:if i=99 then:&"{f6}{pound}$a is one of the idle screen's own keys.{pound}w2":goto {:edit}
 ' nor another item's key
 	for i=1 to wc%(0,0):if i<>x and wc%(0,i)=asc(a$) then j=i:i=98

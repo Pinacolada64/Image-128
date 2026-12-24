@@ -7,6 +7,10 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 24, 2026
 
+- **Idle commands work whatever their class.** A command that ran an `i.` module ended
+  in "Time Limit Exceeded", an `i/` one in error 12 and an `i/lo-` one in error 17.
+  `i.edit idlecmds` also refuses `r`, the idle screen's own Run a Module.
+  Copy the new `i/lo.idle` and `i.edit idlecmds`.
 - **The idle screen comes back after `7` (Set Password).** It used to leave the
   password prompt on the screen. Copy the new `i/lo.idle`.
 
