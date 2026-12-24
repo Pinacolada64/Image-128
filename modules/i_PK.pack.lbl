@@ -1,0 +1,73 @@
+' i/PK.pack: writes the package whose manifest's lines i/PK.make left in
+' jb$(1-jh): checks that they fit together, reads each file for its length and
+' CRC, then writes <name>.pkg. jo 0: it's written, and j1% j1$ j3% j2$ say
+' where, for i/PK.check; 1: it isn't, and has said why.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{include:pk_helpers.lbl}
+{crunch:on}
+{step:1}
+
+{number:4000}
+	jo=1:jn$=mid$(jb$(1),3):j2$=jn$+".pkg":jf=.
+	for i5=1 to jh:l$=jb$(i5):a$=left$(l$,2):if a$="f " then jf=jf+1
+	n$="":if a$="r " then t$=mid$(l$,3):gosub {:module}
+	if a$="b " then n$=mid$(l$,3,instr(l$," = ")-3)
+	if n$="" then {:next_line}
+	x=.:for i=1 to jh:if left$(jb$(i),2)="f " and mid$(jb$(i),21)=n$ then x=1
+	next:if x=. then:&"{f6}{lt. red}"+n$+" isn't packed{comma} but something needs it.{f6}":return
+{:next_line}
+	next:if jf=. then:&"{f6}{lt. red}It has no files yet.{f6}":return
+	a$="copier":gosub 28:if e% then:&"{f6}{lt. red}++ copier isn't there.{f6}":return
+	close 15:p$="Put it on":gosub 3930:if jo then return
+	jo=1:close 15:jd=.:gosub 3810:open 2,dv%,2,dr$+j2$+",s,r":input#h,e,e$:close 2:if e=62 then {:measure}
+	&"{f6}{yellow}"+j2$+" is there already. Replace it{question} ":gosub 96:if a=. then 3820
+
+' each file's length and CRC, into its line; b: the package's bytes
+{:measure}
+	b=20:gosub 3860:for i5=1 to jh:b=b+len(jb$(i5))+1:if left$(jb$(i5),2)<>"f " then {:next_measure}
+	jl$=jb$(i5):gosub 3830:x$=jx$:&"{f6}{cyan}"+x$
+	gosub {:open}:if e>=20 then {:failed}
+	a%=1:b%=.:&,16,5:c=b%:if c<. then c=c+65536
+	if a% then input#h,e,e$:goto {:failed}
+	&,16,6:close 3:a=a%:if a<. then a=a+65536
+	a=a+b%*65536:if a<2 or a>999999 then e=.:e$="it's too short or too long to pack":goto {:failed}
+	b=b+a+len(jb$(i5))+4:a%=int((a+253)/254):&" {lt. blue}{pound}%a blocks"
+	jb$(i5)=left$(jl$,8)+right$("000000"+mid$(str$(a),2),6)+" "+hex$(c)+" "+x$
+{:next_measure}
+	next
+' the room, less what the one it replaces gives back (62 closes the channels)
+	gosub 3820:b=int(b/254)+1:dr=.:d1%=j1%:d2%=j3%:gosub 2:y=.:close 2:open 2,dv%,0,"$"+dr$+j2$:get#2,a$,a$:&,8,2,1
+	&,8,2,1:if mid$(a$,7,1)=chr$(34) then y=val(a$)
+	close 2:gosub 62:if b>a+y then a%=b:b%=a+y:gosub 3870:&"{lt. red}It needs {pound}%a blocks{comma} and there are {pound}%b.{f6}":return
+
+	close 15:x$=j2$:jd=.:gosub 3810:print#h,"s"dr$j2$:input#h,e,e$:open 2,dv%,2,dr$+j2$+",s,w":input#h,e,e$:if e>=20 then {:failed}
+	print#2,"image package 1":for i=1 to 12:a$=mid$("ntvkaiufbdrm",i,1):if a$="k" then print#2,"k"str$(ak)
+	for j=1 to jh:if left$(jb$(j),1)=a$ then print#2,jb$(j)
+	next:next:print#2,"^"
+	for i5=1 to jh:if left$(jb$(i5),2)<>"f " then {:next_pack}
+	jl$=jb$(i5):gosub 3830:x$=jx$:&"{f6}{cyan}"+x$:a=int(jz/65536):b=jz-a*65536:c=int(b/256)
+	print#2,jl$:print#2,chr$(b-c*256)chr$(c)chr$(a);:gosub {:open}:if e>=20 then {:failed}
+	&,16,0:close 3:&" {lt. green}packed"
+	jd=.:gosub 3810:input#h,e,e$:x$=j2$:if e>=20 then {:failed}
+{:next_pack}
+	next:print#2,"^":close 2:jd=.:gosub 3810:input#h,e,e$:if e>=20 then {:failed}
+	gosub 3820:gosub 3870:&"{lt. green}"+j2$+" is written. Now to check it{colon}{f6}":jo=.:return
+
+{:open}
+	gosub 3810:open 3,dv%,3,dr$+jx$+","+jy$+",r":input#h,e,e$:return
+
+{:failed}
+	close 3:close 2:gosub 3820:gosub 3870:&"{lt. red}"+x$+"{colon}"+str$(e)+" "+e$+"{f6}{yellow}The package isn't written.{f6}":return
+
+' n$: the module the hook t$ runs
+{:module}
+	gosub 3885:a$=w$:gosub 3885:if a$="gf" then n$="i/GF."+w$:return
+	if a$="maint" then n$="i/lo/"+t$:return
+	gosub 3885:if a$="ecs" then n$="i."+w$:return
+	gosub 3885:n$="i/lo-"+w$:return
+
+	rem "i/PK.pack 2026-12-15 rs"

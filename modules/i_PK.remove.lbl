@@ -1,0 +1,51 @@
+' i/PK.remove: scratches what an add-on's receipt (e.pk.<jn$>) says was
+' copied, and the files it made ("d" lines). Those marked k, and files the
+' sysop may have edited ("f" lines with flag c), are kept unless the sysop
+' says not to. An old file the install renamed can have its name back. The
+' receipt goes last, so a removal that stops can be done again.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{include:pk_helpers.lbl}
+{crunch:on}
+{step:1}
+
+{number:4000}
+	k=.:y=.:z$="":for i=1 to 6:jb%(i)=.:next:a$="e.pk."+jn$+",s,r":dr=3:gosub 4
+	do:&,2,2:s=st:jl$=a$+"":a$=left$(jl$,2):if jl$="^" then y=1
+	if y=. and a$="d " then k=k+1:jb$(k)=mid$(jl$,5,1)+mid$(jl$,3,1)+mid$(jl$,7)
+	if y=. and a$="f " then jb%(val(mid$(jl$,5,1)))=1
+	if y=. and a$="f " and mid$(jl$,7,1)="c" then z$=z$+"/"+mid$(jl$,21)+"/"
+	if y and a$="c " then k=k+1:n$=mid$(jl$,5):b$="-":if instr(z$,"/"+n$+"/") then b$="k"
+	if y and a$="c " then jb$(k)=b$+mid$(jl$,3,1)+n$
+	if y and a$="r " then k=k+1:jb$(k)="r"+mid$(jl$,3,1)+mid$(jl$,5)
+	if jl$<>"" then l$=jl$
+	loop until s:close 2
+	an$=d1$:&,15:t$="--- "+an$+"M: removing "+jn$:gosub 3845:gosub 3820
+' the files, then the old ones' names back: once the new ones are gone
+	i=.:do while i<k:i=i+1:t$=jb$(i):if left$(t$,1)<>"r" then gosub {:scratch}
+	loop:i=.:do while i<k:i=i+1:t$=jb$(i):if left$(t$,1)="r" then gosub {:put_back}
+	loop
+' an install that stopped (no "ok") can leave its pk.tmp
+	i=.:if l$="ok" then i=6
+	do while i<6:i=i+1:if jb%(i) then dr=i:a$="pk.tmp":gosub 19
+	loop
+	a$="e.pk."+jn$:dr=3:gosub 19:t$="removed "+jn$:gosub 3845:gosub 3820
+	&"{f6}{lt. green}"+jn$+" is removed.{f6}":return
+
+{:scratch}
+	dr=val(mid$(t$,2,1)):x$=mid$(t$,3):a$=x$:gosub 4:close 2:if e%=62 then return
+	if left$(t$,1)="k" then:&"{f6}{cyan}Keep {white}"+x$+"{question} ":gosub 96:if a then t$="kept "+x$:goto {:log_it}
+	a$=x$:gosub 19:gosub 5:&"{f6}{cyan}Scratched {white}"+x$:t$="scratched "+x$
+{:log_it}
+	gosub 3845:goto 3820
+
+{:put_back}
+	dr=val(mid$(t$,2,1)):t$=mid$(t$,3):a=instr(t$,"="):x$=left$(t$,a-1):y$=mid$(t$,a+1)
+	&"{f6}{cyan}Call {white}"+y$+"{cyan} by its old name{comma} {white}"+x$+"{question} ":gosub 96:if a=. then return
+	gosub 3:print#15,"r"dr$x$"="y$:gosub 5:t$="renamed "+y$+" to "+x$:if e%>=20 then t$="! "+t$+":"+str$(e%)+" "+e$:&"{lt. red}"+e$
+	goto {:log_it}
+
+	rem "i/PK.remove 2026-12-14 rs"

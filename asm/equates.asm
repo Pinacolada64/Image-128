@@ -436,6 +436,13 @@
 	; "Time Limit", and clears it. idlemin can't tell: any output after
 	; ("Goodbye"...) zeroes the idle count (outscn0)
 	idleout	= $0af7	; 2807
+	; 12/23/2026: the BBS serial number, which boot 128 sets and swap3 shows
+	; under the copyright message at logon ("S# G0895"). c64: 765-767, below
+	; the cassette buffer. bsnpre: the prefix letter (A company, B beta, C
+	; complimentary; Image 1.x: E 1.0, F 1.1, G 1.2), 0 for no serial;
+	; bsnval: 1-9999, low byte first
+	bsnpre	= $0af8	; 2808. c64: 765 / $02fd
+	bsnval	= $0af9	; 2809-2810. c64: 766-767 / $02fe-$02ff
 	keychk	= $033c	; 128 only: KEYCHK, the editor's vector for each decoded key
 			; on its way into the buffer (.a: the key; default $c6ad)
 
@@ -563,8 +570,8 @@
 ;
 ; serial # stuff
 ;
-	bsnpre	= cassbuff + 196 ; 6340 / $18c4.   c64:     765 / $02fd. BBS serial # prefix (a/b/g...)
-	bsnval	= cassbuff + 197 ; 6341 / $18c5-6. c64: 766-767 / $02fe. BBS serial #: 766=lo byte, 767=hi byte
+	; 12/23/2026: bsnpre and bsnval are at $0af8-$0afa (above): here, setup's
+	; zero_cassbuff (intro.asm) cleared them. cassbuff + 196-198: unused
 ;
 ; Message Command Interpreter variables: 24 bytes
 ;
