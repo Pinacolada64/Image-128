@@ -14,6 +14,12 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 - **`PK` copes with packages of many files:** it no longer stops at the More
   prompt while it checks and copies, allows room for a long receipt, and removes
   an add-on with more than about 20 files you may have edited (that was an error).
+- **Idle commands work whatever their class.** A command that ran an `i.` module ended
+  in "Time Limit Exceeded", an `i/` one in error 12 and an `i/lo-` one in error 17.
+  `i.edit idlecmds` also refuses `r`, the idle screen's own Run a Module.
+  Copy the new `i/lo.idle` and `i.edit idlecmds`.
+- **The idle screen comes back after `7` (Set Password).** It used to leave the
+  password prompt on the screen. Copy the new `i/lo.idle`.
 
 ## December 23, 2026
 
@@ -23,6 +29,11 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
   belongs on, and the one it replaces is kept, so you can put it back. On a BBS
   that's already set up, copy `i.UP` and add the command (Sysop Commands,
   "`UP`") (#160).
+- **A board's serial number shows at logon,** as `S# G0895` under the copyright
+  line. A build has none, and shows none, until `tools/serial.py` sets it in
+  `boot 128`. Copy the new `boot 128` and `ml.` files together.
+- **`EXTRA_MODULES=`** _directory_ `asm/build.sh` also builds modules kept
+  outside the repository, onto a disk of their own, `build/extra.d81`.
 - **A form for typos and mistakes in the manuals,** next to the bug reports.
   Known Issues lists the chapters of the Programmer's Reference Guide still
   to come from Image BBS 3.0's.

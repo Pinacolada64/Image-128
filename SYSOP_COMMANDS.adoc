@@ -1245,13 +1245,13 @@ keys: `+F+` Feedback/Mail (`+i.VF+`), `+C+` Copy Files (`+i.CP+`), `+D+` Display
 Files (`+i.RF+`), `+I+` IM Configurator (`+i.IM+`), and `+5+`, after its
 garbage collection, the memory figures (`+i.MM+`).
 
-*How one starts.* Each key's code is a block of `+i/lo.idle+` at
-4600 + 10 × its place in the key string (4222). A tool's block goes
-through 4890, which turns the SuperCPU off, takes the modem off hook
+*How one starts.* `+i/lo.idle+` looks the key up in a few short strings
+(4222-4224), and the key's place in its string picks the line to run. A tool's
+line goes through 4890, which turns the SuperCPU off, takes the modem off hook
 (`+ath1+`), sets `+tr%+` to 101 so the module's carrier checks pass, turns
 the clock display off and sets `+idletool+` (2799) to 1; then it loads
-the module (``pass:c[a$="MM":goto 70]``). Those blocks are run by GOTO
-(`+&,66,0+`, 4223), not GOSUB: a module loaded from inside a GOSUB
+the module (``pass:c[a$="MM":goto 70]``). Those lines are run by GOTO
+(4224), not GOSUB: a module loaded from inside a GOSUB
 leaves the GOSUB's frame on BASIC 7's stack.
 
 *Writing one.* At the module's exit, `+on peek({sym:idletool}) goto+`
@@ -1274,6 +1274,15 @@ and a value for `+mm+`, `+lm+` or `+im+`. RETURN at the class or name goes
 back. The idle screen comes back when the module is done, also after an `+i.+`
 module that ends at the main prompt. Nobody is logged
 on, so it isn't for modules that work on the caller's record.
+
+==== Your own keys: idle commands
+
+Run `+i.edit idlecmds+` to give a key of your own to a module. Each command has
+a key, a class (3 `+i.+`, 4 `+i/+`, 5 `+sub.+`, 6 `+i/lo-+`), a filename without the
+class's prefix, a value and the text `+?+` shows. They're saved in `+e.idle cmds+`
+on the Etcetera drive; the modules are on the Module disk. An `+i/+` or `+i/lo-+`
+module waits for a key when it's done, so you can read its screen, and then
+the idle screen comes back. As with `+r+`, nobody is logged on.
 
 ==== `+3+`: blocks free
 
@@ -1307,7 +1316,7 @@ The idle screen does two things every 10 minutes: 36,000 jiffies of
 `+ti+`, counted from the start of its loop (`+i/lo.idle+` 4200-4202 set
 `+ti$+` to `+000000+`).
 
-* It checks Prime Time again (4204, then 4044): the hours from IM's
+* It checks Prime Time again (4204, then 4540): the hours from IM's
 Misc. Features and the lightbar's `+Tsr+` right checkmark. Then it draws
 `+PRIME+` down the screen's right edge, or clears it.
 * It resets the modem (4205: `+i.lo+` 3040, logged as "modem reset"). That
