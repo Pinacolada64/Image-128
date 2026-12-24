@@ -54,6 +54,22 @@ vdcdat	= $d601
 	jsr hide40
 	jmp finish
 do80:
+{ifdef:design2b}
+	jsr detect64
+	bcs have64
+	ldy #0
+no64:
+	lda no64msg,y
+	beq finish
+	jsr print
+	iny
+	bne no64	; always
+have64:
+	jsr show80b
+	jsr waitkey
+	jsr hide80b
+	jmp finish
+{endif}
 	jsr show80
 	jsr waitkey
 	jsr hide80
@@ -238,6 +254,156 @@ hide80:
 	lda old_r10
 	jmp vdcwr
 
+{ifdef:design2b}
+; ----- 80 columns as a bitmap, 640x200: "splash test 2b". The VDC needs
+; 64K: the bitmap is at $0000 (16000 bytes) and its colors at $4000
+show80b:
+	ldx #10		; the cursor off
+	jsr vdcrd
+	sta old_r10
+	lda #$20
+	jsr vdcwr
+	ldx #26		; a black border
+	jsr vdcrd
+	sta old_r26
+	and #$f0
+	jsr vdcwr
+	ldx #$40	; all the RAM 0, so nothing shows while it changes
+	jsr zero80
+	ldx #28		; the VDC's RAM as 64K
+	jsr vdcrd
+	sta old_r28
+	ora #$10
+	jsr vdcwr
+	ldx #$48
+	jsr zero80
+	ldx #20		; the colors' address
+	jsr vdcrd
+	sta old_r20
+	lda #$40
+	jsr vdcwr
+	inx
+	jsr vdcrd
+	sta old_r21
+	lda #0
+	jsr vdcwr
+	ldx #25		; bitmap mode, with colors
+	jsr vdcrd
+	sta old_r25
+	ora #$c0
+	jsr vdcwr
+
+	lda #<pic80
+	ldx #>pic80
+	jsr setsrc
+	lda #<put80
+	ldx #>put80
+	jsr setput
+	lda #0
+	tay
+	jsr vdcat
+	jsr unpack
+	lda #0
+	ldy #$40
+	jsr vdcat
+	jmp unpack
+
+hide80b:
+	ldx #$48
+	jsr zero80
+	lda old_r28
+	ldx #28
+	jsr vdcwr
+	ldx #$40
+	jsr zero80
+	lda old_r20
+	ldx #20
+	jsr vdcwr
+	lda old_r21
+	inx
+	jsr vdcwr
+	lda old_r25
+	ldx #25
+	jsr vdcwr
+	jmp hide80
+
+; .x pages of the VDC's RAM from $0000 to 0, by the chip itself
+zero80:
+	stx count
+	lda #0
+	tay
+	jsr vdcat
+	ldx #24		; fill, not copy
+	jsr vdcrd
+	and #$7f
+	jsr vdcwr
+zero80a:
+	lda #0
+	jsr put80	; a byte, and 255 more of it
+	lda #255
+	ldx #30
+	jsr vdcwr
+	dec count
+	bne zero80a
+	rts
+
+; carry set: 64K of VDC RAM (as vdc.asm's vdc_detect_ram). With 16K, $4300
+; is the same byte as $4200
+detect64:
+	ldx #28
+	jsr vdcrd
+	sta old_r28
+	ora #$10
+	jsr vdcwr
+	lda #$55
+	jsr probe
+	bne detect1
+	lda #$aa
+	jsr probe
+	bne detect1
+	clc
+	byte $24	; (bit: skips the sec)
+detect1:
+	sec
+	php
+	lda old_r28
+	ldx #28
+	jsr vdcwr
+	jsr dlchr	; what the probe wrote over
+	plp
+	rts
+
+probe:
+	sta byteval
+	ldy #$42
+	jsr probeat
+	lda byteval
+	jsr put80
+	ldy #$42
+	jsr probeat
+	jsr vdcrd31
+	sta byteval
+	ldy #$43
+	jsr probeat
+	jsr vdcrd31
+	cmp byteval
+	rts
+probeat:
+	lda #0
+	jmp vdcat
+vdcrd31:
+	ldx #31
+	jmp vdcrd
+
+old_r20:	byte 0
+old_r21:	byte 0
+old_r25:	byte 0
+old_r28:	byte 0
+no64msg:
+	ascii "this one needs 64k of video ram."
+	byte 13,0
+{endif}
+
 ; every attribute black
 black80:
 	lda #0
@@ -377,6 +543,12 @@ pic40:
 	embed "splash2-40.dat"
 pic80:
 	embed "splash2-80.dat"
+{endif}
+{ifdef:design2b}
+pic40:
+	embed "splash2-40.dat"
+pic80:
+	embed "splash2-80b.dat"
 {endif}
 {ifdef:design3}
 pic40:

@@ -34,6 +34,8 @@ Packed, each file is a run of streams, each ended by a 0 byte:
   splash40.dat: the bitmap (8000 bytes), the colors (1000)
   splash80.dat: the character set (8 bytes a character, 512 of them), the
                 characters (2000), the attributes (2000)
+  splash2-80b.dat: design 2 as a VDC bitmap, for 64K of VDC RAM: the bitmap
+                (16000), the attributes (2000)
 
 The lettering of the names is the Image 3.1 "box 3" screen's.
 """
@@ -893,6 +895,13 @@ def pack80(cs):
     return pack(font) + pack(bytes(chars)) + pack(bytes(attrs))
 
 
+def pack80b(cs):
+    """a 640x200 VDC bitmap, for 64K of VDC RAM: line by line, then a color
+    for each cell"""
+    return (pack(b''.join(bytes(cs[r * 80 + c][0][y] for c in range(80)) for r in range(25) for y in range(8))) +
+            pack(bytes(VDCCOL[col] for _, col in cs)))
+
+
 def preview(s, cs, path, rgb):
     im = Image.new('RGB', (s.w, 200))
     for k, (bits, col) in enumerate(cs):
@@ -927,6 +936,11 @@ def main():
             name = f'splash{design}{n}'
             s = scene(n // 40)
             cs = cells(s, name)
+            if n == 80 and design == '2-':       # as a bitmap too, to compare
+                data = pack80b(cs)
+                with open(os.path.join(asm, name + 'b.dat'), 'wb') as f:
+                    f.write(data)
+                print(f'{name}b.dat: {len(data)} bytes')
             if n == 80:
                 cs = fit80(cs, name)
             if a.preview:
