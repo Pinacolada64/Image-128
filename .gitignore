@@ -9,3 +9,5 @@ __pycache__/
 ROMs/
 # tools/basic7.py: 4.06 copies of modules using BASIC 7.0 (asm/build.sh)
 modules/.406.*
+# EXTRA_MODULES: copies of the modules from outside the repo (asm/build.sh)
+modules/.extra.*
