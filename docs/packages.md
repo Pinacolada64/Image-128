@@ -287,6 +287,9 @@ with a file on the PC in place of each length and CRC.
   `--from` takes them from another checkout, for an add-on on its own branch;
 - `list`, `check` and `extract` read one;
 - `scan` and `api` are above;
+- `tools/disksets.py` makes one with no recipe, from the files themselves:
+  `image-files.pkg`, on the 1581 set's disk 2 (Image BBS 3.0's `s.` and `e.`
+  files and the test modules);
 - it refuses files under 2 bytes, bad or protected names, a name listed twice, and a
   registration whose module isn't in the package. `*` for a drive goes by the
   name's prefix (DATA_FILES.md).

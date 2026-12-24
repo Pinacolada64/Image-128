@@ -10,8 +10,8 @@ chosen and writes the configuration files.
 ____
 *Use a disk set.* The build makes Image 128 on a set of disks, two for a
 1581 or seven for a 1541 (below, "The disk sets"). Setup copies every disk's
-files, Image BBS 3.0's System (`+s.+`) and Etcetera (`+e.+`) files
-included. `+build/image128.d81+` alone, the set's first disk, hasn't got
+files. Image BBS 3.0's System (`+s.+`) and Etcetera (`+e.+`) files are on the
+last ones; on the 1581 set, you install them with `+PK+` afterward. `+build/image128.d81+` alone, the set's first disk, hasn't got
 those: below, "What the file copy doesn't do yet".
 ____
 
@@ -56,9 +56,11 @@ for the drive you boot from. Each disk is named `+image 128 1/2+`, `+image 128
 * `+image128-disk-1-of-2.d81+`: the boot disk: `+boot 128+`, the machine
 language, `+im 128+`, setup, every module and overlay, and Image 128's own
 settings files (`+e.lightbar+`, `+e.ecs.main+`, `+nm.times+`, `+s.timezones+`...)
-* `+image128-disk-2-of-2.d81+`: Image BBS 3.0's data files, from its
-release's `+MASTER D2+` disk: the screens and menus (`+s.+`, 114 of them),
-and `+e.say+`, `+e.text+`, `+e.modem+` and `+e.termkeys+`
+* `+image128-disk-2-of-2.d81+`: `+image-files.pkg+`, a package you install with
+`+PK+` once the BBS is running. It has Image BBS 3.0's screens and menus (`+s.+`),
+`+e.modem+` and `+e.termkeys+`, and the test modules (`+i.tests+` and the rest).
+Beside it are `+e.say+` and `+e.text+`, which setup copies: they're REL files,
+and a package can't have those
 
 *For a 1541*, seven `+.d64+` disks, `+image128-disk-1-of-7.d64+` to
 `+image128-disk-7-of-7.d64+`, sorted by what's on them, as Image 1.2's disks
@@ -73,7 +75,8 @@ overlays, ``pass:c[++ net]``, ``pass:c[++ path]``, ``pass:c[++ netsub]`` and ``p
 * disks 5 and 6: the main modules (`+i.+`), the other `+i/+` modules, and the
 overlays setup can do without: ``pass:c[++ xmodem]``, ``pass:c[++ punter]``, ``pass:c[++ chatmode]`` and
 ``pass:c[++ visual]``
-* disks 6 and 7: Image BBS 3.0's data files, as on the 1581 set's second disk
+* disks 6 and 7: Image BBS 3.0's data files, each on its own, not in a package: setup
+copies them
 
 `+build/disksets.txt+` lists each disk's contents and the room left on it.
 Every disk also has ``pass:c[++ copier]`` and ``pass:c[++ 2]``, the two copiers setup uses.
@@ -94,6 +97,17 @@ Image's six drives have to be drives other than the one you boot from (a
 hard drive, a 1581, a RAMLink...): a drive that is the boot disk keeps only
 disk 1's files. If files fail to copy, `+setup.log+` goes on the disk that's
 in the drive then.
+
+*Installing the menus and texts (the 1581 set).* The BBS starts without them,
+but callers see no menus or welcome screens until you do this:
+
+. Put disk 2 in a drive. Log on as the sysop, and type `+PK+` at the main prompt.
+. Press `+I+` (Install), then type the device disk 2 is in, and 0 for its drive.
+. Pick `+image-files.pkg+`, and answer Yes to `+Check it?+` and `+Install?+`.
+
+It needs about 320 blocks on the System and Etcetera drives together and 135 on
+the Module drive. If they're all one 1581 that also has disk 1's files, there
+isn't enough room, and `+PK+` says so before it copies anything.
 
 The build finds Image BBS 3.0's release as `+~/Documents/c64/image30-231231.zip+`;
 without it, the sets have only Image 128's own files.
@@ -253,4 +267,5 @@ the Etcetera drive by hand the same way.
 `+i.test lightbar+` are on `+build/features.d81+` too, with the four pages
 `+i.test calls+` loads (`+i/test calls 0+`, `+20+`, `+40+` and `+60+`). The BBS
 runs without them. To try the `+&+` calls or your clocks, copy all seven to
-the Module drive the same way, then `+R+` at the main prompt runs them.
+the Module drive the same way, then `+R+` at the main prompt runs them. Or
+install `+image-files.pkg+` from the 1581 set's second disk, which has them all.

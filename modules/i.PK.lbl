@@ -141,12 +141,15 @@
 	a=-(a%=. and hex$(c)=jc$):return
 
 ' the copy's screen: the copier shows its blocks on rows 2-8 and counts on
-' row 15, whose text is ours; everything else in a window between, rows 9-14
+' row 15, whose text is ours; everything else in a window between, rows 9-14.
+' The More prompt (34) is off meanwhile, as in i.UP: a long package waited at
+' it every few files (12/24/2026)
 {number:3860}
+	&,52,34,3:j6%=a%:&,52,34,0
 	j7%=peek({sym:scbot}):&"{clear}":&,70,0,15:&"{cyan} Good{colon} 00000  Bad{colon} 00000  Bytes{colon} 000000"
 	&,70,0,9:poke {sym:sctop},9:poke {sym:scbot},14:return
 {number:3870}
-	poke {sym:sctop},.:poke {sym:scbot},j7%:&,70,0,16:&"{f6}":return
+	&,52,34,j6%:poke {sym:sctop},.:poke {sym:scbot},j7%:&,70,0,16:&"{f6}":return
 
 {number:3880}
 	a$=mid$("System   E-Mail   Etcetera DirectoryModule   User     ",jd*9-8,9):return
@@ -201,4 +204,4 @@
 	gosub 3:if st then:&"{f6}{lt. red}Device not present.{f6}":return
 	j1%=dv%:j3%=dr%(dr):j1$=dr$:jo=.:return
 
-	rem "i.PK 2026-12-14 rs"
+	rem "i.PK 2026-12-24 rs"

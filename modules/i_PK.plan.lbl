@@ -29,8 +29,9 @@
 	loop until tr%<1 or a=4
 	gosub 3820:if tr%<1 or a=4 then:&"{f6}{yellow}Nothing was changed.{f6}":return
 
-' the room: Image's drives may share a disk. 5 more on Etcetera: the receipt
-	jb%(3)=jb%(3)+5:for d=1 to 6:if jb%(d)=. then {:next_drive}
+' the room: Image's drives may share a disk. More on Etcetera, for the receipt
+' and installer.log: about 80 bytes a file (12/24/2026: 5 blocks, whatever jf)
+	jb%(3)=jb%(3)+5+int(jf/3):for d=1 to 6:if jb%(d)=. then {:next_drive}
 	t=.:for j=1 to 6:if dv%(j)=dv%(d) and dr%(j)=dr%(d) then t=t+jb%(j)
 	next:bf(d)=-1:dr=d:gosub 61:if t>bf then jd=d:gosub 3880:a%=t:b%=bf:&"{f6}{lt. red}The "+a$+" drive needs {pound}%a blocks{comma} and has {pound}%b.{f6}":return
 {:next_drive}
@@ -66,4 +67,4 @@
 {:there}
 	gosub 3810:open 2,dv%,2,dr$+n$:input#h,e,e$:close 2:x=-(e<>62):return
 
-	rem "i/PK.plan 2026-12-14 rs"
+	rem "i/PK.plan 2026-12-24 rs"
