@@ -165,9 +165,11 @@ def letter(d, X, c, x, y, w, h, t):
 
 def title(s, y=2):
     # the C=, its flags light blue and red: they meet between two rows of cells
-    s.poly(arc(23, y + 22, 15, 14.5, -90, -270) + arc(23, y + 22, 7, 7, 90, 270), LBLUE)
-    s.poly([(24, y + 15), (37, y + 15), (31, y + 21), (24, y + 21)], LBLUE)
-    s.poly([(24, y + 23), (31, y + 23), (37, y + 29), (24, y + 29)], RED)
+    # (as on the cover, the C goes on past its center, a quarter of its radius)
+    s.poly(arc(22.5, y + 22, 14.5, 15, -76, -284) + arc(22.5, y + 22, 8, 8, 64, 296), LBLUE)
+    s.rect(24, y + 14, 3, 16, BLACK)       # its lips clear of the flags' cells
+    s.poly([(27, y + 15), (40, y + 15), (34, y + 21), (27, y + 21)], LBLUE)
+    s.poly([(27, y + 23), (34, y + 23), (40, y + 29), (27, y + 29)], RED)
     x = 48
     t = 6
     for c, w in (('I', 6), ('M', 22), ('A', 20), ('G', 20), ('E', 13), (' ', 7), ('B', 16), ('B', 16), ('S', 15)):
