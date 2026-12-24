@@ -992,6 +992,9 @@ makes the same packages.)
 * On a Lt. Kernal shared by two systems, don't use `+PK+` on both at once.
 * A login or AutoMaint module starts with the next call or the next AutoMaint;
   a new command works at once.
+* If typing `+PK+` gives "Unknown Command", your BBS was set up before there was
+  one. Add it with ``+IM+``{apos}s ECS editor, for the module `+PK+`; `+UP+` puts
+  `+i.PK+` and the `+i/PK.+` files on the Module drive with the others.
 
 [[up]]
 === `+UP+`: Updating Image's files
