@@ -248,6 +248,7 @@ still reaches its label (a `$ff` offset is the giveaway).
   | `$0af1` | `idlekey` | the first key the editor decoded (see below) |
   | `$0af2`-`$0af3` | `idlemsgt` | when i/lo.idle's last status message went up, in seconds |
   | `$0af4` | `anfix` | not 0: an input left `an$` in the input buffer; `trace0` copies it out |
+  | `$0af8`-`$0afa` | `bsnpre`, `bsnval` | the BBS serial number `boot 128` sets: the prefix letter (0: no serial), then the number, low byte first |
 
 ## The ML
 
