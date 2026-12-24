@@ -124,7 +124,8 @@ goes up when an address or line that modules use moves.
 with a different one. To keep it honest, `packages/api.txt` records what the
 level stands for: the value of each `equates.asm` name the modules use, and the
 `im` lines the preface names. `mkpkg.py build` stops if one has changed or
-gone; `mkpkg.py api --bump` starts the next level. It can't see a change in
+gone; `mkpkg.py api --bump` starts the next level. Set `ak` in
+`i.PK` to it too (`mkpkg_test.py` checks that they agree). It can't see a change in
 what an `im` line or an `&` call *does*: bump it by hand for those.
 
 ## On the BBS
@@ -195,7 +196,7 @@ Each kind has three routines: is it there, add, remove.
 
 | Kind | Where | Limits and notes | Phase |
 |---|---|---|---|
-| `ecs` command module access credits | `e.ecs.main`, by `&,42,2` to `&,42,5` | about 770 of 1728 bytes are free: 23 long commands. If the command is taken, ask for another | 3 |
+| `ecs` command module access credits | `e.ecs.main`, by `&,42,2` to `&,42,5` | about 760 of 1728 bytes are free: 23 long commands. If the command is taken, ask for another | 3 |
 | `login`, `logoff` | `e.loginmods`, `e.logoffmods` (`&,60`) | 40 entries | 3 |
 | `maint` | `e.maintmods` (SEQ) | | 3 |
 | `gf` file title | a General Files library, `d.*` (`&,60`) | 60 entries a library; asks which library | 6 |

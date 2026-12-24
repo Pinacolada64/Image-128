@@ -24,7 +24,7 @@
 {number:3000}
 	if id>1 then:&"{f6}{lt. red}Only the sysop can do that.{f6}":goto 300
 ' ak: this system's API level (packages/api.txt; tools/mkpkg_test.py checks)
-	&,28,1:dim jb$(254),jc%(7),jq%(7),jb%(7):ak=1
+	&,28,1:dim jb$(254),jc%(7),jq%(7),jb%(7):ak=2
 
 {:menu}
 	gosub {:closeall}:gosub 12

@@ -4,6 +4,571 @@ Commands for the sysop and maintenance users of Image BBS 128, as they
 work on the 128: what to type, what you'll see, and how to read it. How
 they work inside is in `+docs/prg-master.adoc+`.
 
+[[commands]]
+=== The main prompt's commands
+
+Everything you can type at the main prompt, and who can use it. Most
+commands are entries in the Extended Command Set (`+e.ecs.main+`, on the
+Etcetera drive): `+IM+`, then the ECS editor, changes who may use each one,
+what it costs in credits, and whether it needs a password. A few are built
+into the BBS (`+O+`, `+Q+`, `+?+`, `+R+`) and aren't in that file.
+
+==== Who can use them
+
+Each entry lists the access groups that may use it. In the set the BBS
+comes with:
+
+* *Everyone*: groups 0-9, new users included.
+* *Members*: groups 1-9.
+* *Sysop*: group 9 only.
+
+Many sysop commands are also *local*: they work only in pseudo-local mode
+(<<zz,`+ZZ+`>>), even for the sysop, so a sysop account used from a modem
+can't run them by accident. Type `+ZZ+` first, then the command. A local
+command typed without it is an unknown command.
+
+==== Sysop commands
+
+[cols="1,4,1",options="header",]
+|===
+|Command |Does |Local
+|`+IM+` |the configuration editor: logon and logoff modules, the lightbar, alarms, Prime Time, the ECS editor and more (<<_im_configuration_editor,`+IM+`: Configuration Editor>>) |yes
+|`+ED+` |the user account editor (`+i.ED+`) |yes
+|`+FM+` |forced mail (`+i.FM+`): a message a user reads at their next logon (the login module `+i/lo-fmail+`), and what happens after: log them off, suspend the account, a new handle or access group; or erases it |yes
+|`+UU+` |a cursor-driven view of the user accounts (`+i.UU+`) |yes
+|`+RS+` |reserves an account for a new user (`+i.RS+`) |yes
+|`+CP+` |the file copier (<<_cleaning_up_a_disk_cp,Cleaning up a disk: `+CP+`>>) |yes
+|`+PK+` |installs, lists, removes and makes add-ons: games, utilities, login modules (<<pk,Packages: `+PK+`>>) |yes
+|`+UP+` |puts newer versions of Image's own files on their drives, and keeps the old ones (<<up,Updating Image's files: `+UP+`>>) |yes
+|`+DE+` |the Direct Download editor, for `+DX+` (<<_leaving_a_file_for_one_caller_de,Leaving a file for one caller: `+DE+`>>) |yes
+|`+MU+` |moves messages between message bases (`+i.MU+`) |yes
+|`+RF+` |reads a file of any type: SEQ, PRG, USR or REL (`+i.RF+`) |yes
+|`+SF+` |the sysop information file, `+e.sysop+` (<<_sf_sysop_file_maintenance,`+SF+`: Sysop File Maintenance>>) |yes
+|`+VF+` |feedback, new user applications and the system logs (<<_vf_view_feedback,`+VF+`: View Feedback>>) |yes
+|`+VL+` |the BASIC variables and their values (<<_vl_variable_list,`+VL+`: Variable List>>) |yes
+|`+MM+` |the memory left in each bank, after a garbage collection (`+i.MM+`) |yes
+|`+WF+` |writes a SEQ file with the text editor |yes
+|`+MT+` |a mini terminal program, straight to the modem |yes
+|`+CP3+` |Copier 3.0, the older file copier (`+i.CP 128+`): blocks free, copy, directory and more |yes
+|`+VER+` |the BBS's version, and when each overlay was built (`+i.ver+`) |yes
+|`+SE+` |SigEdit: the SIGs, the groups the message bases are in (`+i.sigedit+`) |no
+|`+MENU+` |the menu editor, for the `+e.menu+` files (`+i.menuedit+`) |no
+|`+RELRD+` |reads a relative (REL) file one record at a time (`+i.relread+`) |no
+|`+STK+` |lists what's on BASIC's stack, and offers to clear it (`+sub.stack+`): for module writers |no
+|`+ZZ+` |turns pseudo-local mode on and off (<<zz,Pseudo-local mode: `+ZZ+`>>) |no
+|===
+
+==== Local commands
+
+These work only in pseudo-local mode. The ones marked _dv,dr_ take a
+drive after the command: a system drive 1-6 (`+BF6+`), or a device, a
+comma and a drive (`+DC10,3+`). With nothing after it, the command asks.
+
+[cols="1,4",options="header",]
+|===
+|Command |Does
+|`+??+` |the help menu of local commands (`+s.menu 4+`)
+|`+BF+` _dv,dr_ |blocks free on that drive
+|`+DC+` _dv,dr_ |sends a DOS command to the drive and shows its answer
+|`+DR+` _dv,dr_ |the drive's directory; it asks for a pattern (Return for all)
+|`+RD+` _dv,dr_ |reads a SEQ file to the screen
+|`+RP+` _dv,dr_ |reads a PRG file (``pass:c[++ read]``)
+|`+GC+` |forces a garbage collection, which tidies BASIC's string memory
+|`+CA+` |adds credits to the account you're logged on as
+|`+SH+` |switches to another user's handle or ID, in Instant Mode only
+|`+R+` |runs a module (<<_r_running_a_module,`+R+`: Running a module>>)
+|===
+
+The sysop and local commands that don't have a section of their own are
+grouped here: <<accounts,users' accounts>>, <<fm,forced mail>>,
+<<areas,message bases and menus>>, <<drives,drives and files>>,
+<<memory,memory and the system>> and <<mt,Mini-Term>>.
+
+==== Everyone's commands
+
+[cols="1,4,1",options="header",]
+|===
+|Command |Does |Who
+|`+BB+` |the BBS list |members
+|`+EM+` |electronic mail |everyone
+|`+GF+` |the General Files directories |everyone
+|`+NF+` |news and information files |everyone
+|`+NW+` |the Net Wallwriter |members
+|`+SB+` |the message bases |everyone
+|`+UD+` |the upload/download directories |everyone
+|`+UL+` |the user list |everyone
+|`+UX+` |the user exchange: direct disk access (<<_downloading_several_files_from_an_exchange_ux,Downloading several files from an exchange: `+UX+`>>) |everyone
+|`+VB+` |the voting booth |everyone
+|`+CM+` |the Credit Mall |everyone
+|`+DX+` |Direct Download: files the sysop left for this caller |members
+|`+JA+` |the Jerk Award |members
+|`+UB+` |user biographies |everyone
+|`+AT+` |the translation: ASCII, Commodore graphics, ANSI |everyone
+|`+BA+` |the BBS activity register; the sysop sets its totals in <<edit-bar,Edit B.A.R.>> |everyone
+|`+C+` |asks for a chat with the sysop |everyone
+|`+CF+` |reads the system configuration |everyone
+|`+EP+` |edits the caller's parameters or information |everyone
+|`+F+` |feedback to the sysop |everyone
+|`+LD+` |changes the message scan date |everyone
+|`+LG+` |the call log (<<_lg_daily_logs,`+LG+`: Daily Logs>>) |groups 3-9
+|`+LN+` |lists the NetNodes and maps |everyone
+|`+LTK+` |Lt. Kernal Chat (<<ltk,`+LTK+`: Lt. Kernal Chat>>) |everyone
+|`+MN+` |the cursor menu, on or off |everyone
+|`+MP+` |the More prompt: off, on, or for messages only |everyone
+|`+MX+` |makes and edits the caller's macros (`+1+` to `+4+` run them) |everyone
+|`+NU+` |reads the new user information |everyone
+|`+PM+` |prompt mode, on or off |everyone
+|`+PR+` |picks the transfer protocol |everyone
+|`+PS+` |personal signatures, up to 10 |members
+|`+PW+` |changes the caller's password |members
+|`+QM+` |quick mail to any user |members
+|`+ST+` |the caller's status |everyone
+|`+SY+` |reads a saying; the sysop writes them in <<edit-sayings,Edit Sayings>> |everyone
+|`+T+` |the time and date |everyone
+|`+TM+` |SuperCPU turbo, on or off |everyone
+|`+TT+` |the top ten users |members
+|`+TZ+` |picks the caller's time zone |everyone
+|`+XP+` |expert mode, on or off |everyone
+|===
+
+Each of these has a section below: <<messages,messages and mail>>,
+<<file-areas,the file areas>>, <<people,callers, the BBS and the network>>
+and <<caller-settings,callers' own settings>>.
+
+==== Built into the BBS
+
+[cols="1,4",options="header",]
+|===
+|Command |Does
+|`+?+` |the help menu (`+s.menu 1+`)
+|`+O+` |logs off: asks "Logoff?", then whether to update the scan date
+|`+O!+` |logs off without asking "Logoff?"
+|`+O%+`, `+O%!+` |logs off without updating the scan date, so new messages stay new
+|`+Q+` |at the main prompt, logs off as `+O+` does; elsewhere, back to the main prompt
+|`+1+` to `+4+` |runs one of the caller's macros (`+MX+`)
+|`+^?+`, `+^+` and a number |the command history (<<_stacked_commands_and_the_command_history,Stacked commands and the command history>>)
+|===
+
+The main help menu also lists `+JN+` (Join Network Application), which
+isn't in the command set yet, so typing it gives "Unknown Command".
+
+[[zz]]
+=== Pseudo-local mode: `+ZZ+`
+
+Pseudo-local mode gives you the local commands (above) from wherever
+you're logged on: at the console, or from a modem with a sysop account.
+Type `+ZZ+` at the main prompt to turn it on, and `+ZZ+` again to turn it
+off. While it's on, the main prompt shows the BASIC stack's free space
+under the time left.
+
+Who can turn it on:
+
+* the sysop at the console, logged on with the `+Loc+` checkmark;
+* an account whose access group has the Local Maintenance flag (`+IM+`,
+access groups). Give it only to users you trust: the local commands
+can read, copy and scratch any file.
+
+Each time it's turned on, the BBS adds a line to `+e.zz log+` on the
+Etcetera drive: who, and when. `+VF+` can read it.
+
+=== `+R+`: Running a module
+
+`+R+` (in pseudo-local mode) runs a module by name, as the BBS would. Use
+it to try a module you're writing, or one that has no command of its
+own.
+
+. *Which Class (3-6):* the kind of module. Unless you're in expert mode,
+the line above the prompt reminds you:
++
+[cols="1,1,3",options="header",]
+|===
+|Class |Name starts |What it is
+|3 |`+i.+` |a BBS command, as the main prompt runs them
+|4 |`+i/+` |a command's sub-module
+|5 |`+sub.+` |a shared routine many modules call
+|6 |`+i/lo-+` |a login module, as the logon runs them
+|===
+. *Run:* the rest of the name, after the part the class gives (`+VL+` for
+`+i.VL+`). Return goes back to the main prompt.
+. *Device, Drive:* where the module is: a system drive 1-6, or a device,
+a comma and a drive (`+10,3+`). Classes 5 and 6 always load from the
+Module drive: class 5 doesn't ask, and class 6 asks but uses the Module
+drive whatever you answer.
+. *Enter Value for mm* (`+lm+`, `+im+`): which part of the module to run.
+The _Programmer's Reference_ lists the values each module takes.
+
+If the module isn't there, you see `+SYSTEM ERROR #29 (load error)+`: the
+BBS writes it to the error log (`+e.errlog+`, which `+VF+` reads) and comes
+back to the main prompt.
+
+Leave the left checkmark of `+Prg+` on the lightbar off. It's for Image
+1.3's emulator, which Image 128 doesn't come with: with it on, `+R+` asks
+for a ``pass:c[+.]`` file it can't run.
+
+=== Stacked commands and the command history
+
+At most prompts you can type several commands at once, with `+^+`
+between them. Each runs in turn, and each prompt on the way shows the next
+one as if you'd typed it:
+
+....
+SB9^RN^<^R3^UD^SA
+....
+
+[cols="1,3",options="header",]
+|===
+|Command |Does
+|`+SB9+` |goes to message base 9
+|`+RN+` |reads its new messages
+|`+<+` |goes back to message base 8
+|`+R3+` |reads message 3
+|`+UD+` |goes to the U/D directories
+|`+SA+` |scans them all for new files
+|===
+
+To stop them, hold down the space bar: the BBS says "Commands Stopped." and
+drops the rest.
+
+The BBS keeps the last ten commands you typed this call:
+
+* `+^?+` lists them, numbered 0-9, and drops any stacked commands still
+waiting.
+* `+^+` and a number (`+^3+`) runs that one again.
+
+Stacked commands go into the history one at a time, as each runs; one
+run from the history isn't added again. Each entry in the error log
+(`+e.errlog+`) has the history too, which helps you see what a caller was
+doing when something went wrong.
+
+[[accounts]]
+=== Users' accounts: `+ED+`, `+UU+`, `+RS+`, `+SH+` and `+CA+`
+
+All five are sysop commands that work only in pseudo-local mode (<<zz,`+ZZ+`>>).
+The accounts are in `+u.config+` on the User drive (drive 6).
+
+==== `+ED+`: the account editor
+
+Every field of a user's account (their record in `+u.config+`), and
+deleting, reserving and bringing back accounts (`+i.ED+`).
+
+===== Running it
+
+* Type `+ED+` at the main prompt, then a handle or an ID at
+`+User Edit:+`. It shows how many accounts there are and the next open one
+(the lowest deleted account, or a new one at the end).
+* `+ED5+` goes straight to account 5. This needs "Ignore Extra" on for
+`+ED+` in the Extended Command Set (`+IM+` `+B+`): it's on in a new system's
+`+e.ecs.main+`; turn it on yourself in an older one.
+
+===== Changing an account
+
+The fields are on two pages: `+N+` shows the other one. Type a field's number
+(from either page) to change it; Return when you're done, then `+Y+` at
+`+Save changes?+`. Nothing is written before that, except when you delete an
+account.
+
+[width="100%",cols="25%,75%",options="header",]
+|===
+|Field |Changing it
+|1 Handle |type a new one: their mail files and the user index follow. `+^+` and `+RES+`: below
+|2 Password |shown and changed by ID 1 only
+|6 Last Date, 22 Last Call |a date as MM/DD/YY, or a number of days to add or subtract; then a time as `+920A+` or `+1123P+`. Return keeps either. Last Call then asks whether the carrier was dropped. Times are the BBS's, not shifted to your own time zone
+|7 Access Group |chosen from a list; the account gets the new group's access flags
+|10 Computer, 12 Protocol |chosen from a list (the protocols in `+s.m.protos+`)
+|11 Screen Size |columns, then lines
+|13 User Flags |a list: linefeeds, the More prompt, cursor menus, the text editor and the time zone. Choosing one changes it to its next setting, or lists the time zones
+|14 Expert Mode |on and off
+|23 Access Flags |a list of the 19 flags: choosing a Yes or No changes it, the others ask for a number
+|===
+
+In a list, `+Q+` leaves it. If a change would make the record longer than the
+254 characters `+u.config+` holds, it's refused, with how many too many.
+
+===== Deleting, reserving, bringing back
+
+* `+^+` as the handle deletes the account, at once, after
+`+Are You Sure?+`: its mail is scratched too.
+* `+RES+` reserves it under a password (`+PASS+` if you just press Return): a
+new user who logs on as `+RES+` gets it with that password.
+* A new handle for a deleted account brings it back with a new account's
+settings and the password `+PASS+`. Set its access group before you save.
+
+The sysop's account (ID 1) and your own can't be deleted or reserved.
+
+==== `+UU+`: the account editor on cursor menus
+
+`+UU+` shows the same account on five menu pages: User Information, User
+Statistics, Terminal Parameters, User Flags and User Maint Flags. Move to
+a field with the cursor keys and press Return to change it; a changed
+field gets a `+*+`. Pick another page from the menu, or Quit, and the BBS
+asks whether to save.
+
+At its first prompt, type a handle, an ID, or `+L+` for a list of the users
+(it asks where to start). `+UU+` with an ID (`+UU12+`) goes straight there.
+
+`+UU+` can't delete or reserve an account: for that it sends you to `+ED+`.
+
+==== `+RS+`: reserving an account
+
+`+RS+` keeps an account for a new user you're expecting, so they get the
+number and access you choose:
+
+. *Start From What Account Number?* `+RS+` looks from there for an account
+that was deleted, to use again; `+E+` puts the new one at the end of the
+user file.
+. *Account _n_ Is Open. Use?* `+Y+` takes it, `+N+` looks further on.
+. *Password?*, *Access?* and *Credits?* for the new account.
+
+The handle is `+RES+` until the new user logs on with that number and
+password, and fills in the rest.
+
+==== `+SH+`: switching to another account
+
+`+SH+` works only from Instant Mode, while a caller is online and you're
+at the console: anywhere else it says "Sorry, Instant Mode Only". Give a
+handle or an ID, and the rest of the call goes on as that account. Return
+by itself changes nothing. A deleted account can't be picked.
+
+==== `+CA+`: adding credits
+
+`+CA+` asks "Credits?" and adds that number to the account that's logged
+on (a minus number takes them away), then shows the new total. In Instant
+Mode, that's the caller's account.
+
+[[fm]]
+=== `+FM+`: Forced Mail
+
+Forced mail is a message a user can't skip: they read it as soon as they
+log on, before the main prompt. You can also decide what happens once
+they've read it. It's a sysop command that works only in pseudo-local mode
+(<<zz,`+ZZ+`>>).
+
+==== Sending it
+
+. Type `+FM+`, then `+S+` for Send.
+. Give the user's handle or ID, and say yes to "Is That Correct?".
+. Answer the questions about what happens after they read it:
+** *Auto-Delete Message after Read?* (otherwise they'll see it at every logon);
+** *Auto Logoff After Read?*;
+** *Delete User After Read?*;
+** *Suspend User's Account?*, and until when (_YYMMDD_);
+** *Change User's Handle After Read?*, and the new handle;
+** *Change Access Group After Read?*, and the new group.
+. Write the message in the editor, and save it.
+
+Each user can have one forced mail waiting. It's kept on the E-Mail drive
+(drive 2) as `+f.+` and the user's handle, and the login module
+`+i/lo-fmail+` shows it.
+
+==== Taking it back
+
+Type `+FM+`, then `+E+` for Erase, and give the user's handle or ID. The
+BBS says "Mail Erased!".
+
+[[areas]]
+=== Message bases and menus: `+MU+`, `+SE+` and `+MENU+`
+
+`+MU+` works only in pseudo-local mode (<<zz,`+ZZ+`>>); `+SE+` and
+`+MENU+` work anywhere, as long as you're the sysop.
+
+==== `+MU+`: moving messages
+
+`+MU+` moves posts from one message base to another. It works like picking
+things up and putting them down:
+
+. At *Which Sub*, pick the message base to take posts from (`+L+` lists them).
+. At *Which Message*, pick a post and say yes to "Grab". It leaves that base
+at once, and `+MU+` holds it. Grab as many as you like; `+L+` lists the posts.
+. Type `+D+` to drop, then pick the base the posts go to. At *Drop Which*,
+pick a grabbed post: it's added at the end of that base.
+
+Return goes back a step. `+MU+` won't quit while it still holds posts, as
+they'd be lost: drop them somewhere first. Press `+?+` at any prompt for help.
+
+==== `+SE+`: SigEdit
+
+The message bases and the upload/download areas are grouped into SIGs
+(special interest groups). `+SE+` lists the SIGs: pick one to edit, or
+`+A+` to add one. For each SIG you can change:
+
+. its *Name*;
+. *Accs*, the access groups that can see it;
+. *Oper*, the user who runs it;
+. *Subs*, *U/Ds* and *U/Xs*: the message bases, the upload/download areas
+and the exchanges (<<_downloading_several_files_from_an_exchange_ux,`+UX+`>>) in it. For each of those, Add, Delete or Insert
+one by its number.
+
+When you leave, it asks "Save changes?".
+
+==== `+MENU+`: the menu editor
+
+`+MENU+` edits the BBS's menus, the `+e.menu+` files on the Etcetera drive
+(drive 3). Give the menu's number. Then `+L+` lists its items, and `+E+`
+and a number edits one:
+
+. *Access*, the access groups that see the item;
+. *Flags*;
+. *Text*, the words on the menu.
+
+`+Q+` quits, and asks "Save?" if you changed anything.
+
+*Making a menu file:* `+MENU+` edits an `+e.menu+` file that's already
+there. To make one, write the menu's lines in an `+s.menu+` file (System
+drive), and turn it into an `+e.menu+` file in `+IM+`: *N* Base Editors,
+*G* Editor Utils, *C* Convert Menu
+(<<convert-menu,Convert Menu>>).
+
+[[drives]]
+=== Drives and files: `+DR+`, `+BF+`, `+DC+`, `+RD+`, `+RP+`, `+RF+`, `+RELRD+`, `+WF+` and `+CP3+`
+
+==== Naming a drive
+
+`+DR+`, `+BF+`, `+DC+`, `+RD+` and `+RP+` take the drive right after the
+command:
+
+* a number from 1 to 6 is one of the BBS's own drives: 1 System, 2
+E-Mail, 3 Etcetera, 4 Directory, 5 Module, 6 User. `+DR5+` lists the
+Module Disk, wherever it is;
+* a device, a comma and a drive or partition: `+DR8,0+`, `+DR10,3+`. On a
+Lt. Kernal the drive is the LU: `+DR8,5+`.
+
+If the drive isn't there, the BBS says so (<<system-messages,system message 6>>) and goes back to the main prompt.
+These five work only in pseudo-local mode (<<zz,`+ZZ+`>>).
+
+==== `+DR+`, `+BF+`, `+DC+`, `+RD+` and `+RP+`
+
+* *`+DR+`, the directory.* It asks for a pattern: Return lists every file,
+`+i.*+` only the modules.
+* *`+BF+`, blocks free.* It shows the device, the drive and the free blocks.
+* *`+DC+`, a disk command.* Type a DOS command (`+s:old file+`,
+`+r:new=old+`, `+cp3+`) and the BBS shows the drive's answer. Return by
+itself, or `+@+`, just reads the drive's status. Scratching (`+s+`) and
+formatting (`+n+`) ask "Are you sure?" first.
+* *`+RD+`, read a SEQ file.* Give its name: it's shown on the screen.
+* *`+RP+`, read a PRG file.* Give its name: a BASIC program is listed, as
+with `+LIST+`.
+
+==== `+RF+`: the file readers
+
+`+RF+` reads any kind of file. Pick a reader from its menu:
+
+* *Directory*, a drive's directory;
+* *Program*, a BASIC program listed, with the control codes spelled out if
+you like, at the screen width you pick;
+* *Relative*, a REL file, record by record: give a record number, or `+A+`
+for all of them, and you can edit the fields of a record;
+* *Sequential*, a SEQ file;
+* *Quit*.
+
+Each asks for a filename (`+$+` gets a directory) and the drive. `+RF+`
+needs pseudo-local mode (<<zz,`+ZZ+`>>).
+
+==== `+RELRD+`: reading a REL file
+
+`+RELRD+` is a quicker way to look into a relative file, such as
+`+u.config+`. Give the filename, the device and the drive, then a record
+number: it shows that record. It works without pseudo-local mode.
+
+==== `+WF+`: writing a file
+
+`+WF+` opens the message editor with nothing in it, so you can write a SEQ
+file: a screen, a help file, a note. In pseudo-local mode the editor has
+some extra dot commands for files:
+
+[cols="1,4",options="header",]
+|===
+|Type |Does
+|`+.g+` |Get: loads a file into the editor
+|`+.p+` |Put: writes the editor's text to a file. If the file is there, it
+asks: Append, New Name, Replace or Quit
+|`+.&+` |reads a file to the screen
+|`+.$+` |a drive's directory
+|`+.@+` |a disk command
+|===
+
+Each asks for a filename. Save your text with `+.p+`: `+.s+` doesn't write
+a file.
+
+==== `+CP3+`: Copier 3.0
+
+`+CP3+` is the older file copier, kept for sysops who know it. Its menu:
+
+[cols="1,4",options="header",]
+|===
+|Key |Does
+|`+B+` |blocks free
+|`+C+` |copies files from one drive to another
+|`+D+` |a directory
+|`+F+` |counts the files on a drive
+|`+H+` |a hard drive or 1581 partition directory
+|`+R+` |reads a file
+|`+S+` |scratches files, several at once
+|`+T+` |turns the tone on or off
+|`+@+` |a DOS command
+|`+Q+` |quits
+|===
+
+For most jobs, <<_cleaning_up_a_disk_cp,`+CP+`>> is easier. `+CP3+` needs
+pseudo-local mode (<<zz,`+ZZ+`>>).
+
+[[memory]]
+=== Memory and the system: `+MM+`, `+GC+`, `+STK+` and `+VER+`
+
+==== `+MM+` and `+GC+`: memory
+
+BASIC keeps the BBS's text in memory, and as it changes, old copies pile
+up until BASIC clears them out: a _garbage collection_. That takes a
+moment, so it's best done while no one's waiting.
+
+* *`+GC+`* does a garbage collection now.
+* *`+MM+`* does one, then shows how much memory is left in each bank:
+Bank 0 holds the program, Bank 1 the variables and text. Press a key to
+go on.
+
+Both work only in pseudo-local mode (<<zz,`+ZZ+`>>). In the message editor,
+pseudo-local mode also shows the free memory along with the lines left.
+
+==== `+STK+`: the stack
+
+`+STK+` is for module writers. It looks at BASIC's stack for `+gosub+` calls
+and loops that were never finished. If there are none, it says "No Garbage on
+the Stack". If there are, it says how many and how many bytes, and offers
+to clear them by forcing an error: the BBS logs the error in `+e.errlog+`
+and goes back to the main prompt. It works without pseudo-local mode.
+
+==== `+VER+`: the version
+
+`+VER+` shows the BBS's version and when each of its overlays (the ``pass:c[++]``
+files) was built. An overlay that's missing shows as "Not on the disk".
+It needs pseudo-local mode (<<zz,`+ZZ+`>>).
+
+[[mt]]
+=== `+MT+`: Mini-Term
+
+`+MT+` turns the BBS into a small terminal program, straight to the modem,
+so you can talk to the modem or call another BBS. It works only at the
+console: you need pseudo-local mode (<<zz,`+ZZ+`>>), and the `+Loc+`
+checkmark on the lightbar has to be on. Without it, `+MT+` shows a
+message (<<system-messages,system message 3>>) and goes back to the main prompt, so it can't be used from a
+remote call.
+
+When it starts, it sets the modem up (`+ATE1V1M1+`: echo on, word answers,
+speaker on) and shows the speed and mode. Then:
+
+[cols="1,4",options="header",]
+|===
+|Key |Does
+|`+T+` |Term: whatever you type goes to the modem, and what comes back is on
+the screen. Hold C= and press Ctrl to go back to the menu.
+|`+B+` |Baud: picks the speed, 300 to 38400 bits per second
+|`+M+` |Mode: switches between C/G (Commodore graphics) and ASCII
+|`+Q+` |Quit: back to the main prompt
+|===
+
+To call another BBS, press `+T+` and dial (`+ATDT+` and the number). Hang up
+before you quit, or the BBS will still be connected when it next waits
+for a call.
+
 === `+VL+`: Variable List
 
 Shows the BBS's BASIC variables and their values as they are right now.
@@ -190,7 +755,7 @@ flags:
 |# |Flag |Does
 |1 |In Feedback List |the account is offered at "Feedback To Whom", by its handle and description; `+A+` sends to all of them
 |2 |Feedback To `+e.fback+` |feedback for this account is filed in `+e.fback+` (VF's Feedback); without it, it's sent to the account as e-mail
-|3 |Feedback Shadow |not used: no module reads it (10/27/2026)
+|3 |Feedback Shadow |not used: no module reads it
 |4 |Remote Instant Logon |Instant Login offers the account to a caller
 |5 |Console Instant Logon |Instant Login offers the account at the console
 |6-8 |Flag #6-8 |not used
@@ -330,10 +895,6 @@ Each time, it writes the record back with today's date. When the caller
 has changed something, it also sends "Changed Sysop Data", with the new
 information, to Feedback.
 
-Until 10/29/2026 it was `+i/lo-question+`. The release also had
-`+i/lo-sysop.quest+`, an older copy with 12 fields (a "Board No." where
-the telnet address is, and no network); it's gone.
-
 ==== `+SF+`: Sysop File Maintenance
 
 `+SF+` at the main prompt (an Extended Command Set command) runs `+i.SF+`:
@@ -353,6 +914,7 @@ The new user application (`+i/lo.new+`) asks "Are You An IMAGE BBS
 Owner?", and writes the new caller's record (or `+n+`); it creates
 `+e.sysop+` if it isn't there.
 
+[[pk]]
 === `+PK+`: Packages
 
 Installs, lists and removes add-ons: games, utilities, login modules. An add-on
@@ -431,12 +993,79 @@ makes the same packages.)
 * A login or AutoMaint module starts with the next call or the next AutoMaint;
   a new command works at once.
 
+[[up]]
+=== `+UP+`: Updating Image's files
+
+Copies newer versions of Image's own files onto the drives they belong on,
+and keeps each file it replaces so you can put it back. It's for the BBS
+itself, not add-ons.
+
+==== Updating: `+U+`
+
+. Say where the new files are: one of Image's drives (1-6), or a device
+   (8-30) and its drive, partition or LU.
+. Type a name (`+i.CP+`), a pattern (`+i/MM*+`), or Return for everything.
+. `+A+` takes all of them, `+P+` asks about each, `+L+` lists them with the drive
+   each goes to.
+. If `+im 128+`, `+boot 128+` or the ML is among them, `+UP+` asks where the boot
+   disk is. They can't be updated from the boot disk itself.
+. `+Update 12 files?+` starts it. A file that's the same already is left alone.
+
+[options="header"]
+|===
+|File |Goes to
+|`+s.+` |drive 1, System
+|`+i.+`, `+i/+`, `+sub.+`, ``pass:c[++]``, `+t.+`, `+ml.rs232+` |drive 5, Module
+|`+im 128+`, `+boot 128+`, the other `+ml.+` files |the boot disk
+|===
+
+It passes over everything else (`+e.+`, `+u.+`, `+nm.+`, `+bd.data+`...): those hold
+your own settings and records. REL files are passed over too.
+
+Each file is copied under another name and compared with the original first.
+Only then is the old one renamed and the new one given its name, so a full
+disk or a bad copy leaves the old file in place.
+
+==== Restoring: `+R+`
+
+Type the file's name, or Return for all of them. Choose from the list, which
+shows when each was replaced (1 is the latest; the last 99 that match are
+shown). The file in use now is kept too, so a restore can be undone the same
+way.
+
+==== The log: `+V+`
+
+`+update.log+`, on the Etcetera drive, has a line for each file updated, added,
+restored or failed:
+
+----
+updated  5 p up.2612171430.01 i.CP
+----
+
+That's `+i.CP+` on drive 5, a PRG file, whose old version is now
+`+up.2612171430.01+` (2026, 12/17, 14:30, the first that time) on the same drive.
+
+==== What to keep in mind
+
+* Don't scratch `+update.log+`: it's the only record of which `+up.+` file is which.
+* The old files stay until you scratch them. `+CP+`'s Multi-Scratch with a
+  pattern does it: `+up.2612*+` is December 2026's.
+* Modules, `+im+` and the ML from one build go together. Update them all from the
+  same disk, not some of them.
+* After updating `+im 128+` or the ML, restart the BBS. Modules are used from the
+  next time each is loaded.
+* If typing `+UP+` gives "Unknown Command", your BBS was set up before there was
+  one. Copy `+i.UP+` to the Module drive with `+CP+`, and add the command with
+  ``+IM+``{apos}s ECS editor, for the module `+UP+`. Updates never touch your command
+  set (`+e.ecs.main+`), so it stays added.
+
+[[ltk]]
 === `+LTK+`: Lt. Kernal Chat
 
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
 16 computers (stations) share one drive. Callers at different stations
 talk to each other, and the sysop can come in at any station. It's a proof
-of concept (11/2026).
+of concept.
 
 ==== What it needs
 
@@ -446,8 +1075,9 @@ boot.
 * ``pass:c[++ chatmode]`` and `+i.ltk chat+` on the system disk. `+asm/build.sh+` puts
 both on `+build/image128.d81+`.
 * The `+LTK+` entry in the Extended Command Set. The `+e.ecs.main+` the build
-writes has it (any access group may use it). A BBS set up before
-11/14/2026 keeps its own `+e.ecs.main+`: add it with `+IM+`, then the ECS
+writes has it (any access group may use it). If `+LTK+` is an unknown command
+on your BBS, its `+e.ecs.main+` is an older one: add the entry with `+IM+`,
+then the ECS
 editor: command `+LTK+` (a long command), module `+ltk chat+`, and the
 access groups who may use it.
 
@@ -566,7 +1196,7 @@ lines: the step before on the first, and what it's doing now under it
 ==== The blocks-free list
 
 Each of the six drives gets a line: its name, its device and drive, the
-kind of drive, and its blocks free (11/23/2026). The drive is the drive
+kind of drive, and its blocks free. The drive is the drive
 number on a dual drive, the partition on a CMD HD, FD or RAMLink, and
 the LU (logical unit) on a Lt. Kernal:
 
@@ -591,7 +1221,7 @@ What the BBS shows while nobody is connected (`+i/lo.idle+`). `+?+` lists
 its keys. Most of them load another module, some as idle tools (the
 sidebar below), which come back to the idle screen when they're done.
 `+5+` (Garbage Collect) shows `+Garbage Collecting+` on the status line, then
-the memory figures (`+i.MM+`, an idle tool, 11/30/2026; a key goes back).
+the memory figures (`+i.MM+`, an idle tool; a key goes back).
 These report on the status line's Area field instead, and their message
 stays there for 30 seconds before `+System Idle+` comes back:
 
@@ -632,11 +1262,21 @@ module run from the main prompt works as it always did.
 
 ****
 
+==== `+r+`: run a module
+
+Unshifted `+r+` (shifted `+R+` is Reload LO) runs a module without logging
+on, asked for as the main prompt's `+R+` does: its class (3 `+i.+`, 4 `+i/+`,
+5 `+sub.+`, 6 `+i/lo-+`), name, device and drive (RETURN: the Module disk),
+and a value for `+mm+`, `+lm+` or `+im+`. RETURN at the class or name goes
+back. The idle screen comes back when the module is done, also after an `+i.+`
+module that ends at the main prompt. Nobody is logged
+on, so it isn't for modules that work on the caller's record.
+
 ==== `+3+`: blocks free
 
 `+3+` (View Blocks Free) lists the six system disks as boot does (The
 blocks-free list, above): one to a line, with the device and drive
-(partition or LU), the kind of drive, and the blocks free (11/26/2026):
+(partition or LU), the kind of drive, and the blocks free:
 
 ....
   Blocks Free On System Disks
@@ -679,39 +1319,39 @@ as fast: about a minute.
 ==== `+T+`: carrier detect (DCD)
 
 The modem tells the BBS a caller is connected with its DCD (carrier
-detect) line. Two lightbar checks, both on the page with `+Dcd+` and `+Dsr+`,
+detect) line. Two lightbar checks, both on the page with `+DCD+` and `+DSR+`,
 decide how the SwiftLink driver (`+rs232_swift.asm+`, `+setcarr+`) reads it:
 
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
 |Check |Flag |Means
-|`+Dsr+`, left |60 (`+$3c+`) |which 6551 status bit is the carrier: on = DSR (bit 6), off = DCD (bit 5)
-|`+Dcd+`, left |58 (`+$3a+`) |invert the carrier ("Invert DCD Signal"): on = inverted
-|`+Dcd+`, right |59 (`+$3b+`) |"Carrier Present": shown by the BBS, not a setting
+|`+DSR+`, left |60 (`+$3c+`) |which 6551 status bit is the carrier: on = DSR (bit 6), off = DCD (bit 5)
+|`+DCD+`, left |58 (`+$3a+`) |invert the carrier ("Invert DCD Signal"): on = inverted
+|`+DCD+`, right |59 (`+$3b+`) |"Carrier Present": shown by the BBS, not a setting
 |===
 
-(``+Dsr+``{apos}s right check, flag 61, turns the status line's RX/TX windows on;
+(``+DSR+``{apos}s right check, flag 61, turns the status line's RX/TX windows on;
 it has nothing to do with the carrier. The user port driver,
 `+rs232_user.asm+`, reads the carrier from the user port and ignores
-`+Dsr+`; ``+Dcd+``{apos}s inversion, done in the IRQ, applies to both drivers.)
+`+DSR+`; ``+DCD+``{apos}s inversion, done in the IRQ, applies to both drivers.)
 
-*In VICE (`+start-image-128.sh+`), Dsr on, Dcd off, and tcpser without
+*In VICE (`+start-image-128.sh+`), DSR on, DCD off, and tcpser without
 `+-I+`.* A SwiftLink cartridge wires the modem's DCD to the 6551's DSR
 pin, and VICE does the same for the C64 and C128 (`+aciacore.c+`): the
 carrier tcpser sends shows in status bit 6, and bit 5 never changes.
-With `+Dsr+` off the BBS reads that unchanging bit 5, and no setting of
-`+Dcd+` gives a working carrier: not inverted, it sees a caller all the
+With `+DSR+` off the BBS reads that unchanging bit 5, and no setting of
+`+DCD+` gives a working carrier: not inverted, it sees a caller all the
 time; inverted, it never sees one. The second is the easy one to miss.
 The idle screen looks right, the BBS even answers a call (tcpser rings,
 the BBS sends `+ATA+`), but the caller gets only `+AT+` and no logon prompt,
-and the BBS goes back to idle (11/18/2026, the Lt. Kernal system). tcpser's
-`+-I+` (invert DCD) isn't needed: with `+Dsr+` on, the carrier comes through
+and the BBS goes back to idle. tcpser's
+`+-I+` (invert DCD) isn't needed: with `+DSR+` on, the carrier comes through
 the right way round.
 
-On real hardware, set `+Dsr+` the way the cartridge is wired (a SwiftLink:
-on), then use `+Dcd+` for a modem that gives its DCD the other way round.
+On real hardware, set `+DSR+` the way the cartridge is wired (a SwiftLink:
+on), then use `+DCD+` for a modem that gives its DCD the other way round.
 
-`+T+` turns the `+Dcd+` inversion on or off (not `+Dsr+`), waits a moment for
+`+T+` turns the `+DCD+` inversion on or off (not `+DSR+`), waits a moment for
 the BBS to read the carrier again, and says which setting it's on and
 whether it's right:
 
@@ -727,19 +1367,17 @@ whether it's right:
 "OK" and "Wrong" are judged by the idle screen itself: nobody is
 connected there, so a carrier means the setting is the wrong way round.
 Pressing `+T+` while a call is coming in can give `+Wrong+` when the setting
-is right; press it again when the line is quiet. Set `+Dsr+` first: with
+is right; press it again when the line is quiet. Set `+DSR+` first: with
 it off in VICE, `+T+` says `+DCD Inverted: OK+`, but only because the bit it
-reads never changes, and no call gets through. With `+Dsr+` on, the right
+reads never changes, and no call gets through. With `+DSR+` on, the right
 answer in VICE is `+DCD Normal: OK+`.
 
 The settings are the lightbar checkmarks themselves, so they can be
-changed there too. Until 10/28/2026 the ML put `+Dcd+` back off every few
-moments (the `+mxor_compat+` bug, `+PORTING_NOTES.md+`), so it couldn't be
-left on.
+changed there too.
 
 *To keep them:* `+T+` and the lightbar change the checks only until the
 BBS restarts, which sets them from `+e.lightdefs+` (`+im 128+` line 3250).
-Once a call gets through, set the `+Dsr+` and `+Dcd+` left checkmarks the
+Once a call gets through, set the `+DSR+` and `+DCD+` left checkmarks the
 same way in `+IM+`: *H* Lightbar/Alarms, *A* Lightbar Defs, then save;
 `+i/IM.lightbar+` offers to make the saved table active. (Modem Config has
 no carrier setting: its flag 9 is DTR, the BBS's own line to the modem,
@@ -774,11 +1412,11 @@ press Return. Every submenu's last item goes back to the main menu.
 |`+G+` |Function Keys |what the function keys type (`+e.fkeys+`) |`+i/IM.macros+`
 |`+H+` |Lightbar/Alarms |the lightbar's checkmarks, labels, alarms and color theme: below |`+i/IM.lightbar+`
 |`+I+` |Misc. Features |the settings below |`+i/IM.misc+`
-|`+J+` |Modem Config |the modem's profile (`+nimodem.dat+`) |`+i/IM.modem+`
+|`+J+` |Modem Config |the modem's profile (`+nimodem.dat+`). With no modem, choose *B* Setup/Import, then *5* No Modem: the BBS then starts without waiting for one |`+i/IM.modem+`
 |`+K+` |Set Time |sets the clock: from the clock source chosen (CMD, Lt. Kernal, DS12C887, Ultimate, TeensyROM, or the last AutoMaint date), by hand, or chooses another source |`+sub.clocks+`
 |`+L+` |System Drives |each of Image's six drives (System, E-Mail, Etcetera, Directory, Module, User): its device and drive (or Lt. Kernal LU), e.data records 52-57 |`+i.IM+`
 |`+M+` |Netmail Config |a menu: local info, modem specs, calling hours, `+nm.create+`, connections, the forward list, Netwall/Grf |`+i/IM.netmail+`
-|`+N+` |Base Editors |System Maintenance's editors |`+i.SM+` (if it's on the Module drive)
+|`+N+` |Base Editors |System Maintenance's editors; Fix BA Count is below |`+i.SM+` (if it's on the Module drive)
 |`+Q+` |Quit |back to the main prompt, or the idle screen |
 |===
 
@@ -804,8 +1442,7 @@ Some modules to start with:
 |`+online+` (`+i/lo-online+`) |how long the caller has been connected: "1 hour, 4 minutes and 9 seconds"
 |===
 
-Before 11/27/2026, `+i/lo.logoff+` was a fixed menu (the stats, then
-Disconnect, Feedback, Lotto, Return to BBS). A module that sets `+f1+` to
+A module that sets `+f1+` to
 anything but 1 ends the list; 5 takes the caller back to the BBS.
 
 ==== `+I+`: Misc. Features
@@ -884,12 +1521,6 @@ idle screen").
 So after the hours or the `+Tsr+` checkmark change, the idle screen's
 `+PRIME+` can take up to 10 minutes to appear or go.
 
-Until 11/15/2026 the screen showed noon as `+12AM+` and midnight as `+0AM+`,
-and a typed `+12P+` was stored as 24, which never matched; the Misc.
-Features line showed the setting as the module last loaded it. Until
-11/17/2026 Prime Time couldn't run past midnight: an End Time earlier
-than the Start Time never turned it on.
-
 ==== `+J+`: the modem's escape character (S2)
 
 `+IM+` J's flag 13 sets the Hayes escape character, the modem's register
@@ -910,10 +1541,146 @@ The hang-up method (flag 2): `+E+`, ESCape Code Hang-Up, sends three escape
 characters with the guard times, then (flag 4) `+ATH+`; `+D+`, DTR Hang-Up,
 drops DTR instead.
 
-ANSI callers get Esc through since 11/15/2026 (#11: `+Esc[2J+`, `+Esc[1;1H+`,
+ANSI callers get Esc through (`+Esc[2J+`, `+Esc[1;1H+`,
 colour codes). That's safe with S2 at 27: each Esc is followed at once by
 `+[+` and the rest of its sequence, never three Escs on their own with
 silence around them. A module sending raw Escs (`+&,51+`) should do the same.
+
+==== `+N+`, `+B+`: Fix BA Count
+
+Image keeps running totals of posts, uploads and mail (the `+BA+` command and
+the idle screen show them) and the ID number the next new user gets.
+After a crash, or files deleted or copied by hand, they can be wrong.
+"Fix BA Count" (`+i/SM.fixer+`) counts again and stores what it finds.
+
+From ``+IM+``{apos}s main menu choose `+N+`, Base Editors, then `+B+`, Fix BA Count:
+
+[width="100%",cols="10%,45%,45%",options="header",]
+|===
+|Key |Item |What it stores
+|`+1+` |Count Posts/Resps |the posts and responses on all the subs (e.stats 26, 27)
+|`+2+` |Count Uploads |the files in all the U/D directories (28)
+|`+3+` |Count User Mail |the letters waiting for all users (25)
+|`+4+` |Count Sysop Mail/Feedback/New Users |each of the three (24, 23, 29)
+|`+5+` |Scan User List for First Empty Slot |the next new user's ID (e.data record 31)
+|`+A+` |Do ALL of the above |all of them
+|Return |Back to Base Editors |nothing
+|===
+
+Each count is shown as it's made. Type `+BA+` at the main prompt to see the
+new totals. To set a total by hand instead, use
+<<edit-bar,Edit B.A.R.>> on Editor Utils.
+
+*When a new user's ID is refused.* If `+NEW+` gives out an ID higher than the
+number of users, logging on with that ID number says "Login is not valid."
+before it asks for a password. The stored next ID is wrong.
+(`+NEW+` itself could do this: it stored a screen row, 17 to 21, instead of the
+ID. Where `+sub.display+` doesn't have its own `+l+` yet, choose `+5+` after every
+new user.) Choose `+5+`: the next ID becomes the first
+deleted account's, or, with none deleted, one more than the number of users
+(with 2 users, 3). It takes effect at once, without a reboot.
+
+`+5+` only sets the ID for the _next_ new user: an account already made with
+too high a number keeps it.
+
+[[editor-utils]]
+==== `+N+`, `+G+`: Editor Utils
+
+From ``+IM+``{apos}s main menu choose `+N+`, Base Editors, then `+G+`,
+Editor Utils: the editors for the BBS's setup files.
+
+[cols="1,2,4",options="header",]
+|===
+|Key |Item |Edits
+|`+A+` |Run Reledit |the message bases, U/D and U/X areas, SIGs and NetSubs (<<reledit,below>>)
+|`+B+` |Run Sigedit |the SIGs: the same SIG editor as <<_se_sigedit,`+SE+`>>, from `+IM+`
+|`+C+` |Convert Menu |makes an `+e.menu+` file from an `+s.menu+` file (<<convert-menu,below>>)
+|`+D+` |Edit Menus |the `+e.menu+` files, as <<_menu_the_menu_editor,`+MENU+`>>
+|`+E+` |Edit Text Msg |the system messages callers see when they're turned away (<<system-messages,below>>)
+|`+F+` |Edit B.A.R. |the activity totals `+BA+` shows (<<edit-bar,below>>)
+|`+G+` |Edit Sayings |the sayings `+SY+` shows (<<edit-sayings,below>>)
+|`+H+` |Quit |back to Base Editors
+|===
+
+[[reledit]]
+===== `+A+`: Reledit
+
+Reledit edits the settings of every message base, U/D library, U/X
+area and SIG in one place. It first says how many of each there are, then
+asks which kind: `+S+` Sub, `+U+` U/D, `+X+` U/X, `+G+` SIG, and `+N+`
+NetSubs if the BBS is on a network. Give a number, or `+L+` for a list.
+
+*`+M+`, Minutes,* sets the extra minutes a caller gets in the message
+bases: going into `+SB+` adds them to the time left, and leaving takes
+them back, so reading messages doesn't use up a call. Give 0 to 100 (0 for
+none); Return keeps what's there. With none set, it's 20. They're kept in
+`+e.Sub+`.
+
+* *A message base, U/D or U/X:* 1 Title, 2 Access (the groups that can
+use it), 3 SubOp, 4 Device, 5 Drive, 6 Status (open or closed), 7 Type, 8
+Password, 9 Screens.
+* *A SIG:* 1 Title, 2 Access, 3 SIGOp, 4-6 whether it has Subs, U/Ds and
+U/Xs, 7-9 which ones, 10 Screens.
+
+These are the same settings the SubOp changes with `+Z+` inside the area.
+They're kept in `+e.Sub+`, `+e.U/D+` and `+e.U/X+` on the Etcetera drive
+(drive 3). Reledit's SIGs are in `+e.Sig+` there; `+SE+` keeps its SIGs in
+`+e.Siglist+`.
+
+[[convert-menu]]
+===== `+C+`: Convert Menu
+
+Convert Menu makes the menu files that <<_menu_the_menu_editor,`+MENU+`>>
+edits. Give a menu number at "Menu #:".
+
+It reads `+s.menu+` and that number from the System drive (drive 1), up to
+60 lines, and writes `+e.menu+` and the number to the Etcetera drive
+(drive 3): one item a line, which every access group can see. Then edit the
+items' access, flags and text with `+MENU+`, or with `+D+`, Edit Menus.
+
+An `+e.menu+` file with that number is scratched first. So convert a menu
+once: converting it again throws away what you changed in `+MENU+`. Press
+Return at "Menu #:" to go back.
+
+[[system-messages]]
+===== `+E+`: Edit Text Msg, the system messages
+
+When the BBS turns a caller away, it shows one of six short messages from
+`+e.text+` on the Etcetera drive. You can reword them, up to 254
+characters each. Its menu: *1* lists them, *2* edits one (give its number,
+type the new text, and say Yes to "Ok?"), *3* quits. Back up `+e.text+`
+first.
+
+[cols="1,5",options="header",]
+|===
+|# |Shown when
+|1 |an area is closed: the message bases, U/D or U/X areas, or General Files (the lightbar's checkmarks, or a closed base or library)
+|2 |there isn't room on the disk: for a post, mail, an upload, news
+|3 |something is for the sysop only, such as a password in `+ED+`, or `+MT+` away from the console
+|4 |the caller hasn't the access flag for it, such as `+UL+` or mail
+|5 |a command in the command set can't run
+|6 |a drive isn't there (`+DR+`, `+RF+`, `+WF+`)
+|===
+
+[[edit-bar]]
+===== `+F+`: Edit B.A.R.
+
+Sets the activity totals that <<_n_b_fix_ba_count,Fix BA Count>> and the
+`+BA+` command show: feedback, mail, posts, responses, uploads,
+downloads, new users, calls, and the time used and idle, for the last
+call, the log, today and all time. The table shows each total with its
+number: type the number, see the value, and type the new one. Return by
+itself ends. They're in `+e.stats+` on the Etcetera drive.
+
+[[edit-sayings]]
+===== `+G+`: Edit Sayings
+
+The sayings `+SY+` shows are four lines each, in `+e.say+` on the
+Etcetera drive. `+L+` lists them (from the number you give), `+A+` adds
+one, `+R+` replaces one, `+D+` deletes one, `+E+` edits one line of one,
+and `+Q+` quits. To add or replace one, give a border character for each
+side, then up to four lines: they're centred, with the borders filling
+out each line to 38 characters.
 
 === `+IM+` H: Lightbar/Alarms
 
@@ -933,7 +1700,9 @@ silence around them. A module sending raw Escs (`+&,51+`) should do the same.
 
 Lightbar Defs reads the lightbar help text (`+s.lightdefs+`, a line for
 each checkmark) when it starts, the first time in each visit to this
-menu ("Reading Lightbar Help Text...").
+menu ("Reading Lightbar Help Text..."). A checkmark with no line there shows
+"(missing text)"; if they all do, copy `+s.lightdefs+` to the System
+drive (drive 1).
 
 ==== `+B+`: Alarms
 
@@ -1117,6 +1886,13 @@ In 80 columns the VDC shows each VIC color as the 128's screen editor
 does, and it has no orange: orange (8) is the VDC's dark purple. So
 High Contrast is purple and light blue there.
 
+=== Debug mode: `+Dbg+`
+
+Check the lightbar's left `+Dbg+` checkmark (page 4, check 56) to turn debug
+mode on, and uncheck it to turn it off. It's for module writers: a module
+can show its variables while it's on. The one that does now is `+i.test calls+`, on
+`+features.d81+`, which says "Debug Mode: On" or "Off" when it starts.
+
 === The border color on events: `+Dbg+`
 
 The lightbar's right `+Dbg+` checkmark (page 4, check 57, "Border Color on
@@ -1223,13 +1999,735 @@ A local end time is asked and shown as the clock reads it then, on daylight
 time (2:00 AM for the US). When a country changes its dates, this is where
 to change them.
 
+[[messages]]
+=== Messages and mail: `+SB+`, `+EM+`, `+QM+`, `+F+`, `+NW+` and `+PS+`
+
+==== `+SB+`: the message bases
+
+`+SB+` shows `+s.SB+` (System drive) and asks "Which Sub?"; `+SB3+` goes
+straight to base 3. If you keep SIGs (<<_se_sigedit,`+SE+`>>), the caller
+picks a SIG first, and `+SB>>+` and `+SB<<+` step through them. In the list
+of bases, `+>+` marks one the caller is SubOp of, `+*+` one they haven't
+joined, and ``pass:c[+]`` a network base.
+
+Going into a base shows its number and name, its entry screen
+(`+s.Sub+` and its number; skipped in expert mode), and how many bulletins
+are new and how many have new responses. A base can be standard,
+anonymous (every post anonymous), non-anonymous (none can be), or have a
+password; a closed base lets in only its SubOp and the sysop. *The SubOp*,
+and callers with the Submaint or Remote Maintenance flag, see "You Have
+SubOp Access Here" and get the commands marked _SubOp_.
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|`+R+` _n_, Return |reads bulletin _n_ and its responses
+|`+S+` _n_ |lists the titles, from _n_: \*NEW*, \*NRB* (new responses) and \*FZN* (frozen) mark them
+|`+RN+`, F7, `+SN+` |reads, or lists, what's new on this base
+|`+RA+`, `+SA+` |reads, or lists, what's new on every base the caller has joined. With prompt mode on (`+PM+`), "[P]ost [N]ext [Q]uit" comes after each base
+|`+A+` _n_ |one bulletin at a time: `+N+` next, `+L+` last, `+R+` read, `+M+` mail the poster
+|`+P+` |posts a bulletin: a title (it must differ from the others in its first 14 characters), on a standard base "File This Anonymously?", then the editor
+|`+E+` _n_ |edits the caller's own post (any post, for the SubOp): its text, or its responses one by one. The SubOp can also delete responses older than their last call
+|`+K+` _n_, `+KA+` |kills the caller's own bulletins from _n_ on, asking at each one (`+S+` to start, `+A+` to stop); `+KA+` all of them
+|_n_, `+>+`, `+<+` |goes to base _n_, the next one, the one before
+|`+L+`, `+N+` _n_ |lists the bases; shows base _n_'s name
+|`+J+` _n_ |joins a base, or leaves it (without SIGs)
+|`+LD+` |sets the date "new" counts from
+|`+V+`, `+M+`, `+AS+` |shows who the SubOp is; mails them; applies to be SubOp
+|`+MS+`, `+VS+`, `+ID+` _n_ |mails the SIG's operator; shows them; a user's details
+|`+Q+`, `+O+` |back to the main prompt; logs off
+|`+AC+` |_SubOp:_ gives a user up to 500 credits
+|`+Z+` |_SubOp:_ the base's settings. The sysop can change every base's in `+IM+`: *N* Base Editors, *G* Editor Utils, *A* Reledit
+|===
+
+*After each bulletin,* with prompt mode on, "End Of Bulletin. Command?":
+
+[cols="1,5",options="header",]
+|===
+|Key |Does
+|Return |the next bulletin
+|`+R+` |responds (not to a frozen bulletin)
+|`+P+`, `+P+` _n_ |replies privately, by mail, to the poster, or to the writer of response _n_. Not to an anonymous poster, except for the SubOp. On a network base it goes as net mail
+|_n_, `+O+` |reads the responses again, from response _n_
+|`+F+` |freezes the bulletin, or thaws it: no more responses. The poster can while it has none; the SubOp always
+|`+K+` |_SubOp:_ kills it
+|F2 |the menu, `+s.menu 8+`
+|`+Q+`, `+/+` |stops reading
+|===
+
+A base holds 60 bulletins, and a bulletin 512 responses. Posting needs the
+Post/Respond access flag and 35 blocks free; a post or response earns
+credits for its length (a credit a line, times the caller's credit ratio).
+
+The bases are set up in `+e.Sub+`, and the SIGs in `+e.Siglist+`, on the
+Etcetera drive; each base's list is `+d.sub+` and its number on the
+Directory drive, and the posts themselves are on the base's own drive.
+
+==== `+EM+`: E-mail
+
+`+EM+` shows `+s.EM+` and counts the caller's mail. At its prompt:
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|Return, _n_ |reads the next message, or message _n_. After it: [A]gain, [F]orward (as e-mail or net mail), [R]eply
+|`+A+` |reads them all
+|`+L+` |lists them: number, from, ID, date sent, subject
+|`+S+` |sends: to a handle or ID, a subject, one carbon copy if you like, the editor, and "Return Receipt?"
+|`+R+` _n_ |replies to message _n_
+|`+V+`, `+VE+` |says how many messages another user has, and how many are from the caller; `+VE+` lets the caller edit their own in that mailbox
+|`+FR+` |the caller's file storage: messages they've filed away, to read or delete
+|`+D+` |deletes mail: all, some (one at a time, with `+F+` to file one away), or none
+|`+Q+`, `+O+` |asks the same, then leaves; logs off
+|`+NS+`, `+NM+`, `+NL+`, `+NA+`, `+NI+` _n_ |on a network: sends net mail; the map; the active nodes; all of them; one node
+|`+SM+` |_sysop, in pseudo-local mode:_ forced mail, as <<fm,`+FM+`>>
+|`+VT+`, `+SL+` |_sysop, in pseudo-local mode:_ the network's transfer log and sysop log
+|===
+
+A return receipt goes back when the message is deleted without a reply.
+Sending needs 20 blocks free on the E-Mail drive (drive 2). Each user's
+mail is `+m.+` and their handle there; mail is logged in `+e.em log+`
+(Etcetera drive). If a user's mail is forwarded to another BBS
+(`+nm.forward+`), `+EM+` says so.
+
+==== `+QM+`: Quick mail
+
+`+QM+`, or `+QM+` and an ID, writes a note to one user: their handle or ID,
+a subject (Return: "Note"), the editor. Then "Send to another user?"
+sends the same note to someone else. It needs the EMail flag, and logs the
+note as "Local QuickMail".
+
+[[feedback]]
+==== `+F+`: Feedback
+
+`+F+` asks "Would You Like To Leave Feedback?", and then, if you have more
+than one sysop in `+e.sysoplist+` (<<_sf_sysop_file_maintenance,`+SF+`>>),
+which one, or `+A+` for all. After a subject, the caller writes it in the
+editor. Feedback to one sysop goes to their mailbox; feedback to all of
+them, or to a sysop whose entry says so, goes to `+e.fback+` on the
+Etcetera drive, where <<_vf_view_feedback,`+VF+`>> reads it. It needs 35
+blocks free on the Etcetera drive.
+
+==== `+NW+`: Net Wallwriter
+
+The Net Wallwriter is a wall callers write on, shared over the network.
+`+NW+` asks "View Netwall?" and shows what's been written since the caller's
+last call, then offers "Add your comments?" (10 lines, if their access
+group may write: `+nm.config+`). The wall is `+nm.wall+` on the E-Mail
+drive; a header for each entry can go in `+nm.wall header+`.
+
+In pseudo-local mode the sysop gets "(E)dit (K)ill (V)iew (W)eed": go
+through the entries deleting or keeping, erase the wall, or weed out
+everything older than so many days.
+
+==== `+PS+`: Personal signatures
+
+`+PS+` keeps up to ten signatures for each caller, 0 to 9: view one, view
+all, or create or edit one in the editor. Callers put one in a message
+with the editor's `+.u+` command. They're `+ps.+` files (the number and
+the handle) on the Etcetera drive, and `+s.ps+` is `+PS+`'s screen.
+
+[[file-areas]]
+=== Callers' file areas: `+UD+`, `+GF+` and `+PR+`
+
+==== `+UD+`: the U/D libraries
+
+The upload/download libraries are where callers swap files. `+UD+` shows
+`+s.UD+` (System drive), then the libraries the caller's access group can
+use, and asks "Which U/D?". If you keep SIGs (<<_se_sigedit,`+SE+`>>),
+the caller picks a SIG first. With the `+U/D+` checkmark on the lightbar,
+`+UD+` is closed and callers see a message saying so.
+
+Going into a library shows its name, its entry screen (`+s.U/D+` and its
+number; skipped in expert mode), how many files are new and how many there
+are, the caller's protocol, their credits and the blocks free. A library
+can be:
+
+* *closed:* only its SubOp and the sysop get in;
+* *password:* the caller has to know it, once a call;
+* *credit* or *free:* in a credit library a download costs a credit a block;
+* *download only:* no uploads, except from its SubOp.
+
+*The SubOp* of a library, and callers with the Submaint or Remote
+Maintenance flag, are told "You Have SubOp Access Here", and get the
+commands marked _SubOp_ below.
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|`+S+`, `+S+` _n_, Return |lists the files (from number _n_): blocks, times downloaded, name. Files not yet validated show as "(Unvalidated)"
+|`+SN+`, F7 |the files new since the caller's last call
+|`+SA+` |the new files in every library the caller can use
+|`+SU+` |the files waiting to be validated
+|`+A+` _n_ |a file's details: who sent it, when, the computer, the transfer time, its description and comments. There, `+N+` and `+L+` move on and back, `+D+` downloads, `+M+` mails the uploader, `+C+` reads or adds comments, `+R+` reads it
+|`+R+` _n_ |reads a file on the screen (SEQ as text, PRG as a BASIC listing)
+|`+D+` _n_, `+DM+` |downloads one file, or several in a batch
+|`+U+`, `+UM+` |uploads one file, or several
+|`+E+` _n_, `+K+` _n_ |edits or kills an entry: the caller's own, or any for the SubOp. Killing takes back the uploader's credits, and can scratch the file
+|`+SS+` |sorts the list by name, size or times downloaded
+|_n_, `+>+`, `+<+` |goes to library _n_, the next one, the one before
+|`+L+`, `+N+` _n_ |lists the libraries; shows library _n_'s name
+|`+LD+` |sets the date "new" counts from, as at the main prompt
+|`+V+`, `+M+`, `+AS+` |shows who the SubOp is; mails them; applies to be SubOp
+|`+MS+`, `+VS+`, `+SG+` |mails the SIG's operator; shows them; picks another SIG (`+>>+` and `+<<+` step through)
+|`+ID+` _n_ |a user's details
+|`+Q+`, `+O+` |back to the main prompt; logs off
+|`+V+` _n_, `+VN+`, `+VA+` |_SubOp:_ validates files, here or in every library. The uploader is paid their credits then, if the lightbar says to wait for validation
+|`+M+` _n_ |_SubOp:_ moves a file to another library
+|`+AC+` |_SubOp:_ gives a user up to 500 credits
+|`+Z+` |_SubOp:_ the library's settings: its entry screens, name, access groups, open or closed, type, password, SubOp, and where its files are (device and drive). The sysop can change every library's in `+IM+`: *N* Base Editors, *G* Editor Utils, *A* Reledit
+|===
+
+*Downloading* checks the caller's credits (one a block, unless the library
+is free or they have Unlimited D/Ls), their time, and how many downloads
+they have left this call. A file meant for another computer asks "Do You
+Still Wish To Download It?". Batches (`+DM+`) work with the Punter
+protocols, not Xmodem.
+
+*Uploading* needs 250 blocks free on the library's drive, and the library
+holds 60 files. The caller gives a name, PRG or SEQ, which computer it's for
+(Return: any), and a description; then they send it. A new upload waits
+to be validated before other callers can download it. The uploader is paid
+in credits, blocks times their credit ratio: when it arrives, or when it's
+validated, as the lightbar's checkmark says.
+
+*At the console* the `+Copier+` protocol (<<_file_transfer_protocols,File
+transfer protocols>>) copies files between drives instead, and `+UM+`
+lists files already on the library's disk
+(<<_putting_files_in_a_ud_library_um,`+UM+`>>).
+
+The libraries are set up in `+e.U/D+` on the Etcetera drive; each one's file
+list is `+d.u/d+` and its number on the Directory drive, and the files are
+on the library's own drive. Comments on a file are `+e.ss.+` files on the
+Etcetera drive.
+
+==== `+GF+`: General Files
+
+General Files is a menu of things to read, run or look at: text files,
+movies, pictures, programs, and menus within menus. The main menu is
+`+d.GF.Main+` (Directory drive) with its screen `+s.GF.Main+` (System
+drive). A caller with Cursor Menus on, in Commodore graphics, gets a
+lightbar menu; anyone else a list.
+
+[cols="1,5",options="header",]
+|===
+|Command |Does
+|_n_ |opens item _n_
+|`+L+`, Return |lists the items
+|`+S+` |lists them with their credits, how often they've been used and when
+|`+B+`, `+<+` |back to the menu before
+|`+M+` |the main menu
+|`+Q+` |quits
+|`+Z+` |maintenance, for the menu's SubOp or a caller with Files Maint or Remote Maintenance
+|===
+
+An item can cost credits (not for a caller with Unlimited D/Ls); what's
+spent goes into a pool, `+e.cr.pool 1+` on the Etcetera drive. Movies need
+Commodore graphics. The lightbar menu's Other Options set the movie
+speed and write a note to the sysop (with the EMail flag).
+
+*Maintenance* (`+Z+`) adds items (up to 60 a menu), edits one (its title,
+type, access, credits, filename, device and drive), kills one (and can
+scratch its file), and sets the menu's own screen, prompt, name, SubOp and
+drive. The types are Dir (another menu, a `+d.GF.+` file), Prg (runs an
+`+i.+` module), Mod (an `+i/GF.+` module), Txt, Mov (a movie) and RLE (a
+picture). With the `+Sub+` right checkmark on the lightbar, `+GF+` is closed.
+
+==== `+PR+`: picking a protocol
+
+`+PR+` lists the transfer protocols in `+s.m.protos+` and asks "-->"; `+?+`
+shows `+s.protos+`, a screen about them. The choice is kept in the
+caller's account. It's the same as Terminal Parameters' U/D Protocol
+(<<caller-settings,`+EP+`>>). At the console `+PR+` does nothing. What
+the protocols are, and which to use: <<_file_transfer_protocols,File
+transfer protocols>>.
+
+[[people]]
+=== Callers, the BBS and the network
+
+Some of these need an access flag (set per access group in `+IM+`, or per
+account in <<_ed_the_account_editor,`+ED+`>>); without it the command
+says so, or just goes back to the prompt.
+
+==== `+UL+`: User List
+
+`+UL+` needs the User List access flag. It asks:
+
+* *F, Fast:* ID numbers and handles, in number order (from an ID you pick)
+or in handle order (from the first letters you type). Deleted and
+reserved accounts are marked.
+* *R, Regular:* everything, for the users you search for. Pick from the
+list (handle, computer type, email address; with the Remote Maintenance
+flag or at the console also first name, last name and access group) and
+type what the field starts with; Return starts the list. The space bar
+stops it.
+
+It reads `+u.config+` and `+u.index+` on the User drive (drive 6).
+
+==== `+UB+`: User Biographies
+
+`+UB+` asks for a handle or ID and shows that user's town, state and a
+line about themselves (and their real name, to a caller with the Remote
+Maintenance flag). Callers write their biography at logon: the login
+module `+i/lo-UB.update+` asks anyone who hasn't for their city, state and
+up to 80 characters. A caller with the Remote Maintenance flag can edit their own.
+
+The biographies are in `+u.biographies+` on the User drive. If it's not
+there, the first caller with Remote Maintenance to use `+UB+` makes it.
+
+==== `+BB+`: BBS List
+
+`+BB+` is a list of other BBSes that callers keep up. At "BBS Lister":
+
+[cols="1,5",options="header",]
+|===
+|Key |Does
+|`+L+` |the long list: name, number, speed, sysop, program, fees, games, comments
+|`+N+` |the normal list: name, number and speed, with tags for fees, U/D and games
+|`+F+` |the quick list: names and numbers only
+|`+A+` |adds a BBS (access group 2 and up): name, number, speed, sysop,
+program, comments and three yes-or-no questions. It won't take a name
+that's there already
+|`+E+`, `+K+`, `+R+` |the sysop (access group 9): edit an entry, kill
+one, or start the list over
+|`+Q+` |quits
+|===
+
+`+L+` and `+N+` ask first whether to list everything or only one speed,
+whether to start at the top, and whether to pause after each one. The list
+is in `+e.nubbslist+` on the Etcetera drive (drive 3); the first time,
+`+BB+` makes it with room for 150 BBSes. Its menu is `+s.nubbslist+` on the
+System drive.
+
+==== `+BA+`: BBS activity
+
+`+BA+` (with the B.A.R./Log View flag) shows the BBS's statistics: feedback,
+mail, posts, responses, uploads, downloads, new users, calls, time used and
+time idle, for this call, the log, today and all time, and the date they
+were last started over. They're kept in `+e.stats+` on the Etcetera drive.
+In `+IM+`, *N* Base Editors, *B* Fix BA Count counts them again, and *G*
+Editor Utils, *F* Edit B.A.R. sets them by hand.
+
+==== `+TT+`: Top ten
+
+`+TT+` shows `+e.top ten+` (Etcetera drive): the ten users with the most
+calls, downloads, uploads, blocks each way, credits, posts and responses.
+The list doesn't change on its own: the maintenance module `+i/lo.tt maint+`
+makes it, when it runs.
+
+==== `+JA+`: Jerk Award
+
+A light-hearted vote. `+JA+` shows the nominees and their votes:
+
+* *V* votes for one, once a caller (`+e.jvoters+`);
+* *A* nominates a user (up to about 15 nominees), who gets mail from the
+"JERK AWARD NOMINATION COMMITTEE". The sysop can't be nominated;
+* *Q* quits.
+
+A caller with Remote Maintenance can then restart the award or delete a
+nominee; restarting is also how the award's file, `+e.jerks+` (Etcetera
+drive), is made the first time.
+
+==== `+ST+`: Status
+
+`+ST+` shows the caller their own account over three pages: handle, email,
+real name, last call, ID, access group, editor lines and calls; then
+downloads allowed, files and blocks each way, credits, the credit ratio and
+posts; then the access flags they have.
+
+==== `+NU+`, `+CF+` and `+SY+`: screens
+
+* *`+NU+`* shows `+s.new user+`, and *`+CF+`* shows `+s.config+`, both on
+the System drive: write in them what new users should know, and what the
+BBS runs on. If the file isn't there, nothing is shown.
+* *`+SY+`* shows a saying, picked at random from `+e.say+` (Etcetera drive),
+in four colours. Sysops write them in `+IM+`: *N* Base Editors, *G*
+Editor Utils, *G* Edit Sayings (`+i/SM.sayedit+`).
+
+==== `+T+`: Time
+
+`+T+` shows when the caller logged on, the time now, and the minutes they
+have left ("Infinite" for more than 99).
+
+==== `+NF+`: News
+
+`+NF+` lists the news items the caller's access group can read, with their
+dates; type a number to read one, `+L+` to list again, `+Q+` to quit.
+
+At the console in pseudo-local mode (<<zz,`+ZZ+`>>), a sysop with the
+Remote Maintenance and File Maintenance flags also gets:
+
+* *A* to add an item: a title, the access groups that can read it, then the
+text in the editor (it needs 35 blocks free on the System drive);
+* *E* and a number to edit one, and choose whether to give it today's date;
+* *K* and a number to kill one.
+
+The list is `+d.n.Main+` on the Directory drive (drive 4), and each item is
+an `+n.+` file on the System drive.
+
+==== `+LN+`: Net nodes and maps
+
+`+LN+` is about the network:
+
+. list all the nodes;
+. list the active ones;
+. one node's details: its name, sysop, number, whether it's active, and
+which nodes it calls;
+. the net map (`+nm.map+`, or `+nm.map 80+` on a wide screen);
+. the menu again.
+
+At the console, *6* to *9* read the network's logs: the month's transfer
+log, the sysop log, the error log and the NetSub tracking numbers, and
+offer to delete them. Its menus are `+s.netmenu+` and `+s.netmenuzz+`
+(System drive); the node files and logs are on the E-Mail drive (drive 2).
+
+==== `+VB+`: Voting Booth
+
+At "Vote!":
+
+* a topic's number (or `+V+` and the number) to vote on it: the topic is
+shown, then its choices; after voting, the caller sees the results and can
+leave an anonymous reason;
+* `+L+` to list the topics (a `+*+` means there are reasons to read);
+* `+R+` and a number to read a topic and its reasons;
+* `+Q+` to quit.
+
+A caller who has voted on a topic goes straight to its results. At the
+console in pseudo-local mode, *A* adds a topic (its name, the access
+groups, the text, and up to nine choices) and *D* deletes one. The list of
+topics is `+d.votes+` on the Directory drive; each topic's text and votes
+are `+v.t.+` files and its reasons `+v.r.+` files on the Etcetera drive.
+
+==== `+CM+`: Credit Mall
+
+The Credit Mall trades credits, time and calls:
+
+[cols="1,4",options="header",]
+|===
+|# |Trade
+|1 |time for credits: a minute for a credit
+|2 |credits for time: five credits a minute, up to 60 minutes
+|3 |calls for credits: today's calls left, five credits each
+|4 |calls for time: ten minutes a call, up to 60
+|5 |gives credits to another user (up to 1000), who gets mail saying so
+|6 |quits
+|===
+
+Access group 0 can't use it, and a caller who has downloaded much more than
+they've uploaded (more than three times their credit ratio allows) is
+turned away. Time for credits is closed to a caller with more than 101
+minutes left, more than 1000 credits, or the Unlimited Credits flag.
+
+[[chat]]
+==== `+C+`: Chat with the sysop
+
+`+C+` asks "Reason For Chat?" (Return cancels). The reason goes in the
+day's log, and in the sysop's status window, and the chat page flashes on
+the status line; it beeps too if the lightbar's background chat page
+checkmark is on.
+
+* *If the sysop is there* (the "sysop available" checkmark on), the caller
+sees "Paging Now!". *To answer,* turn on the `+Cht+` checkmark on the
+lightbar: the caller sees the BBS's "entering chat" message, and you type
+to each other until you turn it off.
+* *If not,* the caller sees `+s.chat 1+` and is offered feedback
+(<<feedback,`+F+`>>). Asking again shows `+s.chat 2+`, then `+s.chat 3+`
+and so on. With the "excessive chat logoff" checkmark on, a caller who
+asks once more than there are `+s.chat+` files is logged off.
+
+[[caller-settings]]
+=== Callers' own settings
+
+These are the commands a caller uses to set the BBS up the way they like
+it. Most of what they change is kept in their account, in `+u.config+` on
+the User drive (drive 6), and written there when they log off. The
+exceptions are said below.
+
+==== `+EP+`: Edit Parameters
+
+`+EP+` asks "Edit (I)nfo or (P)arameters?".
+
+*Info* shows the menu in `+s.m.info+` (System drive, drive 1). Pick a number:
+
+. first name;
+. last name;
+. email address;
+. time zone, as `+TZ+`;
+. password, as `+PW+`.
+
+*Parameters* shows "Terminal Parameters". Type a number to change one, and
+Return when they're right:
+
+[cols="1,2,5",options="header",]
+|===
+|# |Setting |Choices
+|1 |Computer Type |a list: Commodore 64, Commodore 128, Amiga and more. Then it offers that computer's usual settings: screen size, line feeds, translation and U/D protocol
+|2 |Translation |the same menu as `+AT+`
+|3 |Screen Columns |22 to 80 characters a line; `+?+` shows a ruler to count with
+|4 |Screen Height |1 to 255 lines; `+?+` shows a ruler counting down, and asks the top number you can see
+|5 |Line Feeds |on or off
+|6 |Expert Mode |on or off, as `+XP+`
+|7 |U/D Protocol |the transfer protocols in `+s.m.protos+`, as `+PR+`
+|8 |"More?" Prompt |the same menu as `+MP+`
+|9 |Cursor Menus |on or off, as `+MN+`
+|10 |Text Editor |the line editor or the visual one. A caller using ASCII gets the line editor only
+|11 |C128 Esc Codes |for a Commodore 128 in 128 mode, in Commodore C/G: the visual editor inserts and deletes lines quicker. Turning it on shows a test and asks whether it worked
+|===
+
+==== `+PW+`: Password
+
+`+PW+` asks for the old password first (it doesn't show as it's typed).
+Then:
+
+* *A* to type a new one, up to 14 characters. The handle isn't allowed.
+* *B* for a random one the BBS makes up from syllables (like `+STAFLIBON+`);
+it shows it and asks "Is this ok?".
+* *C* to keep the old one.
+
+An account with no password, such as a new user's before they've set one,
+goes straight back to the prompt.
+
+==== `+TZ+`: Time zone
+
+`+TZ+` lists the time zones in `+s.timezones+` (System drive) and asks
+"Which One?". Return keeps the one there is. The BBS then shows times to
+that caller in their own zone, with its daylight saving rule. A caller
+whose account has a zone in an older, shorter form is asked again at
+logon.
+
+==== `+AT+`: Translation
+
+`+AT+` picks how the BBS sends text to the caller's terminal:
+
+[cols="1,4",options="header",]
+|===
+|# |Mode
+|1 |Commodore C/G (PETSCII, colours and graphics)
+|2 |ASCII
+|3 |ASCII and IBM graphics (the PC's line-drawing characters)
+|4 |ASCII and ANSI colour
+|5 |ANSI C/G
+|6 |ATASCII (Atari 8-bit computers)
+|===
+
+`+AT+` by itself shows the menu and the current mode. `+AT3+` picks a mode
+straight away; ``pass:c[AT+]`` or `+AT-+` steps to the next one or
+the one before. The mode lasts for the call: it isn't kept in the account.
+
+==== `+XP+`, `+PM+`, `+MN+` and `+MP+`: on and off
+
+* *`+XP+`, expert mode,* turns the menus shown at each prompt off or on
+(kept in the account).
+* *`+PM+`, prompt mode,* shows or hides the prompts between messages in
+the message bases: "End Of Bulletin. Command?" after each bulletin, and
+"[P]ost [N]ext [Q]uit" after each base in a scan of new messages. It's on
+at the start of every call.
+* *`+MN+`, cursor menus,* turns the graphic menus on or off (kept).
+* *`+MP+`, the More prompt,* offers *1* Off, *2* On, *3* Messages Only.
+"...More? (Y/n)" stops the text after each screenful; Messages Only does
+that only while reading messages (kept). If the sysop has turned the More
+prompt off for the whole BBS, the caller sees "Sorry, More Prompt
+Disabled".
+
+==== `+MX+`: Macros
+
+Each caller has four macros: a line of commands each, typed for them when
+they press `+1+` to `+4+` at the main prompt. `+SB^RN+` in macro 1, for
+example, reads new messages with one key (see <<_stacked_commands_and_the_command_history,Stacked commands>>).
+
+`+MX+` shows the four. Type a number to change one (up to 62 characters;
+Return keeps it), and Return by itself to save and leave. An empty macro
+shows as "Use 'MX' Command To Configure".
+
+The macros are in `+e.macs+` on the Etcetera drive (drive 3), four records
+for each account, and they're saved when the caller leaves `+MX+`. The
+BBS makes the file the first time anyone uses `+MX+`.
+
+==== `+LD+`: Last date
+
+`+LD+` sets the date the BBS counts "new" from: new mail, and new posts on
+the Net Wallwriter and in Net Graffiti. It shows the date of the last call
+and offers:
+
+. *Add/Subtract Days:* a number from -999 to 999 moves the date (`+-7+`
+is a week back; `+@YYMMDD+` sets a date).
+. *Enter New Date:* MM-DD-YY; the dashes are typed for you.
+
+Both then ask whether to change the time too, as `+920A+` or `+1123P+`.
+The date is kept in the account.
+
+==== `+TM+`: SuperCPU turbo
+
+`+TM+` turns a SuperCPU's turbo mode on or off. It works only if the sysop
+has turned on the `+Scp+` checkmark (lightbar page 4) to say there is one;
+otherwise the caller sees "This computer is not SuperCPU equipped". It
+doesn't change the 128's own 2 MHz mode.
+
+=== Working with files
+
+Sooner or later you'll want to tidy up a disk, put some new files in a
+library, or leave a program for one caller. Each has its own command, but
+they all let you choose files the same way, so learn it once and you know
+it everywhere.
+
+[width="100%",cols="50%,22%,28%",options="header",]
+|===
+|You want to |Use |Module
+|scratch files you don't need |`+CP+`, Multi-Scratch |`+i.CP+`
+|add files on a library's disk to its list |`+UM+` in a U/D library |`+i/MM.ud-local+`
+|send several files to another system |Image Terminal, Multi-Upload |`+i.t+`
+|download several files from a U/D exchange |`+DM+` in `+UX+` |`+i.UX+`
+|leave a file for one caller |`+DE+` |`+i.DE+`, `+i.DE2+`
+|copy, scratch or read files on a Lt. Kernal |`+SM+`, Lt.K Utils |`+i/SM.lk util+`
+|===
+
+==== Choosing the files
+
+First you're asked for a pattern. Type the start of the names you're after,
+and Image adds the `+*+` for you: `+s.+` finds every file starting with `+s.+`.
+Press Return by itself to see everything.
+
+The files then come up one at a time, with their size in blocks, name and
+type, and Image waits for you at each one:
+
+....
+Pattern: zq0
+ [Y]es [N]o [S]tart [A]bort
+
+    1: "zq01,s"              ?: Yes
+    1: "zq02,p"              ?: No
+    1: "zq03,s"              ?: Yes
+    1: "zq04,p"              ?: Start
+
+ 1-zq01
+ 2-zq03
+Correct?:
+....
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|Key |What it does
+|`+Y+` |takes this file
+|`+N+` |skips it (so does any other key)
+|`+S+` |you've got what you came for: stop looking and carry on with the files you took
+|`+A+` |forget the whole thing; you'll see `+>>Canceled!+`
+|`+E+` |takes this one and all the rest. Image Terminal and `+UX+` offer it. Changed your mind? Press a key while they go by, and it starts asking again
+|===
+
+Where a list comes up with "Correct?", nothing has happened yet: say No and
+your files are just as they were.
+
+The choosing itself is done by `+sub.sysdos+`, on the Module drive. If you
+update one of the modules in the table above, update `+sub.sysdos+` along
+with it, since they're made to work together.
+
+==== Cleaning up a disk: `+CP+`
+
+Type `+CP+` at the main prompt, or press `+C+` at the idle screen, then `+M+`
+and Return for Multi-Scratch. At `+Device, Drive:+` type where the disk is,
+such as `+8,0+`. On a Lt. Kernal the second number is the LU, and a number
+from 1 to 6 by itself means one of Image's own drives (3 is Etcetera).
+
+Choose the files, look over the list, and answer Yes to "Correct?". They're
+scratched one by one, with the drive's answer after each:
+`+01:files scratched+` is what you want to see. There's no undo, so it's worth a second
+look at that list.
+
+==== Putting files in a U/D library: `+UM+`
+
+This is how you fill a library from your own disks, with no modem involved.
+
+. Get the files onto the library's own drive first. `+CP+`, Copy Files, will
+do it.
+. At the console, choose `+Copier+` as your U/D protocol (Terminal Parameters,
+option 7). It's only in the list at the console. With any
+other protocol, `+UM+` waits for files from the modem.
+. Go to the library (`+UD+`) and type `+UM+`.
+. Choose the files. Ones the library has already are left out, and named with
+"Exists".
+. Answer Yes to "Correct?", then pick how to describe them: `+A+` (Auto) asks
+once and gives them all the same description, `+M+` (Manual) asks for each.
+
+A library holds 60 files. When it's full it says "Sorry, Library Full", and
+you'll need to kill a few entries before adding more. The library's list is
+kept on the Directory drive. While it's being saved, the new one is called
+`+d.temp+` with the library's number; if you ever find one of those left
+over, the save was interrupted.
+
+==== Sending several files: Image Terminal
+
+When you're calling another system with Image Terminal (`+i.t+`, the idle
+screen's `+←+`), `+8+` on its menu is Multi-Upload. Choose the drive they're on
+first: `+2+`, DOS Options, then Set Device/Drive.
+
+Once you've chosen your files you'll see "Ready To Send 9 Files". Get the
+other end ready to receive several, then press Return to start. Both ends
+need the same protocol, and one that can send a batch, which means Punter;
+Xmodem sends one file at a time.
+
+==== Downloading several files from an exchange: `+UX+`
+
+Your callers can do this one too, with a protocol that sends batches (Punter,
+not Xmodem). In the U/D exchange, `+DM+` lets you choose
+a batch of files from the library's disk and then shows what they add up
+to, with the time they'll take:
+
+....
+ 1-zq01,s
+ 2-zq03,s
+2 Blocks Total, Transfer Time: 00:19
+
+S)can C)lear D)load K)ill A)dd Q)uit:
+....
+
+`+A+` adds more files to the batch, and if you change your mind halfway, Abort
+leaves the ones you had. `+K+` takes one out, `+C+` starts over, `+S+` shows the
+list again, and `+D+` sends them.
+
+A caller needs enough time and credits for the whole batch. If they're short,
+Image says so and keeps as many files as they can have, from the top of the
+list.
+
+==== Leaving a file for one caller: `+DE+`
+
+Have a program for just one person? `+DE+`, the Direct Transfer Editor, puts
+it aside for them with no library involved.
+
+Press `+A+` to add a record and give the caller's handle or ID. Then say which
+device and drive the file is on, and go through the files until you reach the
+right one: the first `+Y+` is it, and Image takes it from there. The caller
+gets e-mail with the file's name and password, telling them to type `+DX+` at
+the main prompt to fetch it.
+
+The records are in `+e.direct+`, on the Etcetera drive, which has room for 20.
+`+L+` shows who has picked theirs up. `+W+` weeds out the finished ones, and
+asks whether to scratch each file from the disk too.
+
+==== Lt. Kernal files: `+SM+`
+
+On a Lt. Kernal, the files can belong to different users (0-15) on each LU.
+The Lt. Kernal File Utility works with any of them: type `+SM+`, then `+F+`
+(Lt.K Utils) and `+B+` (Lt.K File Utils).
+
+Multi-File Copy, Multi-File Scratch and the two Read choices ask for the
+user number first, then `+Device, Drive:+` (the device and the LU), and then
+you choose the files as above.
+
+The two copy choices also ask where the files go `+To+`, and Copy File asks
+for `+From+` the same way. Type the device, LU and user together: `+8,6,0+` is
+device 8, LU 6, user 0. Each is a single digit except the user, so this
+works with LUs 0 to 9. The Lt. Kernal copies within itself, so it has to be
+the same device throughout; with another you'll see `+Illegal Device (use
+8)+`, naming the one it wants. If you'd rather not go on, Return by itself
+takes you back to the menu.
+
 === File transfer protocols
 
 A caller chooses a protocol in Terminal Parameters, option 7 (`+U/D Protocol+`); going to a transfer area loads the one chosen (`+sub.param1+`
 61102), or the list's first, Punter, for a caller who hasn't chosen. The
 list is `+s.m.protos+` on the System drive (its format: DATA_FILES.md, "Transfer
-protocols"); each line loads an overlay, ``pass:c[++ punter]`` or ``pass:c[++ xmodem]``
-(built for the 128 since 11/20/2026):
+protocols"); each line loads an overlay, ``pass:c[++ punter]`` or
+``pass:c[++ xmodem]``:
 
 [width="100%",cols="34%,33%,33%",options="header",]
 |===
@@ -1254,7 +2752,7 @@ copy it off with c1541, edit it, and write it back as `+s.m.protos,s+`).
 The idle screen's `+←+` loads Image Terminal (`+i.t+`), for calling out with
 the BBS's modem. Its phone book (`+e.phone+` on the Etcetera drive) holds
 20 entries, shown in two columns as a lightbar, as in CCGMS's dialing
-directory (12/03/2026): entries 1-10 on the left, 11-20 on the right, an
+directory: entries 1-10 on the left, 11-20 on the right, an
 arrow (`+<-+` or `+->+`) between the columns pointing at the highlighted one,
 and its number, graphics mode and BPS rate below them.
 
@@ -1278,7 +2776,7 @@ details are 80 wide.
 === Image Terminal: phone book settings
 
 Each phone book entry keeps, with its name and number, a graphics mode
-and a speed (11/18/2026, #12):
+and a speed:
 
 * *Edit* (`+E+` at the phone book's prompt) asks, after the number, for
 the graphics mode (`+0+` not set, `+1+` PETASCII, `+2+` ASCII, `+3+` ANSI) and
@@ -1362,8 +2860,8 @@ where the chip is on a C64; on the 128 that's the MMU).
 * *Modem:* ``+IM+``{apos}s modem configuration: the RS-232 interface (flag 11)
 is the SwiftLink, and the modem profile is "tcpser (VICE)".
 * *Carrier:* tcpser runs without `+-I+`, and VICE's SwiftLink puts its
-DCD on the 6551's DSR bit: set the lightbar's `+Dsr+` left check on and
-`+Dcd+` left off; `+T+` at the idle screen then says `+DCD Normal: OK+`.
+DCD on the 6551's DSR bit: set the lightbar's `+DSR+` left check on and
+`+DCD+` left off; `+T+` at the idle screen then says `+DCD Normal: OK+`.
 Save it in Lightbar Defs ({quot}``+T+``: carrier detect (DCD)", above).
 * *Drives:* the new-system setup's Drives part, for drives 8 and 9.
 

@@ -18,9 +18,9 @@ So `&,4`, `&,20,_x_,1`, `&,23` and `&,48` leave their result in `peek(6)`.
 * Most of Image's memory locations moved.
 This chapter gives the 128's, as names from `asm/equates.asm` with the number after: in a `.lbl` listing, write the name, `+poke {sym:mask},42+`, and the build puts the number in (see <<pokes>>).
 * `&,16` and `&,17` run the overlay at `protostart`, `$1c00` (7168), not 49152.
-* New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
+* New sub-functions of `&,15`: <<center,`&,15,7`>> centers a string, <<widest,`&,15,8`>> measures the widest of `tt$()`, or how much of a string fits, <<using,`&,15,9`>> catches BASIC 7.0's `print using` in a string.
 * `&,13` is the Lt. Kernal lock, working since 11/12/2026: <<arbit>>.
-* The 128 screen editor's Esc sequences work in `&` output on the console: <<writing-amp-output>>.
+* The 128 screen editor's Esc sequences work in `&` output on the console: <<esc-codes>>.
 * Source files are `+asm/*.asm+` in the Image BBS 128 repository where 3.0's guide names `+source/*.s+`; `modules/i.test calls.lbl` is the test program: R at the main prompt, `test calls`, then an item's number, which for `&,1`-`&,70` is the call's (items 71-77 are the 128's own); each call's "`Test program`" line here gives it (<<trying-the-amp-calls>>).
 ****
 
@@ -187,6 +187,7 @@ A typed `?` arrives as `chr$(137)`, so `if an$="?" then...` is never true; use `
 
 There is no `&` call to encode a string built in BASIC; `&,15,2`, <<_15_4,`&,15,4` Decode All Function Keys>> and <<convstr,`&,64` Convert String>> only decode.
 Write the encoded characters in yourself, _e.g._ `"ok"+chr$(136)`.
+`qt$` is `chr$(34)`, the quotation mark as it is, not the encoded one.
 
 The encoding is done by `getchr` in `asm/chrio.asm`, from `getchr11` on: each character is looked up in the ML's `spchars` table (`$0e0b`, in the buffer page), and if found (except kbd:[Return]), replaced with `$85` plus its position in the table.
 
@@ -233,21 +234,65 @@ of a statement, so `+then &"..."+` is a `?syntax error`.
 * With `lp=1` before it, a string is printed with word wrap, and the ML
 ends the line itself unless the string ends with a space; `lp` is back
 to 0 after each string, so set it before each one (<<_word_wrap>>).
-* The 128 screen editor's Esc sequences work in `&` output (11/05/2026),
-in 40 and 80 columns: Esc goes to the editor's own print (`$c72d`), and
-so does the character after it, so the editor runs the sequence on the
-cursor Image uses. Write the Esc as `+{$1b}+` in the string (or
-`chr$(27)` in `a$`). Clearing:
-** `+&"{$1b}q"+` clears from the cursor to the end of its line;
-** `+&"{$1b}@"+` clears from the cursor to the end of the window: the
-editor's window, whose bottom Image keeps at `botline` (row 23, or 15
-with the screen mask on: `setwin`), so the mask's rows stay.
-+
-Put the cursor first with `&,70,column,row`. `im` 3414 clears under the
-boot frame this way (`+&,70,0,6:&"{$1b}@"+`). Only on the console: a
-caller's terminal doesn't know the 128's Esc codes, so leave them out
-of text that callers see. `tests/standin/escq.bas` and `escq80.bas`
-try both.
+* The 128 screen editor's Esc sequences work too: see <<esc-codes>>.
+
+[[esc-codes]]
+==== The 128 screen editor's Esc codes: `es$`
+
+`im` sets `es$` to `chr$(27)`, Esc, at boot. Print it with a letter after it,
+and the 128's screen editor does the rest, on the cursor Image uses, in 40 and
+80 columns:
+
+[source,imagebasic]
+----
+&,70,0,6:&es$+"@"
+&,70,4,4:&es$+"i"
+----
+
+The first clears from row 6 down (`im` 3414 clears under the boot frame this
+way), the second inserts a line at row 4. In a literal, write `+{$1b}+`:
+`+&"{$1b}q"+`.
+
+[cols="1,4",options="header",]
+|===
+|Esc and |Does
+|`@` |clears from the cursor to the end of the window
+|`q` |clears from the cursor to the end of its line
+|`p` |clears from the start of the line to the cursor
+|`j`, `k` |puts the cursor at the start of the line, or after its last character
+|`i`, `d` |inserts a line at the cursor, or deletes the cursor's line
+|`v`, `w` |scrolls up or down a line
+|`o` |cancels quote, insert, reverse and flash modes
+|===
+
+Put the cursor where you want it first, with <<position-cursor,`&,70`>>. The
+window is the editor's, whose bottom Image keeps at `botline` (row 23, or 15
+with the screen mask on: `setwin`), so the mask's rows stay. `t` and `b`, which
+set a window's corners, are no use here: Image does its own carriage returns
+and cursor placing, which don't keep to it.
+
+*Callers.* `&` sends the same Esc and letter over the modem:
+
+* a Commodore graphics caller gets both as they are. On another C128, in 128
+mode, with a terminal program that hands Esc to the screen editor, the codes
+can do there what they do here;
+* on any other Commodore, or in 64 mode, the Esc usually does nothing and the letter
+is printed;
+* an ANSI caller gets the Esc too, but ANSI's sequences are different ones
+(<<outmod>>);
+* a plain ASCII caller loses the Esc, and gets the letter;
+* an Atari caller gets both. Their Esc isn't the 128's: it has the terminal show the
+next character as it is.
+
+The BBS can't tell which it is: the computer type (`co%`) says what the caller
+has, not the mode it's in or what its terminal does with an Esc. So send
+them only to the console, or to a caller with C128 Esc Codes on (<<uf,`uf$`
+position 5>>), which asks them first. `i.test esc` tries the codes on a caller's
+screen.
+
+How it works: Esc goes to the editor's own print (`$c72d`), and so does the
+character after it (`asm/shdlr.asm`). `tests/standin/escq.bas` and
+`escq80.bas` try `@` and `q`, and `tools/esctest.py` all of them.
 
 === BASIC Editing Modes
 
@@ -288,6 +333,16 @@ Use the encoded quotation mark instead, kbd:[f5] in quote mode (`\{f5}` in a lis
 
 [source,imagebasic]
 &"Type {f5}HELP{f5} for help.{f6}"
+
+Or join on `qt$`, which `im` sets to `chr$(34)`, a real quotation mark, at boot:
+
+[source,imagebasic]
+a$="Type "+qt$+"HELP"+qt$+" for help.":&a$+"{f6}"
+
+Both print the same.
+In a literal, `\{f5}` is shorter and needs no joining, and it's the one for text that goes in a SEQ file, where a real `"` can break up the record.
+Use `qt$` where the character itself matters, such as finding the quotes around a name in a directory line: `if mid$(a$,7,1)=qt$ then...`.
+What a caller types is encoded, so compare that with `chr$(135)`, not `qt$` (<<input-encoding>>).
 
 The other encoded characters (`\{f1}` for a comma, `\{f3}` for a colon and so on: see <<encoded-function-keys>>) can stand for themselves in a literal too, though BASIC takes commas and colons inside quotes as they are.
 
@@ -393,7 +448,7 @@ The lightbar's `Mac` right checkmark (MCI Disable in Editor) stops callers typin
 | `£W__n__` | waits about _n_ seconds
 | `£X1` | ends the file being read (as an abort does)
 | `£Y__n__` | asks yes or no, for `£D` and `£E`
-| `£#__n__` | how many digits `£%` prints, with leading zeroes (`£#0`: as many as the number has); `£#` and a space: leading spaces
+| `pass:[£#]__n__` | how many digits `£%` prints, with leading zeroes (`+£#0+`: as many as the number has); `+£#+` and a space: leading spaces
 | `£%__x__` | prints the integer variable `__x__%` (one letter)
 | `£!__x__` | prints the floating point variable _x_ (one letter: <<_floating_point>>)
 | `£$__x__` | prints the string variable `__x__$` (one letter)
@@ -468,7 +523,7 @@ This outputs as expected:
 [source,imagebasic]
 a%=5:&"You have {pound}%a new messages.{f6}"
 
-`£#__n__` before it sets how many digits: `£#3£%a` prints `005` for 5, and `£#` followed by a space pads with spaces instead (`£# £%a`).
+`pass:[£#]__n__` before it sets how many digits: `+£#3£%a+` prints `005` for 5, and `+£#+` followed by a space pads with spaces instead (`+£# £%a+`).
 `£#0` goes back to as many digits as the number has.
 A negative number gets its minus sign.
 
@@ -1149,11 +1204,9 @@ With the lightbar's `Ans` left checkmark on, ANSI cursor and color codes from th
 
 .On the 128
 ****
-`term` checks for kbd:[C=+Ctrl] by reading location 653, the C64's shift-key flags.
-On the 128 those are at 211 (`shflag`, `$d3`), so as the source stands, kbd:[C=+Ctrl] doesn't leave terminal mode.
-`net.asm` reads 653 the same way (line 1197).
-Tried (`tests/standin/ampcalls.bas`): with `&,10` running, it stays in terminal mode until location 653 is poked with 6 (kbd:[C=] and kbd:[Ctrl]), then leaves.
-To be fixed (`lda shflag`, as `irqhn.asm` and `punter.asm` do).
+`term` checks for kbd:[C=+Ctrl] in the 128's shift-key flags, location 211 (`shflag`, `$d3`; the C64's are at 653).
+The 128 has flags for kbd:[Alt] and kbd:[Caps Lock] there too, which `term` ignores: kbd:[C=+Ctrl] leaves terminal mode with kbd:[Caps Lock] down.
+Until 12/15/2026 it read 653, as on the C64, and kbd:[C=+Ctrl] didn't leave terminal mode.
 ****
 
 '''
@@ -1619,7 +1672,7 @@ Image 3.0 shortened `an$` by moving its pointer past the first characters, which
 ****
 ==== `&,15,7` Center a String [[_15_7]]
 
-`&,15,7` puts the MCI tab (`+{pound}{back arrow}nn+`) to column
+`&,15,7` puts the MCI tab (`+£←nn+`) to column
 `(width - visible) / 2` in front of a string (11/20/2026, `asm/center.asm`):
 
 [cols=",,",options="header",]
@@ -1639,12 +1692,12 @@ The visible length is what the string prints. Colors, reverse and the
 other control characters ($00-$1f, $80-$9f, and Image's return, $8b)
 count nothing, but Image's encoded punctuation (`+{comma}+`, `+{colon}+`,
 `+{quotation}+`, `+{asterisk}+`, `+{question}+`, `+{equal}+`, `+{uparrow}+`: $85-$8a,
-$8c) one each, as it prints. MCI commands count what they print: `+{pound}$x+`
-and `+{pound}vX+` the variable's length, `+{pound}%x+` the integer's digits
-and sign (at least the width of an earlier `+{pound}#n+` in the same
-string), `+{pound}o+` 19, `+{pound}h+` back its number, `+{pound}a+` (a compare)
-nothing up to the next `+{pound}+`, the rest nothing. `+{pound}!x+`, a
-floating point number, counts nothing. Two ``+{pound}+``s print one.
+$8c) one each, as it prints. MCI commands count what they print: `+£$x+`
+and `+£vX+` the variable's length, `+£%x+` the integer's digits
+and sign (at least the width of an earlier `+£#n+` in the same
+string), `+£o+` 19, `+£h+` back its number, `+£a+` (a compare)
+nothing up to the next `+£+`, the rest nothing. `+£!x+`, a
+floating point number, counts nothing. Two ``+£+``s print one.
 
 [source,imagebasic]
 ----
@@ -1678,9 +1731,9 @@ Test program: `i.test calls`, items 71 (`&,15,7`) and 73 (the MCI tab).
 |===
 
 They replace line 90's old `q$`: a row of spaces, set at logon, that
-about 25 modules printed as `+{pound}$q+` to center a 40-column layout on a
+about 25 modules printed as `+£$q+` to center a 40-column layout on a
 wider screen. A tab after it did nothing once the spaces had passed its
-column (`+{pound}{back arrow}nn+` is a column, not a distance), so headers came
+column (`+£←nn+` is a column, not a distance), so headers came
 out off center in 80 columns. Modules that use `q$` for their own text
 (`i.BB`, `i_SM.netfile`, `i_MM.ud-misc`) also left that text in the
 margin. `q$` is a scratch variable now.
@@ -1720,14 +1773,14 @@ users: `i/lo.login`, `i/lo.instant` and `i/lo.on` (4090, its greetings).
 
 A layout drawn for 40 columns (a table, a box, two columns of figures) is
 centered on a wider screen with the MCI left margin, `mleft` (what
-`+{pound}m<nn+` sets): after each Return, output sends that many spaces to
+`+£m<nn+` sets): after each Return, output sends that many spaces to
 the screen, the modem and the printer. Line 89 sets it for `ll%`, line 88
-sets it back to 0. `+{pound}q0+` clears it too, with the rest of the MCI
-settings, so call 89 after a `+{pound}q0+` in the block (`sub.editor` 60011).
+sets it back to 0. `+£q0+` clears it too, with the rest of the MCI
+settings, so call 89 after a `+£q0+` in the block (`sub.editor` 60011).
 
 Tabs in the block count from the margin: `mtab` adds `mleft` to `nn`, so the
-second column in `sub.editor`, `+{pound}{back arrow}20+`, is at column 40 behind a
-margin of 20. `+{pound}{back arrow}00+` moves a line that started without a
+second column in `sub.editor`, `+£←20+`, is at column 40 behind a
+margin of 20. `+£←00+` moves a line that started without a
 Return to the margin (the box in `i/lo-last`, 4620). The tab that
 `&,15,7` puts in counts from the margin too, so turn the margin off around centered text
 (`i.JA` 3010).
@@ -1742,13 +1795,13 @@ last Return, or the next line starts indented:
 4514 gosub 88:&"{f6:2}{pound}w3":f1=1:return
 ----
 
-* A full-width line (`+{pound}vj+`) in the block starts at the margin and
+* A full-width line (`+£vj+`) in the block starts at the margin and
 wraps: turn the margin off before it (`sub.editor` 60014).
 * The margin goes to the console's screen as well as the modem: on a
 40-column console with an 80-column caller, the console's lines wrap.
 * Left set (a lost carrier, say), it stays until line 88 or a
-`+{pound}q0+`.
-* `i.GF` shows files with a margin of 2 (`+{pound}m<2+`): tabs in them move 2
+`+£q0+`.
+* `i.GF` shows files with a margin of 2 (`+£m<2+`): tabs in them move 2
 with it.
 
 Line 89's users: `i/lo-stats`, `i/lo-anagram`, `i/lo-last` (its 40-column
@@ -1757,7 +1810,7 @@ box), `i.JA`, `sub.editor` (the line count) and `sub.menus`.
 '''
 
 [[widest]]
-==== `&,15,8` The widest of `tt$()`
+==== `&,15,8` The widest of `tt$()`, or how much of a string fits
 
 `&,15,8,s,n` gives the widest visible width among `tt$(1)` to `tt$(n)`,
 each from its character `s` (0 or 1: all of it), counted as `&,15,7`
@@ -1771,6 +1824,17 @@ column width:
 ----
 
 Test program: `i.test calls`, item 72.
+
+With a string variable after the two numbers, `&,15,8,s,w,a$` gives instead how many characters of `a$`, from its character `s` (0 or 1: all of it), fit in `w` columns as <<display-string-on-console,`&,69`>> draws them (`asm/widest3.asm`): colors and control characters take no room, every other character one, MCI commands included, since `&,69` doesn't do MCI.
+So `left$(a$,peek({sym:sareg}))`, or `mid$(a$,s,peek({sym:sareg}))`, fits in `w` columns, with any colors right after the last character that fits.
+A number in place of `a$` gives 0.
+Read `peek({sym:sareg})` in a statement of its own, before the next `&` call: each `&` call puts `.a` there as it starts, so `&,69,4,21,left$(a$,peek({sym:sareg}))` would read `&,69`'s instead.
+`im`'s <<line-9,line 9>> uses it for the `Area` line:
+
+[source,imagebasic]
+----
+&,15,8,0,21,cm$:cv=peek({sym:sareg}):&,69,4,21," "+left$(cm$,cv),$8c
+----
 
 '''
 
@@ -2316,8 +2380,8 @@ This erases unnecessary variables after they're done being used.
 <<restore-variable-pointers,`&,28[,_level_]`>> puts them back, which drops every simple variable and array made since: a module ``dim``s its arrays after an `&,27` and gets their memory back with the `&,28`.
 The routines are Image 3.0's (`arraysv0`, `asm/wedge.asm`; `&,28` is `asm/arrays.asm`), at the same addresses.
 
-A level is two numbers, not a copy of the arrays: `arytab`-`vartab` and `strend`-`vartab`, 4 bytes at `$13d0`+4×_level_ (`arryptrs`, bank 0).
-They are offsets, not addresses, so a level still fits when a module of another length loads and the variables move.
+A level is two numbers, not a copy of the arrays: `arytab`-`varstart` and `strend`-`varstart`, 4 bytes at `$13d0`+4×_level_ (`arryptrs`, bank 0).
+They are offsets, not addresses, so on the C64 a level still fits when a module of another length loads and the variables move (on the 128 they always start at `varstart`, `$4800`).
 
 * *Levels 4-6 write over `daysofm`* (`$13e0`-`$13eb`, the days in each month, used by the time zone date change): only `$13d0`-`$13df` is set aside (`arryptrs`, 16 bytes, levels 0-3).
 Level 7 lands on `emptym2`, 4 spare bytes.
@@ -2326,6 +2390,7 @@ Image uses 0 (`im` 304), 1 (boot; the main prompt and the error trap restore it)
 * A level hides nothing: BASIC finds an array anywhere from `arytab` to `strend`.
 So `&,27,3:dim tt$(10):&,27,4:dim tt$(10)` does _not_ give two `tt$()` arrays: the second `dim` is `?redim'd array`.
 (And in `im`, `tt$()` is already ``dim``ensioned: any `dim tt$()` is that error.)
+* Levels 0 and 1 also drop every <<local-variables,local variable>> (12/18/2026); the others leave them.
 * Levels nest: `&,27,3`, ``dim``s, `&,27,4`, ``dim``s; `&,28,4` drops the second set, `&,28,3` the first.
 
 ==== Creating New Arrays
@@ -2372,7 +2437,7 @@ This causes a `?redim\'d array&#160;&#160;error in 306` (_i.e._, redimensioned a
 
 === `&,28` Restore Variable Pointers [[restore-variable-pointers]]
 
-`&,28[,_level_]` sets `strend` = `vartab` + the level's second offset and `arytab` = `vartab` + its first, then moves the saved arrays down to the new `arytab`, over the simple variables made since (each one moved the arrays up 7 bytes).
+`&,28[,_level_]` sets `strend` = `varstart` (`$4800`, where BASIC's globals start) + the level's second offset and `arytab` = `varstart` + its first, then moves the saved arrays down to the new `arytab`, over the simple variables made since (each one moved the arrays up 7 bytes).
 See <<save-variable-pointers,`&,27`>> for the levels.
 
 On the 128 it also marks the dropped variables`' and dropped string arrays`' strings as garbage, and links the moved string arrays`' strings to their new places (`arrmark`, `arrmarka`, `arrlink` in `asm/arrays.asm`): BASIC 7.0 keeps a link from each string back to the variable that holds it, and its garbage collection goes by those.
@@ -2541,7 +2606,7 @@ While the garbage collection is being performed, `G` shows in the status indicat
 
 On the 128 this is BASIC 7.0's own garbage collection (`forcegc`, `asm/wedge.asm`), not Image's: BASIC 7.0 keeps a link from each string back to its variable, and Image's C64 routine (`asm/gc.asm`) doesn't.
 
-kbd:[FG] also performs garbage collection if you are in pseudo-local mode.
+kbd:[GC] also performs garbage collection if you are in pseudo-local mode.
 
 '''
 
@@ -3194,11 +3259,14 @@ Cause a specified BASIC error to happen.
 
 _Parameter:_
 
-`&,59,1,_error_`
+`&,59,_error_`
+
+`error`: the BASIC error number, from the table below.
+Anything after it is ignored: `&,59,1,14` causes error 1.
 
 _Example:_
 
- &,59,1,14
+ &,59,14
 
 Cause error `14`, `?illegal quantity&#160;&#160;error`.
 

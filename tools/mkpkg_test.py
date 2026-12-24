@@ -159,6 +159,11 @@ class Scanning(Case):
 
 
 class System(Case):
+    def test_api_on_the_bbs(self):
+        """i.PK's own number for the level is packages/api.txt's"""
+        with open(os.path.join(mkpkg.REPO, 'modules', 'i.PK.lbl'), encoding='latin-1') as f:
+            self.assertEqual(re.findall(r':ak=([0-9]+)', f.read()), [str(mkpkg.api_read()[0])])
+
     def test_api(self):
         root = os.path.join(self.dir, 'copy')
         for d in ('asm', 'modules'):

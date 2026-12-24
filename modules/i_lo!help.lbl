@@ -28,6 +28,6 @@
 4528 le=10*(val(mid$(fl$,6,1))+1):im=1:gosub 440:if kk=.then tr%=.:return
 4530 b$="telecheck":gosub 37:print# 2,"Forgotten Password" r$:goto 39
 4532 poke 53252,15:&"{f6}Enter Your {pound}$a:{f6}: {pound}i1":t=t+(an$=""):t=t*-(tr%>.):return
-4533 &,52,17,lf:&,52,20,em:poke {sym:modclmn},ll%:poke {sym:usrlin},mp%:poke {sym:ptrlinm},.:return
+4533 &,52,17,lf:&,52,20,em:poke {sym:modclmn},ll%:poke {sym:usrlinm},mp%:poke {sym:usrlin},.:return
 4534 poke 53252,78:&"{f6}Enter Your {pound}$a:{f6}: {pound}i0":t=t+(an$=""):t=t*-(tr%>.):return
 4536 rem "i/lo!help (c)nissa 200207 lh"

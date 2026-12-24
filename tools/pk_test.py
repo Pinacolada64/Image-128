@@ -2,6 +2,7 @@
 """pk_test.py: try the BBS's package manager (i.PK) in x128 (12/14/2026).
 
     tools/pk_test.py [--disk DISK] [--keep] [--only create,install,halt,wordle]
+                     [--port N]
 
 DISK is a configured BBS on one 1581 (tools/setup_test.py build/image128.d81
 --out build/pk-base.d81 --cols 80 makes one: the default). It works on a
@@ -20,7 +21,9 @@ It logs on as the sysop, waits for each prompt, and stops at a BASIC error:
   not finished, and can be removed
 - wordle: installs, and removes
 
-x128's monitor is on port 6595; --keep leaves it running.
+x128's monitor is on port 6595; --keep leaves it running. With --port, the
+test's own files are named for the port, so runs with different ports and
+--only can go on at the same time.
 """
 import argparse, os, re, shutil, signal, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +35,7 @@ B = os.path.join(REPO, 'build')
 PORT = 6595
 JIFFY = os.path.expanduser('~/Documents/c64/JiffyDOS')
 TEST, NINE = os.path.join(B, 'pk-test.d81'), os.path.join(B, 'pk-9.d81')
+SRC, OUT = 'pkgsrc', ''         # the test packages' files, and their names' suffix (--port)
 MODULES = ('i.PK', 'i_PK.check', 'i_PK.plan', 'i_PK.copy', 'i_PK.reg', 'i_PK.remove',
            'i_PK.make', 'i_PK.pack')
 # t_create's files, and the recipe for the same package
@@ -76,7 +80,7 @@ def directory(disk):
 
 
 def read(disk, name):
-    tmp = os.path.join(B, 'pk-read.tmp')
+    tmp = os.path.join(B, f'pk-read{OUT}.tmp')
     if os.path.exists(tmp):
         os.remove(tmp)
     # c1541 finds only PRG files by a plain name
@@ -91,9 +95,19 @@ def text(b):
                    chr(c - 0x80) if 0xc1 <= c <= 0xda else chr(c) for c in b or b'')
 
 
+def recipe(n):
+    """tests/pkg/<n>.txt, its files taken from SRC"""
+    if not OUT:
+        return f'tests/pkg/{n}.txt'
+    t = open(os.path.join(REPO, 'tests', 'pkg', n + '.txt')).read()
+    with open(os.path.join(B, SRC, n + '.txt'), 'w') as f:
+        f.write(t.replace('build/pkgsrc/', f'build/{SRC}/'))
+    return f'build/{SRC}/{n}.txt'
+
+
 def sources():
     """the test packages' files"""
-    s = os.path.join(B, 'pkgsrc')
+    s = os.path.join(B, SRC)
     os.makedirs(s, exist_ok=True)
 
     def basic(name, code):
@@ -106,7 +120,7 @@ def sources():
         open(os.path.join(s, n), 'w').write(t + '\r')
     for n in ('demo', 'base'):
         r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'mkpkg.py'), 'build',
-                            f'tests/pkg/{n}.txt', '-o', f'build/pk{n}.pkg'], cwd=REPO, capture_output=True, text=True)
+                            recipe(n), '-o', f'build/pk{n}{OUT}.pkg'], cwd=REPO, capture_output=True, text=True)
         if r.returncode:
             sys.exit('pk_test.py: ' + r.stdout + r.stderr)
 
@@ -118,20 +132,21 @@ def disks(base):
         n = m.replace('_', '/')
         args += ['-delete', n, '-write', os.path.join(B, m + '.prg'), n]
     # room for Wordle: these aren't needed here
-    for n in ('i.NM/config', 'i.NM/auto', 'i.CP.v3.1', 'i/SM.reledit'):
+    for n in ('i.NM/config', 'i.NM/auto', 'i.CP 128', 'i/SM.reledit'):
         args += ['-delete', n]
     args += ['-delete', '++ copier', '-write', os.path.join(B, '++ copier.prg'), '++ copier']
     c1541(TEST, *args, '-delete', 'e.ecs.main', '-write', os.path.join(REPO, 'disk', 'e.ecs.main.prg'), 'e.ecs.main',
-          '-write', os.path.join(B, 'pkgsrc', 'old'), 's.pkold,s',
+          '-write', os.path.join(B, SRC, 'old'), 's.pkold,s',
           # what t_create packs
-          *(a for n, f in MADE.items() for a in ('-write', os.path.join(B, 'pkgsrc', f), n + (',s' if n[0] == 's' else ''))))
+          *(a for n, f in MADE.items() for a in ('-write', os.path.join(B, SRC, f), n + (',s' if n[0] == 's' else ''))))
     args = ['-format', 'packages,pk', 'd81', NINE]
     # and one mkpkg.py wouldn't make: a file named * (remove would scratch all)
-    with open(os.path.join(B, 'pkbase.pkg'), 'rb') as f, open(os.path.join(B, 'pkbad.pkg'), 'wb') as g:
+    with open(os.path.join(B, f'pkbase{OUT}.pkg'), 'rb') as f, open(os.path.join(B, f'pkbad{OUT}.pkg'), 'wb') as g:
         g.write(f.read().replace(b'S.PKBASE', b'*').replace(b'PKBASE', b'PKBAD'))
     for n in ('pkbase', 'pkdemo', 'pkbad', 'wordle'):
-        if os.path.exists(os.path.join(B, n + '.pkg')):
-            args += ['-write', os.path.join(B, n + '.pkg'), n + '.pkg,s']
+        pc = os.path.join(B, n + ('' if n == 'wordle' else OUT) + '.pkg')
+        if os.path.exists(pc):
+            args += ['-write', pc, n + '.pkg,s']
     subprocess.run(['c1541', *args], capture_output=True)
     have = directory(TEST)
     for n in ('i.PK', 'i/PK.remove', 'e.ecs.main', 's.pkold'):
@@ -168,8 +183,9 @@ class BBS:
         return r[-1] if r else ''
 
     def wait(self, want, secs=300, anywhere=False):
-        """until the last line on the screen (or any) matches want, twice"""
-        t0, hits = time.time(), 0
+        """until the last line on the screen (or any) matches want, twice; a
+        More prompt on the way is answered, and what it showed returned too"""
+        t0, hits, pages = time.time(), 0, ''
         while time.time() - t0 < secs:
             rows = self.rows()
             scr = '\n'.join(rows)
@@ -177,8 +193,12 @@ class BBS:
                 raise Failed('a BASIC error:\n' + scr)
             hits = hits + 1 if re.search(want, scr if anywhere else self.last(), re.I) else 0
             if hits > 1:
-                return scr
-            time.sleep(0.7)
+                return pages + scr
+            if not hits and re.search(r'\.\.\.More\?', self.last()):
+                pages += scr + '\n'
+                self.v.type('Y')
+                time.sleep(1)
+            time.sleep(1.5)
         raise Failed(f'no "{want}" after {secs} s (BASIC line {self.line()}):\n' + '\n'.join(self.rows()))
 
     def type(self, t, want=None, **k):
@@ -253,7 +273,9 @@ class BBS:
         n = next((l.split()[0] for l in scr.split('\n') if l.strip().endswith(name + '.pkg')), None)
         if not n:
             raise Failed(f'{name}.pkg is not on the list:\n{scr}')
-        self.type(n + '\r', r'Check it\?', secs=90)
+        scr = self.type(n + '\r', r'Check it\?|' + self.MENU, secs=90)
+        if not re.search(r'Check it\?', self.last()):
+            raise Failed('refused:\n' + scr)
 
     def plan(self, want):
         """Y to the check, to the Install question; back at the menu, it refused"""
@@ -339,13 +361,13 @@ def t_create(b):
     time.sleep(4)
     b.v.cmd('detach 9', f'attach "{NINE}" 9')
     made = read(NINE, 'pkmade.pkg')
-    with open(os.path.join(B, 'pkgsrc', 'made.txt'), 'w') as f:
-        f.write(RECIPE)
-    r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'mkpkg.py'), 'build', 'build/pkgsrc/made.txt',
-                        '-o', 'build/pkmade.pkg'], cwd=REPO, capture_output=True, text=True)
+    with open(os.path.join(B, SRC, 'made.txt'), 'w') as f:
+        f.write(RECIPE.replace('build/pkgsrc/', f'build/{SRC}/'))
+    r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'mkpkg.py'), 'build', f'build/{SRC}/made.txt',
+                        '-o', f'build/pkmade{OUT}.pkg'], cwd=REPO, capture_output=True, text=True)
     if r.returncode:
         raise Failed(r.stdout + r.stderr)
-    want = open(os.path.join(B, 'pkmade.pkg'), 'rb').read()
+    want = open(os.path.join(B, f'pkmade{OUT}.pkg'), 'rb').read()
     try:
         m, files, bad = mkpkg.unpack(made or b'')
         w, wfiles, _ = mkpkg.unpack(want)
@@ -511,7 +533,12 @@ if __name__ == '__main__':
     a.add_argument('--disk', default=os.path.join(B, 'pk-base.d81'))
     a.add_argument('--keep', action='store_true')
     a.add_argument('--only', default='create,install,halt,wordle')
+    a.add_argument('--port', type=int, default=0)
     a = a.parse_args()
+    if a.port:
+        PORT, OUT = a.port, f'-{a.port}'
+        SRC += OUT
+        TEST, NINE = os.path.join(B, f'pk-test{OUT}.d81'), os.path.join(B, f'pk-9{OUT}.d81')
     if not os.path.exists(a.disk):
         sys.exit(f'pk_test.py: no {a.disk} (tools/setup_test.py makes one: --help)')
     sources()

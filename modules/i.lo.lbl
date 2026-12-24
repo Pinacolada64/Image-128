@@ -31,7 +31,7 @@
 3085 z%=.:y%=.:a=st(21)+st(22)+.5:ifa>1thenz%=100*st(21)/a:y%=100-z%
 3086 an$=left$("U="+mid$(str$(z%),2)+" I="+mid$(str$(y%),2)+"     ",10)
 3087 &,69,14,22,an$,$81:return
-3100 &,28,1:&,52,34,.:poke{sym:ptrlinm},.:poke{sym:usrlin},.:poke{sym:clock},.:poke53248,1:&"{lt. red}{clear}":gosub12
+3100 &,28,1:&,52,34,.:poke{sym:usrlin},.:poke{sym:usrlinm},.:poke{sym:clock},.:poke53248,1:&"{lt. red}{clear}":gosub12
 3102 poke53248,.:b$="connect":x=11:gosub3080:&,52,5,zz:&,25:gosub33:x=43:gosub1
 3103 &,2,2:an$=mid$(a$,cn-int(cn/len(a$))*len(a$)+1,1):&,15,2:poke{sym:mask},asc(an$)
 3104 close2:&,52,2,3:a=a%:&,52,4,3:a=a+a%:&,52,6,3:a=a+a%:ifathen:&,52,4,4
@@ -60,7 +60,7 @@
 3204 ifi%ork%then:&"{f6}{lt. blue}Update User File?:{white} ":gosub96:im=1:onagosub445
 3220 &,52,$22,.:on-(ac%=16)goto3230:im=3:gosub446:im=1:gosub446
 3222 a$="lo."+"off":gosub72
-3230 lm=1:x=.:gosub3236
+3230 lm=1:x=.:gosub3236:gosub3240
 ' 10/27/2026: always i/lo.idle; it checks lightbar flag 55 itself (4400) to show
 ' New Messages instead of Calls/Log, which was all i/lo.idle2 did
 3231 a$="lo."+"idle"
@@ -80,6 +80,16 @@
 3237 a$="chatmode":gosub28:if e% then return
 3238 a$=na$:&,16,4,x
 3239 return
+' 12/18/2026: the ASCII translation tables back, after an Atari caller
+' (3555): tblcta's first byte is 0 in them
+3240 ifpeek({sym:tblcta})thena$="t.ascii":gosub27
+3242 return
+' 12/19/2026: i/lo.idle's r (run a module): an i/ or an i/lo- module (a$),
+' which loads over i/lo.idle, then a key and back to the idle screen. An i/lo-
+' module starts at 4500 (as i.main's R)
+3244 gosub73:goto3248
+3246 on-(p1$<>"i/"+a$)gosub{$37}7:gosub{$34}500
+3248 &"{f6}{yellow}Press a key{colon} {pound}g1":goto3230
 3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9
 3401 a$="lo."+"automaint":gosub72:b$="automaint":x=11:gosub3080
 3402 gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
@@ -108,27 +118,33 @@
 3516 &" ANSI/Graphics Detected {f6}":return
 3520 mm=2:goto3000
 3526 gosub3600:mm=9:goto3000
-3530 &,52,16,.:&,52,17,1:&,52,18,.:&,52,19,.:cm$="ASCII Re-Detect":gosub9
+3530 gosub3240:&,52,16,.:&,52,17,1:&,52,18,.:&,52,19,.:cm$="ASCII Re-Detect":gosub9
 3532 goto3546
 3536 poke{sym:carrst},.:&,52,16,1:&,52,17,1:&"{f6}":&,52,16,.:&"{pound}b1":&,52,16,1:&,22,5
 3538 cm$="Call Connected":gosub9:tr%=7:gosub12
 3542 gosub82:&,40:a$="{f6}CONNECTION{shft space}CONFIRMED: "+str$(qb)+"{f6}":&"{pound}$a"
 3544 a%=.:ifqb<1200then:&,52,3,3:ifa%then3506
-3546 mp%=.:ll%=80:poke{sym:usrlin},mp%:poke{sym:ptrlinm},.:poke{sym:modclmn},ll%
+3546 mp%=.:ll%=80:poke{sym:usrlinm},mp%:poke{sym:usrlin},.:poke{sym:modclmn},ll%
 3548 gosub3510:onbgoto3568:&"{f6}HIT YOUR BACKSPACE/DELETE KEY"
 3550 &,52,16,.:&"{pound}b1: ":&,52,16,1
 3552 &,22,5:&,4:a=peek({sym:sareg})and127:if(peek({sym:carrst})and128)<>128ortr%<1then3508
 3553 &,52,42,3:ifa%=1thentr%=.
 3554 on-(a=13)-2*(a=.)goto3548,3552
+' 12/18/2026: an Atari 8-bit's Delete/Back Space is ATASCII 126: its
+' translation tables loaded (im line 27). nl stays 0: they're shown the ASCII
+' callers' files. 40 columns unless they say so (3574); no color to ask about.
+' Without t.atascii on the Module disk, they're an ASCII caller
+3555 ifa=126thena$="t.atascii":gosub27:a=127:ifpeek({sym:tblcta})thennl=.:&,52,17,.:&,52,18,.:&,52,19,.:goto3567
 3556 &,52,28,3:ifa%thenon-(a=1)goto3520
 3560 on-(a<>8anda<>20anda<>127)goto3548:nl=-(a=20):&,52,16,1-nl
 3562 &,52,47,3:ifa%thendr=1:a$="s.detect":mm=13:gosub3000:goto3568
 3564 b$="ASCII":ifnlthenb$="Commodore Graphics":&"{pound}k7"
-3566 &"{f6:2}{pound}$b {pound}k0{cyan}Mode Detected{yellow}.{pound}q0{f6:2}":on-(tr%<1)goto3508
+3566 &"{f6:2}{pound}$b {pound}k0{cyan}Mode Detected{yellow}.{pound}q0{f6:2}":on-(tr%<1)goto3508:goto3568
+3567 &"{f6:2}Atari ATASCII Mode Detected.{f6:2}":on-(tr%<1)goto3508:tr%=5:goto3574
 3568 tr%=5:on-(nl>.)goto3574:&,52,17,1:&,52,18,.:&,52,19,.
 3570 &"{f6}{lt. blue}Does Your Terminal Support{cyan}:{f6} {lt. blue}ANSI Color{cyan}?: ":gosub96:&,52,18,a:b=a
 3572 &" {lt. blue}IBM Style Graphics{cyan}?: ":gosub96:&,52,19,a:nl=-2*(a+b=2)
-3574 &"{lt. blue}Are You in 80 Columns{cyan}?: ":a=-(nl=1):ona+1gosub96,94:ll%=40+(40*a):l9%=ll%
+3574 &"{lt. blue}Are You in 80 Columns{cyan}?: ":a=-(nl=1orpeek({sym:tblcta})>.):ona+1gosub96,94:ll%=40+(40*a):l9%=ll%
 3575 poke{sym:modclmn},ll%:j$=ak$
 3576 &,52,41,3:ona%goto3504:&,52,40,3:on1-a%goto3526
 3578 a=.:b$="":ifl2=1thenb$="Temporarily "

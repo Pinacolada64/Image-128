@@ -1194,8 +1194,8 @@ modemc3:
 	sta tmer1
 	sta tmer1+1
 modemc4:
-	lda 653
-	cmp #2
+	lda shflag	; c64: 653
+	cmp #COMMODORE_KEY
 	beq modemc6
 	lda carrst
 	bpl modemc6

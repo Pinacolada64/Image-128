@@ -96,7 +96,7 @@
 
 {alpha:alt}
 {include:"..\asm\equates.asm"}
-{include:quoters.lbl}
+{include:..\quoters.lbl}
 {:60000}
 {step:2}
 	on im+1 goto {:sub.from_record_37},{:sub.manual},{:sub.cmd},{:sub.ltk},{:sub.ds12c887},{:sub.ultimate},{:sub.teensyrom},{:sub.automaint},{:sub.save_method},{:sub.write},{:sub.auto},{:sub.auto},{:sub.dst},{:sub.dst_init},{:sub.dst_caller},{:sub.dst_alarms},{:sub.ultimate_write}
@@ -161,7 +161,7 @@
 	poke 53252,1:w$=c$:p$="A/P"+"":gosub {:sub.manual_ask}:on -(e%>.) goto {:sub.manual_timeout}:if an$="" then an$=c$
 	if an$<>"A" and an$<>"P" then {:sub.manual_ampm}
 ' 12-hour to 24-hour
-	h=h+12*(h=12)-12*(an$="P"):gosub {:sub.build_z$}
+	gosub {:sub.build_z$}(h+12*(h=12)-12*(an$="P"))
 ' the Yes/No wait (im 96, a key from im 7) would also wait for ever locally;
 ' remote, when tr% runs out it returns Return, which 96 takes as Yes
 	an$=z$:&,15:&"{f6}{cyan}Set the clock to {white}"+an$+"M{cyan}? ":gosub {:sub.manual_key}:on -(e%>.) goto {:sub.manual_timeout}
@@ -249,7 +249,7 @@
 	b=b and 127:gosub {:sub.ds_value}:h=b
 	if (f and 2)=. then h=h+12*(h=12)-12*(k>.)
 	if y>99 or n<1 or n>12 or d<1 or d>31 or h>23 or m>59 then e%=1:on -(im>9) goto {:sub.return}:&"{f6}{lt. red}No DS12C887 clock at "+mid$(str$(cp),2)+".{f6}":return
-	gosub {:sub.build_z$}:goto {:sub.set_clock}
+	gosub {:sub.build_z$}(h):goto {:sub.set_clock}
 
 {:sub.ds_read}
 ' a = register number; returns its value in b
@@ -268,7 +268,7 @@
 	if len(a$)<19 then e%=1:on -(im>9) goto {:sub.return}:&"{f6}{lt. red}The Ultimate didn't send the time.{f6}":return
 	y=val(mid$(a$,3,2)):n=val(mid$(a$,6,2)):d=val(mid$(a$,9,2))
 	h=val(mid$(a$,12,2)):m=val(mid$(a$,15,2))
-	gosub {:sub.build_z$}:goto {:sub.set_clock_std}
+	gosub {:sub.build_z$}(h):goto {:sub.set_clock_std}
 
 {:sub.uci_check}
 ' $df1d reads $c9 (or $49) when the Command Interface is enabled: e%=0,
@@ -322,7 +322,7 @@
 ' the date: the last saved date
 	gosub 33:x=19:gosub 1:&,2,2:close 2:b$=a$
 	y=val(mid$(b$,2,2)):n=val(mid$(b$,4,2)):d=val(mid$(b$,6,2))
-	gosub {:sub.build_z$}:goto {:sub.set_clock_std}
+	gosub {:sub.build_z$}(h):goto {:sub.set_clock_std}
 
 ' --- 7: last AutoMaint date and time ---
 
@@ -420,7 +420,7 @@
 	if dg and db then dg=.:gosub {:sub.dst_save}:e%=1:goto {:sub.dst_bbs_zone}
 ' forward: db=0, the next set-back still to come; back: db=1
 	dg=a:db=1-a:if dg then s=60:gosub {:sub.min_shift}
-	h=j:gosub {:sub.build_z$}:gosub {:sub.set_bbs_clock}:gosub {:sub.dst_save}:gosub {:sub.dst_bbs_zone}
+	gosub {:sub.build_z$}(j):gosub {:sub.set_bbs_clock}:gosub {:sub.dst_save}:gosub {:sub.dst_bbs_zone}
 	gosub {:sub.read_record_37}:if ck=2 or ck=4 then gosub {:sub.write_clock}
 	e%=.:return
 
@@ -475,8 +475,10 @@
 	gosub {:sub.dst_alarm_set}:if v<>u then b=v:dm=di:gosub {:sub.dst_alarm_set}
 {:sub.dst_alarms_save}
 ' its load address from the file, then the 128 bytes
+' 12/23/2026: no gosub 5 after gosub 4: im 4 runs on into 5, which reads the
+' drive's status. Read twice, it was always "ok"
 	dr=3:a$="e.alarms,p,r":gosub 4:get# 2,a$,b$:close 2:h$=chr$(asc(a$+chr$(.)))+chr$(asc(b$+chr$(.)))
-	gosub 3:print# 15,"s"dr$"e.alarms":a$="e.alarms,p,w":gosub 4:gosub 5:if e% then close 2:return
+	gosub 3:print# 15,"s"dr$"e.alarms":a$="e.alarms,p,w":gosub 4:if e% then close 2:return
 	print# 2,h$;:for i=. to 127:print# 2,chr$(peek({sym:alarmtb}+i));:next:close 2:e%=.:return
 
 {:sub.dst_alarm_time}
@@ -512,7 +514,7 @@
 
 {:sub.dst_rule}
 ' c$'s line in s.dstrules -> dq$; e%=1 if there isn't one
-	dr=1:a$="s.dstrules,s,r":gosub 4:gosub 5:dq$="":if e% then close 2:e%=1:return
+	dr=1:a$="s.dstrules,s,r":gosub 4:dq$="":if e% then close 2:e%=1:return
 	e%=1
 {:sub.dst_rule_line}
 	&,2,2:if left$(a$,1)=c$ then dq$=a$:e%=.
@@ -549,7 +551,7 @@
 ' month, then a week on for each week after the first (5: the last)
 	b=val(mid$(dq$,dx,2)):a=.:if n<b then return
 	a=1:if n>b then return
-	i=d:d=1:gosub {:sub.weekday}:d=i
+	gosub {:sub.weekday}(1)
 	dw=val(mid$(dq$,dx+3,1))-w+7:dw=dw-int(dw/7)*7+1
 	dy=val(mid$(dq$,dx+2,1)):dw=dw+7*(dy-1)+7*(dy=5)
 	if dy=5 then gosub {:sub.month_days}:if dw+7<=b then dw=dw+7
@@ -583,18 +585,19 @@
 
 {nice:100}
 {:sub.build_z$}
-' y (0-99), n (month), d (date), h (0-23), m (minute) -> z$ (w yr mo dt hr mi)
-	gosub {:sub.weekday}
-' hour: 12 = 12 AM, 1-11 AM, 92 = 12 PM, 81-91 PM
-	c=h-12*(h=.):if h=12 then c=92
-	if h>12 then c=h+68
-	z$=mid$(str$(w),2)+right$(str$(100+y),2)+right$(str$(100+n),2)+right$(str$(100+d),2)
-	z$=z$+right$(str$(100+c),2)+right$(str$(100+m),2):return
+' gosub {:sub.build_z$}(h): y (0-99), n (month), d (date), h (0-23), m (minute)
+' -> z$ (w yr mo dt hr mi). Hour: 12 = 12 AM, 1-11 AM, 92 = 12 PM, 81-91 PM
+' 12/18/2026 (the user's idea): print using, caught by &,15,9, with pudef's
+' fill a 0 for "05" (and a space again after: it's the whole BBS's). h and w
+' are its own (FN, DEF: locals.asm, after Steve Davison's modBASIC)
+	fn h:def w:gosub {:sub.weekday}(d):h=h-12*(h=.)-80*(h=12)-68*(h>12)
+	pudef "0":&,15,9:print using "#";w;:print using "##";y,n,d,h,m;:&,15,9,1,z$:pudef " ":return
 
 {:sub.weekday}
-' y, n, d -> w, the weekday (1=Sun...7=Sat), by Zeller's congruence (dj, dl:
-' its own, since the DST code keeps the hour in j)
-	dj=n:dl=y+2000:if y>79 then dl=y+1900
+' gosub {:sub.weekday}(d): y, n, d -> w, the weekday (1=Sun...7=Sat), by
+' Zeller's congruence (dj, dl: not j, where the DST code keeps the hour)
+' 12/18/2026: d is its own (FN: locals.asm, after Steve Davison's modBASIC)
+	fn d:dj=n:dl=y+2000:if y>79 then dl=y+1900
 	if dj<3 then dj=dj+12:dl=dl-1
 	w=d+int(13*(dj+1)/5)+(dl-int(dl/100)*100)+int((dl-int(dl/100)*100)/4)+int(dl/400)+5*int(dl/100)
 	w=w-int(w/7)*7:if w=. then w=7
@@ -605,7 +608,7 @@
 ' 11/02/2026: from a clock that keeps standard time (Lt. Kernal, Ultimate,
 ' TeensyROM): an hour on while record 46 says it's daylight time
 	gosub 33:x=46:gosub 1:&,2,2:close 2:if val(a$)=. then {:sub.set_clock}
-	b$=z$:gosub {:sub.parse_time}:s=60:gosub {:sub.min_shift}:h=j:gosub {:sub.build_z$}
+	b$=z$:gosub {:sub.parse_time}:s=60:gosub {:sub.min_shift}:gosub {:sub.build_z$}(j)
 {:sub.set_clock}
 	gosub {:sub.set_bbs_clock}:poke {sym:timeset},1:e%=.:return
 
@@ -626,4 +629,4 @@
 {:sub.to_bcd}
 	a=16*int(a/10)+a-int(a/10)*10:return
 
-	rem "sub.clocks (c)nissa 2026-10-09 rs"
+	rem "sub.clocks (c)nissa 2026-10-09 rs, 2026-12-23 rs"

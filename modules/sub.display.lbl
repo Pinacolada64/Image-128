@@ -9,6 +9,10 @@
 ' im=3: Display user online mask, don't fill in user's information
 ' im=4: display file transfer mask. device=dv%(bn+6), drive=dr%(bn+6)
 ' im=5: display file transfer mask. device=d1%, drive=d2%, an$=filename
+' 12/18/2026: l, the screen row, is this module's own (DEF: locals.asm); the
+' routines below share it. It was the caller's: i/lo.new keeps the next free ID
+' in l while this runs, and stored row 17-21 as e.data record 31
+	def l
 	on im gosub {:sub.user_online_info}, {:sub.wait_for_call_blank}, {:sub.user_online_blank}, {:sub.file_xfer_1}, {:sub.file_xfer_2}
 	if sw=80 then gosub {:sub.system_box}
 	return
@@ -185,22 +189,26 @@
 ' rows 17-18 from column 41 to 78 (PRIME is down column 79): errors
 ' since the daily reset and since setup (st(39), st(40): im 4035) and free
 ' stack (usr(0), as im's 209 shows it), labels reversed light gray and
-' values plain gray (11/16/2026; free string space went: row 22's V= shows
+' values reversed gray, as the left half's (12/14/2026, the user's: they
+' were plain gray, 11/16/2026; free string space went: row 22's V= shows
 ' it all the time). Row 19 (Buffer), row 22's P= V= L= M= and row 24's
 ' bar on to column 79 are the ML's (status.asm; vdcrinit). Only a$ and l, which this
 ' module uses anyway, so callers keep
 ' their variables. Drawn whenever the status area is drawn
 {:sub.system_box}
+' 12/14/2026 (the user's): column 40, between the halves, reversed gray too
+' (rows 17-21; 19's is the ML's, status.asm, drawn the same)
+	for l=17 to 21:&,69,40,l," ",$8c:next
 	l=17:&,69,41,l,"Errors",$8f:a$=mid$(str$(st(39)),2)+"/"+mid$(str$(st(40)),2):gosub {:system_val}
 	&,69,41,l,"Stack ",$8f:a$=mid$(str$(usr(0)),2):gosub {:system_val}
 ' row 19 is the ML's (Buffer: status.asm); 20 the Lt. Kernal station, if
 ' there's one (12/09/2026, the user's: which station's screen is which,
 ' with several on one desk); 21 blank
-	&,69,41,20,"{space:38}",12:if peek({sym:ltkon}) then l=20:&,69,41,l,"LtK   ",$8f:a$="station"+str$(peek({sym:ltkprt})):gosub {:system_val}
-	&,69,41,21,"{space:38}",12:return
-' a$, a value, after row l's label: plain gray, padded to column 78
+	&,69,41,20,"{space:38}",$8c:if peek({sym:ltkon}) then l=20:&,69,41,l,"LtK   ",$8f:a$="station"+str$(peek({sym:ltkprt})):gosub {:system_val}
+	&,69,41,21,"{space:38}",$8c:return
+' a$, a value, after row l's label: reversed gray, padded to column 78
 {:system_val}
-	&,69,47,l,left$(" "+a$+"{space:31}",32),12:l=l+1:return
+	&,69,47,l,left$(" "+a$+"{space:31}",32),$8c:l=l+1:return
 
 ' row 22's columns 24-39: 40 columns, "Image BBS 128" (was "*Image BBS
 ' v3.0*", user 11/16/2026), or on a Lt. Kernal "LtK station n", the port

@@ -17,7 +17,7 @@
 ' Exit:
 '   a: the entry chosen (1-n), or 0 if none was
 '   x: the entry the bar was on, to start there next time
-'   tt$() and n are unchanged. Also changes a$, a%, an$ and k1-k7, k$
+'   tt$() and n are unchanged. Also changes a$, a%, an$ and k1-k8, k$
 '
 ' At the console in true local mode (lightbar Loc left), it's a highlight bar,
 ' drawn with &,69 (sysop's screen only; in 80 columns, on the VDC):
@@ -36,8 +36,19 @@
 ' line (as on the C64 at first), the cursor's blink could put a character
 ' back after the line was blanked.
 '
-' Otherwise (a caller, ZZ pseudo-local too), it prints a numbered list, which
-' the caller can abort with the space bar or /, and asks for a number.
+' A caller's list fills their own screen (mp% rows, 12/16/2026): 21 entries a
+' page on 24 rows. On the console, what's below its last line goes over it.
+'
+' A PETSCII or ANSI caller (ZZ pseudo-local too) gets the same bar and keys
+' (12/15/2026, the user's), drawn with &,70 and & so it goes to the modem:
+' one entry's own length, not the whole row, and when the bar moves only the
+' row it left, the one it's on and the number are sent. An ANSI terminal's
+' cursor keys come as Esc [ A (up), B (down), C (right), D (left), or with O
+' for the [; Esc [ H (Home) is the first entry. k8: 1 for a caller's bar.
+'
+' A plain ASCII caller (flag 16 without 18), whose cursor can't be moved, gets
+' a numbered list, which they can abort with the space bar or /, and is asked
+' for a number.
 '
 ' 11/25/2026: the cursor-driven phone book in +.t (Image BBS git 0d61093,
 ' v2/core/plus_t.lbl), which never got a way to choose the entry, made into
@@ -52,25 +63,35 @@
 {:sub.choose}
 	a=.:if n<1 then return
 	k1=x:if k1<1 or k1>n then k1=1
-	&,52,4,3:if a%=. then {:sub.list}
+	k8=.:&,52,4,3:if a% then {:sub.bar}
+	k8=1:&,52,16,3:if a%=. then {:sub.bar}
+	&,52,18,3:if a%=. then {:sub.list}
+{:sub.bar}
 ' k3: entries a page; k4: the help line's row; k7: the screen's width (the
 ' editor's mode, bit 7: the 80-column screen)
 	k$="{space:40}":k3=13:k4=15:k7=40:if peek({sym:mode})>127 then k7=80:k$=k$+k$
+' a caller's screen: ll% columns, mp% rows (12/16/2026; rows 1-15 if mp% is
+' 0 or under 10), the help line in the last one
+	if k8 then k7=k7+(k7-ll%)*(ll%<k7):if mp%>9 then k4=mp%-1:k3=k4-2
+	if k8 then {:sub.draw}
 	&"{clear}":&,69,.,1,left$(" "+b$+k$,k7),$8e
 {:sub.draw}
 ' the page holding k1: k2 is its first entry
-	k2=int((k1-1)/k3)*k3+1:for k5=k2 to k2+k3-1:gosub {:sub.row}:next
+	k2=int((k1-1)/k3)*k3+1:if k8 then gosub {:sub.page}:k5=k1:gosub {:sub.row}:goto {:sub.key}
+	for k5=k2 to k2+k3-1:gosub {:sub.row}:next
 {:sub.key}
-	a$=mid$(str$(k1),2)+"/"+mid$(str$(n),2)
+	a$=mid$(str$(k1),2)+"/"+mid$(str$(n),2):if k8 then {:sub.number}
 	&,69,.,k4,left$(" "+a$+"  CRSR move  RETURN choose  Q quit"+k$,k7),15
-	&,61,.,k4:&"{pound}g1":a$=an$:k5=k1
+	&,61,.,k4
+{:sub.get}
+	&"{pound}g1":a$=an$:k5=k1:if k8 then gosub {:sub.caller}:if tr%<1 then {:sub.done}
 	if a$="{down}" then k1=k1+1+n*(k1=n)
 	if a$="{up}" then k1=k1-1-n*(k1=1)
 	if a$="{right}" then k1=k1+k3:if k1>n then k1=n
 	if a$="{left}" then k1=k1-k3:if k1<1 then k1=1
 	if a$="{clear}" then k1=1
 	if a$=chr$(13) then a=k1:goto {:sub.done}
-	if a$="Q" or a$="q" or a$="{back arrow}" then {:sub.done}
+	if instr("Qq{back arrow}",a$) then {:sub.done}
 	if k1=k5 then {:sub.key}
 ' another page: draw it all; on this one, only the rows the bar left and is on
 	if k1<k2 or k1>=k2+k3 then {:sub.draw}
@@ -79,10 +100,39 @@
 {:sub.row}
 ' entry k5 on its row: reversed white under the bar, cyan if not, blank past n
 	a$="":if k5<=n then a$=tt$(k5)
+	if k8 then {:sub.sendrow}
 	&,69,.,k5-k2+2,left$(" "+a$+k$,k7),3-126*(k5=k1):return
 
 {:sub.done}
-	x=k1:&,69,.,k4,k$,15:&,61,.,k4:return
+' usrlin: &,70 left the More prompt's count of lines at the last row
+	x=k1:if k8 then a$=left$(k$,k7-1):&,70,.,k4:&"{pound}$a":&,70,.,k4:poke {sym:usrlin},.:return
+	&,69,.,k4,k$,15:&,61,.,k4:return
+
+' -- a caller's bar --
+{:sub.page}
+' the title and the help line, whose first 9 columns are the number's
+	&"{clear}":&,70,.,1:a$=left$(" "+b$+" ",k7-1):&"{lt. blue}{rvrs on}{pound}$a{rvrs off}"
+' 12/18/2026: the key's name (ek$, im 380); 30 characters at most, to fit 40
+' columns ("Q quit" was cut off)
+	&,70,9,k4:a$=left$("CRSR"+left$(" move ",6+5*(len(ek$)>6))+ek$+" pick  Q quit",k7-10):&"{white}{pound}$a{cyan}"
+' the page's entries in one loop, the color sent once; the bar is drawn over
+' its entry after that
+	k6=k2+k3-1:if k6>n then k6=n
+	for k5=k2 to k6:a$=" "+left$(tt$(k5),k7-3):&,70,.,k5-k2+2:&"{pound}$a":next:return
+{:sub.number}
+	a$=left$(" "+a$+k$,9):&,70,.,k4:&"{white}{pound}$a":&,70,.,k4:goto {:sub.get}
+{:sub.sendrow}
+	if a$="" then return
+	a$=" "+left$(a$,k7-3)+" ":&,70,.,k5-k2+2:if k5=k1 then:&"{white}{rvrs on}{pound}$a{rvrs off}":return
+	&"{cyan}{pound}$a":return
+{:sub.caller}
+' the key in a$; after Esc, the cursor key its [ or O and letter are
+	if a$<>chr$(27) then return
+	&"{pound}g1":a$=an$:if a$<>"[" and a$<>"O" and a$<>"o" then return
+	&"{pound}g1":k6=.:if an$<>"" then k6=asc(an$) and 31
+	a$="":if k6>. and k6<5 then a$=mid$("{up}{down}{right}{left}",k6,1)
+	if k6=8 then a$="{clear}"
+	return
 
 {:sub.list}
 ' a numbered list; k6: how much of each entry fits on the caller's line
@@ -90,7 +140,7 @@
 	&"{f6}{white}{pound}$b{f6}":for k5=1 to n:a%=k5:a$=left$(tt$(k5),k6)
 	&"{lt. blue}{pound}#3{pound}# {pound}%a{white}) {cyan}{pound}$a{f6}":k5=k5+n*rc:next
 	a%=n:k6=peek(53252):poke 53252,3
-	&"{f6}{white}Which (1-{pound}%a{comma} RETURN for none){question} {pound}i1":poke 53252,k6
+	&"{f6}{white}Which (1-{pound}%a{comma} "+ek$+" for none){question} {pound}i1":poke 53252,k6
 	a=int(val(an$)):if a<1 or a>n then a=.
 	if a then x=a
 	return

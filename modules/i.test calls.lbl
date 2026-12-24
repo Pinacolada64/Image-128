@@ -9,8 +9,7 @@
 ' Run it as a module: R at the main prompt, class 3 (an i.* module, as in
 ' Image BBS 3), "test calls". build.sh crunches it ({crunch:on}).
 ' 128: C64 addresses as {sym:...} names (sareg, mask, curdsp, curlin), and
-' Quit goes to the main prompt (3.0 went back to i.tests when peek(5988)
-' was 165)
+' Quit goes back to i.tests when peek(5988) is 165 (12/19/2026), as in 3.0
 {alpha:alt}
 {crunch:on}
 {include:..\quoters.lbl}
@@ -257,7 +256,7 @@
 {nice:10}
 {:sub.setup}
 	&"Build date{colon} "+{usedef:__BuildDate}+" "+{usedef:__BuildTime}
-' get Trb-L status (db=debug mode, 1=*unset*):
+' get Dbg-L status (check 56): db=debug mode, 1=on when it's checked:
 ' 370 inverts a, so pre-inverting it reports actual status
 	&,52,$38,3:db=a%:a=1-a%:b$="Debug":gosub 370:&"{pound}q0"
 ' set p=menu page number
@@ -273,5 +272,5 @@
 
 {nice:10}
 {:quit}
-	&"Quitting.{f6}":&,40:goto 300
+	&"Quitting.{f6}":&,40:a$="tests":on -(peek(5988)=165) goto 70:goto 300
 	rem i.test calls

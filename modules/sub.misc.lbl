@@ -31,11 +31,11 @@
 60036 cd%=.:iflen(d5$)>11thencd%=val(mid$(d5$,12,1)):d5$=left$(d5$,11)
 ' 11/19/2026 (user): at the console (zz) the width is the screen's, sw, not
 ' the account's (a refused login left it there); a caller's is l9% later
-60038 mp%=int(ll%/256):ll%=ll%-256*mp%:co$=co$(co%):if zz then ll%=sw
+60038 mp%=int(ll%/256):ll%=ll%-256*mp%:co$=co$(co%):gosub380:if zz then ll%=sw
 60040 iflen(uf$)<5thenuf$=mid$(str$(val(uf$)),2,1)+"1000"
 60041 &,52,16,3:ifa%=1then:&,52,17,1:uf$="1"+mid$(uf$,2)
 60042 lf=val(left$(uf$,1)):&,52,44,val(mid$(uf$,3,1)):&,52,34,val(mid$(uf$,2,1))
-60044 &,52,17,lf:&,52,20,em:poke{sym:modclmn},ll%:poke{sym:usrlin},mp%:poke{sym:ptrlinm},.:return
+60044 &,52,17,lf:&,52,20,em:poke{sym:modclmn},ll%:poke{sym:usrlinm},mp%:poke{sym:usrlin},.:return
 60046 onpeek(53256)goto60054:cc=.:poke53256,1:&"{f6}{lt. green}Reason For Chat?{f6:2}Chat: {pound}i1"
 60048 on-(an$="")goto60060:a$=" Chat: "+an$:d$=an$:gosub50:an$=d$:&,9
 60050 &,52,1,3:&,25,1,a%*5:&,52,.,3:ona%goto60052:gosub60054:goto85
@@ -60,7 +60,7 @@
 60088 gosub60086:gosub35:&,16:close2
 60090 i=a%:return
 60092 ifi%=.then:&"{f6}Sorry, Instant Mode Only...{f6:2}":return
-60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to (RETURN to Abort){f6}"
+60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to ("+ek$+" to Abort){f6}"
 60096 p$="Handle":poke53252,20:gosub6:ifan$=""thenreturn
 60098 i=val(an$):ifi<1ori>urthengosub60088:ifi=.then:&"{f6}Not found!{f6:2}":goto60094
 60100 gosub35:x=i:gosub1:&,2,2:ifa$="{^}"then:&"{f6}Deleted ID!{f6:2}":goto60094

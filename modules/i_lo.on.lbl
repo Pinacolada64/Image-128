@@ -35,7 +35,7 @@
 4104 an$=ff$:&,15,1:a=1:b=7:ifmn%>719thena=8:b=9:ifmn%>1079thena=17:b=7
 4106 b$="Good "+mid$("MorningAfternoonEvening",a,b)+", "+an$+"!"
 4108 gosub4090:&"{clear}{f6}{blue}{pound}vj{cyan}"+c$+"{f6}{blue}{pound}vj"
-4110 gosub33:x=1:gosub1:&,2,2:ca=val(a$):close2:&,52,20,em:poke{sym:ptrlinm},.
+4110 gosub33:x=1:gosub1:&,2,2:ca=val(a$):close2:&,52,20,em:poke{sym:usrlin},.
 ' 10/26/2026: the modem type is mt$'s first character; val(mt$) of a line of
 ' digits (mt$ left pointing at &,2,2's buffer) overflowed 2^a: ?overflow here
 4112 &,52,34,val(mid$(uf$,2,1)):ifzzthena=val(left$(mt$,1)):qb=300*2^(a+(a=1)):goto4120
@@ -57,7 +57,7 @@
 4140 b$="Xpress Login Active!":gosub4090:&"{yellow}"+c$+"{f6}{blue}{pound}vj"
 4142 gosub30:i=1:x=20:gosub16:forx=1to11:st(x)=.:gosub17:next:close2
 4144 onsgn(id)gosub4020:dd$=cc$+mid$(str$(id),2)
-4146 &,52,16,3:b$="C/G":ifa%thenb$="ASCII":&,52,18,3:ifa%thenb$="ANSI"
+4146 gosub4224
 4148 a$=" {purple}Call  {white}:"+str$(ca)+"   {gray1}({gray3}"+b$+" Mode{gray1})"+r$+" {lt. blue}Logon {white}: {$04}"+d1$+r$
 4150 a$=a$+" {lt. green}User  {white}: "+na$+" {gray1}({gray3}"+dd$+"{gray1})":gosub50
 4151 a=val(left$(mt$,1)):qb=300*2^(a+(a=1)):qb$=str$(qb):ifzzthenqb$=" {white}Local Console"
@@ -107,8 +107,13 @@
 4218 gosub4004:goto4209
 4220 return
 4222 &,52,4,3:ifa%thenb$="{gray3}Local Console":return
-4224 &,52,16,3:b$="C/G":ifa%thenb$="ASCII":&,52,18,3:ifa%thenb$="ANSI"
-4226 b$="{gray3}In"+str$(ll%)+" Col. "+b$+" Mode":return
+' 12/18/2026: the mode's name (b$), for 4146 too; ATASCII: t.atascii's tables
+' are loaded (tblcta's first byte, i.lo 3555)
+4223 gosub4224:goto4227
+4224 &,52,16,3:b$="C/G":ifa%thenb$="ASCII":ifpeek({sym:tblcta})thenb$="ATASCII"
+4225 &,52,18,3:ifa%thenb$="ANSI"
+4226 return
+4227 b$="{gray3}In"+str$(ll%)+" Col. "+b$+" Mode":return
 4228 &"{clear}{blue}{rvrs on}{pound}{back arrow}39{f6}{rvrs on} {cyan}         Image BBS 128 v1.0{pound}{back arrow}37{blue}  {f6}"
 4229 &"{rvrs on} {cyan}        Logon Menu Selection{pound}{back arrow}37{rvrs off} {rvrs on}{blue} {f6}{rvrs on}  {rvrs off}{pound}{back arrow}38{rvrs on} {f6}":return
 4230 rem "i/lo.on (c)nissa 231215 lh ad"

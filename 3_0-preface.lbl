@@ -24,6 +24,7 @@
 {assign:19	=19	} ' im.file_scratch
 {assign:24	=24	} ' im.border_color: a = the color, if the lightbar's right Dbg is on
 ' TODO: 128: move im.getFreeDirEntry (60) and im.getBlocksFree (61) here
+{assign:27	=27	} ' im.load_translation: a$="t.ascii" or "t.atascii"
 {assign:28	=28	} ' im.load_protocol
 
 ' file access:
@@ -108,6 +109,7 @@
 {assign:375	=375	} '
 {assign:377	=377	} ' im: uf$'s flag b into a; 11/09/2026
 {assign:378	=378	} ' im: uf$'s flag b set to a; 11/09/2026
+{assign:380	=380	} ' im: ek$, RETURN or ENTER, by computer type co%; 12/18/2026
 
 ' TODO: 128, move to 3x-5x range
 {assign:390	=390	} ' im.open_e_text

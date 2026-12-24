@@ -1,5 +1,5 @@
 ; read.asm -- "++ read": Image's file reader. i.RF (the idle screen's D),
-; i.UD, i.UX, i.DX, i.CP v3.1, i.t, i/SM.lk util and sub.local load it with
+; i.UD, i.UX, i.DX, i.CP 128, i.t, i/SM.lk util and sub.local load it with
 ; a$="read":gosub 28 and call it with &,16,x,y.
 ;
 ; No source survives: disassembled from the 3.0 release's "++ read" (MASTER

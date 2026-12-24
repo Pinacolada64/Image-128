@@ -539,9 +539,12 @@
 	blnkflag= cassbuff + 138 ; 6282 / $188a screen blank flag
 	blnkcntr= cassbuff + 139 ; 6283 / $188b screen blank counter
 	ptrlin	= cassbuff + 140 ; 6284 / $188c
-	ptrlinm	= cassbuff + 141 ; 6285 / $188d c64: 970.
-	usrlin	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: user's screen height
-	usrlinm	= cassbuff + 143 ; 6287 / $188f how many lines output to modem [?]
+; 12/16/2026: usrlin and usrlinm were one byte further on, and BASIC poked 970
+; and 971 as "ptrlinm" and "usrlin", so usrlinm was never set and callers got
+; no More prompt. Image 3.0's names (equat.s): m is the maximum, as modclmn
+	usrlin	= cassbuff + 141 ; 6285 / $188d c64: 970. lines sent to the caller since the last key
+	usrlinm	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: the caller's screen height, 0 for no More prompt
+	ptrlinm	= cassbuff + 143 ; 6287 / $188f c64: 969. printer lines a page (unused)
 	fredmode= cassbuff + 144 ; 6288 / $1890 file read mode [?]
 ; ...until here:
 	montbl	= cassbuff + 145 ; 6289 / $1891 month names, 36 bytes (12*3):
@@ -1000,6 +1003,11 @@
 	rs232_exec_address	= $2c00	; $2c00-$2eff (the KERNAL's RS-232
 					; buffers stay at $0c00-$0dff)
 	wedge_exec_address	= $2f00
+	loctos			= wedge_exec_address + 27 ; 12/18/2026: wedge.asm, after its
+					; jump table: where BASIC's stack ($7d) was
+					; at the GOSUB of the newest local
+					; variables; $ffff, none (locals.asm)
+	locals_exec		= $d300	; bank 0 under I/O (cfg_io): locals.asm
 	; 10/30/2026: the editor runs where it loads, in its bank 1 slot
 	; ($9000, seen in cfg_ml), not swapped in at protostart: swap1's
 	; useeditr, which calls it, runs at protostart itself, so swapping the
@@ -1098,8 +1106,13 @@
 ;
 	prgstart= $4001	; im: BASIC text in bank 0 starts here (txttab), $4000 = 0
 	textop	= $c000	; top of BASIC text in bank 0 ($1212), below the ML
-	varstart= $4000	; bank 1: BASIC's variables start (vartab); BASIC sets
-			; $0400 at power-up, which rcr_shared would put in bank 0
+	locbuf	= $4000	; 12/18/2026: bank 1: 2K for local variables (locals.asm),
+			; up to varstart. vartab moves down into it while a
+			; subroutine has some, so the ML finds BASIC's globals
+			; from varstart, not vartab
+	varstart= $4800	; bank 1: BASIC's variables start (vartab). c64: after the
+			; program. BASIC sets $0400 at power-up, which rcr_shared
+			; would put in bank 0. 12/18/2026: was $4000
 	vartop	= $c000	; bank 1: top of variables and strings ($39, $0a07).
 			; 11/29/2026: was $9000, with the swapped-out modules above it;
 			; they wait in bank 1's hidden top now (park_offset, hiswap.asm)
@@ -1263,7 +1276,7 @@ flag_h2e_r_mask	= %10000000	; 47 Undefined
 ; lightbar positions $3e-$6e are undefined
 
 flag_h38_addr	= chktbl + 7 	; Dbg
-flag_h38_l_mask	= %00000001	; 56 ($38) On: Do not display BASIC variables
+flag_h38_l_mask	= %00000001	; 56 ($38) On: debug mode (i.test calls shows its variables)
 flag_h38_r_mask	= %00000010	; 57 ($39) On: Border Color on Event: the VIC-II border
 			; changes on an error (red), a new user, feedback (im 24)
 

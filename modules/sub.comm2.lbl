@@ -71,7 +71,7 @@
 61814 &,28,1:gosub61930:p$=po$:gosub61098:ontr%+1goto61698:ifan$=""then61345
 61815 gosub61850:onf4goto61842:onrsgoto300
 61820 ifzzandan$="R"thengosub304:goto61890
-61840 x=1:on-(a$="Q")-(a$="{f2}")*2goto61694,61345
+61840 x=1:on instr("Q{f2}",a$)goto61694,61345
 61842 iff4thengosub304:on-(f4=1.1)-2*(f4=1.2)-3*(f4=1.3)goto61301,61804,61696
 61844 ifrcorval(an$)=.then61848
 61845 a%=val(an$):ifa%<1ora%>4thenan$="":goto61848
@@ -87,7 +87,7 @@
 61890 poke53252,14:&"{f6:2}Run: +.{pound}i0":b$=an$:on-(b$="")goto300:gosub349:gosub350
 61900 cm$=b$:gosub9:a$=cm$:gosub61014:on1-(e%=.)goto61906,3000
 61906 pr$="":&:goto300
-61908 poke{sym:ptrlinm},.:&,52,30,3:an$=d1$:&,15:b$=right$(an$,7)
+61908 poke{sym:usrlin},.:&,52,30,3:an$=d1$:&,15:b$=right$(an$,7)
 61909 goto61915
 61915 &"{f6:2} - {pound}$bM":a%=tr%:ifa%<100then:&" - {pound}%a Min. Left"
 61916 ifzzthena%=usr(0):&"{f6} - Stack Free: {pound}%a"
@@ -96,7 +96,7 @@
 61931 dr=3:a$="e.macros":gosub4
 61932 ife%=.then:&,2,2:a=val(a$):&"{f6:2}":x=int(rnd(1)*a)+2:gosub1:&,3,2
 61933 close2:return
-61985 poke{sym:ptrlinm},mp%:&"{f6}":return
+61985 poke{sym:usrlin},mp%:&"{f6}":return
 61989 &"{f6:2}Unknown Command. Enter {f5}?{f5} For Help.":return
 61990 ni=val(an$):n1$=cc$+mid$(str$(ni),2):b$="-"+n1$:n2$=""
 61991 ifleft$(an$,1)="!"thenni=-1:n1$=mid$(an$,2,3):b$=" @ "+n1$

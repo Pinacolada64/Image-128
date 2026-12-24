@@ -1,7 +1,7 @@
 # the API level, and what it stands for: the equates.asm values the
 # modules use, and the im lines 3_0-preface.lbl names. Written by
 # tools/mkpkg.py api --update or --bump: not edited by hand.
-level 1
+level 2
 line 1 im
 line 2 im
 line 3 im
@@ -20,6 +20,7 @@ line 17 im
 line 18 im
 line 19 im
 line 24 im
+line 27 im
 line 28 im
 line 30 im
 line 31 im
@@ -88,6 +89,7 @@ line 371 im
 line 375 im
 line 377 im
 line 378 im
+line 380 im
 line 390 im
 line 427 im
 line 428 im
@@ -159,7 +161,7 @@ sym ndx $00d0
 sym pagecol $1bfa
 sym pntr $00ec
 sym protostart $1c00
-sym ptrlinm $188d
+sym ptrlinm $188f
 sym readmode $18d5
 sym ridbe $0a18
 sym ridbs $0a19
@@ -173,13 +175,15 @@ sym sctop $00e5
 sym shflag $00d3
 sym strend $0033
 sym sxreg $0007
+sym tblcta $1500
 sym thmtbl $1bf6
 sym timeset $18b6
 sym txtend $1210
 sym txttab $002d
 sym tzoneh $1826
 sym tzonem $1827
-sym usrlin $188e
+sym usrlin $188d
+sym usrlinm $188e
 sym uzoneh $1828
 sym uzonem $1829
 sym vartab $002f

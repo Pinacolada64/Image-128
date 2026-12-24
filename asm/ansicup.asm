@@ -5,8 +5,7 @@
 ;  and X Rights, each through xchrout: to the console and the modem. For
 ;  an ANSI caller (flags 16 and 18) outmod sends each of those as its own
 ;  sequence (Esc[B, Esc[C: 3 bytes), so row 20, column 30 cost 154 bytes.
-;  Now: the console gets Home, Downs and Rights as before (outscn0 alone,
-;  so Image's own cursor, sline/scnpos, follows), and the modem one CUP,
+;  Now: the console's cursor is moved by itself, and the modem gets one CUP,
 ;  Esc[row;colH (rows and columns from 1), sent raw (outm) when outmdm0
 ;  would send anything (inchat, or carchk4: not local, carrier up). The
 ;  modem's column and line counts (modclm, usrlin) are set as the Home,
@@ -18,36 +17,49 @@
 ;  (all of it here, then straight back to cursposn's caller). The counts
 ;  are in cursposn's own operands (cursp0+1 rows, cursp2+1 columns).
 
+;  12/16/2026: the console's cursor is put in place directly, for a Commodore caller too, and no further down than the console's
+;  last line (botline: row 15 with the screen mask on). It was Home, Downs
+;  and Rights printed one at a time, and each Down past the last line
+;  scrolled the console. What's printed below that line now goes over it.
+;  12/17/2026: by sline and scnpos, the screen's own row and column, as Home
+;  (schome) does; not poscrsr: the KERNAL's plot counts from the window's top,
+;  and setup's is row 6 (i/su.config), so &,70,0,6 went to row 12, what was
+;  above it wasn't cleared, and the Drives part scrolled.
+
 cursans:
-	cmp #2
-	beq cursan1
-	lda #cursor_home
-	jmp xchrout
+	pha
+; the console: at its last line or column if the place is past it
+	jsr crsroff
+	ldx cursp2+1
+	cpx rmargin
+	bcc cursan1
+	ldx rmargin
 cursan1:
+	ldy cursp0+1
+	cpy botline
+	bcc cursan2
+	ldy botline
+cursan2:
+	sty sline
+	stx scnpos
+	jsr sccrsr
+	pla
+	cmp #2
+	beq cursan8
+; a Commodore caller: Home here, then cursposn's Downs and Rights
+	lda #cursor_home
+; one character to the modem only (outmdm: if there's a caller); keeps .x
+cursmdm:
+	sta $fe
+	txa
+	pha
+	jsr outmdm
+	pla
+	tax
+	rts
+cursan8:
 	pla		; not back to cursposn: to its caller
 	pla
-; the console: Home, Downs, Rights
-	lda #cursor_home
-	jsr cursscn
-	lda cursp0+1
-	sta cursan_n
-cursan2:
-	lda cursan_n
-	beq cursan3
-	lda #cursor_down
-	jsr cursscn
-	dec cursan_n
-	jmp cursan2
-cursan3:
-	lda cursp2+1
-	sta cursan_n
-cursan4:
-	lda cursan_n
-	beq cursan5
-	lda #cursor_right
-	jsr cursscn
-	dec cursan_n
-	jmp cursan4
 ; the modem: where Home, Downs and Rights leave outadj's counts
 cursan5:
 	lda cursp2+1
@@ -77,11 +89,6 @@ cursan6:
 	jmp outm
 cursan9:
 	rts
-
-; one character to the console only
-cursscn:
-	sta $fe
-	jmp outscn0
 
 ; A (1-255) in decimal to the modem, without leading zeros
 cursdec:
@@ -116,7 +123,5 @@ cursdg4:
 	pla
 	rts
 
-cursan_n:
-	byte 0
 cursan_d:
 	byte 0

@@ -46,6 +46,12 @@ Image BBS 128's BASIC is BASIC 7.0: modules that use its keywords (`instr`, `do`
 
 === How to Get Help
 
+Found a mistake in this guide, or a bug in Image BBS 128?
+Pick a form at https://github.com/Pinacolada64/Image-128/issues/new/choose: _Documentation_ for the guide, _Bug report_ for the BBS.
+You'll need a GitHub account, which is free.
+
+Some of Image BBS 3.0's chapters aren't here yet: Known Issues, in the Sysop's Manual, lists them.
+
 == Programming Image BBS 128
 
 // Chapters of Image BBS 3.0's guide still to be ported (ImageBBS3 docs/),

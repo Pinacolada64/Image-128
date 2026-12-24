@@ -30,20 +30,21 @@ A 3.0 module's `poke 951,ll%` has to change to that; `poke 951` on the 128 write
 | `ll%`
 | Terminal width in columns.
 
-| `ptrlinm`
+| `usrlin`
 | `6285`
 | `$188d`
 | `970`
 | _n/a_
-| Number of lines output, for the **More** prompt.
-Reset it with `+poke {sym:ptrlinm},0+`, as `im` 200 and 206 do.
+| Number of lines sent to the caller since the last key, for the **More** prompt.
+Reset it with `+poke {sym:usrlin},0+`, as `im` 200 and 206 do.
 
-| `usrlin`
+| `usrlinm`
 | `6286`
 | `$188e`
 | `971`
 | `mp%`
-| Terminal height in rows: `im` 200 pokes `mp%` here.
+| Terminal height in rows (`m`: the maximum): `im` 200 pokes `mp%` here.
+The **More** prompt comes when `usrlin` reaches it; `0` = no prompt.
 
 | `timeset`
 | `6326`
@@ -66,7 +67,7 @@ Not `0` = set: the flashing stops.
 | `$d004`
 | `53252`
 | _n/a_
-| Control input line length (`&,1` and MCI `{pound}i`).
+| Control input line length (`&,1` and MCI `£i`).
 The same address as on the C64.
 |===
 
@@ -75,8 +76,6 @@ The same address as on the C64.
 ====
 * `timeset`: 3.0's guide said `0` = "Clock has been set, stop flashing".
 It's the other way round: the IRQ (`irq1`, `asm/irqhn.asm`) flashes the status line while `timeset` is `0`.
-* `ptrlinm` and `usrlin`: the names in `asm/equates.asm` don't match what the bytes hold (the line count and the screen height), and the ML's More prompt (`moreprmt`) uses a third byte, `usrlinm` (`6287`, `$188f`).
-The table gives what `im` puts in each; which byte is the count and which the page length in the ML is still being checked (`modules/TODO.md`).
 * 830 was "Time limit" in 3.0's guide: it's the _idle_ time limit (`idlemax`, checked in `getchr`, `asm/chrio.asm`).
 ====
 
