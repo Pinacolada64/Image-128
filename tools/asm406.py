@@ -46,6 +46,8 @@ def main():
         new = [pat.sub(lambda m: '%s$%02x' % (m[1], w[m[2].lower()] + int(m[3])), l) for l in text.split('\n')]
         n += sum(a != b for a, b in zip(new, text.split('\n')))
         open(os.path.join(out, os.path.basename(f)), 'w', encoding='latin-1', newline='').write('\n'.join(new))
+    for f in glob.glob(os.path.join(src, '*.dat')):   # what splash.asm embeds
+        shutil.copy(f, out)
     print(f'asm406.py: {n} lines written for 4.06')
 
 

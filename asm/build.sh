@@ -134,6 +134,11 @@ for o in $overlays; do
 	done
 done
 spawn "$here" boot.asm "$C64LIST" boot.asm -prg:boot.prg -ovr
+# "splash test", "splash test 2" and "splash test 3" (features.d81): the
+# designs for the splash screen, each by itself; tools/splash.py makes their pictures (*.dat)
+for n in 1 2 2b 3; do
+	spawn "$here" splash$n.asm "$C64LIST" splash$n.asm -prg:splash$n.prg -ovr
+done
 
 modwrites=()
 # the test modules (i.test*, and the pages i.test calls loads, i/test*) go
@@ -225,6 +230,11 @@ python3 "$repo/tools/split-ml.py" ml.prg ml.sym "$build"
 # (the tools read the symbols and the .prg files from asm/)
 [ -z "$convert_all" ] || cp ./*.prg ml.sym "$asm/"
 cp boot.prg "$build/boot 128.prg"
+for n in 1 2 2b 3; do
+	t="splash test"; [ $n = 1 ] || t="splash test $n"
+	cp splash$n.prg "$build/$t.prg"
+	featwrites+=(-write "$build/$t.prg" "$t")
+done
 
 if [ $mode = ml ]; then
 	[ -f "$build/image128.d81" ] || { echo "build.sh: no build/image128.d81: run asm/build.sh first" >&2; exit 1; }
