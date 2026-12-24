@@ -3,6 +3,8 @@
 ; it draws the one the editor is on ($d7). A test program for now: boot.asm
 ; doesn't use it.
 ;
+; splash2.asm is "splash test 2", the same with the second design.
+;
 ; The pictures are splash40.dat and splash80.dat, drawn and packed by
 ; tools/splash.py, which describes the packing (unpack, below).
 ;
@@ -12,7 +14,7 @@
 ; picture still up: the MMU's shared RAM is only for the 8502, so the VIC
 ; sees bank 1 even after intro shares the bottom 16K.
 ;
-; 80 columns: the text screen with a character set of our own (387 of 512
+; 80 columns: the text screen with a character set of our own (up to 510
 ; characters), so it works with 16K of VDC RAM and has 16 colors. The
 ; KERNAL's DLCHR puts the normal characters back.
 
@@ -345,9 +347,14 @@ setsrc:
 	stx src+1
 	rts
 
+; design 2's data runs past $4000, under BASIC's ROM: RAM there for the read
 getsrc:
 	ldy #0
+	ldx mmucr
+	lda #$0e	; bank 0's RAM, the KERNAL and I/O
+	sta mmucr
 	lda (src),y
+	stx mmucr
 	inc src
 	bne getsrc1
 	inc src+1
@@ -364,7 +371,14 @@ fontrow:	byte 0
 count:		byte 0
 byteval:	byte 0
 
+{ifdef:design2}
+pic40:
+	embed "splash2-40.dat"
+pic80:
+	embed "splash2-80.dat"
+{else}
 pic40:
 	embed "splash40.dat"
 pic80:
 	embed "splash80.dat"
+{endif}
