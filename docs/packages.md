@@ -6,8 +6,8 @@ utilities) from within Image BBS 128. An add-on travels as one file, a
 on, hooks it into the BBS (a command, a login module...), and remembers what
 it did so it can be undone.
 
-Phases 1 (`tools/mkpkg.py`, the PC side) and 2 (`++ copier`) are written; the
-rest isn't. It answers the two "to decide" questions of
+Phases 1 to 4 are written: `tools/mkpkg.py` (the PC side), `++ copier`, and
+`PK`'s installing and making packages. The rest isn't. It answers the two "to decide" questions of
 TODO's "an installer for add-ons" item (11/13 and 12/14/2026):
 
 | Question | Answer |
