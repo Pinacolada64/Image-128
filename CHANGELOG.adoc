@@ -5,6 +5,16 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+=== December 24, 2026
+
+* *The 1581 disk set's second disk is a package,* `+image-files.pkg+`: Image BBS
+3.0's screens, menus and settings files, and the test modules. Install it with
+`+PK+` once the BBS is running (Setting up, "The disk sets"). The 1541 set hasn't
+changed.
+* *``+PK+`` copes with packages of many files:* it no longer stops at the More
+prompt while it checks and copies, allows room for a long receipt, and removes
+an add-on with more than about 20 files you may have edited (that was an error).
+
 === December 23, 2026
 
 * *``+PK+`` installs, lists, removes and makes add-ons,* each one package file with
