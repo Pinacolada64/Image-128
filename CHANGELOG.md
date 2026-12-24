@@ -7,6 +7,10 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 23, 2026
 
+- **`UP` updates Image's own files** from a disk: each goes to the drive it
+  belongs on, and the one it replaces is kept, so you can put it back. On a BBS
+  that's already set up, copy `i.UP` and add the command (Sysop Commands,
+  "`UP`") (#160).
 - **A board's serial number shows at logon,** as `S# G0895` under the copyright
   line. A build has none, and shows none, until `tools/serial.py` sets it in
   `boot 128`. Copy the new `boot 128` and `ml.` files together.

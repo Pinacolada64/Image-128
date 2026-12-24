@@ -36,6 +36,7 @@ command typed without it is an unknown command.
 | `UU` | a cursor-driven view of the user accounts (`i.UU`) | yes |
 | `RS` | reserves an account for a new user (`i.RS`) | yes |
 | `CP` | the file copier ([Cleaning up a disk: `CP`](#cleaning-up-a-disk-cp)) | yes |
+| `UP` | puts newer versions of Image's own files on their drives, and keeps the old ones ([Updating Image's files: `UP`](#up-updating-images-files)) | yes |
 | `DE` | the Direct Download editor, for `DX` ([Leaving a file for one caller: `DE`](#leaving-a-file-for-one-caller-de)) | yes |
 | `MU` | moves messages between message bases (`i.MU`) | yes |
 | `RF` | reads a file of any type: SEQ, PRG, USR or REL (`i.RF`) | yes |
@@ -870,6 +871,69 @@ information, to Feedback.
 The new user application (`i/lo.new`) asks "Are You An IMAGE BBS
 Owner?", and writes the new caller's record (or `n`); it creates
 `e.sysop` if it isn't there.
+
+## `UP`: Updating Image's files
+
+Copies newer versions of Image's own files onto the drives they belong on,
+and keeps each file it replaces so you can put it back. It's for the BBS
+itself, not add-ons.
+
+### Updating: `U`
+
+1. Say where the new files are: one of Image's drives (1-6), or a device
+   (8-30) and its drive, partition or LU.
+2. Type a name (`i.CP`), a pattern (`i/MM*`), or Return for everything.
+3. `A` takes all of them, `P` asks about each, `L` lists them with the drive
+   each goes to.
+4. If `im 128`, `boot 128` or the ML is among them, `UP` asks where the boot
+   disk is. They can't be updated from the boot disk itself.
+5. `Update 12 files?` starts it. A file that's the same already is left alone.
+
+| File | Goes to |
+|---|---|
+| `s.` | drive 1, System |
+| `i.`, `i/`, `sub.`, `++`, `t.`, `ml.rs232` | drive 5, Module |
+| `im 128`, `boot 128`, the other `ml.` files | the boot disk |
+
+It passes over everything else (`e.`, `u.`, `nm.`, `bd.data`...): those hold
+your own settings and records. REL files are passed over too.
+
+Each file is copied under another name and compared with the original first.
+Only then is the old one renamed and the new one given its name, so a full
+disk or a bad copy leaves the old file in place.
+
+### Restoring: `R`
+
+Type the file's name, or Return for all of them. Choose from the list, which
+shows when each was replaced (1 is the latest; the last 99 that match are
+shown). The file in use now is kept too, so a restore can be undone the same
+way.
+
+### The log: `V`
+
+`update.log`, on the Etcetera drive, has a line for each file updated, added,
+restored or failed:
+
+```
+updated  5 p up.2612171430.01 i.CP
+```
+
+That's `i.CP` on drive 5, a PRG file, whose old version is now
+`up.2612171430.01` (2026, 12/17, 14:30, the first that time) on the same drive.
+
+### What to keep in mind
+
+- Don't scratch `update.log`: it's the only record of which `up.` file is which.
+- The old files stay until you scratch them. `CP`'s Multi-Scratch with a
+  pattern does it: `up.2612*` is December 2026's.
+- Modules, `im` and the ML from one build go together. Update them all from the
+  same disk, not some of them.
+- After updating `im 128` or the ML, restart the BBS. Modules are used from the
+  next time each is loaded.
+- If typing `UP` gives "Unknown Command", your BBS was set up before there was
+  one. Copy `i.UP` to the Module drive with `CP`, and add the command with
+  `IM`'s ECS editor, for the module `UP`. Updates never touch your command set
+  (`e.ecs.main`), so it stays added.
 
 ## `LTK`: Lt. Kernal Chat
 

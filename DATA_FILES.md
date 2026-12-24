@@ -223,6 +223,7 @@ chosen: its overlay isn't loaded yet.
 | `e.loginmods` | PRG | the login modules | `IM` Login Mods (`i/IM.logon`) |
 | `e.logoffmods` | PRG | the logoff modules (the same format), run by `i/lo.logoff` when checkmark 51 is on | `IM` Logoff Mods (`i/IM.logon`) |
 | `e.maintmods` | SEQ | the modules AutoMaint runs | `IM` AutoMaint Mods (`i/IM.logon`) |
+| `update.log` | SEQ | every file updated or restored, and which `up.` file is its old version (_created_) | `UP` (`i.UP`) |
 | `e.sysoplist` | PRG | the accounts Instant Login offers | `i/IM.logon` |
 | `e.macros` | REL | the macros | `IM` Macros Editor (`i/IM.macros`) |
 | `e.i.modem` | REL | the modem's settings | setup's Modem part, `IM` Modem Config (`i/IM.modem`) |

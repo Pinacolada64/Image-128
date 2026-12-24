@@ -199,6 +199,9 @@ normal and inverted (Sysop Commands, {quot}``+T+``: carrier detect"); `+F+`, `+C
 and `+D+` run Feedback/Mail, Copy Files and Display Files and come back.
 * *``+IM+`` H's Lightbar Defs* reads the lightbar help text (`+s.lightdefs+`,
 a line for each checkmark) from `+i/IM.lightbar+`, not `+i.IM+`.
+* *``+UP+``* updates Image's own files from a disk: each goes to the drive it
+belongs on, is compared after it's copied, and the one it replaces is kept,
+so you can put it back (Sysop Commands, "`+UP+`").
 * *``+VL+``,* a list of BASIC's variables and arrays in bank 1, and *``+MM+``,*
 the memory figures for each bank (Sysop Commands, {quot}``+VL+``: Variable
 List").
