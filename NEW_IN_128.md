@@ -53,7 +53,7 @@ chapters, and PULL_REQUESTS.md lists the change each came from.
 - **Disk sets.** Image 128 comes on two 1581 disks or seven 1541 disks, with
   Image BBS 3.0's System and Etcetera files on the last ones. Setup asks for
   each disk in turn (Setting up a new system, "The disk sets"). The 1581 set's
-  second disk has them as one package, which `PK` installs.
+  second disk also has the test modules, as a package for `PK`.
 - **Setup tests the modem:** it sends `AT` and says whether the modem
   answered, on the user port, a SwiftLink or a Turbo232 (Setting up a new
   system, "The parts").
