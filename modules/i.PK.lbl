@@ -104,9 +104,20 @@
 
 ' --- for the parts too (pk_helpers.lbl has these numbers) ---
 
-' the package open on #3, its first line in jl$
+' the package open on #3, its first line in jl$. j4: the drive's command
+' channel if it's a JiffyDOS 1541 (cmp $22, beq at $fb7a in its ROM), else 0
 {number:3800}
-	close 3:open 3,j1%,3,j1$+j2$:&,2,3:jl$=a$+"":return
+	close 3:open 3,j1%,3,j1$+j2$:jd=.:gosub {:cmd}:j4=.:a=.:print#h,"m-r"chr$(122)chr$(251)chr$(3)
+	for i9=1 to 3:get#h,a$:a=a*256+asc(a$+chr$(.)):next:if a=12919536 then j4=h
+	&,2,3:jl$=a$+"":return
+
+' before #3 is read again after a pause. JiffyDOS's 1541 ROM reads a sector
+' without starting the motor if the head is on its track ($22) already; with
+' the motor stopped and a sync mark under the head, it waits for good. No
+' track in $22 makes it seek, which starts the motor (12/26/2026)
+{number:3805}
+	if j4 then print#j4,"m-w"chr$(34)chr$(.)chr$(1)chr$(.)
+	return
 
 ' h: the command channel of drive jd (0: the package's own), left open; one a
 ' device. dv% and dr$ are the drive's
@@ -204,4 +215,4 @@
 	gosub 3:if st then:&"{f6}{lt. red}Device not present.{f6}":return
 	j1%=dv%:j3%=dr%(dr):j1$=dr$:jo=.:return
 
-	rem "i.PK 2026-12-24 rs"
+	rem "i.PK 2026-12-26 rs"

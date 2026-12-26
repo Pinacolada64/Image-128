@@ -10,9 +10,11 @@
 '                 one first (to jb$(n)), d delete it first, s skip
 '   ja$           y or n for each hook (the "r" lines, in order)
 '   jo            0: the part did its work; 1: stopped (it has said why)
+'   j4            the package's command channel if pk.wake is needed, else 0
 '   jl$           a line of the package; jy$ jd jg$ jz jc$ jx$ an f line's
 '                 type, drive, flag, length, CRC and name
 {assign:3800	=3800	} ' pk.open: the package on #3, its first line in jl$
+{assign:3805	=3805	} ' pk.wake: before reading #3 again after a pause (a JiffyDOS 1541)
 {assign:3810	=3810	} ' pk.cmd: h = drive jd's command channel; dv%, dr$
 {assign:3820	=3820	} ' pk.close: #2, #3 and those channels
 {assign:3830	=3830	} ' pk.parse: jl$, an f line, into its parts

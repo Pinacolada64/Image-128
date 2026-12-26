@@ -23,7 +23,7 @@
 	loop:if x<y then return
 
 	close 15:gosub 3800:ji$="":ja$="":for i=1 to 7:jb%(i)=.:next:i=.
-	do:&,2,3:jl$=a$+"":if jl$="^" then exit
+	do:gosub 3805:&,2,3:jl$=a$+"":if jl$="^" then exit
 	if left$(jl$,2)="f " then gosub {:file}
 	if left$(jl$,2)="r " then gosub {:hook}
 	loop until tr%<1 or a=4
@@ -67,4 +67,4 @@
 {:there}
 	gosub 3810:open 2,dv%,2,dr$+n$:input#h,e,e$:close 2:x=-(e<>62):return
 
-	rem "i/PK.plan 2026-12-24 rs"
+	rem "i/PK.plan 2026-12-26 rs"
