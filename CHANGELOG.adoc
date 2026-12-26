@@ -8,9 +8,13 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 === December 26, 2026
 
 * *Today in History is a package,* `+today-hist.pkg+`, on the 1581 disk set's
-second disk: its login module, its AutoMaint module and the twelve months'
+second disk, and on a 1541 disk of its own, `+image128-today.d64+`: its login module, its AutoMaint module and the twelve months'
 files. `+PK+` copies them and turns it on (Setting up, "Installing Today in
 History"). The two modules aren't on the BBS disk any more.
+* *`+PK+` doesn't freeze reading a package from a 1541 with JiffyDOS.* If the
+drive's motor had stopped while `+PK+` was busy elsewhere, the drive could wait
+for good, and the BBS with it. Copy the new `+i.PK+`, `+i/PK.check+`, `+i/PK.plan+`
+and `+i/PK.copy+`, all together.
 * *The logon goes straight on when there are no facts yet,* in place of an empty
 screen and "Smack A Key". Copy the new `+i/lo-today+`.
 * *A modem that doesn't answer no longer stops the BBS* at startup or after a

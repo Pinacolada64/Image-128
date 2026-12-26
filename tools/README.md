@@ -137,6 +137,6 @@ LTK DIR's images to `build/ltk/` again).
 - `pk_test.py`: the BBS's package manager (`PK`, i.PK) in x128, on a configured
   disk: installs, uses and removes test packages (tests/pkg/) and Wordle's, and
   an install stopped halfway. `--only today` tries Today in History's, with a
-  logon before and after AutoMaint
+  logon before and after AutoMaint; `--1541` with it installs from a 1541
 - `pkgcrc.py`: `++ copier`'s CRC calls and `&,16,2` in x128, on packages
   `mkpkg.py` makes (first `tools/standin.sh tests/standin/pkgcrc.bas`)

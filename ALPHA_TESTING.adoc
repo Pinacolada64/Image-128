@@ -163,6 +163,7 @@ You can do these without a modem.
 |S15 |Pick a section of Sysop Commands about a caller's command, such as `+UD+`, `+EP+` or `+PF+`, and follow it as you use the command |the BBS does what the manual says. Those sections were written from the program, not by trying each command, so tell us about anything that differs
 |S16 |On a copy of your system, `+UP+`: update from a disk of newer files, then `+R+` puts one of them back. A real CMD drive or SD2IEC is a good one to try |each file on its own drive, 0 failed, and the old version back after `+R+`
 |S17 |On a copy of your system, `+PK+`: install an add-on, use it, then remove it with `+R+` |it works; afterward its files and command are gone, except scores you chose to keep
+|S18 |On a copy of your system, `+PK+`: install `+today-hist.pkg+` from a real 1541 with JiffyDOS (`+image128-today.d64+`) |it copies all 14 files without stopping. If it freezes, tell us which file it was on
 |===
 
 === Lt. Kernal hard drives
