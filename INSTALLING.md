@@ -178,7 +178,7 @@ yet, `D` (or Return once all are asked) is done.
 | 2, Clock and Time Zone | how the clock is set at boot: by hand, or from a CMD device, a Lt. Kernal, a DS12C887, an Ultimate, a TeensyROM, or the last AutoMaint date. Then the system's time zone, from a list; with daylight saving time, setup also sets the alarms that change the clock (SYSOP_COMMANDS.md, "Daylight saving time") |
 | 3, Sysop Information | the sysop's account, user 1: handle, password (typed twice), first and last name, e-mail address |
 | 4, BBS Information | the board's name, the main prompt, the chat entry and exit messages, the credits a new user gets |
-| 5, Modem | the modem (tcpser, or a Hayes type at 2400 or 19200; `IM` can set up others later), whether it's on the user port or a SwiftLink or Turbo232 at `$DE00`, and its speed. Then it's tested: setup sends `AT` and says whether it answered. Without a modem, leave it at "No modem": with one set up, the BBS waits for it to answer each time it starts |
+| 5, Modem | the modem (tcpser, or a Hayes type at 2400 or 19200; `IM` can set up others later), whether it's on the user port or a SwiftLink or Turbo232 at `$DE00`, and its speed. Then it's tested: setup sends `AT` and says whether it answered. Without a modem, leave it at "No modem": with one set up, the BBS tries it for a few seconds each time it starts, and again every 10 minutes at the idle screen |
 
 ## Review, copy, write
 
