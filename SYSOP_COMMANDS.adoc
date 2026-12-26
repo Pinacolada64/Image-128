@@ -1063,6 +1063,7 @@ That's `+i.CP+` on drive 5, a PRG file, whose old version is now
   set (`+e.ecs.main+`), so it stays added.
 
 [[ltk]]
+[#ltk-chat]
 === `+LTK+`: Lt. Kernal Chat
 
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
