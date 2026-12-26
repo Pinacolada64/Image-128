@@ -2419,10 +2419,10 @@ Image 1.3 and above adds multiple levels of save and restore with an additional 
 <3> <<restore-variable-pointers,`&,28,2` Restore Variable Pointers>>: restore level 2 array pointers (this frees up memory used by the array but preserves level 1 system variables still needed by the BBS). `goto 300`: go to main prompt.
 
 .BASIC's pointers, the offsets a and s, and the 8 levels from $13d0
-image::images/amp27-save-table.svg[BASIC's pointers, the offsets a and s, and the 8 levels from $13d0]
+image::images/amp27-save-table.svg["BASIC's pointers, the offsets a and s, and the 8 levels from $13d0"]
 
 .&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step
-image::images/amp27-levels-example.svg[&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step]
+image::images/amp27-levels-example.svg["&,27,3, dim tt$(10), &,27,4, n9=9, dim tt$(10) again, &,28,4, &,28,3, step by step"]
 
 `tests/standin/arrays27.bas` runs those steps and checks each, and which levels change `daysofm` (Image 3.0's `i.test arrays` does the same as a module); the diagrams come from Image 3.0's `tools/amp27-diagrams.py`.
 

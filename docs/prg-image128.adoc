@@ -205,7 +205,7 @@ BASIC gets the middle 32K of each bank, and the ML modules wait in bank 1's
 own top, which the common RAM hides:
 
 .Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top
-image::images/memory-map.svg[Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top]
+image::images/memory-map.svg["Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top"]
 
 [width="100%",cols="20%,20%,20%,20%,20%",options="header",]
 |===
@@ -1320,7 +1320,7 @@ off).
 
 *Running it.* `i.ltk chat` runs it from the main prompt: the ECS
 command is shipped as `LTK` (in `e.ecs.main`). How to use it is in
-xref:../SYSOP_COMMANDS.adoc#ltk-chat["``LTK``: Lt. Kernal Chat"].
+xref:../SYSOP_COMMANDS.adoc#ltk["``LTK``: Lt. Kernal Chat"].
 
 `LTK` is a long ECS entry (32 bytes, `asm/ecs.asm` has the layout): flag
 `$c0` (active, used, a module, long), access `$ff $03` (all groups), the

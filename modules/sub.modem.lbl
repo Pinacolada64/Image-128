@@ -13,18 +13,23 @@
 {include:"..\asm\equates.asm"}
 
 60000 onimgoto60005,60055,60075,60100,60135,60205,60180,60325,60395,60070:goto60110
-60005 ifval(mt$)=0thenreturn
+' im=1, reset: 12/26/2026: five tries, then it gives up and comes back with q7
+' 5 (0: the modem answered, or there isn't one set up). It used to try for
+' ever, so a BBS whose modem was off or gone never got to the idle screen, not
+' even for the console. i/lo.idle says so, and resets it again every 10 minutes
+60005 q7=.:ifval(mt$)=0thenreturn
 60010 get#131,a$:gosub60070:gosub60395:m$="z":t=50:gosub60325
 60015 m$="e0v0":ifmid$(mt$,7,1)="H"thenm$=m$+"h":ifmid$(mt$,6,1)="0"thenm$=m$+"0"
 60020 m$=m$+"x"+mid$(mt$,8,1)+"m"+chr$(mf+48)+"b"+mid$(mt$,10,1)
-60025 gosub60045:on-(t=0)goto60010:&,52,43,3:a=49:ifa%ormid$(mt$,3,1)<>"A"thena=48
+60025 gosub60045:on-(t=0)goto60042:&,52,43,3:a=49:ifa%ormid$(mt$,3,1)<>"A"thena=48
 ' 10/27/2026: s2, the Hayes escape character, from mt$ 13-14 (two hex digits,
 ' i/IM.modem's flag 13, from hx$); "00" (not set) is 27, ESC, as it always
 ' was. instr() gives each digit's value plus 1, 0 if it isn't in hx$: 27 too
 60030 q8=instr(hx$,mid$(mt$+"00",13,1)):q9=instr(hx$,mid$(mt$+"00",14,1)):q9=16*q8+q9-17:ifq8*q9=.orq9=.thenq9=27
-60031 m$="s0="+chr$(a)+"s2="+mid$(str$(q9),2)+"s7=25":gosub60045:on-(t=0)goto60010:&,22,10
+60031 m$="s0="+chr$(a)+"s2="+mid$(str$(q9),2)+"s7=25":gosub60045:on-(t=0)goto60042:&,22,10
 60035 an$=in$:&,15,2:m$=an$:gosub60045
-60040 on-(t=0)goto60010:&,22,10:goto60395
+60040 on-(t=0)goto60042:&,22,10:q7=.:goto60395
+60042 q7=q7+1:on-(q7<5)goto60010:goto60395
 60045 x=1
 60050 a$=m$:t=50:&,22,10:gosub60325:x=x-1:on-(a<>0andx>0)goto60050:return
 60055 z=val(mt$):gosub60075:gosub60185:ifa=.then60070
@@ -97,4 +102,4 @@
 60390 onxgoto60355,60360,60365,60370,60375,60380,60385:goto60355
 60395 &,4:on-(peek({sym:ridbs})<>peek({sym:ridbe}))goto60395:a$="":return
 60400 copyright 1995 new image 1/24/95
-60405 rem "sub.modem (c)nissa 210501 lh"
+60405 rem "sub.modem (c)nissa 210501 lh, 2026-12-26 rs"

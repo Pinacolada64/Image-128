@@ -17,6 +17,13 @@
 #   make prg-lua                the same guide by lualatex instead of
 #                               asciidoctor-pdf,
 #                               build/docs/Image128-Programmers-Reference-lua.pdf
+#   make html                   both books as web pages, with a front page
+#                               (docs/index.adoc): build/site/. GitHub
+#                               publishes it at
+#                               https://pinacolada64.github.io/Image-128/
+#                               (.github/workflows/docs.yml). Needs only
+#                               asciidoctor, asciidoctor-lists, pygments.rb
+#                               and Pygments: no pandoc or TeX
 #   make clean-docs
 #
 # Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
@@ -110,7 +117,7 @@ define book_adoc
 	  for d in $^; do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
 endef
 
-.PHONY: docs manual prg prg-lua clean-docs
+.PHONY: docs manual prg prg-lua html clean-docs
 
 manual: $(MANUALS)
 
@@ -150,6 +157,38 @@ $(PRG_LUA_PDF): $(XML)/prg-master.xml $(PREAMBLE) $(PRG_LISTINGS) $(FILTER) $(SI
 	@echo "Rendering the programmer's guide with lualatex -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -H $(PRG_LISTINGS) -M subtitle="Programmer's Reference Guide" -o $@
 
+# the web pages, in a folder of their own that can be published as it is.
+# The guide links to the sysop's docs by their files' names, as GitHub shows
+# them; here they're one page. No web fonts: the text would wait for Google's.
+# tools/htmlcheck.py: a broken link stops it
+SITE := build/site
+SITE_FLAGS := -a experimental -a toc=left -a icons=font -a sectanchors -a source-highlighter=pygments -a webfonts! \
+	-a docdate="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
+SYSOP_HTML = $(foreach d,$(SYSOP_DOCS),-e 's|"\.\./$(d:.adoc=.html)\#|"sysop-manual.html\#|g')
+
+html: $(SITE)/index.html $(SITE)/sysop-manual.html $(SITE)/programmers-reference.html
+	rm -rf $(SITE)/images
+	cp -r docs/images $(SITE)/images
+	tools/htmlcheck.py $(SITE)
+
+$(SITE)/index.html $(SITE)/sysop-manual.html $(SITE)/programmers-reference.html: Makefile
+
+$(SITE)/index.html: docs/index.adoc
+	@mkdir -p $(dir $@)
+	asciidoctor $(SITE_FLAGS) -a toc! $< -o $@
+
+$(SITE)/sysop-manual.html: $(OUT)/sysop-manual.adoc $(SYSOP_DOCS)
+	@mkdir -p $(dir $@)
+	sed '1s/.*/= Image BBS 128 Sysop`'"'"'s Manual/' $< >$(OUT)/sysop-manual-web.adoc
+	asciidoctor $(SITE_FLAGS) -a toclevels=2 $(OUT)/sysop-manual-web.adoc -o $@
+
+# (asciidoctor-lists leaves the code in a list's titles as escaped tags)
+$(SITE)/programmers-reference.html: $(PRG_SRC) tools/pygments/imagebbs_lexer.py
+	@mkdir -p $(dir $@)
+	PYTHONPATH=tools/pygments asciidoctor $(PRG_FLAGS) $(SITE_FLAGS) docs/prg-master.adoc -o $@
+	sed -i -E 's|&lt;(/?code)&gt;|<\1>|g' $@
+	sed -i $(SYSOP_HTML) $@
+
 docs: $(PDFS)
 
 $(PDFS): $(FIGS) $(SVGFILTER)
@@ -173,4 +212,4 @@ $(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
 clean-docs:
-	rm -rf $(PDFS) $(MANUALS) $(PRG_LUA_PDF) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML)
+	rm -rf $(OUT)/sysop-manual-web.adoc $(PDFS) $(MANUALS) $(PRG_LUA_PDF) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML) $(SITE)

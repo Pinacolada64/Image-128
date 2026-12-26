@@ -1,7 +1,7 @@
 ' sub.su.modem -- the new-system setup's Modem part (i/su.config, 5): which
 ' modem, what it's connected to, its speed, and a test: does it answer AT?
 ' A menu, as the other parts; "No modem" to start with, as a BBS with one set
-' up waits at boot until it answers (sub.modem 60010-60050). 12/17/2026.
+' up tries it at boot, and every 10 minutes (sub.modem 60010-60050). 12/17/2026.
 '
 '   im=1  the part
 '   im=2  the files, after sub.su.write has made e.data: e.i.modem (this

@@ -1,0 +1,22 @@
+= Image BBS 128
+
+Image BBS 128 is Image BBS 3.0 for the Commodore 64, ported to the Commodore 128: a bulletin board that runs in BASIC 7.0, on the 40- or 80-column screen.
+It's alpha software, and testers are welcome.
+
+== The manuals
+
+link:sysop-manual.html[*Sysop's Manual*]::
+What's new, setting up a system, and running it: every sysop command, the full-screen editor and the status area.
+It also has Known Issues and Alpha Testing, the list of what still needs trying.
+
+link:programmers-reference.html[*Programmer's Reference Guide*]::
+Writing and changing modules: the `im` routines, every `&` call, variables, data files, and how the 128 differs from the C64.
+Some chapters are still to come.
+
+Each is one long page, so your browser's Find searches all of it.
+They describe the source on GitHub as it is now, which can be newer than the disks you have.
+
+== The project
+
+* https://github.com/Pinacolada64/Image-128[The source on GitHub], with how to build the disks
+* https://github.com/Pinacolada64/Image-128/issues/new/choose[Report a bug, a test result or a mistake in the manuals]

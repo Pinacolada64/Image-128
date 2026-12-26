@@ -5,6 +5,12 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+=== December 26, 2026
+
+* *A modem that doesn't answer no longer stops the BBS* at startup or after a
+call. The idle screen says `No Answer From Modem`, and the BBS tries again every
+10 minutes (#110). Copy the new `sub.modem` and `i/lo.idle`, both together.
+
 === December 24, 2026
 
 * *The 1581 disk set's second disk is a package,* `+image-files.pkg+`: Image BBS

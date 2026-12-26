@@ -1063,7 +1063,6 @@ That's `+i.CP+` on drive 5, a PRG file, whose old version is now
   set (`+e.ecs.main+`), so it stays added.
 
 [[ltk]]
-[#ltk-chat]
 === `+LTK+`: Lt. Kernal Chat
 
 A chat room for a BBS on a multiplexed Lt. Kernal hard drive, where up to
@@ -1232,7 +1231,7 @@ stays there for 30 seconds before `+System Idle+` comes back:
 [cols=",",options="header",]
 |===
 |Key |Message
-|`+6+` |`+Resetting Modem+`, then `+Modem Reset+`
+|`+6+` |`+Resetting Modem+`, then `+Modem Reset+`, or `+No Answer From Modem+` if it's off or not connected. The BBS runs without it, and tries again every 10 minutes
 |``pass:c[+]`` `+-+` |`+Default Color+` and its number
 |`+£+` |`+Answering Call+`
 |`+T+` |the carrier detect setting (below)

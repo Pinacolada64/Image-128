@@ -79,10 +79,14 @@
 ' 4213 sets the colour on its first pass; idlekey 0: a key pressed before now
 ' doesn't count. f3: the view to draw again
 4200 poke{sym:idletool},.:poke{sym:idlecolr},255:poke{sym:idlekey},.:poke{sym:idlemsgt},255:poke{sym:idlemsgt}+1,255:q=.:k=1:im=10:gosub446:poke53248,.:poke53252,.:onf3gosub4400,4420,4430
-4202 t1%=mn%:ti$="000000":gosub4472
+' 12/26/2026: q7, from sub.modem's reset: not 0, the modem never answered
+4201 ti$="000000":ifq7thengosub{:modem_silent}
+4202 t1%=mn%:gosub4472
 4204 on-(ti>36000)gosub{:prime_time}
-4205 mm=6:on-(ti>36000)gosub3000:ifmn%<>t1%thent1%=mn%
+' every 10 minutes: the modem reset (i.lo 3040, which puts ti back to 0)
+4205 mm=6:ifti>36000thengosub3000:ifq7thengosub{:modem_silent}
 4206 &,52,41,3:z%=a%:&,52,40,3:z%=z%+2*a%:on-(z%<>kk)gosub4010
+4207 ifmn%<>t1%thent1%=mn%
 4208 &,52,4,3:zz=a%:ifzzthenim=4:gosub446:goto4008
 ' checkmark 64 (page 5's first label, left): daylight saving time is checked
 ' when it's set, by an alarm at the hour the clock changes (IM, H, B). Set
@@ -125,7 +129,7 @@
 4230 k=k+(k>.):on-(a$=" "ork=1)goto4200:on-(a$<>""and(a$<"{f1}"ora$>"{f8}"))gosub4270
 4231 &,52,43,3:ona%goto4204
 4232 im=5:gosub446:onagoto4006,4264:gosub{:status_idle}:goto4204
-4264 cm$="Ring Detected":gosub9:&,69,5,21,cm$,$83:goto4202
+4264 cm$="Ring Detected":gosub9:&,69,5,21,cm$,$83:ti$="000000":goto4202
 
 ' --- the menu ---
 ' ?: the menu (also for a key not listed, 4230)
@@ -235,7 +239,9 @@
 4670 cm$="Garbage Collecting":gosub9:&,40:gosub4890:a$="MM":goto70
 ' 6: reset modem
 {:key_modem}
-4680 cm$="Resetting Modem":gosub9:mm=6:gosub3000:cm$="Modem Reset":goto{:status_message}
+4680 cm$="Resetting Modem":gosub9:mm=6:gosub3000:cm$="Modem Reset":ifq7=.then{:status_message}
+{:modem_silent}
+4682 cm$="No Answer From Modem":goto{:status_message}
 ' T: toggles lightbar flag 58 ($3a), Invert DCD; the ML's carrier_update then
 ' sets carrst and the check mark from it, so don't poke carrst itself. The
 ' message says whether the result is right: nobody is connected here, so
@@ -314,4 +320,4 @@
 ' before a module that comes back to idle: SuperCPU off, modem off hook, time
 ' left 101 (its carrier checks pass), no clock display, idletool set
 4890 gosub 4470:print#131,"ath1":tr%=101:poke{sym:clock},.:poke 53248,1:poke {sym:idletool},1:return
-4990 rem "i/lo.idle (c)nissa 2023-07-11, 2026-10-22 rs, 2026-12-24 rs"
+4990 rem "i/lo.idle (c)nissa 2023-07-11, 2026-10-22 rs, 2026-12-24 rs, 2026-12-26 rs"
