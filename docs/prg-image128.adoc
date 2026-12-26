@@ -1457,6 +1457,13 @@ How setup knows a set: each disk is named `image 128 n/x`. `sub.su.copy`'s `{:hn
 
 `tools/setup_test.py --set D1,D2,...` runs a whole setup from a set: a copy of each disk, the first booted (drive 8 a 1541 for `.d64`), and at each "Put disk n of x" disk `n` attached to drive 8 through the monitor. `--drive9` with `--hd-drives 1,2,3,4,5,6` puts every drive on device 9, so every file is copied; `--minutes` gives the slow 1541 copy more time.
 
+=== The files for a release: `tools/release.py`
+
+`tools/release.py v1.0-alpha.1` builds the disks and both manuals, then puts a zip of each disk set, the two PDFs, their checksums and the release's notes in `build/release/v1.0-alpha.1/`.
+The notes come from `docs/releases/v1.0-alpha.1.md`, and the version has to be the one in `asm/equates.asm`.
+It stops if anything isn't committed or a disk is missing.
+It publishes nothing: it prints the `gh` command that makes a draft pre-release on GitHub.
+
 === Test programs
 
 `tests/standin/` programs are petcat source, not C64List: `+\+` is the `£`
