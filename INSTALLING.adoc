@@ -59,7 +59,7 @@ settings files (`+e.lightbar+`, `+e.ecs.main+`, `+nm.times+`, `+s.timezones+`...
 `+e.+` files:
 setup copies them. Also `+image-tests.pkg+`, the test modules (`+i.tests+` and the
 rest) as a package: setup leaves it on the disk, and you install it with `+PK+`
-if you want it
+if you want it. `+today-hist.pkg+`, Today in History, is another
 
 *For a 1541*, seven `+.d64+` disks, `+image128-disk-1-of-7.d64+` to
 `+image128-disk-7-of-7.d64+`, sorted by what's on them, as Image 1.2's disks
@@ -106,6 +106,20 @@ try the `+&+` calls, your clocks or the lightbar:
 
 It needs about 135 blocks on the Module drive; `+PK+` says so before it copies
 anything if there isn't room. `+R+` in `+PK+` removes them again.
+
+*Installing Today in History (the 1581 set).* It shows callers famous
+birthdays, events and holidays for the day as they log on. Install
+`+today-hist.pkg+` the same way, and answer Yes when `+PK+` asks about its login
+module and its AutoMaint module: they're what turn it on. It needs about 10
+blocks on the Module drive and 570 on the Etcetera drive.
+
+Callers see it once AutoMaint has run, that night. It isn't offered when you use
+Instant Login, which skips every login module: log on the ordinary way to see
+it. To take it off again, `+R+` in `+PK+` asks about each month's file, as you may
+have edited it; answer No to scratch it.
+
+If you copied its files by hand before, `+PK+` finds each one there already: `+D+`
+replaces the old one.
 
 The build finds Image BBS 3.0's release as `+~/Documents/c64/image30-231231.zip+`;
 without it, the sets have only Image 128's own files.
@@ -256,10 +270,10 @@ once the BBS is running, the sysop at the console can also choose
 `+Copier+` from the transfer protocols (SYSOP_COMMANDS.md, "File transfer
 protocols"), which copies files between two of the BBS's drives.
 
-*Today in History*: its twelve `+today.+` files are on a disk of their
-own, `+build/features.d81+` (they'd leave `+image128.d81+` too full). An
-Optional Features part to copy them is planned, not written: copy them to
-the Etcetera drive by hand the same way.
+*Today in History* comes as a package, `+today-hist.pkg+`: above, "Installing
+Today in History". It's on the 1581 set's second disk, and in `+build/+` by
+itself, for a 1541 system: it fits on a 1541 disk of its own. Its files are
+also on `+build/features.d81+`, one by one.
 
 *The test modules*: `+i.test calls+`, `+i.test clocks+` and
 `+i.test lightbar+` are on `+build/features.d81+` too, with the four pages

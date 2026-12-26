@@ -289,6 +289,8 @@ with a file on the PC in place of each length and CRC.
 - `scan` and `api` are above;
 - `tools/disksets.py` makes one with no recipe, from the files themselves:
   `image-tests.pkg`, the test modules, on the 1581 set's disk 2;
+- `asm/build.sh` builds `today-hist.pkg` (Today in History) from its recipe, for the
+  same disk. It isn't named `today`, as `today.` is its data files' prefix;
 - it refuses files under 2 bytes, bad or protected names, a name listed twice, and a
   registration whose module isn't in the package. `*` for a drive goes by the
   name's prefix (DATA_FILES.md).
@@ -305,7 +307,7 @@ Each is its own branch, and useful by itself.
 | 4 | `PK` makes packages (`C`) | one made on the BBS has the same manifest and files as `mkpkg.py`'s from the same recipe |
 | 5 | `PK` revises a package: reads one, changes its lines and files, writes the next release | a release 2 made from release 1 and a changed file |
 | 6 | Upgrades; `gf` | Empire installs (many files, several modules), then upgrades with its scores kept |
-| 7 | Setup's Optional Features with the same code, Today in History as the first package | the twelve `today.` files install from `features.d81` |
+| 7 | Setup's Optional Features with the same code, Today in History as the first package (made 12/26/2026: `packages/today-hist.txt`) | `today-hist.pkg` installs from setup |
 
 Left for later: REL files in a package, fetching packages over the network,
 and updating Image itself. That last one replaces `im` and the ML, which have

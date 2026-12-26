@@ -381,4 +381,6 @@ them to `+s.today/hist+` on the System drive. The login module `+i/lo-today+`
 shows `+s.today/hist+` to callers, each fact word-wrapped to their screen.
 The file format is in docs/prg-master.adoc ("Today in History files"), and
 `+tools/today.py+` lists, checks and edits a `+today.+` file. `+disk/+` has the
-twelve, with three mistakes in the release's fixed (`+disk/README.md+`).
+twelve, with three mistakes in the release's fixed (`+disk/README.md+`). They and
+the two modules are a package, `+today-hist.pkg+` (Setting up, "Installing
+Today in History").

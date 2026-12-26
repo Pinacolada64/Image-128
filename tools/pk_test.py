@@ -20,6 +20,10 @@ It logs on as the sysop, waits for each prompt, and stops at a BASIC error:
 - halt: an install stopped halfway (x128 reset while it copies) is listed as
   not finished, and can be removed
 - wordle: installs, and removes
+- today: Today in History (build/today-hist.pkg) installs; a logon before it
+  has facts goes on; AutoMaint picks out the day's and the next logon shows
+  them; it removes. Not one of the default tests: it takes some modules off
+  the test disk to make room, so run it by itself (--only today)
 
 x128's monitor is on port 6595; --keep leaves it running. With --port, the
 test's own files are named for the port, so runs with different ports and
@@ -125,9 +129,13 @@ def sources():
             sys.exit('pk_test.py: ' + r.stdout + r.stderr)
 
 
-def disks(base):
+def disks(base, today=False):
     shutil.copyfile(base, TEST)
-    args = []
+    # Today in History's modules come in its package (12/26/2026)
+    args = ['-delete', 'i/lo-today', '-delete', 'i/lo/today']
+    if today:                   # 566 blocks
+        for n in ('i.EM', 'i/IM.modem', 'i.t', 'i.NM/utils', 'i.SB', 'i.UX', 'i/su.config', 'sub.su.*'):
+            args += ['-delete', n]
     for m in MODULES:
         n = m.replace('_', '/')
         args += ['-delete', n, '-write', os.path.join(B, m + '.prg'), n]
@@ -143,8 +151,8 @@ def disks(base):
     # and one mkpkg.py wouldn't make: a file named * (remove would scratch all)
     with open(os.path.join(B, f'pkbase{OUT}.pkg'), 'rb') as f, open(os.path.join(B, f'pkbad{OUT}.pkg'), 'wb') as g:
         g.write(f.read().replace(b'S.PKBASE', b'*').replace(b'PKBASE', b'PKBAD'))
-    for n in ('pkbase', 'pkdemo', 'pkbad', 'wordle'):
-        pc = os.path.join(B, n + ('' if n == 'wordle' else OUT) + '.pkg')
+    for n in ('pkbase', 'pkdemo', 'pkbad', 'wordle', 'today-hist'):
+        pc = os.path.join(B, n + ('' if n in ('wordle', 'today-hist') else OUT) + '.pkg')
         if os.path.exists(pc):
             args += ['-write', pc, n + '.pkg,s']
     subprocess.run(['c1541', *args], capture_output=True)
@@ -152,6 +160,12 @@ def disks(base):
     for n in ('i.PK', 'i/PK.remove', 'e.ecs.main', 's.pkold'):
         if n not in have:
             sys.exit(f'pk_test.py: {n} did not get onto {TEST}')
+
+
+def symbol(name):
+    """an address in the ML"""
+    return next(int(l.split()[2].lstrip('$'), 16) for l in open(os.path.join(REPO, 'asm', 'ml.sym'))
+                if l.split()[:1] == [name])
 
 
 class BBS:
@@ -206,7 +220,9 @@ class BBS:
         time.sleep(1)
         return self.wait(want, **k) if want else None
 
-    def boot(self):
+    def boot(self, maint=False, normal=False):
+        """to the main prompt; with maint, A (AutoMaint) at the idle screen first;
+        with normal, not by Instant Login, which skips the login modules"""
         t0, retried = time.time(), False
         # (the idle screen's "Area" line: after the modem is set up, if there is one)
         while 'SYSTEM IDLE' not in self.v.screen(25).upper():
@@ -217,18 +233,36 @@ class BBS:
             if time.time() - t0 > 400:
                 raise Failed('no idle screen:\n' + self.v.screen(25))
             time.sleep(2)
-        irq7 = next(int(l.split()[2].lstrip('$'), 16) for l in open(os.path.join(REPO, 'asm', 'ml.sym'))
-                    if l.split()[:1] == ['irq7'])
+        if maint:
+            time.sleep(5)
+            # shifted A, where the idle screen looks for a key (i/lo.idle 4212);
+            # before Loc, with which it goes to the logon
+            self.v.cmd('bank ram', '> %04x c1' % symbol('idlekey'))
+            t0, begun = time.time(), False
+            while True:
+                scr = self.v.screen(25).upper()
+                if 'SYSTEM ERROR' in scr or time.time() - t0 > 400:
+                    raise Failed('AutoMaint:\n' + self.v.screen(25))
+                begun = begun or 'SYSTEM IDLE' not in scr
+                if begun and 'SYSTEM IDLE' in scr:
+                    break
+                time.sleep(1)
+            time.sleep(5)
+        self.local(normal)
+
+    def local(self, normal=False):
+        irq7 = symbol('irq7')
         # Loc on, and the lightbar redrawn
         b = self.v.mem('ram00', 0x1300, 1)[0]
         self.v.cmd('bank ram', '> 1300 %02x' % (b | 0x10), '> %04x 01' % (irq7 + 1))
         time.sleep(5)
-        self.v.type('I')
+        self.v.type('A' if normal else 'I')     # (a: any key the idle screen has no use for)
         self.logon()
 
     def logon(self):
-        """answer what the logon asks, to the main prompt"""
-        t0, seen = time.time(), None
+        """answer what the logon asks, to the main prompt; Y to a login
+        module's Launch. self.shown: the screens on the way"""
+        t0, seen, self.shown = time.time(), None, []
         while time.time() - t0 < 400:
             time.sleep(1.5)
             rows = [r.strip().upper() for r in self.rows() if r.strip()]
@@ -240,14 +274,22 @@ class BBS:
             if two == seen:
                 continue
             seen = two
-            if 'PASSWORD' in two:
+            self.shown.append('\n'.join(self.rows()))
+            if 'LAUNCH ' in last:
+                self.v.type('Y')
+            elif 'HANDLE OR LOGIN ID#' in two:
+                self.v.type('1\r')
+            elif 'PASSWORD' in two:
                 self.v.type('PW1\r')
-            elif 'ANY KEY' in last or 'MORE' in last:
+            elif 'ANY KEY' in last or 'A KEY' in last or 'MORE' in last:
                 self.v.type(' ')
             elif 'LINES' in two:
                 self.v.type('23\r')
             elif 'PACIFIC' in ' '.join(rows):
-                self.v.type('4\r')
+                self.v.type('4')
+                time.sleep(2)       # a Return too many would answer the next question
+                if 'WHICH ONE' in self.last().upper():
+                    self.v.type('\r')
             elif last.endswith('?') or last.endswith(':'):
                 self.v.type('\r')
         raise Failed('no main prompt:\n' + '\n'.join(self.rows()))
@@ -512,21 +554,86 @@ def t_wordle(b):
     b.type('Q', r'MAIN:$')
 
 
+def t_today(b):
+    print('Today in History')
+    settle(b)
+    before, hooks = directory(TEST), lists(TEST)
+    b.pk()
+    b.choose('I', 'today-hist')
+    scr = b.type('Y', r'login module.*\?|' + b.MENU, secs=900)
+    check('asks about the login module', 'Today in History (asks the caller first)?' in scr, scr)
+    scr = b.type('Y', r'AutoMaint module.*\?')
+    check('and AutoMaint', 'today (every night)?' in scr, scr)
+    scr = b.type('Y', r'Install Today in History|' + b.MENU)
+    check('there is room, and no file in the way', 'Install Today in History' in scr, scr)
+    scr = b.type('Y', b.MENU, secs=1500)
+    check('installed', 'is installed' in scr, scr)
+    settle(b)
+    d, h = directory(TEST), lists(TEST)
+    files = mkpkg_files(os.path.join(B, 'today-hist.pkg'))
+    check('all 14 files copied whole', len(files) == 14 and all(read(TEST, n) == x for n, x in files.items()),
+          [n for n, x in files.items() if read(TEST, n) != x])
+    for n in ('e.loginmods', 'e.maintmods'):
+        check('in ' + n, 'today' in text(h[n]))
+    b.stop()
+
+    launched = lambda: any('Launch Today in History?' in s for s in b.shown)
+    b = BBS()
+    b.boot(normal=True)
+    shown = '\n'.join(b.shown)
+    check('the next logon offers it', launched(), shown)
+    check('with no facts yet, it goes on to the main prompt', 'Smack' not in shown and
+          's.today/hist' not in directory(TEST), shown)
+    b.stop()
+
+    b = BBS()
+    b.boot(maint=True, normal=True)
+    return today_used(b, before)
+
+
+def today_used(b, before):
+    """t_today, once AutoMaint has run and someone has logged on"""
+    launched = any('Launch Today in History?' in s for s in b.shown)
+    settle(b)
+    t = text(read(TEST, 's.today/hist'))
+    check("AutoMaint wrote the day's facts", re.search(r'facts for \w{3} \d\d, 20\d\d', t) and t.count('\n') > 3, t)
+    print(re.sub('^', '    | ', t.rstrip(), flags=re.M))
+    shown = '\n'.join(b.shown)
+    check('the next logon shows them', launched and 'facts for' in shown and 'Smack A Key' in shown, shown)
+
+    # by hand, as the package's note says: twice, as its arrays are DIMmed again
+    c1541(TEST, '-delete', 's.today/hist')
+    b.v.cmd(f'attach "{TEST}" 8')
+    for i in (1, 2):
+        b.type('R\r', r'\?|: *$')
+        for key in ('4\r', 'lo/today\r', '5\r', '\r'):
+            print('    | ' + b.last())
+            b.type(key, r'MAIN:$' if key == '\r' else r'\?|: *$|Run: i/$', secs=120)
+    settle(b)
+    check('R, class 4, lo/today makes the same file', text(read(TEST, 's.today/hist')) == t)
+
+    b.pk()
+    b.remove('Today in History')
+    months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+    b.type('Y', r'Keep today\.Jan', secs=300)
+    for m, after in zip(months, months[1:] + ['']):
+        b.type('Y' if m == 'Jan' else 'N', r'Keep today\.' + after if after else b.MENU, secs=120)
+    settle(b)
+    d, h = directory(TEST), lists(TEST)
+    check('removing it leaves only the month kept', set(d) - set(before) - {'installer.log'} == {'today.Jan'} and
+          not set(before) - set(d), sorted(set(d) ^ set(before)))
+    for n in ('e.loginmods', 'e.maintmods'):
+        check('out of ' + n, 'today' not in text(h[n]))
+    b.type('Q', r'MAIN:$')
+    return b
+
+
 def mkpkg_files(pkg):
-    import tempfile
-    with tempfile.TemporaryDirectory() as t:
-        subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'mkpkg.py'), 'extract', pkg, t],
-                       check=True, capture_output=True)
-        out = {}
-        for n in os.listdir(t):
-            out[n] = open(os.path.join(t, n), 'rb').read()
-    names = re.findall(r'^f . . . \d+ \w+ (.*)$', text(open(pkg, 'rb').read().split(b'^')[0]), re.M)
-    by = {}
-    for n in names:
-        for f, data in out.items():
-            if re.sub(r'[\W_]', '', os.path.splitext(f)[0]).lower().startswith(re.sub(r'[\W_]', '', n).lower()):
-                by[n] = data
-    return by
+    """a package's files, by their names on the BBS"""
+    m, contents, problems = mkpkg.unpack(open(pkg, 'rb').read())
+    if problems:
+        sys.exit(f'pk_test.py: {pkg}: {problems}')
+    return {f.name: bytes(c) for f, c in zip(m.files, contents)}
 
 
 if __name__ == '__main__':
@@ -543,7 +650,7 @@ if __name__ == '__main__':
     if not os.path.exists(a.disk):
         sys.exit(f'pk_test.py: no {a.disk} (tools/setup_test.py makes one: --help)')
     sources()
-    disks(a.disk)
+    disks(a.disk, 'today' in a.only.split(','))
     b = BBS()
     try:
         b.boot()

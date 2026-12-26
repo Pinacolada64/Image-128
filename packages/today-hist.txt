@@ -1,0 +1,35 @@
+# Today in History: i/lo/today, which AutoMaint runs each night, picks the
+# day's facts from the month's today. file and writes s.today/hist, and
+# i/lo-today shows that to callers as they log on (docs/prg-image128.adoc,
+# "Today in History files"). asm/build.sh builds it, and tools/disksets.py
+# puts it on the 1581 set's disk 2; neither module is on the boot disk.
+# Not named "today": today.<something> is a file of facts.
+# The facts are the sysop's to edit (c; tools/today.py). 1022: every access
+# group but 0, new users, whom i/lo-today shows nothing.
+n today-hist
+t Today in History
+v 1 2026-12-26
+a Specter, Larry Hedman, Image BBS 128
+i Shows callers famous birthdays, events and holidays for the day, as they
+i log on. AutoMaint picks out the day's facts each night.
+f p 5 - i/lo-today = build/i_lo-today.prg
+f p 5 - i/lo/today = build/i_lo_today.prg
+f s 3 c today.Jan = disk/today.Jan.seq
+f s 3 c today.Feb = disk/today.Feb.seq
+f s 3 c today.Mar = disk/today.Mar.seq
+f s 3 c today.Apr = disk/today.Apr.seq
+f s 3 c today.May = disk/today.May.seq
+f s 3 c today.Jun = disk/today.Jun.seq
+f s 3 c today.Jul = disk/today.Jul.seq
+f s 3 c today.Aug = disk/today.Aug.seq
+f s 3 c today.Sep = disk/today.Sep.seq
+f s 3 c today.Oct = disk/today.Oct.seq
+f s 3 c today.Nov = disk/today.Nov.seq
+f s 3 c today.Dec = disk/today.Dec.seq
+d 1 - s.today/hist
+r login 1022 o today Today in History
+r maint 0000000 today
+m Callers see it after AutoMaint next runs. For today's facts now: R at the
+m main prompt (in local mode), class 4, lo/today, drive 5, then Return.
+m Instant Login and XPress Login skip it, as they do every login module.
+m IM's Login Mods can change who sees it, or show it without asking.

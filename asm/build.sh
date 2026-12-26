@@ -147,7 +147,9 @@ spawn "$here" boot.asm "$C64LIST" boot.asm -prg:boot.prg -ovr
 modwrites=()
 # the test modules (i.test*, and the pages i.test calls loads, i/test*) go
 # on features.d81, not image128.d81: they're for trying the BBS, not
-# running it, and they'd make a package of their own (modules/TODO.md)
+# running it, and tools/disksets.py makes a package of them. So do Today in
+# History's two modules, which go with its today. files (12/26/2026: a package
+# too, packages/today-hist.txt)
 featwrites=()
 extrawrites=()
 if [ $mode = all ]; then
@@ -214,7 +216,7 @@ if [ $mode = all ]; then
 		.extra.*) extrawrites+=(-write "$m.prg" "$disk"); continue ;;
 		esac
 		case $disk in
-		i.test*|i/test*) featwrites+=(-write "$m.prg" "$disk") ;;
+		i.test*|i/test*|i/lo-today|i/lo/today) featwrites+=(-write "$m.prg" "$disk") ;;
 		*) modwrites+=(-write "$m.prg" "$disk") ;;
 		esac
 	done
@@ -314,7 +316,7 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null
 c1541 image128.d81 -list
 # 11/05/2026: the optional features' files on a disk of their own, which
-# setup's Optional Features part copies from (Today in History's 12 files
+# setup's Optional Features part will copy from (Today in History's 12 files
 # are ~550 blocks; on image128.d81 they left 84 free, and a 1581 with that
 # little room hangs extending a REL file: setup's u.config write), and the
 # test modules (featwrites, above)
@@ -330,4 +332,6 @@ fi
 # 12/21/2026: the distribution sets (the user's): two 1581 disks (this one
 # and 3.0's data files) and 1541 disks, image128-disk-N-of-X.d81/.d64;
 # disksets.txt says what's on each (tools/disksets.py)
+# 12/26/2026: Today in History's package, which goes on the 1581 set's disk 2
+python3 "$repo/tools/mkpkg.py" build "$repo/packages/today-hist.txt" >/dev/null
 python3 "$repo/tools/disksets.py" --build "$build"

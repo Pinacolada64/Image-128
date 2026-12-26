@@ -7,6 +7,12 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 ## December 26, 2026
 
+- **Today in History is a package,** `today-hist.pkg`, on the 1581 disk set's
+  second disk: its login module, its AutoMaint module and the twelve months'
+  files. `PK` copies them and turns it on (Setting up, "Installing Today in
+  History"). The two modules aren't on the BBS disk any more.
+- **The logon goes straight on when there are no facts yet,** in place of an empty
+  screen and "Smack A Key". Copy the new `i/lo-today`.
 - **A modem that doesn't answer no longer stops the BBS** at startup or after a
   call. The idle screen says `No Answer From Modem`, and the BBS tries again every
   10 minutes (#110). Copy the new `sub.modem` and `i/lo.idle`, both together.
