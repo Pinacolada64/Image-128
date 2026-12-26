@@ -9,7 +9,9 @@ Builds everything (asm/build.sh and "make manual", at the same time), then
 writes in build/release/VERSION/:
 
   image128-VERSION-1581.zip   the disk sets (tools/disksets.py), each with
-  image128-VERSION-1541.zip   a README.txt that lists its disks
+  image128-VERSION-1541.zip   a README.txt that lists its disks. The 1541
+                              set's has Today in History's disk too
+                              (image128-today.d64), if the build made one
   Image128-Sysop-Manual.pdf, Image128-Programmers-Reference.pdf
   SHA256SUMS.txt
   notes.md                    docs/releases/VERSION.md, with @VERSION@ and
@@ -32,6 +34,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(REPO, 'build')
 MANUALS = ['Image128-Sysop-Manual.pdf', 'Image128-Programmers-Reference.pdf']
 SETS = {'1581': 'd81', '1541': 'd64'}
+SITE = 'https://pinacolada64.github.io/Image-128/'
+# disks that aren't numbered, so setup doesn't ask for them; disksets.txt
+# lists each one the build made
+OPTIONAL = {'1541': ['image128-today.d64']}
 
 README = """Image BBS 128 {version}: the disk set for a {drive}
 
@@ -41,8 +47,8 @@ This is alpha software: test on copies of your disks.
 
 To start: put disk 1 in the drive and type RUN "BOOT 128" on a Commodore 128
 in 128 mode, then press 1 at the start-up menu to set up a new system. Setup
-asks for the other disks. The Sysop's Manual has the details:
-https://github.com/Pinacolada64/Image-128/releases
+asks for the other numbered disks. "Setting up a new system" in the Sysop's
+Manual has the details: {site}
 
 Found a problem? https://github.com/Pinacolada64/Image-128/issues/new/choose
 
@@ -97,6 +103,15 @@ def disk_set(drive):
     # package can't have, so it's always on a disk by itself
     if 'e.text' not in names:
         sys.exit(f"release.py: the {drive} set has no Image BBS 3.0 files: tools/disksets.py didn't find the release")
+    listed = open(os.path.join(BUILD, 'disksets.txt')).read().split()
+    for name in OPTIONAL.get(drive, []):
+        path = os.path.join(BUILD, name)
+        if name in listed:
+            if not os.path.exists(path):
+                sys.exit(f'release.py: disksets.txt lists {name}, but it is not in build/')
+            disks.append(path)
+        elif os.path.exists(path):
+            print(f'release.py: left out {name}: from an older build, not in disksets.txt')
     return disks
 
 
@@ -107,7 +122,7 @@ def write_zip(path, drive, disks, version, commit, stamp):
     lines = [l.strip() for l in report if any(l.strip().startswith(os.path.basename(d)) for d in disks)]
     if len(lines) != len(disks):
         sys.exit('release.py: build/disksets.txt does not list the same disks')
-    text = README.format(version=version, drive=drive, disks='\n'.join(lines), commit=commit)
+    text = README.format(version=version, drive=drive, disks='\n'.join(lines), commit=commit, site=SITE)
     contents = [('README.txt', text.replace('\n', '\r\n').encode())]
     contents += [(os.path.basename(d), open(d, 'rb').read()) for d in disks]
     folder = os.path.basename(path)[:-4]
