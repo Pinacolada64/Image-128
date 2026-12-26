@@ -13,10 +13,9 @@ call. The idle screen says `No Answer From Modem`, and the BBS tries again every
 
 === December 24, 2026
 
-* *The 1581 disk set's second disk is a package,* `+image-files.pkg+`: Image BBS
-3.0's screens, menus and settings files, and the test modules. Install it with
-`+PK+` once the BBS is running (Setting up, "The disk sets"). The 1541 set hasn't
-changed.
+* *The test modules are a package,* `+image-tests.pkg+`, on the 1581 disk
+set's second disk. Install it with `+PK+` if you want it (Setting up, "The
+disk sets"). Image BBS 3.0's files on that disk are as they were.
 * *``+PK+`` copes with packages of many files:* it no longer stops at the More
 prompt while it checks and copies, allows room for a long receipt, and removes
 an add-on with more than about 20 files you may have edited (that was an error).

@@ -2,17 +2,18 @@
 """disksets.py: the distribution disk sets, from the build's boot disk and
 Image BBS 3.0's data disk.
 
-    tools/disksets.py [--release ZIP] [--build DIR]
+    tools/disksets.py [--release ZIP] [--build DIR] [--pkg FILE ...]
+
+--pkg puts another package (tools/mkpkg.py build) on the 1581 set's disk 2,
+beside image-tests.pkg; it can be given more than once.
 
 Writes, in build/:
   image128-disk-1-of-2.d81   the boot disk (build/image128.d81, renamed)
-  image128-disk-2-of-2.d81   image-files.pkg, a package for the BBS's PK:
-                             3.0's data files (MASTER D2: the s. and e.
-                             files) and the test modules (i.test*, i/test*,
-                             from build/features.d81). Beside it, the files
-                             a package can't have: e.say, "e.say (small)"
-                             and e.text (REL), which setup's copy takes
-  image-files.pkg            the same package, by itself
+  image128-disk-2-of-2.d81   3.0's data files (MASTER D2: the s. and e.
+                             files), and image-tests.pkg, a
+                             package for the BBS's PK: the test modules
+                             (i.test*, i/test*, from build/features.d81)
+  image-tests.pkg            the same package, by itself
   image128-disk-N-of-X.d64   the same files on 1541 disks, by kind: boot
                              and setup, networking, login, sysop, the main
                              modules, the other i/ modules, then 3.0's s.
@@ -41,10 +42,10 @@ D2 = 'MASTER D2 231231.d81'
 # 3.0's files not taken: nothing opens e.errmsg (DATA_FILES.md)
 SKIP30 = {'e.errmsg'}
 # disk 2's package (docs/packages.md): its lines but for the f lines
-PKG_ID = 'image-files'
-PKG_LINES = ['n ' + PKG_ID, 't Image Files and Tests', 'a Image BBS 128',
-             'i The menus and texts (s. and e. files) from Image BBS 3.0, and the test',
-             'i modules.']
+PKG_ID = 'image-tests'
+PKG_LINES = ['n ' + PKG_ID, 't Image 128 Tests', 'a Image BBS 128',
+             'i Test modules: the & calls, the clocks and clock rate, Esc codes and the',
+             'i lightbar.']
 PKG_NOTES = ['m To run the tests: R at the main prompt, class 3, tests.']
 D64_ENTRIES = 144   # 18 directory blocks of 8
 D81_ENTRIES = 296
@@ -119,17 +120,15 @@ def pack(files, kind, cap, entries, every):
     return disks
 
 
-def package(data30, tests):
-    """the package's bytes, and how many files: 3.0's are the sysop's to
-    edit (flag c), the test modules aren't"""
+def package(tests):
+    """the test modules' package: its bytes, and how many files"""
     lines, contents = [], []
-    for flag, group in (('c', data30), ('-', tests)):
-        for f in group:
-            name = show(f.name)
-            data = bytes(f.data)
-            lines.append(mkpkg.File(f.type[0], mkpkg.drive_for(name), flag, len(data),
-                                    mkpkg.crc(data), name).line())
-            contents.append(data)
+    for f in tests:
+        name = show(f.name)
+        data = bytes(f.data)
+        lines.append(mkpkg.File(f.type[0], mkpkg.drive_for(name), '-', len(data),
+                                mkpkg.crc(data), name).line())
+        contents.append(data)
     # the version is the release's number and the build's date
     head = PKG_LINES[:2] + [f'v 1 {time.strftime("%Y-%m-%d")}', f'k {mkpkg.api_level(mkpkg.REPO)}']
     manifest = mkpkg.Manifest(head + PKG_LINES[2:] + lines + PKG_NOTES)
@@ -144,7 +143,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--release', default=os.path.expanduser('~/Documents/c64/image30-231231.zip'))
     ap.add_argument('--build', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build'))
+    ap.add_argument('--pkg', action='append', default=[], metavar='FILE',
+                    help="another package for the 1581 set's disk 2")
     a = ap.parse_args()
+    extra = []
+    for p in a.pkg:
+        with open(p, 'rb') as h:
+            data = h.read()
+        _, _, problems = mkpkg.unpack(data)
+        if problems:
+            sys.exit(f'disksets.py: {p}: {problems}')
+        extra.append(CbmFile(mkpkg.petscii(os.path.basename(p)).decode('latin-1'), 'seq', data))
     build = os.path.abspath(a.build)
     boot = Disk.open(os.path.join(build, 'image128.d81'))
     ours = boot.files()
@@ -176,18 +185,17 @@ def main():
     d1.set_name('image 128 1/2')
     d1.save(os.path.join(build, 'image128-disk-1-of-2.d81'))
     d2 = Disk.blank('d81', 'image 128 2/2', 'ib')
-    rel = [f for f in data30 if f.type == 'rel']
     tests = [f for f in Disk.open(os.path.join(build, 'features.d81')).files()
              if re.match(r'^i[./]test', show(f.name))]
-    made, count = package([f for f in data30 if f.type != 'rel'], tests)
+    made, count = package(tests)
     open(os.path.join(build, PKG_ID + '.pkg'), 'wb').write(made)
     pkg = CbmFile(mkpkg.petscii(PKG_ID + '.pkg').decode('latin-1'), 'seq', made)
-    for f in every + rel + [pkg]:
+    for f in every + data30 + [pkg] + extra:
         d2.add(f)
     d2.save(os.path.join(build, 'image128-disk-2-of-2.d81'))
     report.append('1581 set:')
     report.append(f'  image128-disk-1-of-2.d81  the boot disk: {len(ours)} files, {d1.free_blocks()} blocks free')
-    report.append(f'  image128-disk-2-of-2.d81  {PKG_ID}.pkg (3.0\'s data files and the tests: {count} files) and {len(rel)} REL files, {d2.free_blocks()} blocks free')
+    report.append(f'  image128-disk-2-of-2.d81  3.0\'s data files ({len(data30)} files), {PKG_ID}.pkg (the tests: {count} files){"".join(", " + show(f.name) for f in extra)}, {d2.free_blocks()} blocks free')
 
     # the 1541 set
     files = [(group_of(show(f.name), False), f) for f in ours if show(f.name) not in EVERY]
