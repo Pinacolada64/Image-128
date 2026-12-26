@@ -24,9 +24,8 @@ the boot disk is built from the source:
 2. Build the disk, on Linux: `asm/build.sh` writes `build/image128.d81`,
    the boot disk (a 1581 disk),
    and the disk sets (below). It needs C64List, run under Wine, and
-   VICE's `c1541`: the Programmer's Reference Guide, "C64List", says
-   where to get C64List, and README.md, "Building", how to try the disk
-   in VICE.
+   VICE's `c1541`: README.md, "Building", says
+   where to get C64List, and how to try the disk in VICE.
 3. Boot it (below). On a real 128, write the set's disks to floppies first
    (or use a drive that takes `.d81` or `.d64` images).
 
@@ -193,7 +192,7 @@ yet, `D` (or Return once all are asked) is done.
 | 2, Clock and Time Zone | how the clock is set at boot: by hand, or from a CMD device, a Lt. Kernal, a DS12C887, an Ultimate, a TeensyROM, or the last AutoMaint date. Then the system's time zone, from a list; with daylight saving time, setup also sets the alarms that change the clock (SYSOP_COMMANDS.md, "Daylight saving time") |
 | 3, Sysop Information | the sysop's account, user 1: handle, password (typed twice), first and last name, e-mail address |
 | 4, BBS Information | the board's name, the main prompt, the chat entry and exit messages, the credits a new user gets |
-| 5, Modem | the modem (tcpser, or a Hayes type at 2400 or 19200; `IM` can set up others later), whether it's on the user port or a SwiftLink or Turbo232 at `$DE00`, and its speed. Then it's tested: setup sends `AT` and says whether it answered. Without a modem, leave it at "No modem": with one set up, the BBS waits for it to answer each time it starts |
+| 5, Modem | the modem (tcpser, or a Hayes type at 2400 or 19200; `IM` can set up others later), whether it's on the user port or a SwiftLink or Turbo232 at `$DE00`, and its speed. Then it's tested: setup sends `AT` and says whether it answered. Without a modem, leave it at "No modem": with one set up, the BBS tries it for a few seconds each time it starts, and again every 10 minutes at the idle screen |
 
 ## Review, copy, write
 

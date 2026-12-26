@@ -95,6 +95,7 @@ much about timing, disk drives or modems.
 |M6 |Image Terminal: dial phone book entries that have different graphics modes and speeds |each one connects at its own speed, in its own mode
 |M7 |Setup's Modem part, with your modem on the user port or a SwiftLink |it finds the modem and says it answered; the BBS then takes calls with it. With the modem off or unplugged, setup says it didn't answer, and lets you go on
 |M8 |Read a long message or two with commands stacked, such as `+SB1^R1^R2^R3+`, and hold the space bar down, calling from your usual terminal program |"Commands Stopped.", and a clean prompt
+|M9 |Start the BBS with the modem switched off, then switch it on |the idle screen, with `No Answer From Modem` for a while, and you can log on at the console. Within 10 minutes of switching the modem on, or as soon as you press `6`, it takes calls
 |===
 
 === Callers' terminals

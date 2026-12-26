@@ -205,7 +205,7 @@ BASIC gets the middle 32K of each bank, and the ML modules wait in bank 1's
 own top, which the common RAM hides:
 
 .Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top
-image::images/memory-map.svg[Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top]
+image::images/memory-map.svg["Banks 0 and 1: the common RAM, the program, the variables and strings, and the parked ML modules in bank 1's hidden top"]
 
 [width="100%",cols="20%,20%,20%,20%,20%",options="header",]
 |===
@@ -360,6 +360,17 @@ The 128 drives both screens at once, though: with a 40-column monitor
 connected as well, the border colors show there while the BBS runs in 80
 columns (SYSOP_COMMANDS.adoc, "The border color on events: ``+Dbg+``{quot}).
 ****
+
+[#basic7-differences]
+=== Small differences in BASIC 7.0
+
+* `asc("")` is 0, not `?illegal quantity error`, so there's no need to add `nl$` to a string that may be empty.
+* `el`, `er`, `ds` and `ds$` are BASIC's own variables: `dim el` or `el=5` is a `?syntax error`.
+``im``'s error line is `e1`.
+* `peek(54533) and 128` is the `40/80 DISPLAY` key: 0 when it's down (80 columns).
+`rwindow(2)` is the width of the screen in use.
+
+For more on the 128 itself, see the https://rvbelzen.tripod.com/128intpt/index.html[Commodore 128 programming pages at rvbelzen.tripod.com].
 
 [#basic7-keywords]
 === BASIC 7.0 keywords in a 4.04 module: `tools/basic7.py`
@@ -942,7 +953,7 @@ at logoff with the call's length in minutes, worked out from `+lt$+` and
 scan date `+ld$+` is set from it (`+im+` 236, `+i.UD+` 3448, `+i.UX+` 3370,
 `+sub.comm2+`); a new user's or local login's last call `+d5$+` (`+i/lo.new+`
 4034, `+i/lo.idle+` 4767); `+e.last+` (`+i/lo.on+` 4132); the call's minutes
-(`+i/lo.off+` 4104); "Logon:" in `+sub.misc+` 60062; `+ct$+` in `+i.NM_auto+`
+(`+i/lo.off+` 4104); "Logon:" in `+sub.misc+` 60062; `+ct$+` in `+i.NM/auto+`
 3276; and `+i/lo-online+`.
 
 *The time connected, to the second* (`+i/lo-online+`): ``+lt$+``{apos}s hour and
@@ -1122,12 +1133,12 @@ each user. A record is one of:
 |0 |when it was last written or checked: an 11-digit date (`d1$`)
 |1-3 |handle, first name, last name
 |4-7 |address, city, state, zip code
-|8 |the BBS's Image serial number ("IMAGES#")
+|8 |the BBS's Image serial number (`IMAGE S#`, displayed at connect)
 |9 |the board's name
 |10 |voice phone number
-|11 |the board's telnet address; the board's phone number in older records (`i/lo.new` still writes that here, and `i/lo-sysop.quest`, the older login module, called it "Board No.")
-|12 |its network (`SF` writes `None` when blank)
-|13 |its node ID (`SF`: `N/A` when blank)
+|11 |the board's telnet address; the board's phone number in older records (`i/lo.new` still writes that here)
+|12 |its network (`SF` writes `None` when non-networked)
+|13 |its node ID (`SF`: `N/A` when non-networked)
 |===
 
 `i/lo-sysop info` compares field 0's month (characters 4-5) with
@@ -1136,7 +1147,7 @@ field it reads.
 
 === NetMail's overlays: `pass:c[++ net]`, `pass:c[++ path]`, `pass:c[++ netsub]`, `pass:c[++ netlist]`
 
-NetMail (the `+i.NM_*+` and `+i/NM.*+` modules, `i/IM.netmail`, `i/SM.netfile`
+NetMail (the `+i.NM/*+` and `+i/NM.*+` modules, `i/IM.netmail`, `i/SM.netfile`
 and others) does its heavy work in four "{plus}{plus}" overlays. A module loads one
 with `+a$="<name>":gosub 28+` (`im` loads the file `pass:c[++ <name>]` at protostart,
 `$1c00`, with `&,7`; `e%` is nonzero if it couldn't), then calls it with
@@ -1155,8 +1166,8 @@ says what changed from the C64's. `tests/standin/netovl.bas` tries `pass:c[++ pa
 
 ==== `pass:c[++ net]`: the transfer protocol
 
-`+i.NM_auto+` (calling another BBS, and answering one) and `i/NM.netsub4`.
-Everything goes through the modem file, `131`; files go to and from the
+`+i.NM/auto+` (calling another BBS, and answering one) and `i/NM.netsub4`.
+Everything goes through the modem logical file number `131`; files go to and from the
 disk file `2`, which the module opens first.
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
@@ -1168,22 +1179,22 @@ disk file `2`, which the module opens first.
 |`&,16,3` |receives a name block | |`b$` (to its Return, at most 79 characters), `peek(512)`
 |`&,16,4` |the sending side of the relaxed handshake | |`peek(512)`: 0 agreed, 1 no answer
 |`&,16,5` |its receiving side: relaxed timing stays on if the other side asks for it | |`peek(512)`: 0 agreed, 1 no answer
-|`&,16,6,n` |the modem chat: sends `a$` (if not empty), then keeps the last `n` characters that arrive |`a$`, `n` |`b$`; `rc` 1 and `b$` `""` if the carrier went or C= was held
+|`&,16,6,n` |the modem chat: sends `a$` (if not empty), then keeps the last `n` characters that arrive |`a$`, `n` |`b$`; `rc` 1 and `b$` `""` if the carrier went or kbd:[C=] was held
 |===
 
 * *`peek(512)`* (BASIC's input buffer, `$0200` on both machines) is 0
-when the transfer finished and 1 when it was aborted: the sysop held C=
+when the transfer finished and 1 when it was aborted: the sysop held kbd:[C=]
 (`shflag` 2), the carrier went (`carrst` bit 7 clear), the other side
-sent three Ctrl-X, or `pass:c[++ net]` gave up waiting (it sends three Ctrl-X
+sent three kbd:[Ctrl+X], or `pass:c[++ net]` gave up waiting (it sends three kbd:[Ctrl+X]
 then).
 * *`b%`* after `&,16` and `&,16,1` is a block count, but not the file's
 size: it counts one for each good block and one for each 254 bytes (a
 1500-byte file gave 15).
-* *The name block* is what `+i.NM_auto+` sends before each file:
+* *The name block* is what `+i.NM/auto+` sends before each file:
 `+"<to>/<from>/<A or R>/<file name>"+` (node IDs of 3 characters, so the
 file name starts at character 11, `mid$(b$,11)`); `A` appends to a file
 already there, `R` replaces it.
-* *The modem chat* (`&,16,6,n`) is how `+i.NM_auto+` logs in through
+* *The modem chat* (`&,16,6,n`) is how `+i.NM/auto+` logs in through
 another BBS's modem or a packet switch (3400-3418): it sends `a$`, then
 collects what arrives in `b$` until nothing has come for a while
 (25600 empty polls), keeping only the last `n` characters; control
@@ -1191,8 +1202,8 @@ characters other than Return are dropped, and 32 is taken off characters
 from `$60` up. The module compares `b$` with the prompt it expects:
 `&,16,6,len(c$)`, then `+b$<>c$+`. `rc` is 1, not -1: Image's "minus one"
 (`&,32`) is `$81,0,0,0,0`, which is +1, on the C64 too.
-* *2 MHz:* in 80 columns each `pass:c[++ net]` call runs at 2 MHz (`$d030`),
-the VIC not being seen there, and reads the modem straight from the
+* *2 MHz:* in 80 columns each `pass:c[++ net]` call runs at 2 MHz (`$d030`;
+the VIC display is disabled there), and reads the modem straight from the
 driver: at 1 MHz, and through `&,4`, a 128 lost the odd byte from a
 sender at the full 19200 line rate. Afterwards the speed is the screen
 blanker's (2 MHz while it has the screen off). The lightbar's mHz
@@ -1200,17 +1211,17 @@ checkmark (flag 62) shows the speed whatever set it.
 * *Relaxed timing* waits longer for the other side: 100 rather than 35
 for a code, 30 rather than 16 for a block (in units of 256 passes of its
 wait loop). `&,16,4`/`&,16,5` agree on it, or a module sets it itself:
-`pass:c[poke {sym:protostart}+3,1]` (`+i.NM_auto+` 3196, for a node whose dial
+`pass:c[poke {sym:protostart}+3,1]` (`+i.NM/auto+` 3196, for a node whose dial
 string starts with `+*+`).
 
 Before a transfer the module prints a counter line on row 15
-(`" Good: 00000  Bad: 00000  Bytes: 000000"`, `+i.NM_auto+` 3660), and
+(`" Good: 00000  Bad: 00000  Bytes: 000000"`, `+i.NM/auto+` 3660), and
 `pass:c[++ net]` counts in it, in the 40-column screen's row 15 as on the C64; in
 80 columns it first copies the line the module printed from the VDC into
 that row, and each cell that changes goes to the VDC too (`&,72`, below).
 
 The protocol is Punter's. Its codes are three characters (`GOO`, `BAD`,
-`ACK`, `S/B`, `SYN`, and three Ctrl-X to abort). A block is at most 255
+`ACK`, `S/B`, `SYN`, and three kbd:[Ctrl+X] to abort). A block is at most 255
 bytes: a 4-byte checksum, the next block's size, the block's number (low,
 high; a high byte of `$ff` marks the last block), then up to 248 bytes of
 data. A name block is 39 bytes. Its waits count passes of a loop and, after
@@ -1218,14 +1229,14 @@ each code it sends, a tenth of a second on the TOD clock (`tenwait`,
 `$dc08`); with the clock stopped that wait never ends. `im` starts the
 clock at boot; a test program must `poke 56328,0`.
 
-Before the protocol starts, `+i.NM_auto+` uses the modem itself: the caller
+Before the protocol starts, `+i.NM/auto+` uses the modem itself: the caller
 sends `chr$(1)` until the answering side sends back `chr$(2)` (ten of them),
 reading each character with `&,4` and `+peek({sym:sareg})+` (3204-3210,
 3292-3296).
 
 ==== `pass:c[++ path]`: routes through the network
 
-`+i.NM_*+`, `+i/NM.*+`, `i/IM.netmail`, `i.EM`, `i/MM.sb-mail` and
+`+i.NM/*+`, `+i/NM.*+`, `i/IM.netmail`, `i.EM`, `i/MM.sb-mail` and
 `i/SM.netfile`. It keeps the node list (`nm.nodelist`, drive
 2) in memory and finds the way from one node to another through the nodes
 each one links to.
@@ -1307,12 +1318,13 @@ with ``a%(60)``'s low byte 0.
 A proof of concept (11/12/2026): on a multiplexed Lt. Kernal hard drive,
 where up to 16 computers (stations, the host adapter's ports 0-15) share
 one drive, callers at different stations chat in one room, and the sysop
-comes in at any station by turning `Cht` on (and leaves by turning it
+can join at any station by turning left `Cht` on (and leaves by turning it
 off).
 
-*Running it.* `modules/i.ltk chat.lbl` runs it from the main prompt: the ECS
-command `LTK` (`e.ecs.main`; how to use it is in SYSOP_COMMANDS.md,
-"``LTK``: Lt. Kernal Chat").
+*Running it.* `i.ltk chat` runs it from the main prompt: the ECS
+command is shipped as `LTK` (in `e.ecs.main`). How to use it is in
+xref:../SYSOP_COMMANDS.adoc#ltk["``LTK``: Lt. Kernal Chat"].
+
 `LTK` is a long ECS entry (32 bytes, `asm/ecs.asm` has the layout): flag
 `$c0` (active, used, a module, long), access `$ff $03` (all groups), the
 command at bytes 3-9, the module's name (without `i.`) at 10-23. The
@@ -1321,7 +1333,7 @@ command's letters must be stored shifted, `$c1`-`$da` (`LTK` is
 `4c 54 4b 20 43 48 41 54`). Written unshifted, the command is never
 matched ("Unknown Command").
 
-*The source.* `asm/chatmode.asm`, whose header has the details;
+*The source.* The source is `asm/chatmode.asm`, whose header has the details;
 `asm/build.sh` writes it to the disk as `pass:c[++ chatmode]` with the other
 overlays (since 11/14/2026), and Image's own Lt. Kernal code (`+use_ltk+`,
 intro.asm) is on.
@@ -1447,6 +1459,13 @@ c1541 can't read or write a REL file (`e.say` and `e.text` are), so the files ar
 How setup knows a set: each disk is named `image 128 n/x`. `sub.su.copy`'s `{:hname}` takes `n` and `x` from the header line `{:dir}` reads, into `su%(55)` and `su%(56)` (`i/su.config` DIMs `su%()`); any other name is a set of one. After a disk's files (and its REL files, and the failed files' menu), `{:askdisk}` asks for disk `n`: `{:header}` initializes the drive and reads only the header line, and the question comes back until the disk is `n` of the same set (`m`, kept from the first disk). Disk 1 is asked for again at the end: `sub.su.write` writes `bd.data` on the boot drive, and the BBS boots from it. `{:mine}` copies `++ copier` and `++ 2` from disk 1 only.
 
 `tools/setup_test.py --set D1,D2,...` runs a whole setup from a set: a copy of each disk, the first booted (drive 8 a 1541 for `.d64`), and at each "Put disk n of x" disk `n` attached to drive 8 through the monitor. `--drive9` with `--hd-drives 1,2,3,4,5,6` puts every drive on device 9, so every file is copied; `--minutes` gives the slow 1541 copy more time.
+
+=== The files for a release: `tools/release.py`
+
+`tools/release.py v1.0-alpha.1` builds the disks and both manuals, then puts a zip of each disk set, the two PDFs, their checksums and the release's notes in `build/release/v1.0-alpha.1/`.
+The notes come from `docs/releases/v1.0-alpha.1.md`, and the version has to be the one in `asm/equates.asm`.
+It stops if anything isn't committed or a disk is missing.
+It publishes nothing: it prints the `gh` command that makes a draft pre-release on GitHub.
 
 === Test programs
 

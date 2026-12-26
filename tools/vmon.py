@@ -147,9 +147,9 @@ class Modem:
     x128 connects to it on link (ip232, which carries DCD and DTR too) and
     callers telnet to telnet. Pass .args to X128; stop() when done.
 
-    11/18/2026: a configured BBS's boot runs sub.modem, which sends ATZ and
-    waits until the modem answers (60010-60050), so without one the boot
-    never gets past "Reading Blocks Free". The SwiftLink is at $de00 (NMI,
+    11/18/2026: a configured BBS's boot runs sub.modem, which resets the modem
+    (60010-60050). Without one, the boot takes several seconds more, and the
+    idle screen says "No Answer From Modem" (it gives up after five tries). The SwiftLink is at $de00 (NMI,
     RS-232 device 3); the user port RS-232 is off. Carrier: VICE puts the
     modem's DCD on the 6551's DSR bit, so a call is seen with the lightbar's
     DSR left check on and DCD left off (SYSOP_COMMANDS.md, "T: carrier
