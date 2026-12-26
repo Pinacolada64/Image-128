@@ -1175,7 +1175,7 @@ stays there for 30 seconds before `System Idle` comes back:
 
 | Key | Message |
 |---|---|
-| `6` | `Resetting Modem`, then `Modem Reset` |
+| `6` | `Resetting Modem`, then `Modem Reset`, or `No Answer From Modem` if it's off or not connected. The BBS runs without it, and tries again every 10 minutes |
 | `+` `-` | `Default Color` and its number |
 | `£` | `Answering Call` |
 | `T` | the carrier detect setting (below) |

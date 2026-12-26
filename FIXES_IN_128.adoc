@@ -111,6 +111,10 @@ was a character too long to read.
 
 === Setting up, files and drives
 
+* *A modem that didn't answer stopped the BBS* *(3.0)*: it tried for ever,
+at startup or after a call, and never got to the idle screen. It gives up
+after five tries now, says `No Answer From Modem`, and tries again every 10
+minutes, so you can still log on at the console.
 * *The Copier* (`+&,16,0+`) wrote one byte too many to a file 254, 508,
 762... bytes long; it checks for the end of the file first now (#45).
 * *``+CP+``{apos}s Multi-Scratch*, run from the idle screen, restarted the BBS at
