@@ -10,8 +10,7 @@ beside image-tests.pkg; it can be given more than once.
 Writes, in build/:
   image128-disk-1-of-2.d81   the boot disk (build/image128.d81, renamed)
   image128-disk-2-of-2.d81   3.0's data files (MASTER D2: the s. and e.
-                             files), the holiday screens (disk/s.logo 8 to
-                             13 and s.halloween 80), and image-tests.pkg, a
+                             files), and image-tests.pkg, a
                              package for the BBS's PK: the test modules
                              (i.test*, i/test*, from build/features.d81)
   image-tests.pkg            the same package, by itself
@@ -48,9 +47,6 @@ PKG_LINES = ['n ' + PKG_ID, 't Image 128 Tests', 'a Image BBS 128',
              'i Test modules: the & calls, the clocks and clock rate, Esc codes and the',
              'i lightbar.']
 PKG_NOTES = ['m To run the tests: R at the main prompt, class 3, tests.']
-# the holiday screens, from disk/ (DATA_FILES.md: i.lo shows s.logo 8 to 13
-# in December)
-HOLIDAY = [f's.logo {n}' for n in range(8, 14)] + ['s.halloween 80']
 D64_ENTRIES = 144   # 18 directory blocks of 8
 D81_ENTRIES = 296
 
@@ -176,11 +172,6 @@ def main():
     else:
         print(f'disksets.py: no {a.release}: the sets have no 3.0 data files', file=sys.stderr)
 
-    repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-    for n in HOLIDAY:
-        with open(os.path.join(repo, 'disk', n + '.seq'), 'rb') as h:
-            data30.append(CbmFile(mkpkg.petscii(n).decode('latin-1'), 'seq', h.read()))
-
     every = [f for f in ours if show(f.name) in EVERY]
     if len(every) != len(EVERY):
         sys.exit(f'disksets.py: {", ".join(EVERY)} not all on image128.d81')
@@ -204,7 +195,7 @@ def main():
     d2.save(os.path.join(build, 'image128-disk-2-of-2.d81'))
     report.append('1581 set:')
     report.append(f'  image128-disk-1-of-2.d81  the boot disk: {len(ours)} files, {d1.free_blocks()} blocks free')
-    report.append(f'  image128-disk-2-of-2.d81  3.0\'s data files and the holiday screens ({len(data30)} files), {PKG_ID}.pkg (the tests: {count} files){"".join(", " + show(f.name) for f in extra)}, {d2.free_blocks()} blocks free')
+    report.append(f'  image128-disk-2-of-2.d81  3.0\'s data files ({len(data30)} files), {PKG_ID}.pkg (the tests: {count} files){"".join(", " + show(f.name) for f in extra)}, {d2.free_blocks()} blocks free')
 
     # the 1541 set
     files = [(group_of(show(f.name), False), f) for f in ours if show(f.name) not in EVERY]

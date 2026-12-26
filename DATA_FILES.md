@@ -78,22 +78,12 @@ KERNAL LOAD) doesn't set, so it still holds "file not found" from the
 screen. Fixed here 10/29/2026: 4190 ends with `gosub 5`, which reads the
 load's own status.
 
-Image 128's disk sets have the six December pictures, `s.logo 8` to
-`s.logo 13`. They're from the `holidays` file on NISSA's December 1993 disk,
-cut into one screen each: Happy Holidays, a tree with presents, a village in
-the snow, a candle, a reindeer, and Santa in sunglasses (signed NEON 92).
-Each fits 40 columns, and waits a few seconds at the end. Two of them, 8 and 9,
-have the name of the board they were drawn for, The Black Rose, on their last
-lines: put your own there. They're Commodore graphics, and every kind of
-caller gets the same file.
-
-There are no pictures for the rest of the year: save screens as `s.logo 1` to
-`s.logo 7` on the System drive. The ranges are fixed in `i.lo`; a number picked
-with no file shows nothing, so a single `s.logo 1` shows only one time in seven.
-
-`s.halloween 80` is a Happy Halloween screen for Commodore callers in 80
-columns, from the Dragon's Eye BBS (its `s.start 1 80`). Nothing opens it by
-that name: in October, copy it over `s.welcome 1 80`, keeping the old one.
+The `s.logo` screens aren't on the Image 3.0 release disks, and no
+documentation mentioned them (found 11/14/2026). To show callers a logo,
+save screens with those names on the System drive: `s.logo 1` to
+`s.logo 7` for most of the year, `s.logo 8` to `s.logo 13` for December.
+The ranges are fixed in `i.lo`; a number picked with no file shows
+nothing, so a single `s.logo 1` shows only one time in seven.
 
 ### Sections
 

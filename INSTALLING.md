@@ -56,7 +56,7 @@ for the drive you boot from. Each disk is named `image 128 1/2`, `image 128
   language, `im 128`, setup, every module and overlay, and Image 128's own
   settings files (`e.lightbar`, `e.ecs.main`, `nm.times`, `s.timezones`...)
 - `image128-disk-2-of-2.d81`: Image BBS 3.0's screens and menus (`s.`) and its
-  `e.` files, and the holiday screens (DATA_FILES.md, "On the way in and out"):
+  `e.` files:
   setup copies them. Also `image-tests.pkg`, the test modules (`i.tests` and the
   rest) as a package: setup leaves it on the disk, and you install it with `PK`
   if you want it
@@ -74,8 +74,7 @@ were:
 - disks 5 and 6: the main modules (`i.`), the other `i/` modules, and the
   overlays setup can do without: `++ xmodem`, `++ punter`, `++ chatmode` and
   `++ visual`
-- disks 6 and 7: Image BBS 3.0's data files and
-  the holiday screens
+- disks 6 and 7: Image BBS 3.0's data files
 
 `build/disksets.txt` lists each disk's contents and the room left on it.
 Every disk also has `++ copier` and `++ 2`, the two copiers setup uses.

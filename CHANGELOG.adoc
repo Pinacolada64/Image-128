@@ -10,10 +10,6 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 * *The test modules are a package,* `+image-tests.pkg+`, on the 1581 disk
 set's second disk. Install it with `+PK+` if you want it (Setting up, "The
 disk sets"). Image BBS 3.0's files on that disk are as they were.
-* *Callers see holiday pictures in December:* six Commodore graphics
-screens, `+s.logo 8+` to `+s.logo 13+`, one picked at random as each caller connects.
-There's a Halloween screen too, `+s.halloween 80+` (Data Files, "On the way
-in and out"). Copy them to your System drive.
 * *``+PK+`` copes with packages of many files:* it no longer stops at the More
 prompt while it checks and copies, allows room for a long receipt, and removes
 an add-on with more than about 20 files you may have edited (that was an error).
