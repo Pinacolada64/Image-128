@@ -30,8 +30,9 @@ switch between the two screens while the BBS runs, without taking it down.
 
 === An Optional Features part in setup
 
-Today in History and the test modules are on a disk of their own, which you
-copy by hand (Setting up a new system). Setup will offer to do it for you.
+Today in History and the test modules are packages, which you install with `+PK+`
+once the BBS is running (Setting up a new system). Setup will offer to do it
+for you.
 
 === More code cleanup
 

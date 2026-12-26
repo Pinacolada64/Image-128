@@ -821,9 +821,12 @@ them to `s.today/hist` on drive 1. `i/lo-today` (`+modules/i_lo-today.lbl+`)
 shows `s.today/hist` to callers. Both are run from the logon and
 maintenance lists. The twelve `+today.*+` files come on the release's
 `MASTER D2` disk; `+disk/today.<Mon>.seq+` are those, fixed (see
-`disk/README.md`), and `asm/build.sh` writes them to `build/features.d81`
-(11/05/2026; they were on `image128.d81`, which they left too full: setup's
-Optional Features part copies them from that disk when it's chosen).
+`disk/README.md`). `asm/build.sh` makes a package of them and the two modules,
+`today-hist.pkg` (`packages/today-hist.txt`), which also adds the modules to
+those lists. None of it is on `image128.d81`; the files are on
+`build/features.d81` too. With no `s.today/hist`, `i/lo-today` returns at once,
+and the logon goes on. An Instant or XPress login skips every login module
+(`i/lo.on` 4180).
 
 `tools/today.py` lists, checks and edits a `+today.<Mon>+` file, on a
 `.d81` or as a SEQ file (`+tools/today.py --help+`).
@@ -1434,7 +1437,7 @@ takes its place.
 
 `asm/build.sh` ends by running `tools/disksets.py`, which writes the sets the sysop installs from (INSTALLING.md, "The disk sets"), and `build/disksets.txt`, what's on each disk:
 
-* two 1581 disks: `image128-disk-1-of-2.d81`, a copy of `build/image128.d81` renamed, and `image128-disk-2-of-2.d81`, with Image BBS 3.0's `s.`, `e.` and `nm.` files from its release's `MASTER D2` disk that `image128.d81` hasn't got (its `e.lightbar`, `e.ecs.main` and the rest are the 128's own), the holiday screens (`disk/s.logo 8.seq` to `13` and `s.halloween 80.seq`), and `image-tests.pkg`, a package for `PK` (`docs/packages.md`) of the test modules from `features.d81`. `today.`, `read me` and `e.errmsg` aren't taken: the first are on `features.d81`, and nothing opens `e.errmsg`. `sub.su.copy` leaves the package on the disk, as its name has no drive's prefix;
+* two 1581 disks: `image128-disk-1-of-2.d81`, a copy of `build/image128.d81` renamed, and `image128-disk-2-of-2.d81`, with Image BBS 3.0's `s.`, `e.` and `nm.` files from its release's `MASTER D2` disk that `image128.d81` hasn't got (its `e.lightbar`, `e.ecs.main` and the rest are the 128's own), the holiday screens (`disk/s.logo 8.seq` to `13` and `s.halloween 80.seq`), and `image-tests.pkg`, a package for `PK` (`docs/packages.md`) of the test modules from `features.d81`, and `today-hist.pkg`, Today in History. `today.`, `read me` and `e.errmsg` aren't taken: the first are in `today-hist.pkg`, and nothing opens `e.errmsg`. `sub.su.copy` leaves the packages on the disk, as their names have no drive's prefix;
 * 1541 disks, `image128-disk-N-of-X.d64`, by group, in this order: boot and setup, networking, login (`i/lo`), sysop (`i/IM.`, `i/SM.`), the main modules (`i.`), the other `i/` modules, then 3.0's `s.` and `e.` files and the holiday screens. `GROUPS` and `NET` in the script say which file is in which. A group goes on the disk in use if it fits, else on a new one; networking has a disk of its own; a group bigger than a disk goes on as far as it needs. A disk holds 664 blocks and 144 files.
 
 Every disk has `++ copier` and `++ 2`: `sub.su.copy` loads them from the disk in the boot drive. The release is read from `~/Documents/c64/image30-231231.zip` (`--release` for another); without it the sets have only Image 128's files.

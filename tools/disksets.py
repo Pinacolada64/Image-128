@@ -5,7 +5,7 @@ Image BBS 3.0's data disk.
     tools/disksets.py [--release ZIP] [--build DIR] [--pkg FILE ...]
 
 --pkg puts another package (tools/mkpkg.py build) on the 1581 set's disk 2,
-beside image-tests.pkg; it can be given more than once.
+beside those two; it can be given more than once.
 
 Writes, in build/:
   image128-disk-1-of-2.d81   the boot disk (build/image128.d81, renamed)
@@ -13,7 +13,9 @@ Writes, in build/:
                              files), the holiday screens (disk/s.logo 8 to
                              13 and s.halloween 80), and image-tests.pkg, a
                              package for the BBS's PK: the test modules
-                             (i.test*, i/test*, from build/features.d81)
+                             (i.test*, i/test*, from build/features.d81).
+                             Also today-hist.pkg, Today in History, which
+                             asm/build.sh makes (packages/today-hist.txt)
   image-tests.pkg            the same package, by itself
   image128-disk-N-of-X.d64   the same files on 1541 disks, by kind: boot
                              and setup, networking, login, sysop, the main
@@ -29,7 +31,7 @@ in the drive, are on every disk.
 From 3.0's data disk: every s. and e. file and nm. file that the boot disk
 hasn't got (the boot disk's own e.lightbar, e.ecs.main... are the 128's),
 not "read me", not e.errmsg (nothing opens it), and not the today. files
-(they're on build/features.d81).
+(they're in today-hist.pkg).
 The release is ~/Documents/c64/image30-231231.zip (asm/build.sh's
 RELEASE_ZIP in ImageBBS3); without it, the sets have no 3.0 data and a
 warning says so.
@@ -48,6 +50,8 @@ PKG_LINES = ['n ' + PKG_ID, 't Image 128 Tests', 'a Image BBS 128',
              'i Test modules: the & calls, the clocks and clock rate, Esc codes and the',
              'i lightbar.']
 PKG_NOTES = ['m To run the tests: R at the main prompt, class 3, tests.']
+# packages made from recipes (packages/), in build/ already
+PACKAGES = ['today-hist']
 # the holiday screens, from disk/ (DATA_FILES.md: i.lo shows s.logo 8 to 13
 # in December)
 HOLIDAY = [f's.logo {n}' for n in range(8, 14)] + ['s.halloween 80']
@@ -151,7 +155,9 @@ def main():
                     help="another package for the 1581 set's disk 2")
     a = ap.parse_args()
     extra = []
-    for p in a.pkg:
+    for p in [os.path.join(a.build, n + '.pkg') for n in PACKAGES] + a.pkg:
+        if not os.path.exists(p):
+            sys.exit(f'disksets.py: no {p}: tools/mkpkg.py build makes it')
         with open(p, 'rb') as h:
             data = h.read()
         _, _, problems = mkpkg.unpack(data)

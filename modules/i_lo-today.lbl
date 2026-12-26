@@ -16,7 +16,10 @@
 ' A fact longer than one line in today.<Mon> is stored as its first line,
 ' then each further line as 7 spaces, {yellow} and the text: join those back
 ' up to the fact before printing it. x: a fact is waiting in b$.
-4506 &"{clear}":dr=1:a$="s.today/hist,s,r":gosub 4:b$="":x=.:if e% then 4520
+' 12/26/2026: no s.today/hist yet (AutoMaint hasn't run since this was
+' installed): go on with the logon. It was an empty screen and "Smack A Key"
+4506 dr=1:a$="s.today/hist,s,r":gosub 4:b$="":x=.:if e% then close 2:return
+4507 &"{clear}"
 4508 &,2,2:s=st:if left$(a$,7)<>"       " then 4512
 4510 b$=b$+mid$(" ",1-(right$(b$,1)=" "))+mid$(a$,9):goto 4516
 4512 if x then gosub 4524
@@ -29,4 +32,4 @@
 4524 if right$(b$,1)=" " then b$=left$(b$,len(b$)-1):goto 4524
 4526 lp=1:&b$:return
 4528 rem spotlight bbs 413-599-1713
-4530 rem "i/lo-today (c)nissa 2019-05-31 lh, 2026-10-29 rs"
+4530 rem "i/lo-today (c)nissa 2019-05-31 lh, 2026-12-26 rs"

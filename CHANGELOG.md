@@ -5,6 +5,15 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+## December 26, 2026
+
+- **Today in History is a package,** `today-hist.pkg`, on the 1581 disk set's
+  second disk: its login module, its AutoMaint module and the twelve months'
+  files. `PK` copies them and turns it on (Setting up, "Installing Today in
+  History"). The two modules aren't on the BBS disk any more.
+- **The logon goes straight on when there are no facts yet,** in place of an empty
+  screen and "Smack A Key". Copy the new `i/lo-today`.
+
 ## December 24, 2026
 
 - **The test modules are a package,** `image-tests.pkg`, on the 1581 disk
