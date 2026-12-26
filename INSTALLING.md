@@ -24,9 +24,8 @@ the boot disk is built from the source:
 2. Build the disk, on Linux: `asm/build.sh` writes `build/image128.d81`,
    the boot disk (a 1581 disk),
    and the disk sets (below). It needs C64List, run under Wine, and
-   VICE's `c1541`: the Programmer's Reference Guide, "C64List", says
-   where to get C64List, and README.md, "Building", how to try the disk
-   in VICE.
+   VICE's `c1541`: README.md, "Building", says
+   where to get C64List, and how to try the disk in VICE.
 3. Boot it (below). On a real 128, write the set's disks to floppies first
    (or use a drive that takes `.d81` or `.d64` images).
 

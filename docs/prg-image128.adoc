@@ -361,6 +361,17 @@ connected as well, the border colors show there while the BBS runs in 80
 columns (SYSOP_COMMANDS.adoc, "The border color on events: ``+Dbg+``{quot}).
 ****
 
+[#basic7-differences]
+=== Small differences in BASIC 7.0
+
+* `asc("")` is 0, not `?illegal quantity error`, so there's no need to add `nl$` to a string that may be empty.
+* `el`, `er`, `ds` and `ds$` are BASIC's own variables: `dim el` or `el=5` is a `?syntax error`.
+``im``'s error line is `e1`.
+* `peek(54533) and 128` is the `40/80 DISPLAY` key: 0 when it's down (80 columns).
+`rwindow(2)` is the width of the screen in use.
+
+For more on the 128 itself, see the https://rvbelzen.tripod.com/128intpt/index.html[Commodore 128 programming pages at rvbelzen.tripod.com].
+
 [#basic7-keywords]
 === BASIC 7.0 keywords in a 4.04 module: `tools/basic7.py`
 
