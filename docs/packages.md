@@ -165,6 +165,16 @@ All questions come before the first write, so the copy can run unattended.
    The screen: the copier draws each block on rows 2-8 and counts on row 15.
    `PK` writes the ` Good:  Bad:  Bytes:` line there, and lists the files in a
    window between, rows 9-14.
+
+   Before `PK` reads on in the package after a pause (another drive's work, or a
+   question), it calls line 3805 (`pk.wake`) in `i.PK`. JiffyDOS's 1541 ROM reads a sector
+   without starting the motor when the head is on its track (`$22` in the drive)
+   already. That read normally fails and is tried again with the motor on, but if the disk
+   stopped with a sync mark under the head, the drive waits for good. `pk.wake`
+   writes 0 to `$22` with `m-w`, so the ROM seeks, which starts the motor. `pk.open`
+   (3800) turns it on, in `j4`, only for a ROM with that code: `c5 22 f0` at `$fb7a`,
+   read with `m-r`. JiffyDOS's SX-1541 and 1571 ROMs have the same code at other
+   addresses, and aren't covered.
 5. **Register** it.
 6. **Finish:** show the `m` lines, forget `im`'s loaded-module names (`p1$`,
    `p2$`, `ml$`, `lm$`: otherwise it may run the old module still in memory)

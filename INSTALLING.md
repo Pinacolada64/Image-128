@@ -75,6 +75,10 @@ were:
   `++ visual`
 - disks 6 and 7: Image BBS 3.0's data files
 
+There's also `image128-today.d64`, named `image 128 today`: Today in History
+(`today-hist.pkg`), which is optional. It isn't one of the numbered disks, so setup
+doesn't ask for it: you install it afterward, with `PK` (below).
+
 `build/disksets.txt` lists each disk's contents and the room left on it.
 Every disk also has `++ copier` and `++ 2`, the two copiers setup uses.
 
@@ -106,11 +110,14 @@ try the `&` calls, your clocks or the lightbar:
 It needs about 135 blocks on the Module drive; `PK` says so before it copies
 anything if there isn't room. `R` in `PK` removes them again.
 
-**Installing Today in History (the 1581 set).** It shows callers famous
+**Installing Today in History.** It shows callers famous
 birthdays, events and holidays for the day as they log on. Install
-`today-hist.pkg` the same way, and answer Yes when `PK` asks about its login
+`today-hist.pkg` with `PK`, as above: it's on disk 2 of the 1581 set, or on
+`image128-today.d64` for a 1541. You can do it any time after setup. Pick
+`today-hist.pkg` from the list, and answer Yes when `PK` asks about its login
 module and its AutoMaint module: they're what turn it on. It needs about 10
-blocks on the Module drive and 570 on the Etcetera drive.
+blocks on the Module drive and 570 on the Etcetera drive. From a 1541 the
+copy takes about 20 minutes, even with JiffyDOS, after a few minutes of checking.
 
 Callers see it once AutoMaint has run, that night. It isn't offered when you use
 Instant Login, which skips every login module: log on the ordinary way to see
@@ -266,8 +273,8 @@ once the BBS is running, the sysop at the console can also choose
 protocols"), which copies files between two of the BBS's drives.
 
 **Today in History** comes as a package, `today-hist.pkg`: above, "Installing
-Today in History". It's on the 1581 set's second disk, and in `build/` by
-itself, for a 1541 system: it fits on a 1541 disk of its own. Its files are
+Today in History". It's on the 1581 set's second disk, and on a 1541 disk of
+its own, `build/image128-today.d64`. Its files are
 also on `build/features.d81`, one by one.
 
 **The test modules**: `i.test calls`, `i.test clocks` and

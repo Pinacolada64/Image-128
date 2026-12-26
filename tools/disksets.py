@@ -20,6 +20,9 @@ Writes, in build/:
                              and setup, networking, login, sysop, the main
                              modules, the other i/ modules, then 3.0's s.
                              and e. files
+  image128-today.d64         today-hist.pkg on a 1541 disk of its own, to
+                             install with PK. Not one of the numbered disks,
+                             so setup never asks for it
   disksets.txt               what's on each disk
 
 Each disk's name is "image 128 N/X": setup's file copy (sub.su.copy)
@@ -221,6 +224,15 @@ def main():
             if GROUPS[g][0] not in groups:
                 groups.append(GROUPS[g][0])
         report.append(f'  {name}  {", ".join(groups)}: {len(fs) + len(every)} files, {d.free_blocks()} blocks free')
+
+    # Today in History for a 1541, apart from the set: PK installs it, and
+    # setup would copy nothing from it (a .pkg has no drive to go to)
+    today = next(f for f in extra if show(f.name) == 'today-hist.pkg')
+    d = Disk.blank('d64', 'image 128 today', 'ib')
+    d.add(today)
+    d.save(os.path.join(build, 'image128-today.d64'))
+    report.append('For a 1541, optional (install it with PK):')
+    report.append(f'  image128-today.d64  Today in History: today-hist.pkg, {d.free_blocks()} blocks free')
     open(os.path.join(build, 'disksets.txt'), 'w').write('\n'.join(report) + '\n')
     print('\n'.join(report))
 

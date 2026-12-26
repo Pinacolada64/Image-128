@@ -2,7 +2,7 @@
 """pk_test.py: try the BBS's package manager (i.PK) in x128 (12/14/2026).
 
     tools/pk_test.py [--disk DISK] [--keep] [--only create,install,halt,wordle]
-                     [--port N]
+                     [--port N] [--1541]
 
 DISK is a configured BBS on one 1581 (tools/setup_test.py build/image128.d81
 --out build/pk-base.d81 --cols 80 makes one: the default). It works on a
@@ -25,6 +25,10 @@ It logs on as the sysop, waits for each prompt, and stops at a BASIC error:
   them; it removes. Not one of the default tests: it takes some modules off
   the test disk to make room, so run it by itself (--only today)
 
+--1541, with --only today: the package comes from build/image128-today.d64 in
+a 1541, with JiffyDOS if its ROM is there. i.PK has to keep that drive's
+motor from stopping it (docs/packages.md, step 4): its j4 is checked too.
+
 x128's monitor is on port 6595; --keep leaves it running. With --port, the
 test's own files are named for the port, so runs with different ports and
 --only can go on at the same time.
@@ -39,6 +43,7 @@ B = os.path.join(REPO, 'build')
 PORT = 6595
 JIFFY = os.path.expanduser('~/Documents/c64/JiffyDOS')
 TEST, NINE = os.path.join(B, 'pk-test.d81'), os.path.join(B, 'pk-9.d81')
+D1541 = False                   # --1541: drive 9 is one
 SRC, OUT = 'pkgsrc', ''         # the test packages' files, and their names' suffix (--port)
 MODULES = ('i.PK', 'i_PK.check', 'i_PK.plan', 'i_PK.copy', 'i_PK.reg', 'i_PK.remove',
            'i_PK.make', 'i_PK.pack')
@@ -175,8 +180,10 @@ class BBS:
         jiffy = []
         if os.path.exists(os.path.join(JIFFY, 'JDOS128.rom')):
             jiffy = ['-kernal', os.path.join(JIFFY, 'JDOS128.rom'), '-dos1581', os.path.join(JIFFY, 'Jiffy1581.rom')]
+            if D1541:
+                jiffy += ['-dos1541', os.path.join(JIFFY, 'JiffyC1541.ROM')]
         self.p = subprocess.Popen(['x128', '-80col', '+sound', '-remotemonitor', '-remotemonitoraddress',
-                                   f'127.0.0.1:{PORT}', '-ntsc', '-drive8type', '1581', '-drive9type', '1581', *jiffy,
+                                   f'127.0.0.1:{PORT}', '-ntsc', '-drive8type', '1581', '-drive9type', '1541' if D1541 else '1581', *jiffy,
                                    '-ds12c887rtc', '-ds12c887rtcbase', '0xd700', '-ds12c887rtcrunning', '-warp',
                                    '-9', NINE, '-autostart', TEST + ':boot 128'],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -554,6 +561,20 @@ def t_wordle(b):
     b.type('Q', r'MAIN:$')
 
 
+def cycles(b):
+    return int(re.search(r'Stopwatch:\s+(\d+)', b.v.cmd('sw'))[1])
+
+
+def basic_float(b, name):
+    """a BASIC variable of i.PK's, from bank 1; None if there isn't one"""
+    ram = b''.join(b.v.mem('ram01', at, 0x400) for at in range(0x4000, 0x6000, 0x400))
+    at = ram.find(name.encode('ascii'), 0x800)
+    if at < 0:
+        return None
+    e, m = ram[at + 2], int.from_bytes(ram[at + 3:at + 7], 'big')
+    return ((m | 1 << 31) * 2.0 ** (e - 160)) if e else 0
+
+
 def t_today(b):
     print('Today in History')
     settle(b)
@@ -566,8 +587,12 @@ def t_today(b):
     check('and AutoMaint', 'today (every night)?' in scr, scr)
     scr = b.type('Y', r'Install Today in History|' + b.MENU)
     check('there is room, and no file in the way', 'Install Today in History' in scr, scr)
+    c0 = cycles(b)
     scr = b.type('Y', b.MENU, secs=1500)
     check('installed', 'is installed' in scr, scr)
+    if D1541:
+        print(f'  (copied in {(cycles(b) - c0) / 1022727 / 60:.0f} minutes of the 128\'s time)')
+        check('i.PK found the ROM that needs its motor started (j4)', basic_float(b, 'J4') == 20)
     settle(b)
     d, h = directory(TEST), lists(TEST)
     files = mkpkg_files(os.path.join(B, 'today-hist.pkg'))
@@ -642,6 +667,7 @@ if __name__ == '__main__':
     a.add_argument('--keep', action='store_true')
     a.add_argument('--only', default='create,install,halt,wordle')
     a.add_argument('--port', type=int, default=0)
+    a.add_argument('--1541', dest='d1541', action='store_true')
     a = a.parse_args()
     if a.port:
         PORT, OUT = a.port, f'-{a.port}'
@@ -649,8 +675,14 @@ if __name__ == '__main__':
         TEST, NINE = os.path.join(B, f'pk-test{OUT}.d81'), os.path.join(B, f'pk-9{OUT}.d81')
     if not os.path.exists(a.disk):
         sys.exit(f'pk_test.py: no {a.disk} (tools/setup_test.py makes one: --help)')
+    if a.d1541 and a.only != 'today':
+        sys.exit('pk_test.py: --1541 goes with --only today')
+    D1541 = a.d1541
     sources()
     disks(a.disk, 'today' in a.only.split(','))
+    if D1541:
+        NINE = os.path.join(B, f'pk-9{OUT}.d64')
+        shutil.copy(os.path.join(B, 'image128-today.d64'), NINE)
     b = BBS()
     try:
         b.boot()
