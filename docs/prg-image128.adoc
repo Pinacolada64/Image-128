@@ -1320,7 +1320,7 @@ off).
 
 *Running it.* `i.ltk chat` runs it from the main prompt: the ECS
 command is shipped as `LTK` (in `e.ecs.main`). How to use it is in
-xref:../SYSOP_COMMANDS.adoc#ltk-chat["``LTK``: Lt. Kernal Chat"].
+xref:../SYSOP_COMMANDS.adoc#ltk["``LTK``: Lt. Kernal Chat"].
 
 `LTK` is a long ECS entry (32 bytes, `asm/ecs.asm` has the layout): flag
 `$c0` (active, used, a module, long), access `$ff $03` (all groups), the
