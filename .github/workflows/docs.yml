@@ -1,0 +1,52 @@
+# The manuals as web pages: "make html", published on GitHub Pages at
+# https://pinacolada64.github.io/Image-128/ when master's docs change. A pull
+# request that changes them only builds them, which checks their links.
+name: Docs
+
+on:
+  push:
+    branches: [master]
+    paths: &docs
+      - '**.adoc'
+      - 'docs/**'
+      - 'tools/pygments/**'
+      - 'tools/htmlcheck.py'
+      - 'Makefile'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths: *docs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install asciidoctor and Pygments
+        run: |
+          sudo gem install --no-document asciidoctor:2.0.23 asciidoctor-lists:1.1.2 pygments.rb:5.0.0
+          python3 -m pip install --user --break-system-packages Pygments==2.18.0
+      - run: make html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  publish:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

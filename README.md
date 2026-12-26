@@ -125,6 +125,9 @@ that, on `build/image128.d81`. Name a configured disk after it
 
 ## Documentation
 
+Read both manuals on the web:
+[pinacolada64.github.io/Image-128](https://pinacolada64.github.io/Image-128/).
+
 **For sysops**
 
 - [Setting up a new system](INSTALLING.md)
@@ -147,7 +150,8 @@ that, on `build/image128.d81`. Name a configured disk after it
 - [Image 128 and Image 3.1](IMAGE_3_1.md): what each has
 
 `make manual` builds the Sysop's Manual and the Programmer's Reference Guide as
-PDFs, in `build/docs/`. The top of the [Makefile](Makefile) lists what it needs.
+PDFs, in `build/docs/`. `make html` builds the web
+pages, in `build/site/`. The top of the [Makefile](Makefile) lists what each needs.
 
 ## What's in the repository
 
