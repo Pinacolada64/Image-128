@@ -130,6 +130,9 @@ that, on `+build/image128.d81+`. Name a configured disk after it
 
 === Documentation
 
+Read both manuals on the web:
+https://pinacolada64.github.io/Image-128/[pinacolada64.github.io/Image-128].
+
 *For sysops*
 
 * link:INSTALLING.adoc[Setting up a new system]
@@ -152,7 +155,8 @@ link:tests/standin/README.adoc[test programs] and the link:tools/README.adoc[too
 * link:IMAGE_3_1.adoc[Image 128 and Image 3.1]: what each has
 
 `+make manual+` builds the Sysop's Manual and the Programmer's Reference Guide as
-PDFs, in `+build/docs/+`. The top of the Makefile lists what it needs.
+PDFs, in `+build/docs/+`. `+make html+` builds the web
+pages, in `+build/site/+`. The top of the Makefile lists what each needs.
 
 === What's in the repository
 
