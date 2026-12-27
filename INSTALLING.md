@@ -45,7 +45,8 @@ or the error and its line number.
 
 ## The disk sets
 
-`asm/build.sh` puts Image 128 on two sets of disks, in `build/`. Use the one
+`make disks` (or `asm/build.sh`, which it runs) puts Image 128 on two sets
+of disks, in `build/`. Use the one
 for the drive you boot from. Each disk is named `image 128 1/2`, `image 128
 2/2` and so on, so setup knows which disk it's reading.
 

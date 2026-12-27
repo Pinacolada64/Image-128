@@ -25,10 +25,20 @@
 #                               asciidoctor, asciidoctor-lists, pygments.rb
 #                               and Pygments: no pandoc or TeX
 #   make clean-docs
+#   make disks                  the distribution disk sets, by a full build
+#                               (asm/build.sh): seven 1541 disks,
+#                               build/image128-disk-N-of-7.d64, and two 1581
+#                               disks, build/image128-disk-N-of-2.d81;
+#                               build/disksets.txt says what's on each. Without
+#                               Image BBS 3.0's release zip (tools/disksets.py)
+#                               they have no 3.0 data, and there are fewer 1541
+#                               disks. Also image128-today.d64, Today in
+#                               History for a 1541, not one of the seven
 #
-# Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
-# xcolor, colortbl, longtable, tcolorbox) and the Symbola font. The ML and
-# the modules are built by asm/build.sh, not here.
+# The docs need asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
+# xcolor, colortbl, longtable, tcolorbox) and the Symbola font. The
+# disks need what asm/build.sh does (C64List under wine, c1541), and Image
+# BBS 3.0's release for its data files (tools/disksets.py).
 #
 # - tools/adoc2docbook.sh: a doc as DocBook (build/docs/xml/), its sidebars
 #   written as the blockquotes tools/sidebar.lua boxes (pandoc's DocBook
@@ -117,7 +127,7 @@ define book_adoc
 	  for d in $^; do printf 'include::%s[]\n\n' "$(CURDIR)/$$d"; done; } >$@
 endef
 
-.PHONY: docs manual prg prg-lua html clean-docs
+.PHONY: docs manual prg prg-lua html clean-docs disks
 
 manual: $(MANUALS)
 
@@ -213,3 +223,8 @@ $(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $
 
 clean-docs:
 	rm -rf $(OUT)/sysop-manual-web.adoc $(PDFS) $(MANUALS) $(PRG_LUA_PDF) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML) $(SITE)
+
+# asm/build.sh always builds everything, then runs tools/disksets.py, which
+# sorts the files onto as many 1541 disks as they need (seven now)
+disks:
+	asm/build.sh

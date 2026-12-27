@@ -5,6 +5,11 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+=== December 27, 2026
+
+* *`+make disks+`* makes the disk sets, seven 1541 disks and two 1581 disks
+(Setting up, "The disk sets"). It runs `+asm/build.sh+`.
+
 === December 26, 2026
 
 * *Today in History is a package,* `+today-hist.pkg+`, on the 1581 disk set's
