@@ -43,6 +43,8 @@ USAGE = """usage: tools/setup_test.py [disk.d81] [options]
   --disk9 FILE      a disk in drive 9 (a copy of it, build/<--out's name>-9.d81;
                     with --drive9 1581): then --hd-drives is which of Image's
                     drives go on it. A nearly full one makes copies fail
+  --disk10 FILE     the same in a 1581, device 10 (build/<--out's name>-10.d81)
+  --drives10 LIST   with --disk10: which of Image's drives go on it: default 5
   --until TEXT      once TEXT is on the screen, stop there and leave x128
                     running (e.g. "copying system files"; then
                     tools/copycheck.py checks its passes)
@@ -58,7 +60,8 @@ USAGE = """usage: tools/setup_test.py [disk.d81] [options]
                     on, B back to the review): default G
   --keep-log Y|N    the answer to "Keep setup.log?" after it: default Y
   --set D1,D2,...   a distribution set (tools/disksets.py: .d64 or .d81):
-                    a copy of each in build/setup-set-N, the first booted;
+                    a copy of each in build/setup-set-N (setup-set-PORT-N
+                    with --port), the first booted;
                     drive 8 a 1541 for .d64; at the copy's "Put disk n of x"
                     disk n is attached to drive 8 and a key pressed
   --modem KEYS      the Modem part's answers: the modem (1 tcpser), then what
@@ -98,6 +101,11 @@ if '--hd-drives' in args:
 disk9 = None
 if '--disk9' in args:
     i = args.index('--disk9'); disk9 = args[i + 1]; del args[i:i + 2]
+disk10, drives10 = None, '5'
+if '--disk10' in args:
+    i = args.index('--disk10'); disk10 = args[i + 1]; del args[i:i + 2]
+if '--drives10' in args:
+    i = args.index('--drives10'); drives10 = args[i + 1]; del args[i:i + 2]
 until = None
 if '--until' in args:
     i = args.index('--until'); until = args[i + 1].lower(); del args[i:i + 2]
@@ -145,7 +153,7 @@ setcopies = []
 if diskset:
     ext = os.path.splitext(diskset[0])[1].lower()
     for n, d in enumerate(diskset, 1):
-        c = os.path.join(repo, 'build', f'setup-set-{n}{ext}')
+        c = os.path.join(repo, 'build', 'setup-set-' + (f'{port}-' if port != 6537 else '') + f'{n}{ext}')
         shutil.copyfile(d, c); setcopies.append(c)
     disk = setcopies[0]
 else:
@@ -177,6 +185,10 @@ if disk9:
     copy9 = os.path.splitext(disk)[0] + '-9.d81'
     shutil.copyfile(disk9, copy9)
     d9 += ['-9', copy9]
+if disk10:
+    copy10 = os.path.splitext(disk)[0] + '-10.d81'
+    shutil.copyfile(disk10, copy10)
+    d9 += ['-drive10type', '1581', '-10', copy10]
 if drive9 in ('4844', 'hd'):
     rom = os.path.join(repo, 'ROMs', 'cmd_hd_bootrom_v2.80.bin')
     base = os.path.join(repo, 'build', 'cmdhd-base.dhd')
@@ -197,6 +209,9 @@ if disk9 or drive9 in ('4844', 'hd') or (drive9 and hddrives):
     print('drives on device 9:', ', '.join(labels[n - 1] for n in nums))
 else:
     tohd = []
+to10 = [labels[int(n) - 1] + ' device:' for n in drives10.split(',')] if disk10 else []
+if to10:
+    print('drives on device 10:', ', '.join(t[:-8] for t in to10))
 # 11/13/2026: --ltk: Image boots from an LU of VICE's Lt. Kernal (device 8):
 # its drives' LU questions (the Drives part on the Lt. Kernal asks "LU") for
 # the drives in --ltk-drives get the other LU
@@ -302,6 +317,7 @@ pw = [('password:', dels + 'pw1', 'password: typing pw1'),
 answered = set()
 put_at = 0
 zone_at = 0
+still = (None, 0)
 seen = set(); deadline = time.time() + 60 * minutes   # 11/06/2026: 15 minutes (80 columns on a busy host took 10+)
 while time.time() < deadline:
     for x in frame():
@@ -326,6 +342,19 @@ while time.time() < deadline:
     if ('time zone:' in screen or 'more?' in screen) and screen not in seen:
         seen.add(screen); print(ts(), 'time zone list:')
         print('\n'.join('   |' + r for r in rows()))
+    # 12/26/2026: a 128 that has stopped (waiting for good on a drive, as with
+    # JiffyDOS's 1541 ROM: docs/packages.md): the same screen and PC for 10
+    # minutes of its own time, with a key waiting or none asked for
+    pc = re.search(r'\.;([0-9a-f]{4})', v.cmd('r'))
+    sw = re.search(r'Stopwatch:\s+(\d+)', v.cmd('sw'))
+    if pc and sw:
+        now = (screen, pc[1])
+        if now != still[0]:
+            still = (now, int(sw[1]))
+        elif int(sw[1]) - still[1] > 600 * 1022727:
+            print(ts(), 'STOPPED at $' + pc[1] + ', line', line(), 'for 10 minutes of the 128\'s time:')
+            print('\n'.join(rows()), flush=True)
+            sys.exit(3)
     if buffer_empty():
         if 'hit any key to continue' in screen:
             press('\r'); print(ts(), 'Hit any key: pressing Return')
@@ -344,6 +373,9 @@ while time.time() < deadline:
         # cursor's row is the bare prompt, the answer typed there)
         if cur in tohd:
             tohd.remove(cur); type_line('9'); print(ts(), cur, 'typing 9')
+            time.sleep(0.5); continue
+        if cur in to10:
+            to10.remove(cur); type_line('10'); print(ts(), cur, 'typing 10')
             time.sleep(0.5); continue
         if cur in toltk:
             toltk.remove(cur); type_line(str(ltkto)); print(ts(), cur, 'typing', ltkto)
