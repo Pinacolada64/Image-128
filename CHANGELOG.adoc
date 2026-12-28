@@ -5,6 +5,12 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+=== December 27, 2026
+
+* *`+RL+` is gone:* it only restarted the module in memory, and wasn't in the
+manual. `+SH+` (Switch Handle) is the command for going on as another
+account. Copy the new `+i.main+`.
+
 === December 26, 2026
 
 * *Today in History is a package,* `+today-hist.pkg+`, on the 1581 disk set's
