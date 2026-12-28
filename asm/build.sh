@@ -251,7 +251,7 @@ vsize=$(( $(stat -c %s visual.prg) - 2 ))
 [ $vsize -le 3840 ] || { echo "build.sh: ++ visual is $vsize bytes: past protobuf ($((vsize - 3840)) too many)" >&2; exit 1; }
 python3 "$repo/tools/split-ml.py" ml.prg ml.sym "$build"
 # (the tools read the symbols and the .prg files from asm/)
-[ -z "$convert_all" ] || cp ./*.prg ml.sym "$asm/"
+[ -z "$convert_all" ] || cp ./*.prg ml.sym atascii.bin "$asm/"
 cp boot.prg "$build/boot 128.prg"
 
 if [ $mode = ml ]; then

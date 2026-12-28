@@ -16,6 +16,8 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 - **`RL` is gone:** it only restarted the module in memory, and wasn't in the
   manual. `SH` (Switch Handle) is the command for going on as another
   account. Copy the new `i.main`.
+- **`make disks`** makes the disk sets, seven 1541 disks and two 1581 disks
+  (Setting up, "The disk sets"). It runs `asm/build.sh`.
 
 ## December 26, 2026
 
