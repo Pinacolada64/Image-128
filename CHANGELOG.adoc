@@ -7,6 +7,9 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 27, 2026
 
+* *Two stations starting at once don't lock up.* On a multiplexed Lt. Kernal, both
+did auto-maintenance at the same time, and one could stop for good. Now one
+does it while the others wait (#117). Copy the new `+i.lo+`.
 * *`+SH+` works outside Instant Mode:* it logs you off without hanging up, then
 on again as another user (#111).
 * *One account, one station.* On a multiplexed Lt. Kernal, an account that's on

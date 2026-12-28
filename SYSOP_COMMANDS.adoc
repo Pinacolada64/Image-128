@@ -869,6 +869,11 @@ of the date (`+d1$+`). Auto-maintenance:
 . starts the new day's log over the one from a week ago, with a
    `+START--+` line and the date.
 
+If your stations share a multiplexed Lt. Kernal, one of them does
+auto-maintenance for all of them. A station that gets there meanwhile
+waits, with "Auto-Maint" and a reverse `+L+` on its status line, then
+carries on.
+
 So each `+e.log+` file holds one day, and `+7+` is as far back as the daily
 logs go; `+T+` and `+L+` go further.
 

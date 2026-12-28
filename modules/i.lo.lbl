@@ -23,11 +23,14 @@
 3050 a$=a$+str$(nl):ifll%=80thena$=a$+" 80"
 3051 goto14
 3052 &,52,37,3:on-(a%=.ornl<1)goto999:a$=a$+"+":return
-3080 p=x:gosub30:i=t1:t1=mn%:i=t1-i:i=i-1440*(i<.):st(x)=i:gosub17
+' 12/27/2026 (#117): the counts and the idle log under lock 2, which
+' AutoMaint (3401) holds too: it deletes e.idle n, and a station that closed
+' the log after another had deleted it stopped for good in the Lt. Kernal's DOS
+3080 &,13,1,2:p=x:gosub30:i=t1:t1=mn%:i=t1-i:i=i-1440*(i<.):st(x)=i:gosub17
 3081 ifithenx=x+11:gosub16:x=x+16:gosub16:close2
 3082 c$="e.idle "+left$(d1$,1)+",s"
 3083 dr=3:a$=c$+",a":gosub4:ife%thena$=c$+",w":gosub4
-3084 print#2,d1$","mid$("idleused",1-4*(p=10),4)","i","b$:close2
+3084 print#2,d1$","mid$("idleused",1-4*(p=10),4)","i","b$:close2:&,13,2,2
 3085 z%=.:y%=.:a=st(21)+st(22)+.5:ifa>1thenz%=100*st(21)/a:y%=100-z%
 3086 an$=left$("U="+mid$(str$(z%),2)+" I="+mid$(str$(y%),2)+"     ",10)
 3087 &,69,14,22,an$,$81:return
@@ -112,9 +115,13 @@
 3254 a%=peek({sym:protostart}+7):lp=1:&"{f6:2}{lt. red}That account is already on, at station {pound}%a.{f6}"
 3256 ifzzthen:&"{f6}{lt. blue}Log On Anyway?: ":gosub94:a=1-a:ifa=.thenreturn
 3258 x=.:gosub3236:a=1:return
-3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9
+' 12/27/2026 (#117): one station at a time, under lock 2. The date is read
+' again once the lock is ours: if another station has done today's, this one
+' only takes the new day's date and counts (3417), or it would clear them twice.
+' The new date is written before the lock is given back
+3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9:&,13,1,2:gosub33:x=35:gosub1:&,2,2:close2:on-(mid$(a$,2,6)=mid$(d1$,2,6))goto3417
 3401 a$="lo."+"automaint":gosub72:b$="automaint":x=11:gosub3080
-3402 gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
+3402 am$=d1$+"":gosub33:x=35:gosub1:print#2,am$:close2:&,13,2,2:gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
 3404 &,2,2:br=val(a$):on-(br<1)goto{$33}216:dimlm$(br),mt$(br)
 3406 fori=1tobr:&,2,2:lm$(i)=a$:&,2,2:mt$(i)=a$:next:close2:rk=1
 3408 a=val(left$(mt$(rk),3)):z=val(left$(d1$,1)):a=(aand2^z)<>.ora=.
@@ -123,7 +130,8 @@
 3413 ifaandbandcthena$="lo/"+lm$(rk):cm$=a$:gosub9:gosub72
 3414 an$=d1$:&,15:a$=" "+lm$(rk)+" Completed{f6} "+an$+"M{f6} {pound}o{$c0}{pound}o{$c0}":gosub50
 3415 rk=rk+1:on-(rk<=br)goto3408
-3416 &,28,1:am$=d1$+"":gosub33:x=35:gosub1:print#2,am$:close2:mm=.:f1=3:goto3000
+3416 &,28,1:mm=.:f1=3:goto3000
+3417 am$=a$+"":lt$=d1$+"":gosub30:forx=1to40:gosub1:&,2,2:st(x)=val(a$):next:close2:&,13,2,2:goto3416
 3418 dr=3:gosub61:x=2:on-(bf<35)goto390:im=1:goto444
 3420 new4000:b$="net send":gosub304:x=11:gosub3080:a$="NM/auto":nt=1:f1=1:goto70
 3422 new4000:gosub304:b$="net recv":x=10:gosub3080:a$="NM/auto":nt=1:f1=2:goto70
