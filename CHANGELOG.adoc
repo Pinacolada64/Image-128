@@ -7,6 +7,15 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 === December 27, 2026
 
+* *`+SH+` works outside Instant Mode:* it logs you off without hanging up, then
+on again as another user (#111).
+* *One account, one station.* On a multiplexed Lt. Kernal, an account that's on
+at one station can't log on at another; the console can go on anyway (#111).
+Copy the new `+im 128+`, `+i.lo+`, `+sub.misc+`, `+sub.comm2+` and `pass:c[++ chatmode]`, all
+together.
+* *`+RL+` is gone:* it only restarted the module in memory, and wasn't in the
+manual. `+SH+` (Switch Handle) is the command for going on as another
+account. Copy the new `+i.main+`.
 * *`+make disks+`* makes the disk sets, seven 1541 disks and two 1581 disks
 (Setting up, "The disk sets"). It runs `+asm/build.sh+`.
 

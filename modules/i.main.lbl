@@ -20,7 +20,9 @@
 {:3006}
 	return
 {:3010}
-	if zz then on -(an$="R")-2*(an$="RL") goto {:3030},{:reload_module}
+' 12/27/2026: RL is gone (it only restarted the module in memory): SH, Switch
+' Handle, is the command for going on as another account
+	if zz and an$="R" then {:3030}
 	if val(an$) then gosub {:3020}:if a$<>"" then uu$=a$:goto {:3002}
 '	rem if an$="NORM"then mm=.:goto 2006
 	q$="{lt. blue} {rvrs on} Unknown Command. Enter {f5}?{f5} For Help. ":&,15,7,0,q$:&"{f6}{lt. red}{pound}vj"+q$+"{f6}{lt. red}{pound}vj":goto {:3002}
@@ -88,17 +90,4 @@
 {:to_idle}
 	mm=.:f1=3:&,18,1:a$="lo":goto 70
 {nice:10}
-{:reload_module}
-'	if an$="RL" then a%=-3000*(pr$<>"")-4000*(p1$<>"")-60000*(p2$<>""):&,66,1:goto {:3000}
-	a=-(pr$<>"")-2*(p1$<>"")-3*(p2$<>""):on a goto {:i.module}, {:i/module}, {:sub.module}
-	&"RL: Undefined module name.{f6}":goto 300
-{:i.module}
-' strip "i." prefix:
-	a$=mid$(pr$,3):goto 70
-{:i/module}
-' strip "i/" prefix:
-	a$=mid$(p1$,3):goto 72
-{:sub.module}
-' strip "sub." prefix:
-	a$=mid$(p2$,5):goto 74
 	rem i.main (c)nissa 2020-08-02 lh, 2024-07-24, 2026-10-22 rs

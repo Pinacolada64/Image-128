@@ -71,7 +71,7 @@ comma and a drive (`DC10,3`). With nothing after it, the command asks.
 | `RP` *dv,dr* | reads a PRG file (`++ read`) |
 | `GC` | forces a garbage collection, which tidies BASIC's string memory |
 | `CA` | adds credits to the account you're logged on as |
-| `SH` | switches to another user's handle or ID, in Instant Mode only |
+| `SH` | logs you on as another user without hanging up |
 | `R` | runs a module ([`R`: Running a module](#r-running-a-module)) |
 
 The sysop and local commands that don't have a section of their own are
@@ -312,10 +312,21 @@ password, and fills in the rest.
 
 ### `SH`: switching to another account
 
-`SH` works only from Instant Mode, while a caller is online and you're
-at the console: anywhere else it says "Sorry, Instant Mode Only". Give a
-handle or an ID, and the rest of the call goes on as that account. Return
-by itself changes nothing. A deleted account can't be picked.
+Type `SH` when you're logged on as yourself and want to be somebody else,
+such as your test account, without hanging up. It's for the sysop's access
+group, in pseudo-local mode (`ZZ`).
+
+It asks "Log Off, And Log On As Another User?". Say yes, answer the
+question about your scan date, and your call is logged off as usual: your
+account is saved, and the call is in the log. Then you're back at the start
+of a logon, at the console or over the modem, wherever you were. Your own
+password doesn't get you into another account: it asks for that one's.
+
+If you logged on with Instant Login (`I` at the console), it's quicker. Give a
+handle or an ID, and the rest of the call goes on as that account, with no
+logoff and no password. Return by itself changes nothing. A deleted account
+can't be picked. If the account is on at another Lt. Kernal station, it tells
+you which.
 
 ### `CA`: adding credits
 
@@ -1064,6 +1075,24 @@ the carrier dropping, their time running out), whether or not they've
 typed `LTK`. "(chat room)" after a name means they're in the room; "with
 SysOp" means the sysop is in the room at that station. A station that
 crashed with a caller on stays listed until it boots again.
+
+### One account, one station
+
+An account can only be on at one station at a time. Somebody who logs on
+with an account that's in use at another station sees:
+
+```
+That account is already on, at station 1.
+```
+
+and gets the login menu again. This needs `++ chatmode` on the Module
+drive, and works whether or not anyone uses `LTK`.
+
+At the console it asks "Log On Anyway?" instead, with No as the default.
+Say yes if you know that station has crashed: its caller stays listed until
+it boots again, and nobody can call in on that account until then. Being on
+twice on purpose isn't a good idea: whichever logs off last saves its copy
+of the account over the other's.
 
 ### In the chat room
 
