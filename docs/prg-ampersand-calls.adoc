@@ -1287,10 +1287,11 @@ file at once can wreck it. `&,13` is Image's lock between them (`arbit`,
 |Call |Does
 |`&,13,1,n` |takes lock `n` (0-15), waiting while another station has it (a reverse `L` on the status line meanwhile); taken twice, it must be given back twice
 |`&,13,2,n` |gives it back
+|`&,13,3,n` |says which other station has it, without waiting: `peek(6)` (`+{sym:sareg}+`) is 128 + that station's port, or 0 if nobody else has it
 |===
 
 Take the lock, do the writes, give it back. Without a Lt. Kernal (or its
-`lockfile`) both do nothing, so a module can call them on any system.
+`lockfile`) the first two do nothing and the third says nobody, so a module can call them on any system.
 
 A lock is only a number the stations agree on: it doesn't know about
 files, and a station that writes without taking it isn't stopped. Pick one
@@ -1302,14 +1303,15 @@ station writes, and have every module that writes it take that lock.
 |Lock |Used by |For
 |0 |`pass:c[++ chatmode]` |the transcript in `chatfile` (only the room's writer takes it)
 |2 |`i.lo` 3400-3402 (AutoMaint) and 3080-3084 (the idle log); `im` 51-52 and 3300-3308, `i.UD` 3068, `i.UX` 3052 (the day's log) |AutoMaint's work on `e.data`, `e.stats` and the logs, one station at a time; the counts and `e.idle _n_`; `e.log__n__`'s entries. AutoMaint copies or deletes these files
-|1, 3-15 | |free
+|3 |`i.lo` 3400-3402 and 3417 (AutoMaint), taken before lock 2 |saying which station is doing AutoMaint (3396): its owner can only be doing that, while lock 2's may be adding to a log
+|1, 4-15 | |free
 |===
 
 From BASIC, around writes to a shared file:
 
 [source,imagebasic]
 ----
-3100 &,13,1,3:dr=3:a$="e.mylog,s,a":gosub 4:print#2,d1$","b$:close 2:&,13,2,3
+3100 &,13,1,4:dr=3:a$="e.mylog,s,a":gosub 4:print#2,d1$","b$:close 2:&,13,2,4
 ----
 
 *Deleting a file needs the lock as much as writing it.* On an emulated Lt. Kernal, if a station deletes a
@@ -1320,7 +1322,7 @@ reset gets out of it.
 *To add to the day's log,* put the entry in `a$` and `gosub 50` (or 51, which logs in Instant Mode too): it takes
 lock 2 for you. A module that writes the log itself has to take lock 2 first.
 
-*After an error,* `im`'s error handler (4000) gives lock 2 back, so the other stations don't wait on
+*After an error,* `im`'s error handler (4000) gives locks 2 and 3 back, so the other stations don't wait on
 a station that has gone back to the main prompt. It doesn't give back the other locks.
 
 From ML (as `pass:c[++ chatmode]` does): `+ldx #1+` (take; `+#2+` give back),
@@ -1334,7 +1336,7 @@ themselves: never across a prompt, a key, or a modem transfer.
 * *Taking it again is fine:* a station that holds a lock gets it again
 at once, and the count goes up; it's free once the count is back to 0
 (as many gives as takes). Giving back a lock the station doesn't hold
-does nothing, and so does a lock past 15 or any call but 1 and 2.
+does nothing, and so does a lock past 15 or any call but 1, 2 and 3.
 * *A station that crashes holding a lock* keeps it until it boots
 again: `lockinit` frees that station's locks then (the owner is the
 port). Until it does, the others wait on that lock. There's no command

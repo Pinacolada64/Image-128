@@ -789,9 +789,9 @@
 3999 rem copr. 2023-2026 new image software {usedef:__BuildDate}
 
 ' error trap stuff
-' 12/28/2026 (#117): lock 2 given back (taken up to 4 deep), or an error while
-' this station had it would leave the other stations waiting. Not x: the error
-4000 &,38:for i=1 to 4:&,13,2,2:next:cm$=cm$+"":p$=p$+"":pr$=pr$+"":p1$=p1$+"":p2$=p2$+""
+' 12/28/2026 (#117): locks 2 (taken up to 4 deep) and 3 given back, or an error
+' while this station had them would leave the other stations waiting. Not x: the error
+4000 &,38:for i=1 to 4:&,13,2,2:next:&,13,2,3:cm$=cm$+"":p$=p$+"":pr$=pr$+"":p1$=p1$+"":p2$=p2$+""
 ' 65418: RESTOR through the KERNAL jump table ($ff8a), as on the C64
 ' FIXME: mostly copy of 4048
 4002 if x<128 then 4006:else a$="FATAL ERROR!!":gosub 51:sys 65418:print"{clear}{$0b}{white}{lowercase}{down:2}"a$:end

@@ -115,13 +115,17 @@
 3254 a%=peek({sym:protostart}+7):lp=1:&"{f6:2}{lt. red}That account is already on, at station {pound}%a.{f6}"
 3256 ifzzthen:&"{f6}{lt. blue}Log On Anyway?: ":gosub94:a=1-a:ifa=.thenreturn
 3258 x=.:gosub3236:a=1:return
-' 12/27/2026 (#117): one station at a time, under lock 2. The date is read
+' 12/28/2026: who's doing AutoMaint, if another station is: it holds lock 3
+' (lock 2 is also taken for each log entry, so it doesn't say). Then we wait
+3396 &,13,3,3:a=peek({sym:sareg}):ifa=.thenreturn
+3397 a%=aand15:lp=1:&"{f6:2}{lt. red}Station #{pound}%a has already started Auto-Maintenance.{f6}":return
+' 12/27/2026 (#117): one station at a time, under locks 3 and 2. The date is read
 ' again once the lock is ours: if another station has done today's, this one
 ' only takes the new day's date and counts (3417), or it would clear them twice.
 ' The new date is written before the lock is given back
-3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9:&,13,1,2:gosub33:x=35:gosub1:&,2,2:close2:on-(mid$(a$,2,6)=mid$(d1$,2,6))goto3417
+3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9:gosub3396:&,13,1,3:&,13,1,2:gosub33:x=35:gosub1:&,2,2:close2:on-(mid$(a$,2,6)=mid$(d1$,2,6))goto3417
 3401 a$="lo."+"automaint":gosub72:b$="automaint":x=11:gosub3080
-3402 am$=d1$+"":gosub33:x=35:gosub1:print#2,am$:close2:&,13,2,2:gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
+3402 am$=d1$+"":gosub33:x=35:gosub1:print#2,am$:close2:&,13,2,2:&,13,2,3:gosub304:br=.:a$="e.maintmods,s,r":dr=3:gosub4:ife%thenclose2:goto3416
 3404 &,2,2:br=val(a$):on-(br<1)goto{$33}216:dimlm$(br),mt$(br)
 3406 fori=1tobr:&,2,2:lm$(i)=a$:&,2,2:mt$(i)=a$:next:close2:rk=1
 3408 a=val(left$(mt$(rk),3)):z=val(left$(d1$,1)):a=(aand2^z)<>.ora=.
@@ -131,7 +135,7 @@
 3414 an$=d1$:&,15:a$=" "+lm$(rk)+" Completed{f6} "+an$+"M{f6} {pound}o{$c0}{pound}o{$c0}":gosub50
 3415 rk=rk+1:on-(rk<=br)goto3408
 3416 &,28,1:mm=.:f1=3:goto3000
-3417 am$=a$+"":lt$=d1$+"":gosub30:forx=1to40:gosub1:&,2,2:st(x)=val(a$):next:close2:&,13,2,2:goto3416
+3417 am$=a$+"":lt$=d1$+"":gosub30:forx=1to40:gosub1:&,2,2:st(x)=val(a$):next:close2:&,13,2,2:&,13,2,3:goto3416
 3418 dr=3:gosub61:x=2:on-(bf<35)goto390:im=1:goto444
 3420 new4000:b$="net send":gosub304:x=11:gosub3080:a$="NM/auto":nt=1:f1=1:goto70
 3422 new4000:gosub304:b$="net recv":x=10:gosub3080:a$="NM/auto":nt=1:f1=2:goto70

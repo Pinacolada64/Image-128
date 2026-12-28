@@ -281,7 +281,7 @@ ecsdone:
 
 ; &,13,x,n: a lock between the stations of a multiplexed Lt. Kernal hard
 ; drive (x 1 take lock n, waiting while another station has it; x 2 give it
-; back). Lock n is block n+1 of the lockfile (LU 10, user 0), which
+; back; x 3, who has it: lockown.asm). Lock n is block n+1 of the lockfile (LU 10, user 0), which
 ; intro.asm's lockinit finds or makes at boot: its first byte is the owner
 ; (its port + $80; 0 for nobody), its second how many times the owner has
 ; taken it. To take it: read it; another's: show a reverse L on the status

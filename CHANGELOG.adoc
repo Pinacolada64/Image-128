@@ -9,8 +9,9 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
 * *Two stations starting at once don't lock up.* On a multiplexed Lt. Kernal, both
 did auto-maintenance at the same time, and one could stop for good. Now one
-does it while the others wait, and entries in the day's log wait for it too (#117).
-Copy the new `+im 128+`, `+i.lo+`, `+i.UD+` and `+i.UX+`, all together.
+does it while the others wait, saying which station is at it, and entries in the
+day's log wait for it too (#117). Copy the new `+ml.buf+`, `+ml.low+`, `+ml.res2+`,
+`+im 128+`, `+i.lo+`, `+i.UD+` and `+i.UX+`, all together.
 
 === December 27, 2026
 

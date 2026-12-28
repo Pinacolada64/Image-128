@@ -241,10 +241,10 @@
 
 {:5400} ' &,13: arbit
 ' &,13,1,n: the Lt. Kernal's lock n (0-15) taken, waiting while another
-' station has it; &,13,2,n: given back. Without one, both do nothing
+' station has it; &,13,2,n: given back; &,13,3,n: who else has it (peek 6). Without one, they do nothing
 	&"{f6}&{comma}13 arbit{f6:2}":lp=1:&"&{comma}13{comma}1{comma}n takes the Lt. Kernal's lock n (0-15){comma} waiting while another station has it; &{comma}13{comma}2{comma}n gives it back.{f6}"
 	if lk%=. then:&"(No Lt. Kernal here{colon} both do nothing.){f6}"
-	&,13,1,1:&"&{comma}13{comma}1{comma}1{colon} lock 1 taken{f6}":&,13,2,1:&"&{comma}13{comma}2{comma}1{colon} given back{f6}":return
+	&,13,1,1:&"&{comma}13{comma}1{comma}1{colon} lock 1 taken{f6}":&,13,3,1:a%=peek({sym:sareg}):&"&{comma}13{comma}3{comma}1{colon} {pound}%a (0{colon} no other station){f6}":&,13,2,1:&"&{comma}13{comma}2{comma}1{colon} given back{f6}":return
 
 {:5500} ' &,14: Dump Array
 ' &,14,lfn,n: tt$(1)-tt$(n) written to file lfn, a return after each:

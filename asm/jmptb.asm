@@ -15,7 +15,7 @@
 	word swap2_swap_address	;10-term
 	word arrclr	;&,11 (128: resident, miscl.asm; was in struct)
 	word swap3_swap_address+3	;12-newuser
-	word arbit	;&,13
+	word arbit3	;&,13
 	word dumparr	;&,14
 	word convan	;&,15
 	word protostart	;&,16 (c64: 49152)
