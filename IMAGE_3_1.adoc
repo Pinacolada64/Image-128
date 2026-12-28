@@ -113,7 +113,8 @@ Easiest first. Line numbers are the 128's.
 |`+&,9+` shows number variables as digits |`+swap2.asm+` `+btmvar+` handles strings only |8b009a9 |Moderate (`+intfout+`, `+numdesc+`)
 |`+i.UD+`: a file's first comment on About; `+i/MM.u/d/c+` reads with `+&,2,2+`, writes with `+&,14,2+` |`+get#+`/`+input#+` |3051c28 to 260077f |On 3.1's `+ud-first-comment+` branch, not `+docs+` yet
 |Convert from 1.2/2.0: `+d.data+` from `+bd.data+`; 1.2's `+e.macros+` |`+sub.su.convert+` needs `+d.data+` |4d7ed2c, d400ade |Hard: the 128's setup is rewritten, and its boot file is `+bd.data+`, so the names are the other way round
-|`+i.ED 3.1+` (`+i_ED-pina-mod+`), `+im.emul13+` |the release's `+i.ED+` |f49675f, b587e8a, f274589 |Optional
+|`+i.ED 3.1+` (`+i_ED-pina-mod+`) |Done 12/17/2026: finished in BASIC 7.0 |f49675f, b587e8a, f274589 |
+|`+im.emul13+` |— |f49675f, b587e8a, f274589 |Optional
 |`+&,5+`: version in `+lp+`, revision in `+a%+` |1.0 in `+lp+`, `+a%+` not set |7ce09d3 |Optional: decide what the 128's version number is
 |System error turns the border red only with `+Trb+` |`+im+` 4034's border change is a `+rem+` |— |Optional; the VIC border isn't seen in 80 columns
 |===

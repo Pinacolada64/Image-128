@@ -194,7 +194,9 @@ Sources: `modules/i.empire.lbl`, `modules/i_emp.<name>.lbl` (`_` for
 | `e.emp6.champs` | 3 | REL, 40 bytes | a ruler's champion (record = the ruler's): name, skill, wins, the day a hurt champion may ride again |
 | `s.emp6.tourney1`-`tourney12` | 1 | SEQ | the tournament's stories (Empire II's, as corrected in 2014, coloured and wrapped by `tools/centseq.py --text`) |
 
-`asm/build.sh` puts the `s.emp6.*` files on `image128.d81`.
+`asm/build.sh` puts Empire's modules and the `s.emp6.*` files on
+`features.d81`: there's no room for them on `image128.d81`. Copy the modules to
+the Module drive (5) and the texts to the System drive (1).
 
 ## Programming
 
@@ -224,7 +226,7 @@ them (Your Status has 3071-3089). After changing any module,
 `i.empire` is built with C64List 4.06 (`{include:..\Basic70.bas}`), so
 it uses BASIC 7.0 (`instr`, `do`/`loop`, `print using`). The modules use
 the preface (4.04); one that uses a BASIC 7.0 keyword is built from a
-4.06 copy automatically (`tools/basic7.py`, PROGRAMMING.md). To move a
+4.06 copy automatically (`tools/basic7.py`, docs/prg-image128.adoc). To move a
 module to 4.06 for good: `tools/to406.py`.
 
 ### Shared subroutines in `i.empire`
@@ -881,7 +883,7 @@ All from <https://snowpig.org/centipede/> (downloads page: `dl-centipede.htm`):
   Empire V3 and `game6.zip` Master Empire, other Centipede Empires.)
 
 Image: `docs/prg-im-routines.adoc`, `docs/prg-ampersand-calls.adoc` and
-`docs/prg-variables.adoc` in ImageBBS3, and `PROGRAMMING.md` for the 128's
+`docs/prg-variables.adoc` in ImageBBS3, and `docs/prg-image128.adoc` for the 128's
 own calls.
 
 "Uses" is how many times Empire II's three modules use it (0: listed for
@@ -899,7 +901,7 @@ completeness).
 | `cr$` | many | chr$(13) | `{f6}` in an `&` string; `r$` in a file |
 | `c2$` | 121 | two chr$(13)s | `{f6:2}` |
 | Ctrl-P in text | 0 | a Return in 40 columns, a space in 80 | Image 1.2's `{pound}$l`; on Image 128, word wrap (`lp=1:&`) |
-| Ctrl-Y in text | 0 | center the rest of the line | `&,15,7` (centering, `PROGRAMMING.md`) |
+| Ctrl-Y in text | 0 | center the rest of the line | `&,15,7` (centering, `docs/prg-image128.adoc`) |
 | `auto on` / `auto off` / `auto` | many | screen pausing on / off / reset its line count | (none needed: Image pauses by itself) |
 | `poke c(16),1` | 0 | word wrap on | `lp=1:&"..."` (for that string only) |
 | `sys c(17),x,y` | 0 | cursor to column x, line y | `&,70,x,y` (Position Terminal Cursor) |

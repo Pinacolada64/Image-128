@@ -84,7 +84,7 @@
 ' 11/06/2026: a number outside 8-30 keeps the device shown (Return's), not
 ' the boot device; one that doesn't answer may not be on yet: asked below
 	v=val(an$):if v<8 or v>30 then v=su%(10+j)
-	if tt$(v)="" then:&"{f6}{yellow}Device {pound}!v didn't answer. Use it anyway{question} ":gosub 94:if a=. then {:askdev}
+	if tt$(v)="" then lp=1:&"{f6}{yellow}Device {pound}!v didn't answer. Use it anyway{question} ":gosub 94:if a=. then {:askdev}
 	su%(10+j)=v:&"{f6}"
 ' 11/06/2026: on a CMD device (the scan's "CMD HD", "CMD FD", "RAMLink",
 ' "RAMDrive": hc) the drive number is a partition: its partitions are
@@ -102,22 +102,24 @@
 	su%(20+j)=b:&"{f6}":if tt$(su%(10+j))="" then return
 	d=su%(10+j):if hc then {:askpart}
 	if hl then {:asklu}
+' 12/17/2026 (the user's): the "Use it anyway?" questions are word-wrapped
+' (lp=1; they end in a space, so no Return follows and gosub 94's [No] does)
 ' the drive initializes it ("i0", "i1"...: 00 or an error), as a check
 	close 15:open 15,d,15,"i"+mid$(str$(b),2):input#15,e,e$:close 15
 	if e<20 then return
-	&"{yellow}Device {pound}!d drive {pound}!b{colon} {pound}!e "+e$+". Use it anyway{question} ":gosub 94:if a=. then {:askdrv}
+	lp=1:&"{yellow}Device {pound}!d drive {pound}!b{colon} {pound}!e "+e$+". Use it anyway{question} ":gosub 94:if a=. then {:askdrv}
 	return
 {:asklu}
 ' its directory, as a check (no "i" there): an LU that isn't there or isn't
 ' activated answers with an error
 	close 15:open 15,d,15:close 2:open 2,d,0,"$"+mid$(str$(b),2):get#2,a$:input#15,e,e$:close 2:close 15
 	if e<20 and b<11 then return
-	&"{yellow}Device {pound}!d LU {pound}!b{colon} {pound}!e "+e$+". Use it anyway{question} ":gosub 94:if a=. then {:askdrv}
+	lp=1:&"{yellow}Device {pound}!d LU {pound}!b{colon} {pound}!e "+e$+". Use it anyway{question} ":gosub 94:if a=. then {:askdrv}
 	return
 {:askpart}
 	for i=1 to len(pt$):if asc(mid$(pt$,i,1)+nl$)=b then i=255
 	next:if i>255 then return
-	&"{yellow}Device {pound}!d has no partition {pound}!b for files. Use it anyway{question} ":gosub 94:if a=. then {:askdrv}
+	lp=1:&"{yellow}Device {pound}!d has no partition {pound}!b for files. Use it anyway{question} ":gosub 94:if a=. then {:askdrv}
 	return
 
 ' the partitions of CMD device su%(10+j), from its partition directory

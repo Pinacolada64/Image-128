@@ -8,13 +8,13 @@ missing, so a stand-in program has them too.
 
 ## `ak$`: the separator line, kept `ll%` wide (index 14, `var_ak_string`)
 
-`ak$` is the line between sections (`{pound}vj` in `&` output): a space,
+`ak$` is the line between sections (`£vj` in `&` output): a space,
 midlines (`{$c0}`), and Image's return, `ll%` characters in all. Since
 11/19/2026 the ML keeps it that way itself. Between statements (from
 `trace0`, after `anfix`), `akfix` (`asm/trace.asm`) compares `ll%` with
 `len(ak$)`. When `ll%` is 3-80 and they differ, it builds a new `ak$` as
 `strfix` builds a string: `makeroom`, fill, `putvar`. So any change to
-`ll%` shows in the next statement's `{pound}vj`. Modules don't build
+`ll%` shows in the next statement's `£vj`. Modules don't build
 `ak$` (the loops in `i.lo` 3594, `i/lo.on` 4102 and `sub.param1` 60606
 are gone). Only `im` 3062 still sets it at boot, from `sw`, before `ll%`
 is set.

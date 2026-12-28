@@ -480,7 +480,7 @@
 ' over: it goes to their dispatch instead ({:sub.ruler_change}), which
 ' their game applies at its next module ({:sub.load_lmp}), at loading and
 ' saving their stats, and their island's. Every write to Empire's records,
-' and the reads that decide one, under &,13's lock 1 (PROGRAMMING.md):
+' and the reads that decide one, under &,13's lock 1 (docs/prg-ampersand-calls.adoc):
 ' without a Lt. Kernal it does nothing.
 {:sub.ruler_change}
 ' ruler j7 (1-24, nm$ the name) changed by dl(1)-dl(21): x9 0 the ruler,

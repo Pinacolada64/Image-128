@@ -167,5 +167,10 @@ function Table(tbl)
     end
     tbl.colspecs[i] = { spec[1], w / room }
   end
+  -- LaTeX counts a longtable with no caption too: take it back off, so the
+  -- others' numbers are asciidoctor's (the guide's List of tables)
+  if #tbl.caption.long == 0 then
+    return { tbl, pandoc.RawBlock('latex', '\\addtocounter{table}{-1}') }
+  end
   return tbl
 end

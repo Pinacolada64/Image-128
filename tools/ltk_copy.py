@@ -144,14 +144,18 @@ try:
     # 11/27/2026: the result from memory, not the screen: the stand-in
     # pokes files copied, failed and 1 (done) into $0b00-$0b02 (++ copier
     # draws its blocks and counters over the screen's text)
-    t0, res, s = time.time(), None, ''
+    # 12/18/2026: and only BASIC's own message ("?load error in 80", a line of
+    # its own) on 4 looks in a row stops the wait: any "error" did, so im 128
+    # ("System Error" in a block on the screen) was never copied
+    t0, res, s, stopped = time.time(), None, '', 0
     while time.time() - t0 < 300 + 120 * len(files):
         m = v.mem('ram00', 0xb00, 3)
         s = v.screen()
         if len(m) == 3 and m[2] == 1:
             res = m
             break
-        if 'error' in s.lower():
+        stopped = stopped + 1 if re.search(r"^\?[a-z' ]+ error( in \d+)?\s*$", s.lower(), re.M) else 0
+        if stopped == 4:
             break
         time.sleep(3)
     print(s.rstrip())

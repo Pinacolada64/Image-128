@@ -4,6 +4,9 @@
 ;
 ; the version of this ML:
 {def:version_number = "1.0"}
+; the release stage after the version in the logon banner (swap3's copymsg),
+; lowercase as the rest of it is; "" for a release
+{def:version_stage = " alpha 1"}
 ;
 ; printable characters
 ;
@@ -435,6 +438,18 @@
 	; 11/20/2026: &,15,8 (widest.asm): s (the start index) and the items left
 	wst	= $0af5	; 2805
 	wn	= $0af6	; 2806
+	; 12/08/2026: 1 = the idle time ended the call (chrio.asm's getchr8 sets
+	; it with the time left 0); im 240 says "Idle Time Exceeded" for it, not
+	; "Time Limit", and clears it. idlemin can't tell: any output after
+	; ("Goodbye"...) zeroes the idle count (outscn0)
+	idleout	= $0af7	; 2807
+	; 12/23/2026: the BBS serial number, which boot 128 sets and swap3 shows
+	; under the copyright message at logon ("S# G0895"). c64: 765-767, below
+	; the cassette buffer. bsnpre: the prefix letter (A company, B beta, C
+	; complimentary; Image 1.x: E 1.0, F 1.1, G 1.2), 0 for no serial;
+	; bsnval: 1-9999, low byte first
+	bsnpre	= $0af8	; 2808. c64: 765 / $02fd
+	bsnval	= $0af9	; 2809-2810. c64: 766-767 / $02fe-$02ff
 	keychk	= $033c	; 128 only: KEYCHK, the editor's vector for each decoded key
 			; on its way into the buffer (.a: the key; default $c6ad)
 
@@ -538,9 +553,12 @@
 	blnkflag= cassbuff + 138 ; 6282 / $188a screen blank flag
 	blnkcntr= cassbuff + 139 ; 6283 / $188b screen blank counter
 	ptrlin	= cassbuff + 140 ; 6284 / $188c
-	ptrlinm	= cassbuff + 141 ; 6285 / $188d c64: 970.
-	usrlin	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: user's screen height
-	usrlinm	= cassbuff + 143 ; 6287 / $188f how many lines output to modem [?]
+; 12/16/2026: usrlin and usrlinm were one byte further on, and BASIC poked 970
+; and 971 as "ptrlinm" and "usrlin", so usrlinm was never set and callers got
+; no More prompt. Image 3.0's names (equat.s): m is the maximum, as modclmn
+	usrlin	= cassbuff + 141 ; 6285 / $188d c64: 970. lines sent to the caller since the last key
+	usrlinm	= cassbuff + 142 ; 6286 / $188e c64: 971. mp%: the caller's screen height, 0 for no More prompt
+	ptrlinm	= cassbuff + 143 ; 6287 / $188f c64: 969. printer lines a page (unused)
 	fredmode= cassbuff + 144 ; 6288 / $1890 file read mode [?]
 ; ...until here:
 	montbl	= cassbuff + 145 ; 6289 / $1891 month names, 36 bytes (12*3):
@@ -559,8 +577,8 @@
 ;
 ; serial # stuff
 ;
-	bsnpre	= cassbuff + 196 ; 6340 / $18c4.   c64:     765 / $02fd. BBS serial # prefix (a/b/g...)
-	bsnval	= cassbuff + 197 ; 6341 / $18c5-6. c64: 766-767 / $02fe. BBS serial #: 766=lo byte, 767=hi byte
+	; 12/23/2026: bsnpre and bsnval are at $0af8-$0afa (above): here, setup's
+	; zero_cassbuff (intro.asm) cleared them. cassbuff + 196-198: unused
 ;
 ; Message Command Interpreter variables: 24 bytes
 ;
@@ -660,6 +678,13 @@
 	viscmd	= $199e	; 1 byte: ++ visual's dot command letter (11/08/2026):
 			; it exits with .x=4 and the letter here; the line
 			; editor's entry4 (&,54,3) runs it
+; 12/10/2026: the color theme, e.data record 22 (im 3145 sets it at boot;
+; i/IM.lightbar 4600 edits it): +0 the mask's values and +1 its labels
+; (&,69's colors 12 and 15 in rows 16-24: thmmap, ml.asm), +2 the
+; lightbar's background and +3 its highlight (irq7h). Then pagecol, the
+; chat page window's six flash colors (irq1c). $1bf6-$1bff, after lbar2.asm
+	thmtbl	= $1bf6
+	pagecol	= thmtbl + 4
 ; 11/16/2026: the status line's indicators (asm/status.asm): .a = index,
 ; .x = 0 off / non-zero on; keeps .a .x .y. Safe from the IRQ and NMI.
 	draw_status_line = $199f ; 3 bytes: jmp draw_status_line0
@@ -992,6 +1017,11 @@
 	rs232_exec_address	= $2c00	; $2c00-$2eff (the KERNAL's RS-232
 					; buffers stay at $0c00-$0dff)
 	wedge_exec_address	= $2f00
+	loctos			= wedge_exec_address + 27 ; 12/18/2026: wedge.asm, after its
+					; jump table: where BASIC's stack ($7d) was
+					; at the GOSUB of the newest local
+					; variables; $ffff, none (locals.asm)
+	locals_exec		= $d300	; bank 0 under I/O (cfg_io): locals.asm
 	; 10/30/2026: the editor runs where it loads, in its bank 1 slot
 	; ($9000, seen in cfg_ml), not swapped in at protostart: swap1's
 	; useeditr, which calls it, runs at protostart itself, so swapping the
@@ -1090,8 +1120,13 @@
 ;
 	prgstart= $4001	; im: BASIC text in bank 0 starts here (txttab), $4000 = 0
 	textop	= $c000	; top of BASIC text in bank 0 ($1212), below the ML
-	varstart= $4000	; bank 1: BASIC's variables start (vartab); BASIC sets
-			; $0400 at power-up, which rcr_shared would put in bank 0
+	locbuf	= $4000	; 12/18/2026: bank 1: 2K for local variables (locals.asm),
+			; up to varstart. vartab moves down into it while a
+			; subroutine has some, so the ML finds BASIC's globals
+			; from varstart, not vartab
+	varstart= $4800	; bank 1: BASIC's variables start (vartab). c64: after the
+			; program. BASIC sets $0400 at power-up, which rcr_shared
+			; would put in bank 0. 12/18/2026: was $4000
 	vartop	= $c000	; bank 1: top of variables and strings ($39, $0a07).
 			; 11/29/2026: was $9000, with the swapped-out modules above it;
 			; they wait in bank 1's hidden top now (park_offset, hiswap.asm)
@@ -1259,7 +1294,7 @@ flag_h2e_r_mask	= %10000000	; 47 Undefined
 ; lightbar positions $3e-$6e are undefined
 
 flag_h38_addr	= chktbl + 7 	; Dbg
-flag_h38_l_mask	= %00000001	; 56 ($38) On: Do not display BASIC variables
+flag_h38_l_mask	= %00000001	; 56 ($38) On: debug mode (i.test calls shows its variables)
 flag_h38_r_mask	= %00000010	; 57 ($39) On: Border Color on Event: the VIC-II border
 			; changes on an error (red), a new user, feedback (im 24)
 

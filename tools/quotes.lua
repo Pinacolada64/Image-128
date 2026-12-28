@@ -5,13 +5,15 @@
 -- a space or an opening bracket, and with text after it, an opening quote;
 -- otherwise a closing one (and ' inside a word an apostrophe). Code
 -- (`a$="x"`) isn't text: pandoc keeps it in Code and CodeBlock elements,
--- which this doesn't touch.
+-- which this doesn't touch, and nor are keys (kbd:["], a keycombo Span):
+-- the " key is a straight quote, written as \textquotedbl, since LaTeX
+-- would print a plain " as a closing quote.
 local opens_after = { [' '] = true, ['('] = true, ['['] = true, ['{'] = true,
                       ['\u{2014}'] = true, ['\u{2013}'] = true, ['/'] = true }
 
 -- a quote opens after one of those, and only with text right after it: one
 -- with a space, closing punctuation or the end after it closes ("Command? "
--- ends with a closing quote, and the " key in (Shift+2, ") is one too).
+-- ends with a closing quote).
 local closes_before = { [')'] = true, [']'] = true, [','] = true, ['.'] = true,
                         [';'] = true, [':'] = true, ['!'] = true, ['?'] = true }
 -- more: whether text (bold, code...) follows this Str's last
@@ -48,7 +50,8 @@ local function walk(inlines, prev)
       prev = ' '
     elseif el.t == 'LineBreak' then
       prev = nil
-    elseif el.t == 'Code' or el.t == 'Math' or el.t == 'RawInline' then
+    elseif el.t == 'Code' or el.t == 'Math' or el.t == 'RawInline'
+        or (el.t == 'Span' and el.classes:includes('keycombo')) then
       prev = 'x'
     elseif el.content then
       -- Emph, Strong, Span, Link, Quoted...: their text, then what follows
@@ -61,6 +64,23 @@ local function walk(inlines, prev)
   return prev
 end
 
+-- a key's straight quotes, as LaTeX prints them straight
+local straight = { ['"'] = '\\textquotedbl{}', ["'"] = '\\textquotesingle{}' }
+local function key(el)
+  if not el.classes:includes('keycombo') then return nil end
+  return el:walk({
+    Str = function(s)
+      if not s.text:find('["\']') then return nil end
+      local out = pandoc.List()
+      for part, q in s.text:gmatch('([^"\']*)(["\']?)') do
+        if part ~= '' then out:insert(pandoc.Str(part)) end
+        if q ~= '' then out:insert(pandoc.RawInline('latex', straight[q])) end
+      end
+      return out
+    end,
+  })
+end
+
 local function block(el)
   walk(el.content, nil)
   return el
@@ -68,4 +88,5 @@ end
 
 return {
   { Para = block, Plain = block, Header = block },
+  { Span = key },
 }

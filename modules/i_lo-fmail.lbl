@@ -15,7 +15,7 @@
 4504 a$="f."+left$(na$,14)+",s,r":dr=2:gosub4:one%goto4560
 4506 f4=.:&"{f6}":&,2,2:c$=b$:b$=a$:ifa$="{^}"orst<>.then4514
 4508 fl=-(a$="ERASE"ora$="KILL"ora$="OFF"):onflgoto4506
-4510 fl=-(left$(a$,1)="!"orleft$(a$,1)="{back arrow}"orleft$(a$,1)="@"):onflgoto4506
+4510 fl=-(instr("!{back arrow}@",left$(a$,1))>.):onflgoto4506
 4512 &:goto4506
 4514 a$="KILL":ifb$=a$orc$=a$then:&"{f6:2}Terminating {pound}v2...{f6}":gosub4542
 4516 a$="!":ifleft$(b$,1)=a$thenb$=mid$(b$,2):gosub4534

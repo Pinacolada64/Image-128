@@ -23,8 +23,10 @@
 60024 d=12:c=c-1:goto 60020
 60026 if b>7 then b=b-7:goto 60026
 60028 if b<1 then b=b+7:goto 60028
-60030 a$=right$("0"+mid$(str$(c),2),2)+right$("0"+mid$(str$(d),2),2)
-60032 ld$=chr$(48+b)+a$+right$("0"+mid$(str$(e),2),2)+right$(ld$,4)
+' 12/18/2026: the date in one print using, caught in a$ by &,15,9, with pudef's
+' fill a 0 for "05" (and a space again after: it's the whole BBS's)
+60030 pudef "0":&,15,9:print using "#";b;:print using "##";c,d,e;:&,15,9,1:pudef " "
+60032 ld$=a$+right$(ld$,4)
 60034 &"{f6}Change Time?: ":gosub 94:on agosub 60038
 60036 &"{f6}Last Date: {$04}"+ld$:&"{f6:2}":return
 60038 &"{f6}Enter Time In This Format:{f6:2}Example:  9:20 AM--920A{f6}"

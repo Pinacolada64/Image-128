@@ -333,7 +333,7 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 {:sub.hemisphere}
 ' 11/24/2026: n9, the BBS's hemisphere: 2 south, 1 north. e.data record 46
 ' (as sub.clocks reads it) ends with a copy of the system time zone's DST
-' rule (PROGRAMMING.md, "The BBS's state") after its flags, digits and
+' rule (docs/prg-image128.adoc, "The BBS's state") after its flags, digits and
 ' commas ("1,0,", as sub.clocks writes it now): the letter, the start
 ' (month: characters 2-3) and the end (11-12). A start after the end is DST over New Year: Australia's and New Zealand's
 ' rules, the southern hemisphere. A zone with no DST (no rule copy) can't

@@ -16,7 +16,7 @@
 {crunch:on}
 
 4000 goto 4100
-4002 gosub 90:goto 4100
+4002 goto 4100
 ' run i/lo-<a$>: lines 4500 on are replaced by it, and its return comes
 ' back here
 4004 dr=5:b$="i/lo-"+a$:a$=b$:gosub 4:close 2:if e% then:&"{f6}{white}[{lt. red}Module {gray3}{pound}$b {lt. red}Failed]{f6}":return

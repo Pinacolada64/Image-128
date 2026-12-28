@@ -25,7 +25,7 @@
 	&"{cyan}7{white} Last AutoMaint date{f6}{cyan}S{white} Save a method to record 37{f6}"
 	&"{cyan}W{white} Write the BBS clock to the saved clock{f6}{cyan}U{white} Write the BBS clock to the Ultimate{f6}"
 	&"{cyan}I{white} Ultimate Command Interface info{f6}{cyan}Q{white} Quit{f6:2}Which{question} {pound}g1{f6}"
-	if an$="Q" or an$="q" then 300
+	if tr%<1 or an$="Q" or an$="q" then {:quit}
 	if an$="I" or an$="i" then {:info}
 	t=-1:if an$>="0" and an$<="7" then t=val(an$)
 	if an$="S" or an$="s" then t=8
@@ -41,6 +41,10 @@
 	im=t:a$="clocks":gosub 74
 	&"{f6}{lt. blue}e%{equal}{white}{pound}%e{lt. blue}  z${equal}{white}{pound}$z{f6}{lt. blue}ck{equal}{white}"+str$(ck)+"{lt. blue}  cp{equal}{white}"+str$(cp)
 	&"{f6:2}{yellow}>Hit a Key<{pound}g1":goto {:3000}
+
+' back to i.tests if it ran this, else the main prompt
+{:quit}
+	a$="tests":on -(peek(5988)=165) goto 70:goto 300
 
 {:ask}
 	v=val(w$):poke 53252,5:pl=1:&,1,32:cp=val(an$):if an$="" then cp=v

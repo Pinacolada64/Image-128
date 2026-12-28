@@ -62,8 +62,8 @@
 3098 poke{sym:mci},.:dr=1:a$="s.menu 3":gosub13:goto3088
 3100 &,54,a:a=peek({sym:sxreg}):an$=chr$(peek({sym:sareg})and127):goto3092
 3102 b%=kk-1:on-(an$="u")goto3112:ifan$="q"then3070
-3104 ifzzthenon-(an$="g")-(an$="p")*2-(an$="$")*3goto3030,3040,3068
-3106 ifzzthenon-(an$="@")-(an$="&")*2goto3072,3074
+3104 ifzzthenon instr("gp$",an$)goto3030,3040,3068
+3106 ifzzthenon instr("@&",an$)goto3072,3074
 3108 a=2:goto3100
 3110 b%=kk-1:gosub3020:gosub3010:poke{sym:mci},1:a=1:goto3100
 3112 b$="Signature":gosub3004:onflgoto3100:&"{lt. green}Which signature? (0-9) {pound}g1"
@@ -78,8 +78,8 @@
 3126 pl=.:poke53249,pl:lp=.:&,1:return
 3128 &"{f6}Sorry, {pound}$b Limit Exceeded.{f6}":return
 3130 gosub350:onagoto3134:&"{f6}Pattern: ":gosub289:b$="*"
-3132 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-3133 next:close1:open1,dv%,.,"$"+dr$+an$+b$:&"{f6}":&,8,1:close1:return
+3132 if instr(an$,"*")thenb$=""
+3133 close1:open1,dv%,.,"$"+dr$+an$+b$:&"{f6}":&,8,1:close1:return
 3134 x=6:goto390
 3136 gosub350:onagoto3134:&"{f6}Disk Command?: ":poke53252,58
 3138 gosub289:z$=an$:ifz$=""orz$="@"thengosub3:gosub5:&:return

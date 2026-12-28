@@ -1,0 +1,8 @@
+% pdf-listings.tex: a second -H for "make prg-lua": listings a size smaller
+% than the text, so the Programmer's Reference's longest line stays on the
+% page. Pandoc writes a listing with a language as fancyvrb's Verbatim
+% (Highlighting), one without as LaTeX's verbatim.
+\AtBeginDocument{\fvset{fontsize=\small}}
+\makeatletter
+\def\verbatim@font{\ttfamily\small}
+\makeatother

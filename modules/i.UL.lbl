@@ -7,7 +7,7 @@
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 
-3000 a$="4":gosub28:dr=6:gosub3:a$=dr$+"u.index":&,16,1:uh=a%:goto3008
+3000 a$="index":gosub28:dr=6:gosub3:a$=dr$+"u.index":&,16,1:uh=a%:goto3008
 3002 forx=1tokk:a%=x:b$=nn$(x):d$=dt$(x):ifx=2thend$=co$(val(dt$(x)))
 3004 &"{white}{pound}%a> {lt. red}{pound}$b{pound}{back arrow}17: {lt. green}{pound}$d{f6}":next:return
 3006 a%=ur:&"{f6:2}{yellow}Out Of {pound}%a Users, Where Should{f6}The List Begin? (1){f6:2}{lt. blue}":return
@@ -19,8 +19,8 @@
 3018 restore:forx=1to6:readnn$(x):dt$(x)="":next:qe=.
 3020 kk=3:a=8:gosub11:ifa+zzthenkk=6
 3022 &"{clear}{f6:2}{white} Select The Attributes To Search For.{cyan}"
-3024 &"{f6}{yellow} Press {rvrs on}RETURN{rvrs off} When Finished,  Or If"
-3026 &"{f6} No Attributes Are Needed. (All Users){f6:2}":gosub3002
+3024 lp=1:&"{f6}{yellow}Press {rvrs on}"+ek$+"{rvrs off} When Finished, Or If No Attributes Are Needed. (All Users)"
+3026 &"{f6}":gosub3002
 3028 &"{f6}{green} Attribute?: {yellow}{pound}g1{pound}v7{f6}":a=val(an$):ifa<1ora>kkthen3036
 3030 ifa=2thengosub3112
 3032 &"{f6}":a%=a:b$=nn$(a):ifdt$(a)<>""thenc$=dt$(a):&"{white}{pound}%a-  {lt. red}{pound}$b: {lt. green}{pound}$c{f6}"

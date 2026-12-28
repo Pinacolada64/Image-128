@@ -14,9 +14,18 @@
 # its other files stay as they are). im and the modules don't change with
 # the ML: they reach it through the fixed addresses in equates.asm.
 #
+# 12/23/2026: EXTRA_MODULES=DIR asm/build.sh also builds the modules in DIR
+# (named as in modules/: i_xx.name.lbl; they can include what modules/ can),
+# for modules kept outside this repo. They go on a disk of their own,
+# build/extra.d81, never on image128.d81 or the disk sets.
+#
 # C64List runs under wine: 4.04 for the assembly (as make.bat), 4.06 for
 # "im 128.bas" (4.04 ignores {tokenizer}, so BASIC 7.0 keywords wouldn't be
 # tokenized). Override where they are with C64LIST and C64LIST_406.
+#
+# 12/17/2026: with no 4.04, 4.06 builds it all, from copies converted for it: the
+# assembly in build/asm406 (tools/asm406.py), and each module's (tools/basic7.py
+# convert ... all). The ML comes out the same size as 4.04's.
 #
 # 11/19/2026: the compiles run in parallel, JOBS at a time (default: the
 # number of CPUs; JOBS=1 builds one file at a time, as before). Each wine
@@ -41,14 +50,30 @@ for d in "$@"; do
 done
 C64LIST=${C64LIST:-$HOME/bin/c64list4_04.exe}
 C64LIST_406=${C64LIST_406:-$HOME/bin/C64List4.06/c64List.exe}
+convert_all=
+if [ ! -f "$C64LIST" ]; then
+	[ -f "$C64LIST_406" ] || { echo "build.sh: no C64List: neither $C64LIST nor $C64LIST_406" >&2; exit 1; }
+	echo "build.sh: no C64List 4.04 ($C64LIST): building everything with 4.06"
+	C64LIST=$C64LIST_406
+	convert_all=all
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$here")
 build="$repo/build"
 mkdir -p "$build"
+if [ -n "$EXTRA_MODULES" ]; then
+	extradir=$(cd "$EXTRA_MODULES" && pwd) || exit 1
+	compgen -G "$extradir/*.lbl" >/dev/null || { echo "build.sh: EXTRA_MODULES: no .lbl modules in $extradir" >&2; exit 1; }
+fi
+if [ -n "$convert_all" ]; then
+	python3 "$repo/tools/asm406.py" "$here" "$build/asm406"
+	asm=$here
+	here=$build/asm406
+fi
 
 JOBS=${JOBS:-$(nproc 2>/dev/null || echo 2)}
 jobdir=$(mktemp -d "${TMPDIR:-/tmp}/image128-build.XXXXXX")
-trap 'rm -rf "$jobdir"' EXIT
+trap 'rm -rf "$jobdir" "$repo"/modules/.extra.* "$repo"/modules/.406..extra.*' EXIT
 WINEDEBUG=-all wineserver -p30 2>/dev/null || true
 
 compile() {
@@ -86,12 +111,17 @@ finish() {
 
 # the ML's module .bin files and the RS-232 drivers, which ml.asm and
 # rs232.asm embed
-for module in wedge editor gc ecs struct swap1 swap2 swap3; do
+# (atascii.bin: t.atascii's code, tools/transtables.py)
+for module in wedge editor gc ecs struct swap1 swap2 swap3 atascii; do
 	spawn "$here" "$module.asm" "$C64LIST" "$module.asm" "-bin:$module.bin" -ovr
 done
 spawn "$here" rs232_user.asm "$C64LIST" rs232_user.asm -bin:rs232_user.bin -ovr
 spawn "$here" rs232_swift.asm "$C64LIST" rs232_swift.asm -bin:rs232_swift.bin -ovr
 finish
+
+# where rs232.asm expects each driver's vectbl: its first entry is NMI's, $18
+[ "$(od -An -tu1 -j48 -N1 "$here/rs232_user.bin" | tr -d ' ')$(od -An -tu1 -j28 -N1 "$here/rs232_swift.bin" | tr -d ' ')" = 2424 ] ||
+	{ echo "build.sh: an RS-232 driver's vectbl moved: user_vectbl, swift_vectbl in rs232.asm" >&2; exit 1; }
 
 # then the rest at once: the ML, ml.rs232 (the loader, rs232.asm, with
 # both drivers embedded; im loads it at protostart and runs it with &,16:
@@ -115,6 +145,14 @@ done
 spawn "$here" boot.asm "$C64LIST" boot.asm -prg:boot.prg -ovr
 
 modwrites=()
+# the test modules (i.test*, and the pages i.test calls loads, i/test*) go
+# on features.d81, not image128.d81: they're for trying the BBS, not
+# running it, and tools/disksets.py makes a package of them. So do Today in
+# History's two modules, which go with its today. files (12/26/2026: a package
+# too, packages/today-hist.txt), and Empire 6 (12/27/2026: image128.d81 had
+# no room for it)
+featwrites=()
+extrawrites=()
 if [ $mode = all ]; then
 	# imdate: the build's date and time as im's clock strings have it (z$,
 	# d1$): the weekday (1 = Sunday), YYMMDD, the hour 1-12 plus 80 after
@@ -134,8 +172,21 @@ if [ $mode = all ]; then
 	# and i/* (4000; the listing names have "_" for "/"), the same way; a jump
 	# to a line C64List can't find stops the build too
 	cd "$repo/modules"
-	for f in sub.*.lbl i.*.lbl i_*.lbl; do
+	# EXTRA_MODULES' are built from copies here, .extra.<name>.lbl (not in
+	# git; removed at exit), so their includes' paths are the modules' own
+	extras=()
+	if [ -n "$EXTRA_MODULES" ]; then
+		rm -f .extra.*
+		for f in "$extradir"/*.lbl; do
+			n=$(basename "$f")
+			[ ! -e "$n" ] || { echo "build.sh: EXTRA_MODULES: $n is in modules/ too" >&2; exit 1; }
+			cp "$f" ".extra.$n"
+			extras+=(".extra.$n")
+		done
+	fi
+	for f in sub.*.lbl i.*.lbl i_*.lbl "${extras[@]}"; do
 		m=${f%.lbl}
+		m=${m#.extra.}
 		disk=${m//_//}
 		crunch=; grep -q '{crunch:on}' "$f" && crunch=-crunch
 		# a module that includes Basic70.bas (BASIC 7.0 keywords: dec, do...)
@@ -153,15 +204,22 @@ if [ $mode = all ]; then
 		# the preface's jumps by number. Exit 1: no BASIC 7.0 ("|| r=$?": set -e);
 		# 2: keywords in its crunched code that 4.06 would tokenize too
 		# (basic7.py says where): stop
-		if [ "$list" = "$C64LIST" ]; then
-			r=0; python3 "$repo/tools/basic7.py" convert "$src" ".406.$f" || r=$?
+		# (with no 4.04, the modules that use none are converted too)
+		if ! grep -qi 'Basic70\.bas' "$f"; then
+			r=0; python3 "$repo/tools/basic7.py" convert "$src" ".406.$f" $convert_all || r=$?
 			case $r in
 			0) src=.406.$f; list=$C64LIST_406 ;;
 			2) exit 1 ;;
 			esac
 		fi
 		spawn "$repo/modules" "modules/$f" "$list" "$src" "-prg:..\\build\\$m.prg" $crunch -ovr
-		modwrites+=(-write "$m.prg" "$disk")
+		case $f in
+		.extra.*) extrawrites+=(-write "$m.prg" "$disk"); continue ;;
+		esac
+		case $disk in
+		i.test*|i/test*|i/lo-today|i/lo/today|i.empire|i/emp.*) featwrites+=(-write "$m.prg" "$disk") ;;
+		*) modwrites+=(-write "$m.prg" "$disk") ;;
+		esac
 	done
 fi
 finish
@@ -169,9 +227,14 @@ finish
 # 11/25/2026: C64List writes a {sym:name}'s value right-justified in a field
 # ("peek( 2670+2)", "<   14"): close those spaces up in im and the modules
 # (tools/tighten.py; only spaces before a number, outside strings, REM and
-# DATA; it checks that nothing else changed, and stops the build if it did)
-python3 "$repo/tools/tighten.py" "$build/im 128.prg" "$build"/sub.*.prg "$build"/i.*.prg "$build"/i_*.prg ||
-	{ echo "build.sh: tools/tighten.py failed" >&2; exit 1; }
+# DATA; it checks that nothing else changed, and stops the build if it did).
+# 12/14/2026: only in a full build, which compiles them: "ml" doesn't, and in
+# a checkout with no full build yet (a new worktree) tighten.py stopped it
+# with "No such file or directory: build/im 128.prg"
+if [ $mode = all ]; then
+	python3 "$repo/tools/tighten.py" "$build/im 128.prg" "$build"/sub.*.prg "$build"/i.*.prg "$build"/i_*.prg ||
+		{ echo "build.sh: tools/tighten.py failed" >&2; exit 1; }
+fi
 
 cd "$here"
 cp rs232.prg "$build/ml.rs232.prg"
@@ -184,7 +247,12 @@ done
 # its 2-byte load address) may be up to $f00 - $600 = 2304 bytes
 xsize=$(( $(stat -c %s xmodem.prg) - 2 ))
 [ $xsize -le 2304 ] || { echo "build.sh: ++ xmodem is $xsize bytes: with its 1K buffer and CRC tables it runs past protobuf" >&2; exit 1; }
+# ++ visual's code ends below protobuf too, where it keeps text it's moving
+vsize=$(( $(stat -c %s visual.prg) - 2 ))
+[ $vsize -le 3840 ] || { echo "build.sh: ++ visual is $vsize bytes: past protobuf ($((vsize - 3840)) too many)" >&2; exit 1; }
 python3 "$repo/tools/split-ml.py" ml.prg ml.sym "$build"
+# (the tools read the symbols and the .prg files from asm/)
+[ -z "$convert_all" ] || cp ./*.prg ml.sym atascii.bin "$asm/"
 cp boot.prg "$build/boot 128.prg"
 
 if [ $mode = ml ]; then
@@ -219,8 +287,11 @@ done
 # system needs before any s.* files are copied: setup's Clock part lists the
 # zones from s.timezones (sub.info im=8), and sub.clocks reads s.dstrules
 python3 "$repo/tools/dstfiles.py" "$build/dst" >/dev/null
+# 12/18/2026: t.ascii and t.atascii, the translation tables im line 27 loads
+python3 "$repo/tools/transtables.py" "$build/trans"
 
-# Empire 6's texts (disk/s.emp6.*.seq: the quests', from Empire Deluxe)
+# Empire 6's texts (disk/s.emp6.*.seq: the quests', from Empire Deluxe),
+# for features.d81, with its modules
 empwrites=()
 for f in "$repo"/disk/s.emp6.*.seq; do
 	n=$(basename "$f" .seq)
@@ -244,16 +315,32 @@ c1541 -format "image bbs 128,ib" d81 image128.d81 \
 	-write "$repo/disk/e.fkeys.seq" "e.fkeys,s" \
 	-write "$repo/disk/s.visual.seq" "s.visual,s" \
 	-write "$repo/disk/s.visual 80.seq" "s.visual 80,s" \
-	"${empwrites[@]}" \
 	-write "$repo/disk/s.m.protos.seq" "s.m.protos,s" \
+	-write "$repo/disk/s.menu 4.seq" "s.menu 4,s" \
+	-write "$repo/disk/s.lightdefs.seq" "s.lightdefs,s" \
 	-write "$build/dst/s.timezones" "s.timezones,s" \
 	-write "$build/dst/s.dstrules" "s.dstrules,s" \
+	-write "$build/trans/t.ascii" t.ascii \
+	-write "$build/trans/t.atascii" t.atascii \
 	"${modwrites[@]}" "${ovlwrites[@]}" >/dev/null
 c1541 image128.d81 -list
 # 11/05/2026: the optional features' files on a disk of their own, which
-# setup's Optional Features part copies from (Today in History's 12 files
+# setup's Optional Features part will copy from (Today in History's 12 files
 # are ~550 blocks; on image128.d81 they left 84 free, and a 1581 with that
-# little room hangs extending a REL file: setup's u.config write)
+# little room hangs extending a REL file: setup's u.config write), and the
+# test modules (featwrites, above)
 rm -f features.d81
-c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" >/dev/null
+c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" "${empwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1
+# EXTRA_MODULES' disk (none without it: not one left from an earlier build)
+rm -f extra.d81
+if [ ${#extrawrites[@]} -gt 0 ]; then
+	c1541 -format "image 128 extra,ix" d81 extra.d81 "${extrawrites[@]}" >/dev/null
+	c1541 extra.d81 -list
+fi
+# 12/21/2026: the distribution sets (the user's): two 1581 disks (this one
+# and 3.0's data files) and 1541 disks, image128-disk-N-of-X.d81/.d64;
+# disksets.txt says what's on each (tools/disksets.py)
+# 12/26/2026: Today in History's package, which goes on the 1581 set's disk 2
+python3 "$repo/tools/mkpkg.py" build "$repo/packages/today-hist.txt" >/dev/null
+python3 "$repo/tools/disksets.py" --build "$build"

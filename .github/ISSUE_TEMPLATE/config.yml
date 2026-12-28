@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Known Issues
+    url: https://github.com/Pinacolada64/Image-128/blob/master/KNOWN_ISSUES.md
+    about: Look here first, in case we already know about it.
+  - name: "Alpha Testing: what needs trying"
+    url: https://github.com/Pinacolada64/Image-128/blob/master/ALPHA_TESTING.md
+    about: The list of checks, with their numbers (H1, C1, T2...).

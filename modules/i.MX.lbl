@@ -15,7 +15,7 @@
 3010 &"{f6} {rvrs on}{cyan} System Macro Editor {f6:3}"
 3012 fora=1to4:a%=a:an$=tt$(a):&"{white}{pound}%a> {lt. blue}{pound}v7{f6}":next
 3014 &"{f6}{lt. blue}Edit Which:{white} {pound}i1":on-(tr%<1)goto3022:a=val(an$):ifa<1ora>4then3020
-3016 w$=tt$(a):a%=a:&"{lt. blue}Return Alone = Old{f6:3}":p$="{lt. blue}Edit {pound}#0{pound}%a{white}":&,1,32:ifan$=""then3010
+3016 w$=tt$(a):a%=a:&"{lt. blue}"+ek$+" Alone = Old{f6:3}":p$="{lt. blue}Edit {pound}#0{pound}%a{white}":&,1,32:ifan$=""then3010
 3018 on-(tr%<1)goto3022:tt$(a)=an$:goto3010
 3020 x=id*4-4:fora=.to3:x=x+1:gosub1:print#2,tt$(a+1):next
 3022 close2:return

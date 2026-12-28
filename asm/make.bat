@@ -11,4 +11,4 @@ set OUTPUT_PREFIX=ml 128 1_0.
 for %%f in (rs232_user rs232_swift rs232 wedge intro editor gc ecs struct swap1 swap2 swap3) do %C64LIST% %%f.asm -bin:%%f.bin -ovr
 
    %C64LIST% ml.asm -prg:"%OUTPUT_PREFIX%prg"
-:: %C64LIST% %OUTPUT_PREFIX.prg -d64:test.d64::"@ML 128 1.0" -verbose
+:: %C64LIST% %OUTPUT_PREFIX%.prg -d64:test.d64::"@ML 128 1.0" -verbose

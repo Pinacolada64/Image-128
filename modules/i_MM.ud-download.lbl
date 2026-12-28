@@ -34,7 +34,7 @@
 4032 onnbgoto4134:bl=.:v=.:f%=1:l=cr
 4034 &"{f6}Start At #: {pound}i1":gosub{$33}012:ifa<1ora>rnthenonblgoto4050:goto{$33}214
 4036 gosub4094:fori=atorn:a=i:on-(f%(a)<1andq=.)goto4048:kk=i:gosub{$33}174:i=kk:&"{f6}":onrkgoto4040:&" {pound}$k?:{lt. blue} ":gosub7
-4038 rk=-(an$="E"):on-(an$="A"oran$="S")-2*(an$="E")goto4044,4042:a=-(a$="Y"):gosub97:ifa=.then:&"{f6}":goto4048
+4038 rk=-(an$="E"):on instr("ASE",an$)goto4044,4044,4042:a=-(a$="Y"):gosub97:ifa=.then:&"{f6}":goto4048
 4040 kk=i:&"{f6}":gosub4080:i=kk:onflgoto4048,4044:gosub{$33}060:gosub{$33}064:tt$(f%)=b$:a%(f%)=i:f%=f%+1:a=7:gosub11:on-(a+(f2and2)=.)goto4110:goto4048
 4042 &"Every{f6}":goto4040
 4044 a$="Start":i=rn:on-(fl=2)goto4048:ifan$="A"thena$="Abort":f%=1
@@ -43,7 +43,7 @@
 4050 c%=.:fori=1toa%:b$=tt$(i):c%=c%+c%(a%(i)):b%=i:&"{f6}{lt. blue}{pound}#2{pound}# {pound}%b-{pound}$b":next
 4051 on-(co%>2)goto4078:&"{f6:2}{lt. blue}{pound}#0{pound}%c Total Blocks, ":kk=.:c%(.)=c%:gosub{$33}134:a%=i-1
 4052 rk=.:&"{f6:2}{lt. green}S)can C)lear D)load K)ill A)dd Q)uit:{lt. blue} {pound}g1{pound}v7{f6}":bl=-(an$="A"):ifan$="Q"then{$33}214
-4054 on-(an$="C")-2*(an$="A")-3*(an$="D")-4*(an$="K")goto4032,4034,4056,4076:ontr%+1goto{$33}214:goto4050
+4054 on instr("CADK",an$)goto4032,4034,4056,4076:ontr%+1goto{$33}214:goto4050
 4056 gosub{$33}444:f%=a%:&"{f6:2}{purple}You Now Have 20 Seconds To":an$=m$+"Receive":gosub{$33}030
 4058 close2:close3:gosub{$33}004:gosub3:&,22,200:gosub4114:&,22,20
 4060 onbb%gosub92

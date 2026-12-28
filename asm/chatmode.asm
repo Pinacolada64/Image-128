@@ -14,6 +14,8 @@
 ;	&,16,3      the chat room, as a$ (the handle), until /x (or the
 ;	            caller's carrier or time runs out): see "the chat" below
 ;	&,16,4,s    this station's state: 0 offline, 1 online; a$ the handle
+;	&,16,5      is a$ (a handle) online at another station? (12/27/2026:
+;	            i.lo's logon and SH)
 ;
 ; Each finds "chatfile" on LU 10, user 0 first (as the lockfile: every port
 ; sees the same one), or makes it. The results, at protostart+3:
@@ -25,8 +27,9 @@
 ;	    an old one (fewer blocks than cm_size): scratch it
 ;	+4  the transcript's blocks shown (&,16)
 ;	+5  this station's port (the host adapter's DIP switches, GETPRT)
-;	+6  the other stations online (&,16,2; &,16,3: in the room)
-;	+7  of those, in the chat room (&,16,2)
+;	+6  the other stations online (&,16,2; &,16,3: in the room; &,16,5:
+;	    with that handle)
+;	+7  of those, in the chat room (&,16,2); &,16,5: the lowest one's port
 ;
 ; The file (cm_size blocks, contiguous, type 5): its header; a block for
 ; each port (1-16), which only that port writes; the transcript's position
@@ -106,7 +109,7 @@ tc_magic = $54		; the transcript's position block
 
 	orig protostart
 
-	jmp cmentry
+	jmp ovlchk	; &,16,254 first (ovlver.asm)
 
 cmstat:
 	byte 0		; +3
@@ -133,7 +136,7 @@ cmentry:
 	lda cmcall
 	cmp #3
 	bcc cmentry1
-	jsr cmhandle	; &,16,3 and 4: a$
+	jsr cmhandle	; &,16,3, 4 and 5: a$
 cmentry1:
 	jsr cmopen
 	bcs cmexit
@@ -145,6 +148,8 @@ cmentry1:
 	beq cmentry4
 	cmp #4
 	beq cmentry5
+	cmp #5
+	beq cmentry6
 cmexit:
 	ldx cmsp	; the stack as it came (the mini-sub's byte)
 	txs
@@ -163,6 +168,8 @@ cmentry5:
 	sta cmmysys
 	jsr cmwrmine
 	jmp cmexit
+cmentry6:
+	jmp cmison
 
 ; a$ (the handle, up to 19 characters) to cmhand
 cmhandle:
@@ -476,6 +483,36 @@ cmst9:
 	ldx cmpx
 	dex
 	bpl cmst1
+	jmp cmexit
+
+; ********************************
+; *  &,16,5: is a$ online?
+; ********************************
+
+; the other stations online as cmhand: how many (cmonline), and the lowest
+; one's port (cminroom)
+cmison:
+	ldx #15
+cmis1:
+	stx cmpx
+	cpx cmport
+	beq cmis3
+	jsr cmrdport
+	beq cmis3
+	ldy #19		; both 0-filled after the handle
+cmis2:
+	lda cmbuf+b_handle,y
+	cmp cmhand,y
+	bne cmis3
+	dey
+	bpl cmis2
+	inc cmonline
+	lda cmpx
+	sta cminroom
+cmis3:
+	ldx cmpx
+	dex
+	bpl cmis1
 	jmp cmexit
 
 ; ********************************
@@ -1472,6 +1509,11 @@ tpoff:
 	word 0
 tpwrap:
 	byte 0
+
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = cmentry
+{include:"ovlver.asm"}
+
 
 ; past the overlay's end (to $2aff)
 cmend:

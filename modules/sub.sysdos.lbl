@@ -8,7 +8,7 @@
 {alpha:alt}
 {crunch:on}
 
-60000 on imgoto 60004,60020:return
+60000 on imgoto 60004,60020,60060:return
 60004 gosub 350:on agoto 60012:&"{f6}Disk Command?: ":poke 53252,58
 60006 gosub 289:z$=an$:if z$="" or z$="@" then gosub 3:gosub 5:&:return
 60008 b$=left$(z$,1):if b$="n" or b$="s" then:gosub 93:if a=.then return
@@ -49,4 +49,43 @@
 60046 next:if c$="" then return
 60048 for i=1 to 4:a=asc(mid$(c$,i,1)):if a<48 or a>57 then c$="":i=4
 60050 next:return
+' 12/19/2026: im=3, pick files from a directory, one at a time (it was in i.CP
+' and i/SM.lk util, line for line). im loads this sub.* each time, from drive
+' 5, which changes dr, dv% and dr$, so the drive comes in variables of its own:
+' In:  o, o%, o$ = dr, dv%, dr$ (as gosub 3 leaves them, or a longer prefix in
+'        o$); they're put back in dr, dv% and dr$
+'      c$ = the file types to show, by first letter ("s", "sp"), "" for all
+'      n  = the most files to pick (to 253)
+'      x  = any of these, added: 1: [E]very too, which takes the rest without
+'        asking until a key is pressed; 2: the names with their types
+'        ("name,s"), and no list of them after; 4: their blocks in a%() too
+'        (a module that has it DIMmed, n up to 61); 8: don't stop when
+'        tr% is 0 (Image Term from the idle screen: no caller, so no time);
+'        16: add to the a files in tt$() (a%()) already; n in and out counts
+'        them, and Abort leaves them
+'      m$ = a command for the drive before its directory is read, or "" (the
+'        Lt. Kernal's "l", another user's files: sent before this loads, im
+'        would look for sub.sysdos among them)
+' Out: n = how many (0: none, or Abort; with 16, a then), tt$(1) to tt$(n) = their names, shown
+'      in a list unless x has 2. a%(n) = blocks only if x has 4: i.CP runs from
+'      the idle screen too, where a%() isn't DIMmed, and stopped at its 11th
+'      file (bad subscript)
+' Changed: a, a$, an$, rc, sh (the & calls set them, so they can't be its own)
+60060 def b$,b%,f$,g$,i,j,k%,s,t$,y:if x and 16 then j=a
+60061 dr=o:dv%=o%:dr$=o$:k%=n:n=j:a=.:rc=.:sh=.:&"{lt. blue}{f6}Pattern: ":gosub 289:if tr%<1 and (x and 8)=. then return
+60062 if instr(an$,"*")=. then an$=an$+"*"
+60064 if m$<>"" then close 15:open 15,dv%,15:print# 15,m$:close 15
+60066 close 1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$
+60068 &"{f6}{yellow} [Y]es [N]o"+left$(" [E]very",8*(x and 1))+" [S]tart [A]bort{pound}q0{f6}{pound}vj":&,8,1,1:lp=1:&a$+"{f6}"
+60070 do until n>=k%:&,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{pound}$b{f6}":exit
+60072 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:if c$<>"" then if instr(c$,t$)=. then 60084
+60074 &,15,6,34:f$=a$:a=1:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":if rc or sh then y=.
+60076 if y=. then:&" {pound}{back arrow}30?: {pound}g1":a=instr(left$("YSAE",3+(x and 1)),an$):y=-(a=4)
+60078 &mid$("No   Yes  StartAbortEvery",a*5+1,5)+"{f6}"
+60080 if a=1 or a=4 then n=n+1:tt$(n)=f$+left$(","+t$,x and 2):if x and 4 then a%(n)=b%
+60082 if a=2 or a=3 then exit
+60084 loop until s
+60086 close 1:if a=3 then n=j:goto 92
+60088 if n>. and (x and 2)=. then for i=1 to n:b$=tt$(i):b%=i:&"{lt. blue}{f6}{pound}#2{pound}# {pound}%b-{pound}$b":next
+60090 return
 60100 rem "sub.sysdos (c)nissa 190104 lh"

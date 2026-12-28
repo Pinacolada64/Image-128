@@ -8,13 +8,13 @@
 {alpha:alt}
 {crunch:on}
 
-4500 &"{f6}{white}{pound}$qYour Activity This Call:{f6}{yellow}{pound}$q{$a3:4} {$a3:8} {$a3:4} {$a3:5}"
-4502 &"{f6}{pound}$q{red}{rvrs on}[ Feedback   ]{rvrs off}{white}:"+str$(st(1))
-4504 &"{f6}{pound}$q{orange}{rvrs on}[ Mail Sent  ]{rvrs off}{white}:"+str$(st(3))
-4506 &"{f6}{pound}$q{yellow}{rvrs on}[ New Posts  ]{rvrs off}{white}:"+str$(st(4))
-4508 &"{f6}{pound}$q{lt. green}{rvrs on}[ Responses  ]{rvrs off}{white}:"+str$(st(5))
-4510 &"{f6}{pound}$q{cyan}{rvrs on}[ Uploads    ]{rvrs off}{white}:"+str$(st(6))
-4512 &"{f6}{pound}$q{gray3}{rvrs on}[ Downloads  ]{rvrs off}{white}:"+str$(st(7))
-4514 &"{f6:2}{pound}w3":f1=1:return
+4500 gosub 89:&"{f6}{white}Your Activity This Call:{f6}{yellow}{$a3:4} {$a3:8} {$a3:4} {$a3:5}"
+4502 &"{f6}{red}{rvrs on}[ Feedback   ]{rvrs off}{white}:"+str$(st(1))
+4504 &"{f6}{orange}{rvrs on}[ Mail Sent  ]{rvrs off}{white}:"+str$(st(3))
+4506 &"{f6}{yellow}{rvrs on}[ New Posts  ]{rvrs off}{white}:"+str$(st(4))
+4508 &"{f6}{lt. green}{rvrs on}[ Responses  ]{rvrs off}{white}:"+str$(st(5))
+4510 &"{f6}{cyan}{rvrs on}[ Uploads    ]{rvrs off}{white}:"+str$(st(6))
+4512 &"{f6}{gray3}{rvrs on}[ Downloads  ]{rvrs off}{white}:"+str$(st(7))
+4514 gosub 88:&"{f6:2}{pound}w3":f1=1:return
 
 4599 rem "i/lo-stats (c)nissa 2021-11-10 hb lh, 2026-11-27 rs"

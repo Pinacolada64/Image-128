@@ -8,23 +8,42 @@
 #                               left out: docs/loop-report.adoc is
 #                               build/docs/loop-report.pdf)
 #   make build/docs/PORTING_NOTES.pdf   just one
-#   make manual                 the reference docs as two books, each with a
-#                               title page, one table of contents and each
-#                               doc a chapter: build/docs/Image128-Sysop-Manual.pdf
-#                               and build/docs/Image128-Programmer-Manual.pdf
-#                               (SYSOP_DOCS and PROGRAMMER_DOCS, below: the
-#                               working notes, TODO, the PR catalog and the
-#                               loop report left out)
+#   make manual                 the two books: build/docs/Image128-Sysop-Manual.pdf
+#                               (SYSOP_DOCS, below, each doc a chapter) and the
+#                               Programmer's Reference Guide (make prg)
+#   make prg                    the Programmer's Reference Guide,
+#                               build/docs/Image128-Programmers-Reference.pdf
+#                               and .html (docs/prg-master.adoc)
+#   make prg-lua                the same guide by lualatex instead of
+#                               asciidoctor-pdf,
+#                               build/docs/Image128-Programmers-Reference-lua.pdf
+#   make html                   both books as web pages, with a front page
+#                               (docs/index.adoc): build/site/. GitHub
+#                               publishes it at
+#                               https://pinacolada64.github.io/Image-128/
+#                               (.github/workflows/docs.yml). Needs only
+#                               asciidoctor, asciidoctor-lists, pygments.rb
+#                               and Pygments: no pandoc or TeX
 #   make empire-manual          EMPIRE.md as a book of its own (11/24/2026, the
 #                               user's choice: Empire 6's manual, not a chapter
 #                               of Image's), build/docs/Empire6-Manual.pdf: its
 #                               "## " sections the chapters. Markdown still
 #                               (pandoc reads it directly, not by DocBook)
 #   make clean-docs
+#   make disks                  the distribution disk sets, by a full build
+#                               (asm/build.sh): seven 1541 disks,
+#                               build/image128-disk-N-of-7.d64, and two 1581
+#                               disks, build/image128-disk-N-of-2.d81;
+#                               build/disksets.txt says what's on each. Without
+#                               Image BBS 3.0's release zip (tools/disksets.py)
+#                               they have no 3.0 data, and there are fewer 1541
+#                               disks. Also image128-today.d64, Today in
+#                               History for a 1541, not one of the seven
 #
-# Needs asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
-# xcolor, colortbl, longtable, tcolorbox) and the Symbola font. The ML and
-# the modules are built by asm/build.sh, not here.
+# The docs need asciidoctor, pandoc, lualatex (TeX Live: fontspec, luaotfload,
+# xcolor, colortbl, longtable, tcolorbox) and the Symbola font. The
+# disks need what asm/build.sh does (C64List under wine, c1541), and Image
+# BBS 3.0's release for its data files (tools/disksets.py).
 #
 # - tools/adoc2docbook.sh: a doc as DocBook (build/docs/xml/), its sidebars
 #   written as the blockquotes tools/sidebar.lua boxes (pandoc's DocBook
@@ -43,15 +62,17 @@
 #   (not the widths in its cols="..."), so long names and hex don't break
 #   mid-word.
 
-DOCS := PORTING_NOTES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
+DOCS := PORTING_NOTES.adoc DEBUG_TECHNIQUES.adoc DATA_FILES.adoc \
 	BASIC_VARIABLES.adoc SYSOP_COMMANDS.adoc STATUS_LINE.adoc editor.adoc \
-	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc KNOWN_ISSUES.adoc PRINT_USING.adoc \
+	VISUAL_EDITOR.adoc INSTALLING.adoc NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc ALPHA_TESTING.adoc PRINT_USING.adoc \
 	modules/TODO.adoc \
-	docs/loop-report.adoc IMAGE_3_1.adoc
+	docs/loop-report.adoc IMAGE_3_1.adoc IM_ROUTINES.adoc
 OUT := build/docs
 XML := $(OUT)/xml
 # PULL_REQUESTS.adoc: the catalog of PRs and feature branches
 DOCS += PULL_REQUESTS.adoc
+# the sysop manual's appendix: what changed, with dates (CLAUDE.md)
+DOCS += CHANGELOG.adoc
 TODOCBOOK := tools/adoc2docbook.sh
 PREAMBLE := tools/pdf-preamble.tex
 FILTER := tools/autowidth.lua
@@ -73,18 +94,33 @@ PANDOC_FLAGS := -f docbook -t pdf --pdf-engine=lualatex \
 PDFS := $(patsubst %.adoc,$(OUT)/%.pdf,$(patsubst docs/%,%,$(DOCS)))
 FIGS := $(patsubst docs/images/%.svg,$(OUT)/images/%.pdf,$(wildcard docs/images/*.svg))
 
-# The books. Each doc has one "== " heading, its chapter. The sysop's
-# manual: what's new, setting up and running the BBS; the programmer's:
-# writing modules, the & calls, the variables, and the editor's notes last.
-# build/docs/<book>.adoc includes a book's chapters.
-SYSOP_DOCS := NEW_IN_128.adoc KNOWN_ISSUES.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
-	VISUAL_EDITOR.adoc STATUS_LINE.adoc
-PROGRAMMER_DOCS := DATA_FILES.adoc PROGRAMMING.adoc AMPERSAND_CALLS.adoc PRINT_USING.adoc \
-	BASIC_VARIABLES.adoc DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
+# The sysop's manual: each doc has one "== " heading, its chapter; what's
+# new, setting up and running the BBS. build/docs/sysop-manual.adoc
+# includes them, as a book.
+SYSOP_DOCS := NEW_IN_128.adoc FIXES_IN_128.adoc KNOWN_ISSUES.adoc ALPHA_TESTING.adoc INSTALLING.adoc SYSOP_COMMANDS.adoc \
+	VISUAL_EDITOR.adoc STATUS_LINE.adoc UPCOMING.adoc CHANGELOG.adoc
 SYSOP_MANUAL := $(OUT)/Image128-Sysop-Manual.pdf
-PROGRAMMER_MANUAL := $(OUT)/Image128-Programmer-Manual.pdf
-MANUALS := $(SYSOP_MANUAL) $(PROGRAMMER_MANUAL)
-BOOK_ADOCS := $(OUT)/sysop-manual.adoc $(OUT)/programmer-manual.adoc
+BOOK_ADOCS := $(OUT)/sysop-manual.adoc
+
+# 11/26/2026: the Programmer's Reference Guide, in AsciiDoc (docs/prg-*.adoc):
+# Image BBS 3.0's guide (ImageBBS3 docs/prg-*.adoc) ported to the 128 a
+# chapter at a time, with what was PROGRAMMING (docs/prg-image128.adoc) and,
+# until their sections are ported into its chapters, the programmer's docs
+# at the top level (PRG_DOCS, which docs/prg-master.adoc includes).
+# Needs asciidoctor-pdf, the asciidoctor-lists and pygments.rb gems, and
+# Python Pygments; tools/pygments has the imagebasic lexer and the imagebbs
+# style, found through PYTHONPATH (as in ImageBBS3).
+# tools/table-widths.rb: the PDF's table columns as wide as their contents
+# need (what tools/autowidth.lua does for the others)
+TABLEWIDTHS := tools/table-widths.rb
+PRG_DOCS := IM_ROUTINES.adoc PRINT_USING.adoc DATA_FILES.adoc BASIC_VARIABLES.adoc \
+	DEBUG_TECHNIQUES.adoc PORTING_NOTES.adoc editor.adoc
+PRG_SRC := $(wildcard docs/prg-*.adoc docs/includes/*.adoc docs/images/*.svg) $(PRG_DOCS)
+PRG_PDF := $(OUT)/Image128-Programmers-Reference.pdf
+PRG_LUA_PDF := $(OUT)/Image128-Programmers-Reference-lua.pdf
+PRG_HTML := $(OUT)/Image128-Programmers-Reference.html
+PRG_FLAGS := -r asciidoctor-lists -a docdate="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
+MANUALS := $(SYSOP_MANUAL) $(PRG_PDF)
 MANUAL_FLAGS := -V documentclass=report --top-level-division=chapter \
 	-M title="Image BBS 128" \
 	-M date="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
@@ -108,8 +144,6 @@ EMPIRE_FLAGS := -f markdown-tex_math_dollars -t pdf --pdf-engine=lualatex \
 	-M title="Empire 6" -M subtitle="for Image BBS 128" \
 	-M date="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
 
-.PHONY: docs manual empire-manual clean-docs
-
 empire-manual: $(EMPIRE_MANUAL)
 
 $(EMPIRE_MANUAL): EMPIRE.md $(PREAMBLE) $(FILTER) $(QUOTES)
@@ -117,15 +151,14 @@ $(EMPIRE_MANUAL): EMPIRE.md $(PREAMBLE) $(FILTER) $(QUOTES)
 	@echo "Rendering Empire 6's manual -> $@"
 	$(PANDOC) EMPIRE.md $(EMPIRE_FLAGS) -o $@
 
+.PHONY: docs manual prg prg-lua html empire-manual clean-docs disks
+
 manual: $(MANUALS)
 
 $(OUT)/sysop-manual.adoc: $(SYSOP_DOCS)
 	$(book_adoc)
 
-$(OUT)/programmer-manual.adoc: $(PROGRAMMER_DOCS)
-	$(book_adoc)
-
-$(XML)/sysop-manual.xml $(XML)/programmer-manual.xml: $(XML)/%.xml: $(OUT)/%.adoc $(TODOCBOOK)
+$(XML)/sysop-manual.xml: $(OUT)/sysop-manual.adoc $(TODOCBOOK)
 	@mkdir -p $(dir $@)
 	$(TODOCBOOK) $< $@
 
@@ -133,9 +166,62 @@ $(SYSOP_MANUAL): $(XML)/sysop-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMO
 	@echo "Rendering the sysop's manual -> $@"
 	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Sysop's Manual" -o $@
 
-$(PROGRAMMER_MANUAL): $(XML)/programmer-manual.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
-	@echo "Rendering the programmer's manual -> $@"
-	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -M subtitle="Programmer's Manual" -o $@
+prg: $(PRG_PDF) $(PRG_HTML)
+
+$(PRG_PDF): $(PRG_SRC) tools/pygments/imagebbs_lexer.py $(TABLEWIDTHS)
+	@mkdir -p $(dir $@)
+	PYTHONPATH=tools/pygments asciidoctor-pdf -r ./$(TABLEWIDTHS) $(PRG_FLAGS) docs/prg-master.adoc -o $@
+
+$(PRG_HTML): $(PRG_SRC) tools/pygments/imagebbs_lexer.py
+	@mkdir -p $(dir $@)
+	PYTHONPATH=tools/pygments asciidoctor $(PRG_FLAGS) docs/prg-master.adoc -o $@
+
+# the guide typeset by lualatex too, like the sysop's manual (as ImageBBS3's
+# "make lua-pdf"). Its listings aren't highlighted: pandoc doesn't know the
+# Image BBS BASIC lexer. They're a size smaller than the text, so the longest
+# line stays on the page.
+PRG_LISTINGS := tools/pdf-listings.tex
+prg-lua: $(PRG_LUA_PDF)
+
+$(XML)/prg-master.xml: $(PRG_SRC) $(TODOCBOOK)
+	@mkdir -p $(dir $@)
+	$(TODOCBOOK) docs/prg-master.adoc $@ $(PRG_FLAGS)
+
+$(PRG_LUA_PDF): $(XML)/prg-master.xml $(PREAMBLE) $(PRG_LISTINGS) $(FILTER) $(SIDEBAR) $(ADMONITION) $(QUOTES) $(SVGFILTER) $(FIGS)
+	@echo "Rendering the programmer's guide with lualatex -> $@"
+	$(PANDOC) $< $(PANDOC_FLAGS) $(MANUAL_FLAGS) -H $(PRG_LISTINGS) -M subtitle="Programmer's Reference Guide" -o $@
+
+# the web pages, in a folder of their own that can be published as it is.
+# The guide links to the sysop's docs by their files' names, as GitHub shows
+# them; here they're one page. No web fonts: the text would wait for Google's.
+# tools/htmlcheck.py: a broken link stops it
+SITE := build/site
+SITE_FLAGS := -a experimental -a toc=left -a icons=font -a sectanchors -a source-highlighter=pygments -a webfonts! \
+	-a docdate="$$(git log -1 --format=%cs 2>/dev/null || date +%F)"
+SYSOP_HTML = $(foreach d,$(SYSOP_DOCS),-e 's|"\.\./$(d:.adoc=.html)\#|"sysop-manual.html\#|g')
+
+html: $(SITE)/index.html $(SITE)/sysop-manual.html $(SITE)/programmers-reference.html
+	rm -rf $(SITE)/images
+	cp -r docs/images $(SITE)/images
+	tools/htmlcheck.py $(SITE)
+
+$(SITE)/index.html $(SITE)/sysop-manual.html $(SITE)/programmers-reference.html: Makefile
+
+$(SITE)/index.html: docs/index.adoc
+	@mkdir -p $(dir $@)
+	asciidoctor $(SITE_FLAGS) -a toc! $< -o $@
+
+$(SITE)/sysop-manual.html: $(OUT)/sysop-manual.adoc $(SYSOP_DOCS)
+	@mkdir -p $(dir $@)
+	sed '1s/.*/= Image BBS 128 Sysop`'"'"'s Manual/' $< >$(OUT)/sysop-manual-web.adoc
+	asciidoctor $(SITE_FLAGS) -a toclevels=2 $(OUT)/sysop-manual-web.adoc -o $@
+
+# (asciidoctor-lists leaves the code in a list's titles as escaped tags)
+$(SITE)/programmers-reference.html: $(PRG_SRC) tools/pygments/imagebbs_lexer.py
+	@mkdir -p $(dir $@)
+	PYTHONPATH=tools/pygments asciidoctor $(PRG_FLAGS) $(SITE_FLAGS) docs/prg-master.adoc -o $@
+	sed -i -E 's|&lt;(/?code)&gt;|<\1>|g' $@
+	sed -i $(SYSOP_HTML) $@
 
 docs: $(PDFS)
 
@@ -160,4 +246,9 @@ $(OUT)/%.pdf: $(XML)/docs/%.xml $(PREAMBLE) $(FILTER) $(SIDEBAR) $(ADMONITION) $
 	$(PANDOC) $< $(PANDOC_FLAGS) -o $@
 
 clean-docs:
-	rm -rf $(PDFS) $(MANUALS) $(BOOK_ADOCS) $(FIGS) $(XML)
+	rm -rf $(OUT)/sysop-manual-web.adoc $(PDFS) $(MANUALS) $(PRG_LUA_PDF) $(PRG_HTML) $(BOOK_ADOCS) $(FIGS) $(XML) $(SITE)
+
+# asm/build.sh always builds everything, then runs tools/disksets.py, which
+# sorts the files onto as many 1541 disks as they need (seven now)
+disks:
+	asm/build.sh

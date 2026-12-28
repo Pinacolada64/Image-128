@@ -37,8 +37,8 @@
 3056 next:a%=4
 3058 lc=7:p$="{f6:2}News"+m$:im=6:gosub429:ontr%+1goto300
 3060 gosub220:onf4goto216:onrsgoto3058:gosub3006:on-(d=.)goto3066
-3062 onq+1goto3064:on-(a$="A")-(a$="K")*2-(a$="E")*3goto3068,3112,3086
-3064 x=3:on-(a$="L")-(a$="Q")*2-(a$="{f2}")*3-(a$="O")*4goto3042,300,3120,234:goto3058
+3062 onq+1goto3064:on instr("AKE",a$)goto3068,3112,3086
+3064 x=3:on instr("LQ{f2}O",a$)goto3042,300,3120,234:goto3058
 3066 c=rn:gosub3008:a$=tt$:dr=1:gosub13:goto3058
 3068 dr=1:gosub61:ifa<35thenx=2:gosub390:goto3058
 3070 &"{f6}":b$="Title ":an$="":pl=.:gosub3010:le=len(p$):ifan$=""then3058
@@ -52,7 +52,7 @@
 3086 gosub3004:ondgoto3058:b$=ed$(rn):&"{f6}Loading {f5}{pound}$b{f5}..."
 3088 c=rn:gosub3008:a$="r":gosub3014:kk=1
 3090 &,2,2:ifa$<>"{^}"andkk<101thentt$(kk)=a$:kk=kk+1:goto3090
-3092 close2:&"{f6:2}(RETURN To Keep Original Values){f6:2}"
+3092 close2:&"{f6:2}("+ek$+" To Keep Original Values){f6:2}"
 3094 b$="Title ":an$=ed$(rn):pl=.:gosub3010:ifan$<>""thened$(rn)=an$
 3096 &"{f6}":an$=mid$(str$(c%(rn)),2)
 3098 b$="Access":pl=1:gosub3010:a=val(an$):iftr%<1then300

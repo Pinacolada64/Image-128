@@ -81,7 +81,7 @@ outstr5:
 	ldx #var_lp_float
 	jsr putvar
 outstr6:
-	rts
+	jmp crsron	; output doesn't show the cursor (chrio.asm)
 
 lastout:
 	byte 0

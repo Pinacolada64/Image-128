@@ -200,17 +200,24 @@ rswin_no:
 ; vdcstat on the main line, when a row changed (r80_dirty) or the mask
 ; came on (vdcst_force): the VIC screen has no columns past 39, and the
 ; VDC can't be written from an interrupt. 11/16/2026 (user's layout):
-;   row 22  the C= N= bar on to column 79: L= the BASIC line (trace), M=
-;           the last module loaded (the wedge's openroom: modname, up to
-;           16 characters), and "Image BBS 128" at 67-79; P= program space and V= variable
+;   row 22  the C= N= bar on to column 79: L= the BASIC line (trace), the
+;           last module loaded at 48-63 (the wedge's openroom: modname, up
+;           to 16 characters; no "M=" since 12/08/2026, so a 16-character
+;           name stops short of &,9's window), and &,9's window at 64-79
+;           ("   Image BBS 128"); P= program space and V= variable
 ;           space are at 24-39, on the VIC's half (sub.display draws
 ;           "P=----- V=----- " there; trace80 the digits)
-;   row 19  Buf: bytes waiting in the RS-232 receive buffer
+;   row 19  Buffer: bytes waiting in the RS-232 receive buffer
 ;   row 23  the transmit window, 38 wide (the receive window is the VIC's
 ;           columns 1-38, which vdcstat copies), then T
 ; Row 19 is the system box's third (sub.display draws 17-18 and blanks
 ; 20-21). A cell's color: columns 40 and 79 r80_edge's; the others
-; r80_rev's when reversed (labels), r80_mid's when not (values).
+; r80_rev's left of r80_lbl (labels), r80_mid's from it on (values); each
+; through the color theme (thmcol: 1 the highlight, 12 values, 15 labels).
+; 12/14/2026 (the user's): row 19 all reversed, as the box's other rows
+; (sub.display): Buffer's value reversed gray, no longer plain. The color
+; went by the reverse bit before; now by the column, the label's cells
+; (1-6) light gray and the value's gray, both reversed
 
 r80_tx:		; rs_txwin in 80 columns: row 23, columns 41-78
 	ldy #0
@@ -226,7 +233,7 @@ r80tx1:
 	sta r80_dirty+2
 	rts
 
-; from stat_vdc (vdcstat, 80 columns): Buf and the module, then any row
+; from stat_vdc (vdcstat, 80 columns): Buffer and the module, then any row
 ; that changed, while the mask is on
 r80_vdc:
 	lda scnmode
@@ -269,7 +276,6 @@ r80_row:
 	jsr vdc_set_update
 	ldx r80_i
 	ldy r80_off,x
-	sty r80_o
 	lda r80_len,x
 	sta r80_n
 r80r1:
@@ -295,17 +301,12 @@ r80r2:
 	cpy #39
 	beq r80r4
 	tya
-	clc
-	adc r80_o
-	tax
-	lda r80_text,x
-	ldx r80_i
-	asl		; reversed? (bit 7)
+	cmp r80_lbl,x	; a label's cell? (left of r80_lbl)
 	lda r80_mid,x
-	bcc r80r4
+	bcs r80r4
 	lda r80_rev,x
 r80r4:
-	and #$0f
+	jsr thmcol	; 12/10/2026: the color theme's (1, 12, 15)
 ; 11/25/2026: row 22's columns 64-79 (cells 24-39), &,9's window, in
 ; r80_pagec: the chat page's flash (irqhn.asm's irq1), else white
 	ldx r80_i
@@ -323,7 +324,7 @@ r80r5:
 	bcc r80r2
 	rts
 
-; Buf: (ridbe - ridbs) and 127, three digits at row 19, columns 48-50
+; Buffer: (ridbe - ridbs) and 127, three digits at row 19, columns 48-50
 r80_buf:
 	lda ridbe
 	sec
@@ -336,7 +337,8 @@ r80_buf:
 	jsr decimal	; decchr: five ASCII digits
 	ldx #2
 r80b1:
-	lda decchr+2,x	; (plain: a value)
+	lda decchr+2,x
+	ora #$80	; reversed (12/14/2026; plain before)
 	sta r80_text+40+8,x
 	dex
 	bpl r80b1
@@ -345,8 +347,8 @@ r80b1:
 r80b9:
 	rts
 
-; M=: when the wedge loaded one (modnew), its name (modname, modlen
-; characters, up to 16) at row 22, columns 50-65, reversed
+; the module: when the wedge loaded one (modnew), its name (modname, modlen
+; characters, up to 16) at row 22, columns 48-63, reversed
 r80_mod:
 	lda modnew
 	beq r80m9
@@ -389,7 +391,7 @@ r80m2:
 r80m2a:
 	ora #$80
 r80m3:
-	sta r80_text+10,y
+	sta r80_text+8,y
 	iny
 	cpy #16
 	bcc r80m1
@@ -410,8 +412,7 @@ r80bt1:
 	sta r80_text+24,y
 	dey
 	bpl r80bt1
-	lda #1
-	sta r80_dirty
+	sty r80_dirty	; ($ff: drawn again; a byte for r80r4's thmcol)
 r80bt9:
 	rts
 
@@ -531,8 +532,10 @@ r80_len:	byte 40,39,40	; cells drawn: row 19 stops at column 78, as
 			; i/lo.idle, i/lo.on: column sw-1). 11/17/2026
 r80_edge:	byte 1,12,1	; colors: columns 40 and 79
 r80_mid:	byte 1,12,3	; 41-78, plain cells: values (the window's cyan)
-r80_rev:	byte 1,15,3	; 41-78, reversed: row 22's white bar, the box's
+r80_rev:	byte 1,15,3	; 41-78, labels: row 22's white bar, the box's
 			; light gray labels, the window
+r80_lbl:	byte 0,7,0	; the first value's cell: row 19's Buffer is cells
+			; 1-6 (rows 22 and 23: mid and rev are the same)
 r80_dirty:	byte 1,1,1
 r80_pagec:	byte 1	; row 22's window's color (irq1: the chat page's flash)
 
@@ -595,16 +598,17 @@ pausedrw:
 	lda #$ff
 	sta vdcst_jif
 	jmp vdcstat
-r80_text:	; row 22: "L=00000 M=" name(16) " Image BBS 128", all reversed
-	byte $cc,$bd,$b0,$b0,$b0,$b0,$b0,$a0,$cd,$bd
+r80_text:	; row 22: "L=00000 " name(16) "   Image BBS 128", all reversed
+	byte $cc,$bd,$b0,$b0,$b0,$b0,$b0,$a0,$a0,$a0
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
 	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$c9,$8d,$81
 	byte $87,$85,$a0,$c2,$c2,$d3,$a0,$b1,$b2,$b8
-		; row 19: [Buf   ] 000/127 ([] reversed)
-	byte $20,$c2,$95,$86,$a0,$a0,$a0,$20,$30,$30
-	byte $30,$2f,$31,$32,$37,$20,$20,$20,$20,$20
-	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
-	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
+		; row 19: Buffer 000/127, all reversed ("Buf" until 12/09/2026;
+		; the value and column 40 plain until 12/14/2026)
+	byte $a0,$c2,$95,$86,$86,$85,$92,$a0,$b0,$b0
+	byte $b0,$af,$b1,$b2,$b7,$a0,$a0,$a0,$a0,$a0
+	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
+	byte $a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0,$a0
 		; row 23: a reverse space, the transmit window, T
 	byte $a0,$20,$20,$20,$20,$20,$20,$20,$20,$20
 	byte $20,$20,$20,$20,$20,$20,$20,$20,$20,$20
@@ -621,7 +625,6 @@ r80_hi:		byte 0
 r80_n:		byte 0
 t80_cell:	byte 0
 r80_skip:	byte 0
-r80_o:		byte 0
 
 ; by index: Abt Pau Dsk GC Swp Lck Ovr Flo Int Car
 stat_col40:

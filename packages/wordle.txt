@@ -1,0 +1,20 @@
+# Wordle: i/GF.wordle, a daily word game (tools/mkpkg.py build).
+# e.wordle.ans, .all and .days are made by tools/wordle_words.py; Z in the
+# game builds the REL files from them, so those go with it (d lines with -); the
+# scores and the leaderboard stay (k).
+n wordle
+t Wordle
+v 1 1.0
+a Ryan Sherwood
+i A new five-letter word every day, with a leaderboard.
+f p 5 - i/GF.wordle = build/i_GF.wordle.prg
+f s 3 - e.wordle.ans = disk/e.wordle.ans.seq
+f s 3 - e.wordle.all = disk/e.wordle.all.seq
+f s 3 - e.wordle.days = disk/e.wordle.days.seq
+d 3 - e.wordle
+d 3 - e.wordle.hol
+d 3 - e.wordle.ok
+d 3 k e.wordle.sc
+d 3 k e.wordle.top
+r gf wordle Wordle
+m Choose Z on Wordle's menu: R builds the word lists, H the holiday list.

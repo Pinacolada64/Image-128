@@ -23,8 +23,8 @@
 4024 &:gosub{$33}002:onl%goto4026:gosub{$33}004:a$=tt$+","+t$+",r":gosub4:close2:ife%=.then4050
 4026 b$=co$(co%):&"{f6}{lt. red}{pound}$b Only {pound}$j?: ":gosub94:ifathenz%=co%*a:goto4032
 4028 &"{f6}{lt. green}Which Computer?:{f6}":forx=1to9:b%=x:b$=co$(x):&"{f6} {pound}%b. {pound}$b":next
-4030 &"{f6:2}{lt. blue}({white}RETURN{lt. blue} = Any Computer): {pound}g1{pound}v7{f6}":gosub{$33}012:z%=-a*(a>.anda<10)
-4032 &"{f6}{lt. green}Please Enter A {pound}$j Description{f6}({white}RETURN{lt. green} to abort upload):"
+4030 &"{f6:2}{lt. blue}({white}"+ek$+"{lt. blue} = Any Computer): {pound}g1{pound}v7{f6}":gosub{$33}012:z%=-a*(a>.anda<10)
+4032 &"{f6}{lt. green}Please Enter A {pound}$j Description{f6}({white}"+ek$+"{lt. green} to abort upload):"
 4034 poke53252,78:&"{f6}{lt. blue}-{pound}i0":g$="-"+an$:ifan$=""then{$33}214
 4036 gosub{$33}002:ifl%then:&"{f6}# Blocks?: {pound}i1":gosub{$33}012:ontr%+1goto{$33}264:f=a:goto4042
 4038 gosub{$33}444:an$="Send":gosub{$33}030:a$=tt$+","+t$+",w":gosub4

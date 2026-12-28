@@ -20,7 +20,8 @@ C_COMMON, C_PROG, C_VARS, C_ARR, C_STR, C_MOD, C_FREE, C_HIDDEN = (
 # a live reading (the LtK test BBS at i.main, 11/30/2026, with bank1-hidden-top:
 # vartop $c000, the modules in bank 1's hidden top)
 txttab, txtend, maxmem0 = 0x4001, 0x612f, 0xc000
-vartab, arytab, strend, fretop, memsiz = 0x4000, 0x46b3, 0x4be5, 0xb721, 0xc000
+# 12/18/2026: the variables and arrays moved up 2K, over the local variables
+vartab, arytab, strend, fretop, memsiz = 0x4800, 0x4eb3, 0x53e5, 0xb721, 0xc000
 
 s = []
 def x(a): return X0 + a * K
@@ -90,6 +91,8 @@ pointer(maxmem0, y0, 'maxmem0 ($1212)', 0, up=True)
 y1 = 190
 text(20, y1 + 25, 'bank 1', size=12, bold=True)
 seg(0x0000, 0x4000, y1, BH, C_HIDDEN, 'hidden', size=10.5, fg=GREY, dash=True, line2="bank 0's common RAM")
+seg(0x4000, vartab, y1, BH, C_FREE)	# local variables: locals.asm
+pointer(0x4000, y1, 'locals', 0, up=True)
 seg(vartab, arytab, y1, BH, C_VARS)
 seg(arytab, strend, y1, BH, C_ARR)
 seg(strend, fretop, y1, BH, C_FREE, 'free: V=', fg=GREY)
@@ -98,8 +101,8 @@ seg(fretop, memsiz, y1, BH, C_STR)	# (too narrow to label: the legend has it)
 # hides from BASIC; hiswap (asm/hiswap.asm) swaps them in at $1c00
 seg(0xc000, 0xf000, y1, BH, C_MOD, 'parked modules', size=10.5, dash=True, line2='swapped in: hiswap')
 seg(0xf000, 0x10000, y1, BH, C_HIDDEN, 'unused', size=10, fg=GREY, dash=True)
-pointer(vartab, y1, 'vartab', 1, up=True, anchor='end', dx=-14)
-pointer(arytab, y1, 'arytab', 2, up=True)
+pointer(vartab, y1, 'vartab ($4800)', 3, up=True, anchor='end', dx=-14)
+pointer(arytab, y1, 'arytab', 2, up=True, anchor='start', dx=14)
 pointer(strend, y1, 'strend', 1, up=True, anchor='start', dx=14)
 pointer(fretop, y1, 'fretop', 1, up=True, anchor='end', dx=-14)
 pointer(memsiz, y1, 'memsiz', 1, up=True, anchor='start', dx=14)

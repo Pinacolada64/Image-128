@@ -6,7 +6,6 @@
 ' emp6-includes.lbl
 {alpha:alt}
 {uses:..\3_0-preface.lbl}
-{quoter:$20=space}
 
 {number:4000}
 	rem "i/emp.startup" {usedef:__BuildDate} {usedef:__BuildTime}
@@ -20,7 +19,7 @@
 ' 128: ifs, not on -(a)-2*(b): with both true it's 3, and on...goto falls through
 	if tr%<1 then 300
 	if a=. then {:_648}
-	b%=.:z$="":m$="{space:40}":a=ll%/2-14
+	b%=.:z$="":m$="                                        ":a=ll%/2-14
 	if a>.then z$=left$(m$,a)
 ' fixme: why not modify ak$ instead of defining a$?
 	a$="{$c0:40}":g$=" "+left$(a$+a$,ll%-2)

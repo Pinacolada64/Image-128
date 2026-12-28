@@ -90,7 +90,8 @@
 
 ' capital letters must be in this range for Image to compare properly:
 '	{$d1} Q   {$cc} L   {$c5} E
-	on -(an$="Q")-2*(an$="L")-3*(an$="E") goto {:menu_quit},{:menu_list},{:menu_edit}:goto {:3110}
+	if len(an$)=1 then on instr("QLE",an$) goto {:menu_quit},{:menu_list},{:menu_edit}
+	goto {:3110}
 {:menu_quit}
 	&"Quit{f6:2}"
 
@@ -149,8 +150,8 @@
 ' the filename field is always 14 bytes (wc%(2..8,x))
 	&,60,1,14,wc%(2,x),a$:&"[F]ilename..: {pound}$b{pound}$a{f6}"
 	&,60,1,16,wc%(10,x),a$:&"[T]ext......: {pound}$a{f6:2}"
-	&"[Return]....: Done{f6}"
-	an$="":&"{f6}>{pound}i1":on -(an$="K")-2*(an$="C")-3*(an$="V")-4*(an$="F")-5*(an$="T") goto {:edit_keypress},{:edit_class},{:edit_value},{:edit_filename},{:edit_text}
+	&"["+ek$+"]....: Done{f6}"
+	an$="":&"{f6}>{pound}i1":if len(an$)=1 then on instr("KCVFT",an$) goto {:edit_keypress},{:edit_class},{:edit_value},{:edit_filename},{:edit_text}
 	if an$="" then {:3108}
 	goto {:edit}
 
@@ -164,10 +165,10 @@
 	if an$="" then {:edit}
 ' 10/27/2026: not one of the idle screen's own keys: i/lo.idle checks these
 ' items first (4216), so one on its key would take that key over. r$ is
-' i/lo.idle's key string (4222), and Space. (A loop, not a struct scan:
+' i/lo.idle's keys (4222-4224), and Space. (A loop, not a struct scan:
 ' &,60,8 matches on any shared bit, and &,60,6 writes into a flags word,
 ' which these records don't have spare)
-	a$=an$:r$="12345678RFWCDITA{back arrow}+-{pound}? ":for i=1 to len(r$):if a$=mid$(r$,i,1) then i=98
+	a$=an$:r$="12345678RFWCDITA{back arrow}+-{pound}?r ":for i=1 to len(r$):if a$=mid$(r$,i,1) then i=98
 	next:if i=99 then:&"{f6}{pound}$a is one of the idle screen's own keys.{pound}w2":goto {:edit}
 ' nor another item's key
 	for i=1 to wc%(0,0):if i<>x and wc%(0,i)=asc(a$) then j=i:i=98
@@ -199,7 +200,7 @@
 	if an$<>"" and an$<>w$ then:&,60,0,14,wc%(2,x),an$:tz=1
 	goto {:edit}
 
-' $: the modules disk (drive 5) with this class's prefix, then a key
+' $: the Module disk (drive 5) with this class's prefix, then a key
 {:directory}
 	&"{f6}":dr=5:gosub 3:close 2:open 2,dv%,0,"$"+dr$+b$+"*":get#2,a$,a$:&,8,2,0:close 2
 	&"{f6}Any key: {pound}g1":return

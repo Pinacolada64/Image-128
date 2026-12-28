@@ -34,10 +34,10 @@ arrayrs0:
 arrs1:
 	clc
 	lda arryptrs+0,x
-	adc vartab	; c64: $2d
+	adc #<varstart	; c64: $2d
 	sta arytab,y	; c64: $2f
 	lda arryptrs+1,x
-	adc vartab+1	; c64: $2e
+	adc #>varstart	; c64: $2e
 ;	sta arytab+1,y	; c64: $30
 	sta arytab_hi,y
 	inx

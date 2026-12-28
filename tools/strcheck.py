@@ -2,7 +2,7 @@
 """strcheck.py: check BASIC 7.0's string area in a running x128, through
 the remote monitor, for the damage its garbage collection writes through.
 
-    tools/strcheck.py [--port 6510] [--dump N]
+    tools/strcheck.py [--port 6522] [--dump N]
 
 BASIC 7 keeps each string in bank 1's string area (fretop up to memsiz) as
 [text][2-byte back-link to the descriptor holding it], or [text][length]
@@ -226,7 +226,7 @@ def analyze(zp, lo, b1, dump=64, out=print):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--port', type=int, default=6510, help='remote monitor port (default 6510)')
+    ap.add_argument('--port', type=int, default=6522, help="remote monitor port (default 6522, as in the vicerc)")
     ap.add_argument('--dump', type=int, default=64, help='bytes to show before a bad record')
     args = ap.parse_args()
     sys.exit(1 if analyze(*read_state(args.port), dump=args.dump) else 0)

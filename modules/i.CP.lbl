@@ -12,10 +12,10 @@
 3002 &"{f6} Mods by {blue}Wa{lt. blue}nd{cyan}er{white}er{f6}":a$="2":gosub28
 ' 10/27/2026: started from the idle screen (C), as i.lo.cp did, which this
 ' replaces: inputs 16 wide, and back to idle on quitting (3223)
-3003 &,5:v=1.2:ifpeek({sym:idletool})thena=16:gosub3218
+3003 &,5:ifpeek({sym:idletool})thena=16:gosub3216
 3004 gosub3118:&"{f6:2} {white}[C]{cyan}opy Files{f6} {white}[D]{cyan}irectory"
 3006 &"{f6} {white}[M]{cyan}ulti-Scratch{f6} {white}[S]{cyan}end Disk Command{f6} {white}[Q]{cyan}uit{f6:2}"
-3008 p$="Copy":gosub6:on-(an$="C")-(an$="D")*2-(an$="S")*3goto3024,3012,3120
+3008 p$="Copy":gosub6:if len(an$)=1 then on instr("CDS",an$)goto3024,3012,3120
 3010 on-(an$="M")-(an$="Q"oran$="")*2goto3140,3221:goto3004
 3012 f=8:d$="":b%=8:gosub3134:ifb%>6andb%<33thenf=b%
 3014 f$="0:":gosub3136:a=val(an$):ifa>.thenf$=mid$(str$(a),2)+":"
@@ -37,9 +37,8 @@
 3046 &"{f6} [8] Skip Eight Files{f6} [R]emaining Files Same As Last{f6:2}"
 3048 open1,f,0,"$"+f$+t$:get#1,a$,a$:&,8,1,1:lp=1:&:&"{f6}"
 3050 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3090
-3052 a=val(a$):c$=mid$(a$,8):a$=mid$(a$,26,1)
-3054 fori=2to17:ifmid$(c$,i,1)=qt$thenc$=left$(c$,i-1)
-3056 next:tt$=c$+","+a$:b$=a$:ifsthen3090
+3052 a=val(a$):an$=mid$(a$,8):b$=mid$(a$,26,1):&,15,6,34:c$=a$:a$=b$
+3056 tt$=c$+","+a$:ifsthen3090
 3058 ifs8thenc8=c8+1:ifc8<>8thena%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25Skip":goto3050
 3060 ifs1thenc1=c1+1:ifc1<>143thena%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25Skip":goto3050
 3062 s1=.:c1=.:c8=.:s8=.:a%=a:&"{pound}#4{pound}# {pound}%a {f5}{pound}$c{f5},{pound}$b{pound}{back arrow}25"
@@ -60,7 +59,7 @@
 3092 &"{f6}":a=f:gosub3132:on-(a<>.)goto3116:a=g:gosub3132:on-(a<>.)goto3116
 3094 gosub3202
 3096 &"{f6}[C]opy  [A]bort  [R]e-Select{f6}[S]elect More Files{f6}[D]elete Some Files :"
-3098 &"{pound}g1{pound}v7":on-(an$="C")-(an$="A")*2-(an$="R")*3goto3100,3184,3186:goto3192
+3098 &"{pound}g1{pound}v7":on instr("CAR",an$)goto3100,3184,3186:goto3192
 3100 close15:open15,f,15:open14,g,15
 3102 fori=1tot:c$=tt$(i):ifc$="[Deleted]"then3112
 3104 &"{f6}Copying:{f5}{pound}$c{f5}..."
@@ -81,27 +80,13 @@
 3134 a=2:gosub3216:&"{f6}{cyan}{pound}$d Device {white}({pound}%b): {pound}i1":b%=val(an$):a=38:goto3216
 3136 a=4:gosub3216:&"{cyan}{pound}$d Drive  {white}(0): {pound}i1":a=38:goto3216
 3138 &"{f6}{cyan} Pattern{white}(*): {pound}i0":return
-3140 gosub349:gosub350:ontr%+1goto3221:f%=.:l=.:gosub3:close15:ifstthen3004
-3142 &"{lt. blue}{f6}Pattern: ":gosub3220:b$="*"
-3144 fori=1tolen(an$):ifmid$(an$,i,1)="*"thenb$=""
-3146 next:an$=an$+b$
-3148 close1:open1,dv%,0,"$"+dr$+an$:get#1,a$,a$
-3150 &"{f6}{yellow} [Y]es [N]o [S]tart [A]bort{pound}q0{f6}{pound}vj"
-3152 &,8,1,1:lp=1:&a$+"{f6}"
-3154 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{pound}$b{f6}":goto3168
-3156 b%=val(a$):f$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$
-3158 fori=2to17:ifmid$(f$,i,1)=qt$thenf$=left$(f$,i-1)
-3160 next:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5} {pound}{back arrow}30?: {pound}g1":a$=an$
-3162 x=-(a$="Y")-2*(a$="S")-3*(a$="A"):lp=1:&mid$("No   Yes  StartAbort",x*5+1,5)
-3164 &"{f6}":onx+1goto3170,3166,3168,3168
-3166 f%=f%+1:a%(f%)=b%:tt$(f%)=f$:a%(f%)=b%:l=l+b%:goto3170
-3168 s=1:ifx=3thenf%=.:gosub92
-3170 on-(s=.andf%<100)goto3154:close1:on-(f%=.)goto3004
-3172 fori=1tof%:b$=tt$(i):b%=i:&"{lt. blue}{f6}{pound}#2{pound}# {pound}%b-{pound}$b":next
-3174 &"{f6:2}Correct?: ":gosub96:ona+1goto3004:fori=1tof%:b$=tt$(i):close15
+3140 gosub349:gosub350:ontr%+1goto3221:gosub3:close15:ifstthen3004
+' 12/19/2026: the files picked in sub.sysdos (im=3, its notes say what it takes)
+3142 o=dr:o%=dv%:o$=dr$:c$="":m$="":x=.:n=100:im=3:gosub437:on-(n=.)goto3004
+3174 &"{f6:2}Correct?: ":gosub96:ona+1goto3004:fori=1ton:b$=tt$(i):close15
 3176 &"{f6}Scratching {f5}{pound}$b{f5}....":close15:open15,dv%,15,"s"+dr$+b$:gosub5:&
 3178 next:&"{f6}":goto3022
-3180 on-(an$="S")-(an$="A")*2goto3112,3182:goto3214
+3180 on instr("SA",an$)goto3112,3182:goto3214
 3182 i=t:goto3112
 3184 &"{f6}Copying Aborted.":goto3004
 3186 gosub3118:goto3040
@@ -119,11 +104,11 @@
 3210 t$=an$:iftr%<1then200
 3212 goto3042
 3214 print#14,"s"g$c$:goto3108
-3216 ifv>1.2then:&,59,1,a:return
-3218 poke53252,a:return
+' a: the most characters the next input takes
+3216 poke{sym:llen},a:return
 3220 &"{pound}i0":on-(an$="")goto999:&,15,2:return
 3221 &,18,1:onpeek({sym:idletool})goto3223:goto300
 3222 copr.1995 new image 01/05/95
 3223 &,28,1:f1=3:a$="lo":goto70
-3224 rem "i.ระ (c)nissa 200815 lh"
+3224 rem "i.ระ (c)nissa 200815 lh, 2026-12-22 rs"
 

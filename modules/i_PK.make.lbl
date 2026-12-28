@@ -1,0 +1,193 @@
+' i/PK.make: asks what's in a new package, as lines of its manifest (docs/
+' packages.md) in jb$(1-jh): 1-4 are its name, title, version and author,
+' then the others in the order they were added (i/PK.pack sorts them). With
+' jh>0 it goes on with those, at its menu: i/PK.pack's reason for not writing
+' them is still on the screen. jo 0: write it.
+
+{uses:..\3_0-preface.lbl}
+{alpha:alt}
+{include:"..\asm\equates.asm"}
+{include:..\quoters.lbl}
+{include:pk_helpers.lbl}
+{crunch:on}
+{step:1}
+
+{number:4000}
+	jo=1:ln=16:pl=.:if jh then {:menu}
+	&"{f6:2}{lt. blue}A new package. Questions first{comma} then its files.{f6}"
+	gosub {:id}:if an$="" or tr%<1 then return
+	jb$(1)="n "+an$
+	p$="Title":w$="":ln=30:gosub 3910:if an$="" or tr%<1 then return
+	jb$(2)="t "+an$:y$="1":z$="1.0":gosub {:version}:jb$(3)="v "+an$
+	p$="Author":w$=na$+"":ln=30:gosub 3910:if an$="" or tr%<1 then return
+	jb$(4)="a "+an$:jh=4
+	p$="What is it (a line)":w$="":ln=75:gosub 3910:if an$<>"" then jh=5:jb$(5)="i "+an$
+	&"{f6}":gosub {:file}
+
+{:show}
+	&"{f6}":for i=1 to jh:a%=i:&"{white}{pound}#2{pound}%a ":l$=jb$(i):gosub {:words}:next
+{:menu}
+	if tr%<1 then return
+	&"{f6}{white}F{lt. blue})ile {white}M{lt. blue})akes {white}A{lt. blue})dds {white}D{lt. blue})escription {white}N{lt. blue})ote {white}U{lt. blue})ses {white}O{lt. blue})ld name"
+	&"{f6}{white}C{lt. blue})hange {white}X{lt. blue}) delete {white}S{lt. blue})how {white}W{lt. blue})rite it {white}Q{lt. blue})uit{colon} {white}{pound}g1"
+	a=instr("FMADNUOCXSWQ",an$):if a=. then {:menu}
+	&mid$("File       Makes      Adds       DescriptionNote       Uses       Old name   Change     Delete     Show       Write      Quit       ",a*11-10,11)+"{f6}"
+	if a=10 then {:show}
+	if a=11 then jo=.:return
+	if a=12 then:&"{f6}{yellow}Leave it unwritten{question} ":gosub 94:on a+1 goto {:menu}:return
+	on a gosub {:file},{:makes},{:adds},{:about},{:note},{:uses},{:old},{:change},{:delete}:goto {:menu}
+
+' the line l$, in words
+{:words}
+	a=instr("ntvaiufbdrm",left$(l$,1)):j5$=mid$("Name    Title   Version By      About   Uses    File    Old fileMakes   Adds    Note    ",a*8-7,8)
+	t$=mid$(l$,3):if a=3 then t$=mid$(t$,instr(t$," ")+1)+" (release "+left$(t$,instr(t$," ")-1)+")"
+	if a=7 then jl$=l$:gosub 3830:gosub 3880:t$=jx$+" ("+a$+")":if jg$="c" then t$=t$+" may be edited"
+	if a=9 then jd=val(t$):gosub 3880:k$=mid$(t$,3,1):t$=mid$(t$,5)+" ("+a$+")":if k$="k" then t$=t$+" kept"
+	if a=10 then gosub 3890:t$=jp$
+	lp=1:&"{lt. blue}"+j5$+" {cyan}"+t$+"{f6}":return
+
+' l$ is another line
+{:put}
+	if len(l$)>79 then:&"{f6}{lt. red}That's too long.{f6}":return
+	if jh>199 then:&"{f6}{lt. red}That's all a package can have.{f6}":return
+	jh=jh+1:jb$(jh)=l$+"":goto {:words}
+
+' an$: a name for the package
+{:id}
+	do:p$="Its short name{comma} letters and numbers":w$="":ln=11:pl=.:gosub 3910:if an$="" or tr%<1 then return
+	a$="":x=.:for i=1 to len(an$):a=asc(mid$(an$,i,1)):if a>192 and a<219 then a=a-128
+	if a<45 or a=47 or (a>57 and a<65) or a>90 or (i=1 and a<48) then x=1
+	a$=a$+chr$(a):next:an$=a$:if x then:&"{f6}{lt. red}Only a-z{comma} 0-9{comma} . and -{f6}"
+	loop while x:return
+
+' an$: "1 1.0"; y$ and z$ are what to offer
+{:version}
+	do:p$="Release number (1{comma} then 2...)":w$=y$:ln=4:gosub 3910:x=val(an$):loop while x<1 and tr%>.
+	p$="Version{comma} as shown":w$=z$:ln=12:gosub 3910:an$=mid$(str$(x),2)+" "+an$:return
+
+' jd: which of Image's drives n$ is on
+{:drive}
+	x=5:a$=left$(n$,2):if a$="s." then x=1
+	if a$="e." or left$(n$,6)="today." then x=3
+	if a$="d." then x=4
+	if a$="u." then x=6
+	if a$="m." or a$="f." or left$(n$,3)="nm." then x=2
+	if n$="nm.times" then x=3
+	p$="Image drive (1-6)":w$=mid$(str$(x),2):ln=1:gosub 3910:jd=val(an$):if jd<1 or jd>6 then jd=x
+	return
+
+' files: n$ may be a pattern. the directory's line: the name from column 8,
+' the type from 26 (25 is * if it was never closed)
+{:file}
+	p$="File to pack ({asterisk} for several)":w$="":ln=16:pl=.:gosub 3910:if an$="" or tr%<1 then return
+	n$=an$:gosub {:drive}:k=.:y=.:dr=jd:gosub 3:close 2:open 2,dv%,0,"$"+dr$+n$:get#2,a$,a$:&,8,2,1
+	do:&,8,2,1:s=st:if s or mid$(a$,7,1)="b" then exit
+	if mid$(a$,7,1)=chr$(34) then y$=mid$(a$,26,1):z$=mid$(a$,25,1):an$=mid$(a$,8):&,15,6,34:if k<99 and z$<>"*" and instr("psu",y$) then k=k+1:tt$(k)=y$+a$:if y$="s" then y=1
+	loop:close 2:if k=. then:&"{f6}{lt. red}Not there{comma} or not a file that can be packed (PRG{comma} SEQ or USR).{f6}":return
+	w=1:if k>1 then a%=k:&"{f6}{cyan}Pack all {pound}%a{question} ":gosub 96:w=a
+	f$="-":if y then:&"{f6}{cyan}Is the sysop meant to edit it{question} ":gosub 94:if a then f$="c"
+	for i5=1 to k:n$=mid$(tt$(i5),2):a=1:if w=. then:&"{f6}{cyan}Pack {white}"+n$+"{question} ":gosub 96
+	if a=. then {:next_file}
+	jp=.:gosub 3920:if jp then {:next_file}
+	gosub {:listed}:if x then:&"{f6}{yellow}"+n$+" is there already.{f6}":goto {:next_file}
+	y$=left$(tt$(i5),1):z$=f$:if y$="p" then z$="-"
+	l$="f "+y$+str$(jd)+" "+z$+" 000000 0000 "+n$:gosub {:put}
+{:next_file}
+	next:return
+
+' x: the number of n$'s f line, or 0
+{:listed}
+	x=.:for i=1 to jh:if left$(jb$(i),2)="f " and mid$(jb$(i),21)=n$ then x=i
+	next:return
+
+{:makes}
+	p$="A file the add-on makes itself":w$="":ln=16:pl=.:gosub 3910:if an$="" or tr%<1 then return
+	n$=an$:jp=.:gosub 3920:if jp then return
+	gosub {:drive}:&"{f6}{cyan}Scores and the like{colon} keep it when the add-on is removed{question} ":gosub 96
+	l$="d"+str$(jd)+" "+mid$("-k",a+1,1)+" "+n$:goto {:put}
+
+{:about}
+	k$="i":goto {:text}
+{:note}
+	k$="m":&"{f6}{cyan}(shown after it's installed)"
+{:text}
+	p$="Text":w$="":ln=75:pl=.:gosub 3910:if an$<>"" then l$=k$+" "+an$:goto {:put}
+	return
+
+{:uses}
+	&"{f6}{cyan}Another add-on it needs.":gosub {:id}:if an$="" then return
+	l$="u "+an$+" ":p$="Its lowest release":w$="1":ln=4:gosub 3910:x=val(an$):if x<1 then x=1
+	l$=l$+mid$(str$(x),2):goto {:put}
+
+' what an old file of the same name is to be called
+{:old}
+	p$="A packed file that may be there already":w$="":ln=16:pl=.:gosub 3910:if an$="" or tr%<1 then return
+	n$=an$:gosub {:listed}:if x=. then:&"{f6}{lt. red}It isn't packed.{f6}":return
+	if mid$(jb$(x),7,1)="c" then:&"{f6}{yellow}The sysop edits that one{comma} so the old one is kept.{f6}":return
+	l$="b "+n$+" = ":p$="The old one becomes":ln=16:gosub 3910:n$=an$:if n$="" then return
+	jp=.:gosub 3920:if jp then return
+	l$=l$+n$:goto {:put}
+
+{:change}
+	gosub {:which}:if x=. then return
+	k$=left$(jb$(x),1):w$=mid$(jb$(x),3):i6=x:ln=75:pl=.:if k$="t" or k$="a" then ln=30
+	if k$="n" then gosub {:id}:goto {:changed}
+	if k$="v" then a=instr(w$," "):y$=left$(w$,a-1):z$=mid$(w$,a+1):gosub {:version}:goto {:changed}
+	if instr("taim",k$)=. then:&"{f6}{yellow}Delete that one{comma} and add it again.{f6}":return
+	p$="Text":gosub 3910
+{:changed}
+	if an$<>"" and tr%>. then jb$(i6)=k$+" "+an$:l$=jb$(i6):gosub {:words}
+	return
+
+{:delete}
+	gosub {:which}:if x=. then return
+	if x<5 then:&"{f6}{yellow}A package needs that one{colon} change it.{f6}":return
+	if x<jh then for i=x to jh-1:jb$(i)=jb$(i+1):next
+	jh=jh-1:return
+
+{:which}
+	p$="Which number (S shows them)":w$="":ln=3:gosub 3910:x=val(an$):if x<1 or x>jh or tr%<1 then x=.
+	return
+
+' --- what it adds to the BBS: an "r" line. each kind runs a module whose name
+' starts its own way, which has to be packed first
+{:adds}
+	&"{f6}{white}C{lt. blue})ommand {white}L{lt. blue})ogin module {white}O{lt. blue}) logoff module {white}A{lt. blue})utoMaint module {white}G{lt. blue})eneral Files entry{colon} {white}{pound}g1"
+	w=instr("CLOAG",an$):if w=. then:&"{f6}":return
+	&mid$("CommandLogin  Logoff Maint  Files  ",w*7-6,7)+"{f6}":f$=mid$("i.   i/lo-i/lo-i/lo/i/GF.",w*5-4,5):if w=1 then f$="i."
+	k=.:for i=1 to jh:if left$(jb$(i),4)="f p " then n$=mid$(jb$(i),21):if left$(n$,len(f$))=f$ and k<99 then k=k+1:tt$(k)=mid$(n$,len(f$)+1)
+	next:if k=. then:&"{f6}{yellow}Pack its module first{colon} a name that starts "+f$+"{f6}":return
+	x=1:if k>1 then for i=1 to k:a%=i:&"{white}{pound}#2{pound}%a {cyan}"+f$+tt$(i)+"{f6}":next:p$="Which":w$="1":ln=2:gosub 3910:x=val(an$):if x<1 or x>k then return
+	m$=tt$(x)+"":if len(m$)>11 and (w>1 or len(m$)>14) or instr(m$," ") then:&"{f6}{lt. red}The BBS's list can't hold that name.{f6}":return
+	on w goto {:command},{:login},{:login},{:maint}
+	p$="Its name in the library":gosub {:title}:ln=28:gosub 3910:l$="r gf "+m$+" "+an$:goto {:put}
+{:title}
+	w$=left$(mid$(jb$(2),3),28):pl=.:return
+{:command}
+	p$="The command to type":w$="":ln=7:pl=1:gosub 3910:pl=.:if an$="" or instr(an$," ") then return
+	l$="r ecs "+an$+" "+m$:gosub {:who}:p$="Credits it costs":w$="0":ln=3:gosub 3910:x=val(an$):if x<. or x>255 then x=.
+	l$=l$+str$(ac)+str$(x):goto {:put}
+{:login}
+	l$="r login":if w=3 then l$="r logoff"
+	gosub {:who}:&"{f6}{cyan}Ask the caller before it runs{question} ":gosub 96:l$=l$+str$(ac)+" "+mid$("fo",a+1,1)+" "+m$+" "
+	p$="Its name on the menu":gosub {:title}:w$=left$(w$,16):ln=16:gosub 3910:l$=l$+an$:goto {:put}
+' when: 3 digits for the days (Sunday 2, Monday 4...), 2 the month, 2 the date
+{:maint}
+	p$="Days{comma} 1 (Sunday) to 7 (Return{colon} every day)":w$="":ln=7:gosub 3910:x=.
+	for i=1 to 7:if instr(an$,mid$("1234567",i,1)) then x=x+2^i
+	next:l$="r maint "+right$(str$(1000+x),3)
+	p$="Month{comma} 1-12 (Return{colon} every month)":ln=2:gosub 3910:x=val(an$):if x<. or x>12 then x=.
+	l$=l$+right$(str$(100+x),2):p$="Date{comma} 1-31 (Return{colon} every date)":gosub 3910:x=val(an$):if x<. or x>31 then x=.
+	l$=l$+right$(str$(100+x),2)+" "+m$:goto {:put}
+
+' ac: who may use it, a bit for each access group
+{:who}
+	&"{f6}{cyan}For {white}E{lt. blue})veryone{comma} the {white}S{lt. blue})ysop{comma} or some {white}G{lt. blue})roups{question} {white}{pound}g1":ac=1023
+	a=instr("ESG",an$):if a<2 then:&"Everyone":return
+	if a=2 then ac=512:&"Sysop":return
+	&"Groups":p$="The groups' numbers{comma} such as 1239":w$="":ln=10:gosub 3910:ac=.
+	for i=. to 9:if instr(an$,mid$("0123456789",i+1,1)) then ac=ac+2^i
+	next:if ac=. then ac=1023
+	return
+
+	rem "i/PK.make 2026-12-15 rs"

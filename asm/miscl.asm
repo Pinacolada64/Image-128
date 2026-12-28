@@ -149,13 +149,13 @@ cursposn:
 	stx cursp2+1
 	jsr cursmode
 	beq cursp4
-	jsr cursans	; 11/15/2026: Home, or for ANSI all of it (ansicup.asm)
+	jsr cursans	; 11/15/2026: the console, and Home or for ANSI all of it (ansicup.asm)
 cursp0:
 	ldx #0
 	beq cursp2
 cursp1:
 	lda #cursor_down
-	jsr xchrout
+	jsr cursmdm
 	dex
 	bne cursp1
 cursp2:
@@ -163,7 +163,7 @@ cursp2:
 	beq cursp4
 cursp3:
 	lda #cursor_right
-	jsr xchrout
+	jsr cursmdm
 	dex
 	bne cursp3
 cursp4:
@@ -297,7 +297,7 @@ ecsdone:
 ; (lk_locks) do nothing (c64: they were other files' blocks); a lock's
 ; block is read and written by glue.asm's ltklkblk (c64: block, here), with
 ; RS-232 off (its NMIs: the Lt. Kernal's notes warn of a write
-; interrupted). ++ chatmode takes lock 0 (its transcript); PROGRAMMING.md,
+; interrupted). ++ chatmode takes lock 0 (its transcript); docs/prg-master.adoc,
 ; "&,13", has the calls and the locks in use.
 lk_locks = 16		; the lockfile's locks (intro.asm makes it so)
 

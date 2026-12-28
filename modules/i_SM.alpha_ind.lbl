@@ -8,7 +8,7 @@
 {alpha:alt}
 {crunch:on}
 
-4000 pr=-1:a=4:pr=a:a$="4":gosub 28:poke 53252,20
+4000 pr=-1:a=4:pr=a:a$="index":gosub 28:poke 53252,20
 4002 &"{clear}{f6:2}1.Clear{f6}2.Load{f6}3.Search{f6}4.Insert{f6}5.Delete{f6}6.Save{f6}7.List{f6}8.Make{f6}9.Kill{f6}"
 4004 &"{f6}0.Quit{f6:2} =>{pound}g1{pound}v7{f6}":a=val(an$):if athen on agosub 4012,4014,4018,4024,4034,4016,4044,4058,4068:goto 4002
 4006 pr$="":pr=-1:close 2:return

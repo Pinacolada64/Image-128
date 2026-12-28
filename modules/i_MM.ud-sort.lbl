@@ -18,7 +18,7 @@
 4008 on xgosub 4100,4102,4104:if athen next
 4010 b%=a%(j):a%(j)=i:for j=jto i:c%=a%(j+1):a%(j+1)=b%:b%=c%:next:next
 4012 &"{f6}":b$="Bk":if co%>2 then b$="Kb"
-4014 poke {sym:ptrlinm},0:&"{f6}{white} ## {lt. red}{pound}$b's   {green}Dl'd  {lt. blue}Name{f6}{orange}{pound}vj"
+4014 poke {sym:usrlin},0:&"{f6}{white} ## {lt. red}{pound}$b's   {green}Dl'd  {lt. blue}Name{f6}{orange}{pound}vj"
 4016 for i=1 to rn:a=a%(i)
 4018 b$=mid$(dt$(a),23):if f%(a)>.then c$="{lt. blue}{f5}{pound}$b{f5}":goto 4024
 4020 c$="{yellow}(Unvalidated)":a$=right$("0000"+mid$(str$(id),2),4)+na$

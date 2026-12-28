@@ -1,0 +1,80 @@
+{uses:..\3_0-preface.lbl}
+' i.test clockrate: does the BBS's clock run at the right speed? (12/19/2026,
+' the user's idea, after a BBS in VICE whose clock was off)
+'
+' The BBS's clock is CIA #1's time-of-day clock ($dc08-$dc0b), which counts the
+' mains' cycles: $dc0e (56334) bit 7 says how many make a tenth of a second, 0
+' for 60 Hz, 1 for 50 Hz. Set wrong, it runs 1.2 times too fast (a 1 on 60 Hz)
+' or 0.83 (a 0 on 50 Hz, as a PAL 128 starts). An emulator has settings for the
+' machine (PAL or NTSC) and for the mains, which can disagree, and can run
+' faster or slower than real time as a whole.
+'
+' T counts 20 seconds and compares. With a DS12C887 (x128 -ds12c887rtc
+' -ds12c887rtcbase 0xd700), which keeps real time in VICE as on the real
+' thing, that's the measure; without one, TI is, which is the 128's own idea of
+' a second: an emulator's speed doesn't show then. TI also loses time while
+' interrupts are off (the Lt. Kernal's disk work), so it only says so much.
+' 5 and 6 set the bit. Setting isn't kept: it's 60 Hz again at the next reset.
+'
+' Run it as a module: R at the main prompt, class 3, "test clockrate".
+'
+' t, t0 t1  the clock, in seconds of the hour; j0 j1 TI
+' r         1: there's a DS12C887 at cp; b, s0 its seconds
+' v w       the clock's and TI's seconds for each true one (w: with r only)
+{alpha:alt}
+{include:..\quoters.lbl}
+{:3000}
+	pr$="i."+"test clockrate":rem "i.test clockrate" {usedef:__BuildDate} {usedef:__BuildTime}
+	&"{clear}{f6}{yellow}Clock speed test {gray3}"+{usedef:__BuildDate}+" "+{usedef:__BuildTime}+"{f6}"
+{:menu}
+	gosub {:look}
+	&"{f6}{white}T{lt. blue})est{comma} set for {white}5{lt. blue}) 50 or {white}6{lt. blue}) 60 Hz{comma} {white}Q{lt. blue})uit{colon} {white}{pound}g1{f6}"
+	if tr%<1 or an$="Q" then {:quit}
+	if an$="5" then poke 56334,peek(56334) or 128
+	if an$="6" then poke 56334,peek(56334) and 127
+	if an$="T" then gosub {:test}
+	goto {:menu}
+
+' back to i.tests if it ran this, else the main prompt
+{:quit}
+	a$="tests":on -(peek(5988)=165) goto 70:goto 300
+
+' what it's set for, and if there's a DS12C887: its month must be 1-12 and its
+' seconds 0-59 (register B, 11: bit 2 set is binary, else BCD)
+{:look}
+	a$="NTSC":if peek(2563) then a$="PAL"
+	&"{f6}{lt. blue}Machine{colon} {white}"+a$+"{lt. blue}  Clock set for{colon} {white}"+mid$("6050",1-2*(peek(56334)>127),2)+" Hz{lt. blue}  DS12C887{colon} {white}"
+	cp=55040:poke cp,11:f=peek(cp+1):a=8:gosub {:rtc}:r=-(b>0 and b<13):a=0:gosub {:rtc}:if b>59 then r=0
+	&mid$("No Yes",1+3*r,3)+"{f6}":return
+
+' register a of the DS12C887, in b
+{:rtc}
+	poke cp,a:b=peek(cp+1):if (f and 4)=0 then b=int(b/16)*10+(b and 15)
+	return
+
+' the clock, in t. Reading the hour holds it still until the tenths are read
+{:tod}
+	h=peek(56331):t=peek(56330):b=peek(56329):h=peek(56328)
+	t=600*int(t/16)+60*(t and 15)+10*int(b/16)+(b and 15)+(h and 15)/10:return
+
+{:test}
+	&"{f6}{lt. blue}Counting 20 seconds...{f6}"
+	if r then a=0:gosub {:rtc}:s0=b:do:gosub {:rtc}:loop while b=s0:s0=b
+	gosub {:tod}:j0=ti:t0=t
+	if r then do:gosub {:rtc}:k=b-s0-60*(b<s0):loop until k>19:else do:loop until ti-j0>1199 or ti<j0
+	j1=ti:gosub {:tod}:t1=t:if t1<t0 then t1=t1+3600
+	if j1<=j0 then:&"{yellow}Midnight came{colon} try again.{f6}":return
+	if r=0 then k=(j1-j0)/60
+	v=int((t1-t0)/k*100+.5)/100:w=int((j1-j0)/k/60*100+.5)/100
+	&"{lt. blue}For each "+mid$("second by TIreal second",1+12*r,12-r)+"{comma} the clock counted {white}"+str$(v)+"{f6}"
+	if r then:&"{lt. blue}and TI{colon} {white}"+str$(w)+"{f6}"
+' the two ways it can be wrong: the bit (the clock against TI), or all of the
+' machine (both against real time)
+	if t1=t0 then:&"{lt. red}The clock isn't running{colon} set the time.{f6}":return
+	a=v/w:if r=0 then a=v
+	if a>1.1 then:&"{yellow}It's too fast for this machine{colon} try 6.{f6}":return
+	if a<.91 then:&"{yellow}It's too slow for this machine{colon} try 5.{f6}":return
+	if r=0 then:&"{lt. green}The clock and the machine agree.{f6}{lt. blue}If it's still wrong by your watch{comma} an emulator's speed is.{f6}":return
+	if w>1.03 or w<.97 then:&"{yellow}The whole machine is "+mid$("slowfast",1-4*(w>1),4)+"{colon} check the emulator's speed and warp.{f6}":return
+	&"{lt. green}The clock keeps real time.{f6}":return
+	rem "i.test clockrate 2026-12-19 rs"

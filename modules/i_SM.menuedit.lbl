@@ -19,7 +19,7 @@
 4018 &"{white}{pound}#2{pound}%a:{pound}#5{pound}%b {pound}$a{f6}":x=x+rc*50:next
 4020 &"{f6}Options: List Edit Quit{f6:2}>"
 4022 &"{pound}g1":iftr%=0thenreturn
-4024 on-(an$="Q")-2*(an$="L")-3*(an$="E")goto4026,4028,4032:goto4022
+4024 on instr("QLE",an$)goto4026,4028,4032:goto4022
 4026 &"Quit{f6:2}":ontzgosub4010:goto4012
 4028 &"List{f6:2}":goto4016
 4030 &,28,1:return

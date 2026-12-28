@@ -95,7 +95,7 @@
 4608 a=0:iftt$(5)<>""thena=asc(tt$(5))
 4610 &"{pound}{back arrow}13{pound}!a{pound}{back arrow}17"+str$(asc(left$(tt$(6),1)))+" -"+str$(asc(right$(tt$(6),1)))
 4612 &"{pound}vj":next
-4614 &"{f6}#-Edit, A-Add, L-List, RETURN to End.{f6}"+sy$+" Edit: {pound}i1"
+4614 &"{f6}#-Edit, A-Add, L-List, "+ek$+" to End.{f6}"+sy$+" Edit: {pound}i1"
 4616 on-(val(an$)>.)-2*(an$="A")-3*(left$(an$,1)="L")goto,4630,4620
 4618 return
 4620 rk=val(mid$(an$,2)):rk=rk-(rk=.):goto4602

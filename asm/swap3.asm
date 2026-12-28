@@ -153,8 +153,55 @@ movdly:
 	dey
 	bpl <@
 
-	lda #copymsg_end-copymsg
-	sta varbuf
+; 12/23/2026: then the BBS serial number on a line of its own, "S# G0895":
+; the prefix letter from bsnpre and bsnval as four digits (boot 128 sets
+; them). Nothing when bsnpre is 0 (no serial set)
+	ldy #copymsg_end-copymsg
+	lda bsnpre
+	beq serial_done
+	ldx #0
+serial_text:
+	lda serialmsg,x
+	sta buffer,y
+	iny
+	inx
+	cpx #serialmsg_end-serialmsg
+	bne serial_text
+	lda bsnpre
+	sta buffer,y
+	iny
+	lda bsnval
+	sta serial_work
+	lda bsnval+1
+	sta serial_work+1
+	ldx #0
+serial_digit:
+	lda #'0'
+	sta serial_char
+serial_sub:
+	lda serial_work
+	cmp serial_lo,x
+	lda serial_work+1
+	sbc serial_hi,x
+	bcc serial_put
+	sta serial_work+1
+	lda serial_work
+	sbc serial_lo,x
+	sta serial_work
+	inc serial_char
+	bne serial_sub		; always
+serial_put:
+	lda serial_char
+	sta buffer,y
+	iny
+	inx
+	cpx #4
+	bne serial_digit
+	lda #function_key_6
+	sta buffer,y
+	iny
+serial_done:
+	sty varbuf
 	lda #<buffer
 	sta varbuf+1
 	lda #>buffer
@@ -167,14 +214,35 @@ movdly:
 	jmp <@prtvar0
 
 copymsg:
+; the first thing a caller sees (irqhn hooks it in front of the first string
+; once a session starts), before it's known which graphics mode they're in:
+; lowercase ($41-$5a, letters in either character set), as capitals ($c1-$da)
+; show as graphics in uppercase/graphics mode. Tabbed to column 7, which
+; centers its 26 characters for a 40-column caller:
 ; "----+----+----+----+----+----+----+----+"
-; "       Image BBS 128 v1.0"
+; "       image bbs 128 v1.0 alpha 1"
 	ascii "{f6}{pound}"
 	byte $5f	; back arrow (MCI tab): C64List knows no "backarrow" token, and
-	ascii "07Image BBS 128 v"	; dropped the text after it
+	ascii "07image bbs 128 v"	; dropped the text after it
 	ascii {usedef:version_number}
+	ascii {usedef:version_stage}
 	ascii "{f6}"
 copymsg_end:
+
+; 12/23/2026: the serial number's line: tab to column 7, then "S# "
+serialmsg:
+	ascii "{pound}"
+	byte $5f	; back arrow (MCI tab)
+	ascii "07S# "
+serialmsg_end:
+serial_lo:
+	byte <1000, <100, <10, <1
+serial_hi:
+	byte >1000, >100, >10, >1
+serial_work:
+	word 0
+serial_char:
+	byte 0
 
 mult3:
 	tya

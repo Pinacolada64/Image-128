@@ -69,10 +69,10 @@
 3108 &,16,.,34,m%(.,8),"H","","Quit"
 3110 &,16,2,34,m%(.,1),n,17,2,n/2+.5,2,6,.:lm=a%+1:&,70,.,n/2+8.5:&"{white}"
 3112 if tr%<1 or lm=nor lm=.then 3000
-3114 on lmgoto 3116,3132,3119,3120,3122,3124,3125
+3114 on lmgoto 3116,3118,3119,3120,3122,3124,3125
 3116 a$="reledit":gosub 3046
 3117 a$="consig1":gosub 3046:a$="consig2":gosub 3046:gosub 304:goto 3000
-3118 a$="sigedit":gosub 3046:goto 3090
+3118 lm=1:a$="sigedit":gosub 3046:goto 3090
 3119 a$="conmenu":gosub 3046:goto 3090
 3120 a$="menuedit":gosub 3046:goto 3090
 3122 a$="textedit":gosub 3046:goto 3090
@@ -81,5 +81,10 @@
 3126 goto 3000
 3128 &"{f6}{yellow}Sorry, these utilities are for {f6}Lt. Kernal use only.{pound}w3{f6}":goto 3000
 3130 a$="IM":goto 70
+' 12/21/2026: Editor Utils' B, Run Sigedit, jumped to 3132 ("for future use"),
+' as in the original, so 3118 was never reached. It goes to 3118 now, which
+' sets lm=1: i/SM.sigedit's 4000 picks by lm, 1 the SIG editor (4100), 2
+' its message base part (4300), whose Add calls 4650, a line it doesn't
+' have. 3132 is still there for anything else that wants it.
 3132 &"{f6}This function for future use.{pound}w3":goto 3090
 3999 rem "i.SM (c)nissa 230715 lh"

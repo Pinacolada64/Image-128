@@ -49,7 +49,7 @@
 4072 gosub30:i=1:x=5:gosub16:x=16:gosub16:x=27:gosub16:x=34:gosub16:close2
 ' &,16,10: numindx: returns a%, the index's count
 4074 &,16,10:d%(br)=a%:xx%=a%:a=br:gosub{$33}052:dt$(br)=b$+d1$:s=br:gosub{$33}146:goto4038
-4076 x=zz%:gosub1:gosub5:ife%thenreturn
+4076 x=zz%:gosub1:ife%thenreturn
 4078 rc=.:sh=.:&"{pound}q0":&,57,2:return
 4080 gosub4082:goto{$33}228
 4082 ww%=.:m%=1:gosub4178:&"{f6} - Post To {pound}v8:{f6}":gosub{$33}028:ifa=.thenx=4:goto390
@@ -107,13 +107,13 @@
 4178 &,52,28,3:ona%goto4182:return
 4179 close2:&,11:goto{$33}350
 4180 print#2,"{white}Posted On: {$04}"d1$r$:kk=kk-1:return
-' 11/10/2026: nm.origin's status read (gosub5) as soon as it's opened, and the
-' file used only if it opened: without it (no file), the drive kept 62 (file
-' not found) on channel 15 (the E-Mail drive), the next gosub5 put it in e%,
-' and i.SB 3470 / 4014 then returned before printing a post's text (every
+' 11/10/2026: nm.origin used only if it opened, by its status in e% (gosub4
+' runs on into im 5, which reads it; 12/23/2026: a gosub5 after it read "ok",
+' and with no file z1$ was a "^" line). Left at 62 (file not found), e% made
+' i.SB 3470 / 4014 then return before printing a post's text (every
 ' entry here runs 4178 with NetMail on: reading too); z1$ was 3 junk bytes.
 ' e% is cleared on the way out. The 3.0 release has the same 4182
-4182 dr=2:a$="nm.origin,s,r":gosub4:gosub5:z1$="":ife%=.then:&,2,2:z1$=r$+a$+r$+"{^}"
+4182 dr=2:a$="nm.origin,s,r":gosub4:z1$="":ife%=.then:&,2,2:z1$=r$+a$+r$+"{^}"
 4183 close2:e%=.:return
 4198 copr.1990 new image 11/18/90
-4199 rem "i/MM.sb-post (c)nissa 2021-07-15 lh-ad"
+4199 rem "i/MM.sb-post (c)nissa 2021-07-15 lh-ad, 2026-12-23 rs"

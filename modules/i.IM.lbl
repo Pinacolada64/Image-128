@@ -70,8 +70,9 @@
 3079 &,16,.,34,m%(.,6),"F","","Main Menu"
 3080 n=6:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
 3082 a$="logon":gosub 3198:fl=1:gosub 3002:fl=.:goto 3068
-' 11/02/2026: D, Lightbar Labels (i/IM.lightbar 4400): n=5
-3084 &,28,1:n=5:zz%=8:dim am%(3,15),m%(16,n),b$(zz%*16-1),c$(60),a%(60)
+' 11/02/2026: D, Lightbar Labels (i/IM.lightbar 4400); 12/10/2026: E,
+' Color Theme (4600): n=6
+3084 &,28,1:n=6:zz%=8:dim am%(3,15),m%(16,n),b$(zz%*16-1),c$(60),a%(60)
 ' 11/02/2026: the lightbar help text (s.lightdefs, b$()) is read by
 ' i/IM.lightbar's lightbar editor (4090), the one part that shows it, not
 ' here for every Lightbar/Alarms choice (3100 checks tr% after the menu)
@@ -79,8 +80,8 @@
 3094 &,16,.,34,m%(.,2),"B","","Alarms"
 3096 &,16,.,34,m%(.,3),"C","","NetMail Alarms"
 3098 &,16,.,34,m%(.,4),"D","","Lightbar Labels"
-3099 &,16,.,34,m%(.,5),"E","","Main Menu"
-3100 n=5:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
+3099 &,16,.,34,m%(.,5),"E","","Color Theme":&,16,.,34,m%(.,6),"F","","Main Menu"
+3100 n=6:gosub 3348:if tr%<1 or lm=nor lm=.then 3006
 3102 a$="lightbar":gosub 3198:goto 3100
 3104 &,28,1:n=7:zz%=6:dim m%(20,n)
 3106 a=1:a$="System":gosub 3124
@@ -155,7 +156,7 @@
 3218 for i=1 to n:a%=i:b%=val(left$(tt$(i),3)):c%=val(mid$(tt$(i),5))
 3220 &"{lt. green}{pound}#2{pound}# {pound}%a{blue}) {lt. green}ID{white}{pound}#0{pound}%b{pound}{back arrow}17{pound}#4{pound}# {pound}%c {lt. green}Credits{f6}":i=i+rc*n:next
 3222 &"{white}{pound}vjA{green}dd{blue}/{white}D{green}elete{blue}/{white}E{green}dit{blue}/{white}Q{green}uit{blue}: {white}{pound}g1"
-3224 on-(an$="A")-2*(an$="D")-3*(an$="E") goto 3236,3246,3254
+3224 on instr("ADE",an$) goto 3236,3246,3254
 3226 &"Quit{f6}":if cf=.then 3234
 3228 &"{f6}{white}Save Changes? ":gosub 96:if a=.then 3234
 3230 dr=6:a$="u.payroll":gosub 18

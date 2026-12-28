@@ -21,8 +21,10 @@
 
 ' d.data, on the boot drive: e% nonzero when it isn't there; then Esc tries
 ' again, and any other key sets up a new system (a = 1)
+' 12/23/2026: no gosub 5 after gosub 4: im 4 runs on into 5, which reads the
+' drive's status. Read twice, it was always "ok": never "not found"
 {:ddata}
-	dr=.:a$="d.data,s,r":gosub 4:gosub 5:if e%=. then a=.:return
+	dr=.:a$="d.data,s,r":gosub 4:if e%=. then a=.:return
 	close 2:&"{f6:2}{quotation}{cyan}d.data{lt. blue}{quotation} not found.{f6}{yellow}Esc{lt. blue} to try again{comma} any other key to set up a new system{colon} {white}{pound}g1{f6}"
 	if an$=chr$(27) then {:ddata}
 	a=1:return
@@ -76,7 +78,7 @@
 {:writebd}
 ' (on an error setup is left by a goto, not i/su.config's return: the
 ' window's top back to row 0 first, as i/su.config 4000 does)
-	dr=.:a$="bd.data":gosub 19:a$="bd.data,s,w":gosub 4:gosub 5:if e% then close 2:poke 229,.:gosub 3200:goto 3084
+	dr=.:a$="bd.data":gosub 19:a$="bd.data,s,w":gosub 4:if e% then close 2:poke 229,.:gosub 3200:goto 3084
 	if po$="" then po$="Main{colon} "
 	gosub 4940:print#2,dv%(3);r$;dr%(3);r$;po$;r$;:print#2,c$:close 2:close 15:return
 
@@ -101,4 +103,4 @@
 	dr=4:a$="d.GF*":&:gosub 19:gosub 5:&
 	close 2:close 15:a=.:goto {:done}
 
-	rem "sub.su.convert (c)nissa 2026-11-05"
+	rem "sub.su.convert (c)nissa 2026-11-05, 2026-12-23 rs"

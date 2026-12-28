@@ -26,7 +26,7 @@
 4030 &"{right:9}{rvrs on}{yellow}     {$a4}{pound}{back arrow}32{rvrs off} {f6}"
 4032 return
 4100 rs=1:tz=0:&"{up}Which Option?: ":gosub 7:&"{pound}v7{f6}"
-4102 on-(a$="M")-2*(a$="S")-3*(a$="Q")-4*(a$="x") goto 4200,4300,4400,4500
+4102 on instr("MSQx",a$) goto 4200,4300,4400,4500
 4104 rs=0:return
 4200 &"{f6:2}{yellow}Present Movie Speed Is{lt. green} {pound}%f{f6:2}"
 4202 &"{yellow}Enter New Speed {lt. green}(1-Faster to 20-Slower) :{lt. blue} {pound}i1":if tr%<1 then return

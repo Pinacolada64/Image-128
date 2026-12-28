@@ -23,7 +23,7 @@
 
 	orig protostart	; c64: $c000
 L_c000:
-	jmp L_c009
+	jmp ovlchk2	; &,16,254 first (ovlver.asm)
 	jmp L_c0e2	; +3 (c64: bytes $4c,$e2,$c0)
 	jmp L_c128	; +6 (c64: bytes $4c,$28,$c1)
 L_c009:
@@ -239,4 +239,9 @@ showcell:
 	pla
 	tax
 	rts
+; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
+ovl_entry = L_c009
+{include:"ovlver.asm"}
+
+
 L_end:

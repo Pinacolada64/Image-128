@@ -69,9 +69,16 @@ try:
                 break
             if 'c128 d#08' in v.screen().lower():
                 print(f'Lt. Kernal ready: LU {lu}, LOAD"BOOT 128",8, RUN', flush=True)
-                v.type(f'LU {lu}\r'); time.sleep(3)
-                v.type('LOAD"BOOT 128",8\r'); time.sleep(8)
-                v.type('RUN\r')
+                # 12/17/2026: until the prompt shows the LU: a key pressed in
+                # the window meanwhile spoils the line (?syntax error)
+                for _ in range(5):
+                    v.type(f'\rLU {lu}\r'); time.sleep(3)
+                    if f'lu{lu:02d}' in v.screen().lower():
+                        v.type('LOAD"BOOT 128",8\r'); time.sleep(8)
+                        v.type('RUN\r')
+                        break
+                else:
+                    print(f"couldn't switch to LU {lu}: boot it by hand", flush=True)
                 break
             time.sleep(2)
         else:

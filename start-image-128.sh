@@ -42,8 +42,8 @@ done
 
 # No -I (invert DCD): VICE's SwiftLink, as a real one, puts the modem's DCD
 # on the 6551's DSR bit, and it comes through the right way round. Set the
-# lightbar's Dsr left check on (flag 60: carrier from DSR) and Dcd left off
-# (flag 58: no inversion). With Dsr off the BBS reads bit 5, which never
+# lightbar's DSR left check on (flag 60: carrier from DSR) and DCD left off
+# (flag 58: no inversion). With DSR off the BBS reads bit 5, which never
 # changes, and answers calls without seeing the caller (11/18/2026;
 # SYSOP_COMMANDS.md, "T: carrier detect")
 "$TCPSER" -s "$BAUD" -v "127.0.0.1:$MODEM_PORT" -p "$TELNET_PORT" \

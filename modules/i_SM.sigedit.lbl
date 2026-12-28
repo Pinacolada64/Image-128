@@ -8,7 +8,11 @@
 {uses:..\3_0-preface.lbl}
 {alpha:alt}
 
-4000 onlmgoto4100,4300:goto4100:rem return
+' 12/21/2026: the message base part (4300-4640: a list of e.Sub in a layout
+' of its own, whose Add called 4650, a line it doesn't have, and the extra
+' minutes) is gone. IM's Reledit adds and edits the bases, in the layout
+' i/MM.load reads, and sets the extra minutes (M). i.SM 3118 sets lm=1.
+4000 goto4100:rem return
 4100 &,28,1:dimx1%(17,60),x3%(60,2):gosub4118:&,28,1:return
 4102 dr=3:gosub3:&,60,2,0,x1%(0,0),dr$+"e.Siglist",dv%:goto5
 4104 dr=3:gosub3:&,60,2,0,x3%(0,0),dr$+"e.Siglist"+str$(x),dv%:goto5
@@ -66,42 +70,4 @@
 4208 j=0:fori=1tox3%(0,xx):ifx3%(i,xx)<>athenj=j+1:x3%(j,xx)=x3%(i,xx)
 4210 next:x3%(0,xx)=j:return
 4212 return
-4300 &,28,1:sy$="SB":fi$="e.Sub":t$="Sub-Board"
-4302 dr=3:a$=fi$:gosub4:one%+1goto4310:gosub61:x=2:on-(bf<40)goto390:gosub60
-4304 gosub60:x=2:onagoto390:&"{f6:2}{gray3}Creating {white}{f5}{cyan}"+fi$+"{white}{f5}{gray3}..."
-4306 a$=fi$+",l,<":gosub4:x=1:gosub1:print#2,"0"r$"0"r$"X":x=2:gosub1:close2
-4308 &"{white}Done!"
-4310 &"{clear}{f6:2}{purple}  Getting Message Base Setup{lt. blue}..":a$=fi$:gosub4:&,2,2:br=val(a$)
-4312 &,2,2:it=val(a$):&,2,2:fd=216:ifval(a$)<>.thenfd=val(a$)
-4314 close2:&"{lt. green}Done!{f6:2}"
-4320 &"{lt. blue}Please Select{cyan}:{f6:2} {lt. green}1) {yellow}Add/Edit {pound}$ts{f6}"
-4322 &" {lt. green}2) {yellow}Change Message Base Settings{f6:2}{lt. red}--> {purple}{pound}g1":ontr%+1goto999
-4324 on(val(an$))goto4370,4330:&"Exit{f6}":return
-4330 &"{clear}{f6:2}{lt. blue}Edit SB Settings{cyan}:{f6:2} {lt. green}1) {yellow}Allow":a$=str$(it):b$="Extra Minutes"
-4332 ifit>100thena$=" Unlimited":b$="Time"
-4334 &"{white}{pound}$a {yellow}{pound}$b.{f6} {lt. green}2) {yellow}Default Sub-Board Flags{f6:2}{lt. red}--> {purple}{pound}g1":ontr%+1goto999
-4336 onval(an$)goto4338,4344:goto4320
-4338 &"Edit Time{f6:2}{lt. blue}Enter New Time (0=Disable/101=U/L){f6}{cyan}: {white}{pound}i1":ontr%+1goto999
-4340 on-(an$=""orval(an$)>101orval(an$)<0)goto4330:it=val(an$)
-4342 a$=fi$:gosub4:print#2,br+r$it+r$+chr$(fd):close2:goto4330
-4344 &"Not yet implemented..{pound}w2":goto4330
-4370 gosub4600:goto4300
-4600 rk=1
-4602 gosub12:&"{clear}{f6}":ifbr=.then:&"No {pound}$ts Defined.{f6:2}":goto4610
-4603 &str$(br)+" {pound}$ts Defined{f6}### Name{pound}{back arrow}27Password{pound}{back arrow}39 Accs SubOp  Fls A>-A<{pound}vj"
-4604 a$=fi$:dr=3:gosub4:forx=rk+1tobr+1:gosub1:fori=1to6:&,2,2:tt$(i)=a$:next
-4605 &mid$(str$(x-1),2)+"{pound}{back arrow}05"
-4606 &tt$(3)+"{pound}{back arrow}27"+tt$(1)+"{pound}{back arrow}39 "+tt$(2)+"{pound}{back arrow}06"+ii$+tt$(4)
-4608 a=0:iftt$(5)<>""thena=asc(tt$(5))
-4610 &"{pound}{back arrow}13{pound}!a{pound}{back arrow}17"+str$(asc(left$(tt$(6),1)))+" -"+str$(asc(right$(tt$(6),1)))
-4612 &"{pound}vj":next
-4614 &"{f6}#-Edit, A-Add, L-List, RETURN to End.{f6}"+sy$+" Edit: {pound}i1"
-4616 on-(val(an$)>.)-2*(an$="A")-3*(left$(an$,1)="L")goto,4630,4620
-4618 return
-4620 rk=val(mid$(an$,2)):rk=rk-(rk=.):goto4602
-4630 j=br+1:tt$(1)="{^}":tt$(2)="1023":tt$(3)="{^}":tt$(4)="0":tt$(5)=str$(fd)
-4632 tt$(6)="{$01:2}":gosub{$34}650:iftt$(3)="{^}"thenrk=1-(br-2)*(br>1):goto4602
-4634 br=br+1:dr=3:a$=fi$:gosub4:x=br:gosub1:fori=1to6:print#2,tt$(i):next:close2
-4636 rk=1-(br-2)*(br>1):goto4602
-4640 j=val(an$):dr=3:a$=fi$
-4642 rem "i/см.sigedit (c)nissa 190124 lh"
+4642 rem "i/см.sigedit (c)nissa 190124 lh, 2026-12-21 rs"

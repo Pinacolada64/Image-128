@@ -40,7 +40,7 @@
 3058 f$="Active":if(o%and1)thenf$="Inactive"
 3060 &"{f6}#{pound}#2{pound}%n ({pound}$a) {f5}{pound}$c{f5}{pound}{back arrow}25<{pound}$f>{f6} Sysop:{pound}$d{f6} Phone:{pound}$b{f6}"
 3062 &" Connected To #{pound}%a":ifb%then:&",#{pound}%b":ifc%then:&",#{pound}%c":ifd%then:&",#{pound}%d"
-3064 &"{f6:2}Another? (Number Or RETURN) {pound}i1":ontr%+1goto300:on-(an$="")goto3006:goto3054
+3064 &"{f6:2}Another? (Number Or "+ek$+") {pound}i1":ontr%+1goto300:on-(an$="")goto3006:goto3054
 3066 close2:&"Unknown Node #!{f6}":goto3006
 3068 &"{f6} Read This Month's NetLog{f6}":dr=2:l$="nm.log "+mid$(d1$,2,4):a$=l$+",s,r"
 3070 gosub4:a%=.:sh=.:ife%thenclose2:goto3006

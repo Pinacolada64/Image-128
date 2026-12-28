@@ -1,0 +1,24 @@
+# A package for trying the BBS's package manager (tools/pk_test.py builds its
+# little modules): every kind of hook, a file the sysop may edit, one that is
+# on the test disk already, and files it "makes".
+n pkdemo
+t Package Demo
+v 1 1.0
+a Image BBS 128
+i Tries each kind of thing a package can add.
+u pkbase 1
+f p 5 - i.pkdemo = build/pkgsrc/i.pkdemo.prg
+f p 5 - i/lo-pkdemo = build/pkgsrc/lo.prg
+f p 5 - i/lo/pkdemo = build/pkgsrc/lo.prg
+f p 5 - i/GF.pkdemo = build/pkgsrc/lo.prg
+f s 1 c s.pkdemo = build/pkgsrc/s.pkdemo
+f s 1 - s.pkold = build/pkgsrc/s.pkold
+b s.pkold = s.pkold.bak
+d 3 - e.pkdemo
+d 3 k e.pkdemo.sc
+r ecs PKDEMO pkdemo 512 0
+r login 1023 o pkdemo Package Demo
+r logoff 1023 f pkdemo Package Demo
+r maint 0000000 pkdemo
+r gf pkdemo Package Demo
+m Type PKDEMO at the main prompt.

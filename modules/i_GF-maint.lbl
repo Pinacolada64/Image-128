@@ -28,7 +28,7 @@
 4034 &"{right:9}{rvrs on}{yellow}     {$a4}{pound}{back arrow}32{rvrs off} {f6}"
 4036 return
 4100 rs=1:tz=0:&"{up}Which Option?: ":gosub7:&"{pound}v7{f6}"
-4102 on-(a$="A")-2*(a$="E")-3*(a$="K")-4*(a$="Z")goto4200,4300,4400,4500:goto4666
+4102 on instr("AEKZ",a$)goto4200,4300,4400,4500:goto4666
 4104 rs=0:return
 4200 ifs%(0,0)=60then:&"This {pound}$h is Full{f6}":return
 4202 br=s%(0,0)+1:s%(1,br)=1023:s%(2,br)=0:s%(3,br)=dv%(1):s%(4,br)=dr%(1)
