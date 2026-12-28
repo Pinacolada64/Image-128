@@ -1,6 +1,7 @@
 == disk/
 
-Data files `+asm/build.sh+` writes to `+build/image128.d81+` as they are.
+Data files `+asm/build.sh+` writes to `+build/image128.d81+` as they are
+(Empire 6's `+s.emp6.*+` to `+build/features.d81+`).
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
 |===

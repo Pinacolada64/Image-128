@@ -149,7 +149,8 @@ modwrites=()
 # on features.d81, not image128.d81: they're for trying the BBS, not
 # running it, and tools/disksets.py makes a package of them. So do Today in
 # History's two modules, which go with its today. files (12/26/2026: a package
-# too, packages/today-hist.txt)
+# too, packages/today-hist.txt), and Empire 6 (12/27/2026: image128.d81 had
+# no room for it)
 featwrites=()
 extrawrites=()
 if [ $mode = all ]; then
@@ -216,7 +217,7 @@ if [ $mode = all ]; then
 		.extra.*) extrawrites+=(-write "$m.prg" "$disk"); continue ;;
 		esac
 		case $disk in
-		i.test*|i/test*|i/lo-today|i/lo/today) featwrites+=(-write "$m.prg" "$disk") ;;
+		i.test*|i/test*|i/lo-today|i/lo/today|i.empire|i/emp.*) featwrites+=(-write "$m.prg" "$disk") ;;
 		*) modwrites+=(-write "$m.prg" "$disk") ;;
 		esac
 	done
@@ -289,6 +290,14 @@ python3 "$repo/tools/dstfiles.py" "$build/dst" >/dev/null
 # 12/18/2026: t.ascii and t.atascii, the translation tables im line 27 loads
 python3 "$repo/tools/transtables.py" "$build/trans"
 
+# Empire 6's texts (disk/s.emp6.*.seq: the quests', from Empire Deluxe),
+# for features.d81, with its modules
+empwrites=()
+for f in "$repo"/disk/s.emp6.*.seq; do
+	n=$(basename "$f" .seq)
+	empwrites+=(-write "$f" "$n,s")
+done
+
 cd "$build"
 rm -f image128.d64 image128.d71 image128.d81
 c1541 -format "image bbs 128,ib" d81 image128.d81 \
@@ -321,7 +330,7 @@ c1541 image128.d81 -list
 # little room hangs extending a REL file: setup's u.config write), and the
 # test modules (featwrites, above)
 rm -f features.d81
-c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" >/dev/null
+c1541 -format "image bbs 128 features,if" d81 features.d81 "${todaywrites[@]}" "${featwrites[@]}" "${empwrites[@]}" >/dev/null
 c1541 features.d81 -list | tail -1
 # EXTRA_MODULES' disk (none without it: not one left from an earlier build)
 rm -f extra.d81
