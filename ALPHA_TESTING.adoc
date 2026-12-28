@@ -182,6 +182,7 @@ We've only had VICE's Lt. Kernal. If you have a real one, back it up first.
 |L7 |Edit accounts with `+ED+` |as on any other drive
 |L8 |Two stations on a multiplexer: log on at one, then with the same account at the other, once at the console and once by modem |"That account is already on, at station ..."; the console is asked "Log On Anyway?", the caller gets the login menu
 |L9 |Start two stations on a multiplexer at the same moment, on a day neither has been on yet |both reach the idle screen: one does auto-maintenance while the other waits, and the day's totals are in the log once
+|L10 |Two stations on a multiplexer, up at midnight, one idle and one with a caller who posts, uploads and logs off around then |neither locks up; one does auto-maintenance; the caller's entries are all in the log of the day they logged on
 |===
 
 === NetMail and the NetWall

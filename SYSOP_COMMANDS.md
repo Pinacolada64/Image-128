@@ -835,7 +835,8 @@ of the date (`d1$`). Auto-maintenance:
 If your stations share a multiplexed Lt. Kernal, one of them does
 auto-maintenance for all of them. A station that gets there meanwhile
 waits, with "Auto-Maint" and a reverse `L` on its status line, then
-carries on.
+carries on. A caller on another station can wait a minute or two then as
+well, when the BBS goes to add something about them to the day's log.
 
 So each `e.log` file holds one day, and `7` is as far back as the daily
 logs go; `T` and `L` go further.

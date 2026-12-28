@@ -5,11 +5,15 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
-=== December 27, 2026
+=== December 28, 2026
 
 * *Two stations starting at once don't lock up.* On a multiplexed Lt. Kernal, both
 did auto-maintenance at the same time, and one could stop for good. Now one
-does it while the others wait (#117). Copy the new `+i.lo+`.
+does it while the others wait, and entries in the day's log wait for it too (#117).
+Copy the new `+im 128+`, `+i.lo+`, `+i.UD+` and `+i.UX+`, all together.
+
+=== December 27, 2026
+
 * *`+SH+` works outside Instant Mode:* it logs you off without hanging up, then
 on again as another user (#111).
 * *One account, one station.* On a multiplexed Lt. Kernal, an account that's on

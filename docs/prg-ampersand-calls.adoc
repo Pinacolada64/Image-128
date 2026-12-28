@@ -1301,7 +1301,7 @@ station writes, and have every module that writes it take that lock.
 |===
 |Lock |Used by |For
 |0 |`pass:c[++ chatmode]` |the transcript in `chatfile` (only the room's writer takes it)
-|2 |`i.lo` 3400-3402 (AutoMaint) and 3080-3084 (the idle log) |AutoMaint's work on `e.data`, `e.stats` and the logs, one station at a time; the counts and `e.idle _n_`, which AutoMaint deletes
+|2 |`i.lo` 3400-3402 (AutoMaint) and 3080-3084 (the idle log); `im` 51-52 and 3300-3308, `i.UD` 3068, `i.UX` 3052 (the day's log) |AutoMaint's work on `e.data`, `e.stats` and the logs, one station at a time; the counts and `e.idle _n_`; `e.log__n__`'s entries. AutoMaint copies or deletes these files
 |1, 3-15 | |free
 |===
 
@@ -1316,6 +1316,12 @@ From BASIC, around writes to a shared file:
 file another has open, the Lt. Kernal's DOS can't find the file when that
 station closes it, and stops for good (an endless loop at `$80a5`): only a
 reset gets out of it.
+
+*To add to the day's log,* put the entry in `a$` and `gosub 50` (or 51, which logs in Instant Mode too): it takes
+lock 2 for you. A module that writes the log itself has to take lock 2 first.
+
+*After an error,* `im`'s error handler (4000) gives lock 2 back, so the other stations don't wait on
+a station that has gone back to the main prompt. It doesn't give back the other locks.
 
 From ML (as `pass:c[++ chatmode]` does): `+ldx #1+` (take; `+#2+` give back),
 `+ldy #lock+`, `+lda #13+`, `jsr usetbl1`.
