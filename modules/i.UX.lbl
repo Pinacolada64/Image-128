@@ -30,7 +30,9 @@
 3032 on instr("NL",a$) goto 3218,3234:if a$="{f2}" then im=1:goto 436
 3033 return
 3034 close 2:close 3:close 14:close 15:return
-3036 on-(s$=d2$) goto 3070:a$=" "+d2$:gosub 50:s$=d2$:goto 3070
+' 12/28/2026 (#117): it left the log open (3070), but every caller opens it
+' again (3052, im's 51). 3052: under lock 2, as im's 51
+3036 on-(s$=d2$) goto 999:a$=" "+d2$:gosub 50:s$=d2$:return
 3038 close 15:open 15,a,15:close 15:a=st:return
 3040 on-(a%=1) goto 3014:&"s":return
 3042 &"{f6}Sorry, {pound}$ks Only{f6}":goto 3154
@@ -38,8 +40,8 @@
 3046 i$=" Subop ":return
 3048 b$=f$+","+t$:return
 3050 x=-((peek({sym:carrst}) and 127=1) and ((peek({sym:chks}) and 4)=.)):return
-3052 y%=a%:for i=1 to a%:q$=" "+c$+": {f5}"+tt$(i)+"{f5}":a$="a":gosub 34:print# 2,q$
-3053 a%=y%:next:close 2:return
+3052 &,13,1,2:y%=a%:for i=1 to a%:q$=" "+c$+": {f5}"+tt$(i)+"{f5}":a$="a":gosub 34:print# 2,q$
+3053 a%=y%:next:close 2:&,13,2,2:return
 3054 &"{f6:2}Correct?: ":goto 94
 3058 poke {sym:ridbs},peek({sym:ridbe}):return
 3060 z=1:a$="w":gosub 32:if e%then z=.:a$="a":gosub 32
@@ -47,7 +49,6 @@
 3064 gosub 62:gosub 30:i=1:x=3:gosub 16:x=14:gosub 16:x=32:gosub 16
 3066 if y=1 then for x=2 to 24 step 11:gosub 16:next:x=31:gosub 16
 3068 x=25:on zgosub 16:close 2:return
-3070 a$="a":goto 34
 3072 goto 4
 3074 a%=bn:&"{f6}Exchange {pound}$h #{pound}%a: ":a$=bb$(bn):gosub 3006:lp=1:&:d2$=a$
 3076 on emgoto 3078:dr=1:gosub 3:a$="s.U/X"+str$(e%(bn)):gosub 14

@@ -105,8 +105,10 @@
 ' z%: bytes free between the arrays and the strings
 48 z%=(peek({sym:fretop}+1)-peek({sym:strend}+1))*256+peek({sym:fretop})-peek({sym:strend}):return
 50 if i% then return
-51 c$=a$:a$="a":gosub 34:if e%=. then print#2,c$
-52 close 2:a$=c$:an$=c$:a=a%:&,52,13,3:b=a%:a%=a:if b=. then return
+' 12/28/2026 (#117): the day's log under the Lt. Kernal lock 2 (i.lo 3400):
+' AutoMaint copies and deletes logs. The error handler (4000) gives it back
+51 c$=a$:a$="a":&,13,1,2:gosub 34:if e%=. then print#2,c$
+52 close 2:&,13,2,2:a$=c$:an$=c$:a=a%:&,52,13,3:b=a%:a%=a:if b=. then return
 53 open 16,4,15:close 16:if st then return
 54 print#4,a$:return
 60 a$="{black},u,w":gosub 4:close2:print#15,"s"dr$"{black}":a=-sgn(e%):return
@@ -696,11 +698,12 @@
 
 ' FIXME: duplicate code
 ' restart log file
-3300 dr=3:a$="e.log"+left$(lt$,1):gosub 4:if e%=. then return
+' 12/28/2026 (#117): under lock 2, so one station makes it, not two at once
+3300 &,13,1,2:dr=3:a$="e.log"+left$(lt$,1):gosub 4:if e%=. then close 2:&,13,2,2:return
 3302 dr=3:a$="e.log"+left$(lt$,1):gosub 18:close 2:an$=d1$:&,15:d6$=an$
 3304 a$=" LOG START: "+d6$+"{f6} {pound}q0{yellow}{pound}o{midline}{pound}o{midline}{f6}":gosub 51
 3306 gosub 33:x=44:gosub 1:print#2,d6$:close 2
-3308 gosub 30:for x=12 to 22:st(x)=.:gosub 17:next:return
+3308 gosub 30:for x=12 to 22:st(x)=.:gosub 17:next:close 2:&,13,2,2:return
 
 ' 10/27/2026: 3348-3366 (read a CMD or Lt. Kernal clock) removed: sub.clocks
 ' does it now (3155)
@@ -786,7 +789,9 @@
 3999 rem copr. 2023-2026 new image software {usedef:__BuildDate}
 
 ' error trap stuff
-4000 &,38:cm$=cm$+"":p$=p$+"":pr$=pr$+"":p1$=p1$+"":p2$=p2$+""
+' 12/28/2026 (#117): locks 2 (taken up to 4 deep) and 3 given back, or an error
+' while this station had them would leave the other stations waiting. Not x: the error
+4000 &,38:for i=1 to 4:&,13,2,2:next:&,13,2,3:cm$=cm$+"":p$=p$+"":pr$=pr$+"":p1$=p1$+"":p2$=p2$+""
 ' 65418: RESTOR through the KERNAL jump table ($ff8a), as on the C64
 ' FIXME: mostly copy of 4048
 4002 if x<128 then 4006:else a$="FATAL ERROR!!":gosub 51:sys 65418:print"{clear}{$0b}{white}{lowercase}{down:2}"a$:end

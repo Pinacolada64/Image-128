@@ -31,7 +31,9 @@
 3036 on instr("NL",a$)goto3288,3324:ifa$="{f2}"thenim=1goto436
 3037 fl=.:return
 3038 close2:close3:close14:close15:return
-3040 on-(s$=d2$)goto3092:a$=" "+d2$:gosub50:s$=d2$:goto3092
+' 12/28/2026 (#117): it left the log open (3092), but every caller opens it
+' again (3068, im's 51) or doesn't use it. 3068: under lock 2, as im's 51
+3040 on-(s$=d2$)goto999:a$=" "+d2$:gosub50:s$=d2$:return
 3042 dr=4:a$="d.u/d"+str$(e%(bn)):return
 3044 close15:open15,a,15:close15:a=st:return
 3046 on-(a%=1)goto3016:&"s":return
@@ -46,8 +48,8 @@
 3062 b$=left$(b$,len(b$)-2):return
 3064 b$=left$(b$,len(b$)-2)+","+right$(b$,1):return
 3066 x=-(((peek({sym:carrst})and127)=1)and(zz=.)):return
-3068 y%=a%:fori=1toa%:d$=" {yellow}"+c$+": {white}{f5}"+tt$(i)+"{f5}"
-3069 a$="a":gosub34:print#2,d$:a%=y%:next:close2:return
+3068 &,13,1,2:y%=a%:fori=1toa%:d$=" {yellow}"+c$+": {white}{f5}"+tt$(i)+"{f5}"
+3069 a$="a":gosub34:print#2,d$:a%=y%:next:close2:&,13,2,2:return
 3070 &"{f6:2}{lt. green}Correct?: ":goto94
 3072 &"{f6}{yellow} [Y]es [N]o [S]tart [A]bort{pound}q0{f6}{pound}vj":return
 3074 poke{sym:ridbs},peek({sym:ridbe}):return
@@ -59,7 +61,6 @@
 3086 rn=rn-1:onrn+1goto3008:forx=kktorn:u%=x:v%=x+1:gosub3088:next:return
 3088 c%(u%)=c%(v%):d%(u%)=d%(v%):f%(u%)=f%(v%):dt$(u%)=dt$(v%)
 3090 nn$(u%)=nn$(v%):ed$(u%)=ed$(v%):return
-3092 a$="a":goto34
 3094 dt$(kk)=left$(dt$(kk),11)+d1$+mid$(dt$(kk),23):return
 3096 a%=bn:&"{f6}{green}U/D {pound}$h #{pound}%a: {lt. red}":a$=bb$(bn):gosub3006:lp=1:&:d2$=a$
 3098 onemgoto3100:dr=1:gosub3:a$="s.U/D"+str$(e%(bn))+str$(nl):gosub14

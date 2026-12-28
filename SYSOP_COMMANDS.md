@@ -832,6 +832,13 @@ of the date (`d1$`). Auto-maintenance:
 3. starts the new day's log over the one from a week ago, with a
    `START--` line and the date.
 
+If your stations share a multiplexed Lt. Kernal, one of them does
+auto-maintenance for all of them. A station that gets there meanwhile
+says "Station #1 has already started Auto-Maintenance." (with the other
+station's number), shows a reverse `L` on its status line, waits, and
+carries on. A caller on another station can wait a minute or two then as
+well, when the BBS goes to add something about them to the day's log.
+
 So each `e.log` file holds one day, and `7` is as far back as the daily
 logs go; `T` and `L` go further.
 
