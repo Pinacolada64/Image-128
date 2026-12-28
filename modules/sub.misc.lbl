@@ -59,13 +59,24 @@
 60086 a$="index":gosub28:dr=6:gosub3:a$=dr$+"u.index":&,16,1:uh=a%:return
 60088 gosub60086:gosub35:&,16:close2
 60090 i=a%:return
-60092 ifi%=.then:&"{f6}Sorry, Instant Mode Only...{f6:2}":return
+' 12/27/2026: SH outside Instant Mode logs off and on again without hanging
+' up (60106); in it, as before, the call goes on as the other account
+60092 ifi%=.then60106
 60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to ("+ek$+" to Abort){f6}"
 60096 p$="Handle":poke53252,20:gosub6:ifan$=""thenreturn
 60098 i=val(an$):ifi<1ori>urthengosub60088:ifi=.then:&"{f6}Not found!{f6:2}":goto60094
 60100 gosub35:x=i:gosub1:&,2,2:ifa$="{^}"then:&"{f6}Deleted ID!{f6:2}":goto60094
-60102 id=i:gosub60026:im=1:goto443
+60102 id=i:gosub60026:gosub60110:im=1:goto443
 60104 copr. 1994 new image 9/20/94
+' f4=1.4: im 216 goes to 239, once this returns to it
+60106 &"{f6}{lt. blue}Log Off, And Log On As Another User?: ":gosub94:ifathenf4=1.4
+60108 return
+' on a Lt. Kernal: this station's handle for ++ chatmode, and a word if that
+' account is on at another station
+60110 iflk%=.thenreturn
+60112 a$="chatmode":gosub28:ife%thenreturn
+60114 a$=na$:&,16,5:a%=peek({sym:protostart}+7):ifpeek({sym:protostart}+6)then:&"{f6}{lt. red}Note: also on at station {pound}%a.{f6}"
+60116 a$=na$:&,16,4,1:return
 60200 rem replaces line 1634
 60202 gosub31:x=ac%+1:gosub1:&,2,2:ag$=a$:&,2,2:close2
 60204 iflen(fl$)<len(a$)thenfl$=fl$+mid$(a$,len(fl$)+1)

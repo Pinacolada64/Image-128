@@ -50,6 +50,8 @@
 61639 return
 61690 f4=.:ifright$(an$,1)<>"!"then:&"{f6:2}{green}Leaving? ":gosub96:ifa=.thenreturn
 61692 f4=1.3:return
+' 12/27/2026: SH outside Instant Mode (f4=1.4), as im 239: i.lo 3206
+61693 cd%=.:ld$=lt$:f1=6:goto61700
 61694 bl=.:ifmid$(an$,2,1)="%"thenbl=1
 61695 ifright$(an$,1)="!"thenf1=2:ld$=lt$:goto61700
 61696 cd%=.:ifmid$(z$,2,1)<>"%"thenld$=lt$
@@ -72,7 +74,7 @@
 61815 gosub61850:onf4goto61842:onrsgoto300
 61820 ifzzandan$="R"thengosub304:goto61890
 61840 x=1:on instr("Q{f2}",a$)goto61694,61345
-61842 iff4thengosub304:on-(f4=1.1)-2*(f4=1.2)-3*(f4=1.3)goto61301,61804,61696
+61842 iff4thengosub304:on-(f4=1.1)-2*(f4=1.2)-3*(f4=1.3)-4*(f4=1.4)goto61301,61804,61696,61693
 61844 ifrcorval(an$)=.then61848
 61845 a%=val(an$):ifa%<1ora%>4thenan$="":goto61848
 61846 dr=3:a$="e.macs":gosub4:one%goto61848:x=id*4-4+a%:gosub1:&,2,2:an$=a$

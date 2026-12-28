@@ -1343,7 +1343,7 @@ running; the stand-ins don't show it): `cmwrmine` and `cmkey6` set it
 again from the line's buffer (`cmlnptr`) right before reading the text
 (11/14/2026; it sent the right length with the wrong bytes before).
 
-*Using it.* Once `gosub 28` has loaded it, it has four calls:
+*Using it.* Once `gosub 28` has loaded it, it has five calls:
 
 [width="100%",cols="50%,50%",options="header",]
 |===
@@ -1352,6 +1352,7 @@ again from the line's buffer (`cmlnptr`) right before reading the text
 |`&,16,2` |lists the other stations online: `Port nn: handle`, `(chat room)`, `with SysOp`
 |`&,16,3` |the chat room, as `a$`, until `/x`, or the caller's carrier or time runs out
 |`&,16,4,s` |this station's state: 0 offline, 1 online; `a$` the handle
+|`&,16,5` |is `a$` (a handle) online at another station? `pass:c[+6]` how many, `pass:c[+7]` the lowest one's port
 |===
 
 The results are at `pass:c[peek({sym:protostart}+3)]` on: `pass:c[+3]` 0 fine, 1 carrier
@@ -1360,6 +1361,20 @@ found), 4 no Lt. Kernal, 5 the room is full (15 stations), 6 an old
 `chatfile`; `pass:c[+4]` the transcript's blocks shown; `pass:c[+5]` this station's port;
 `pass:c[+6]` the other stations online; `pass:c[+7]` of those, in the room.
 
+* *One account, one station:* every logon, normal or Instant, comes
+through `i.lo` 3118. It marks this station online (3236), then asks
+`&,16,5` about `na$` (3250). In that order, two stations logging on as
+one account at once each see the other. If it's on elsewhere, 3254 says so,
+3258 marks this station offline again and the caller goes back to 3116.
+With `zz` on, 3256 asks first. It isn't asked for `VISITOR` (`id` 0), nor if
+`pass:c[++ chatmode]` didn't load. Handles are compared to 19 characters, all a
+station's block keeps.
+* *`+SH+`* (`sub.misc` im=13, 60092) outside Instant Mode sets `f4=1.4` and
+returns. `im` 216 goes to 239 (in the message bases, `sub.comm2` 61842 to
+61693), which runs `i.lo` with `f1=6`. Its 3206 does a logoff's work without
+the hangup, clears what the idle screen clears between calls, and goes to 3106
+(the console's logon) or 3116 (a caller's login menu: their terminal is known
+already). In Instant Mode 60110 tells `pass:c[++ chatmode]` the new handle.
 * *The file:* `chatfile` on LU 10, user 0 (where every port sees it),
 34 contiguous blocks: the header; a block for each port; the
 transcript's position; the transcript, a ring of 16 blocks (8K).
