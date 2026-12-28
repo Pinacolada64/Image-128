@@ -193,7 +193,7 @@
 210 &"{f6:2}":poke {sym:llen},38:gosub 6
 212 cm$=left$(p$,11)+":"+left$(an$,4):gosub 9:cm$=p$
 214 on tr%+1 goto 240:if an$="" then gosub 250:goto 200
-216 gosub 220:if f4 then gosub 304:on -(f4=1.1)-2*(f4=1.2)-3*(f4=1.3) goto 270,268,234
+216 gosub 220:if f4 then gosub 304:on -(f4=1.1)-2*(f4=1.2)-3*(f4=1.3)-4*(f4=1.4) goto 270,268,234,239
 218 on rs goto 200:mm=1:goto 3000
 220 on -(ac%<>ao%) gosub 320:an$=an$+"":rs=1:a$=left$(an$,1):z$=left$(an$,2)
 222 &,52,20,3:em=a%:&,52,5,3:zz=a%
@@ -207,6 +207,9 @@
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 236 &"{f6}Update Message/File Scan Date{question}{colon} ":gosub 96:if a then ld$=lt$
 238 goto 302
+' 12/27/2026: SH outside Instant Mode (sub.misc 60106, f4=1.4): a logoff that
+' doesn't hang up, then the logon again (i.lo 3206, f1=6)
+239 cd%=.:f1=6:goto 236
 ' 11/10/2026: symbols in & output as quoter tokens (CLAUDE.md)
 ' 12/08/2026: an idle caller hears so (the user's): the ML's idle check
 ' (chrio.asm getchr8) ends the call by setting the time left to 0, as the
