@@ -123,13 +123,13 @@
 {:combat_90}
 	ew=ew-kc:b2=b2-1:a2=20:if ew>.and b2>.then {:_76}
 	ew=ew*-(ew>.)
-	bn=1:if wa>fn r(ez) then:&"{f6:2}You conquered his land!":lt=ez:goto {:_100}
+	bn=1:if wa>fn r(ez) then:&"{f6:2}You conquered his land!{f6}":lt=ez:goto {:_100}
 	ew=0:&"{f6:2}{lt. green}Your forces were victorious!{f6:2}"
-	&"Your ":x=wa:gosub {$33}010:& " remaining soldiers managed to capture":z9=z9+1:if z9>100 then z9=100
+	&"Your ":x=wa:gosub {$33}010:lp=1:&" remaining soldiers managed to capture ":z9=z9+1:if z9>100 then z9=100
 	lt=abs(int(wa*.7+200+rnd(1)*300+rnd(1)*200+ez*.01)):if lt>ez then lt=ez
 {:_98}
 	x=lt:gosub {$33}010:lp=1:& " acres... ":if wa then ew=int(en*20/2+rnd(1)*(en*20/2))
-	if bn=1 then gosub {:_705}:bn=.
+	if bn=1 then gosub {:_705}:bn=.:&"{f6}"
 {:_100}
 	ez=int(ez-lt):la=int(la+lt):gosub {:sub.total_acres}
 	on pv gosub {:lose_cannons}:on -(pv=.) gosub {:win_cannons}
@@ -332,7 +332,7 @@
 ' enemy's fire, and shelters them from yours
 	if cn<1 then {:their_volley}
 	x=int(cn*(1+rnd(1)*2)/(1+f9*.1)):y9=int(ew*.2):if x>y9 then x=y9
-	ew=ew-x:lp=1:&"{f6:2}{lt. green}Your cannons fire! ":a$="enemy soldier":gosub {$33}210:&" fall"+vs$+"."
+	ew=ew-x:lp=1:&"{f6:2}{lt. green}Your cannons fire! ":a$="enemy soldier":gosub {$33}210:lp=1:&" fall"+vs$+". "
 {:their_volley}
 	if ec<1 then return
 	x=int(ec*(1+rnd(1)*2)*(1+f9*.1)):y9=int(wa*.2):if x>y9 then x=y9

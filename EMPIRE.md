@@ -462,7 +462,7 @@ to see what a routine leaves changed for its caller.
 | `_60` | `a` `a2` `b2` `ff` `h9` `kc` `o8` `pv` `sq` `sr` | `ae` `an$` `db` `ew` `wa` |
 | `_76` | `a` `ed` `h9` `kc` `o8` `wz` | `ew` `f9` `hs` `og` `wa` `z9` |
 | `step_lost` | `a2` `b2` `ew` `pv` `wa` | `kc` `sr` |
-| `combat_90` | `a2` `b2` `bn` `ew` `lt` `x` `z9` | `ez` `kc` `wa` |
+| `combat_90` | `a2` `b2` `bn` `ew` `lp` `lt` `x` `z9` | `ez` `kc` `wa` |
 | `_98` | `bn` `ew` `lp` `x` | `en` `lt` `wa` |
 | `_100` | `ez` `la` | `lt` `pv` |
 | `_102` | `a$` `ew` `w$` `x` | `en$` `ez` `r$` |
