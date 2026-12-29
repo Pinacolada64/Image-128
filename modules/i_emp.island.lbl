@@ -44,7 +44,7 @@
 	if q7<1 or q7>yc then {:how_many_ships}
 {:ships}
 	c7(0)=q7:yc=yc-q7:d7=1:r7=q7*100
-	lp=1:&"{f6:2}{green}The mainland docks. Nobles sail with 20 soldiers each; navigators and spices cost $500 apiece.{f6}"
+	lp=1:&"{f6:2}{green}The mainland docks. Nobles sail with 20 soldiers each; navigators and spices cost $500 apiece."
 
 ' the manifest: the items, what's aboard, the most that can go
 {:manifest}

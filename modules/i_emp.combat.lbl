@@ -171,7 +171,7 @@
 	nb=nb+1:en=en-1:sl=fn r(wa*.4)+1:goto {:_120}
 {:combat_156}
 	a$="appear":if f9 then a$="pour out of the fort"
-	lp=1:&"{f6}{lt. blue}Guards "+a$+" and halt your attempts!{f6}":sl=fn r(wa*.3)+2
+	lp=1:&"{f6}{lt. blue}Guards "+a$+" and halt your attempts!":sl=fn r(wa*.3)+2
 	&"{f6:2}{white}-->{lt. blue}The guards kill ":x=sl:gosub {$33}010:&" of your men!{f6}":goto {:_122}
 {:guards}
 ' 12/28/2026 (user): h9 1, the guards stop you, 0 not: x their strength, 3 at
@@ -299,7 +299,7 @@
 	if yc<1 then wa=wa-(e7*fn r(7)):wa=wa*-(wa>.):return
 	ew=ew-(yc*fn r(7)):ew=ew*-(ew>.):return
 {:_625}
-	lp=1:&"{clear}{purple}{f6:2}Lord Randall is furious at you! Watch out!{f6}"
+	lp=1:&"{clear}{purple}{f6:2}Lord Randall is furious at you! Watch out!"
 	z8=1:ez=fn r(50000)+100000:ew=fn r(wa/2)+wa:en=100
 	en$="RANDALL":ef=10000:e1=10:e2=1000:e3=1000:e4=1000:e5=1000:og=30
 ' 12/29/2026: no horses, timber, spices, cannons or forts of his own here

@@ -40,7 +40,7 @@
 	if a%=6 then:&"Fantastic weather! Great year!"
 	&"{f6}":on fn r(12) goto {:continue_turn}, {:_132}, {:_152}, {:_156}, {:_140}, {:_148}:goto {:continue_turn}
 {:_132}
-	lp=1:&"{f6:3}{rvrs on}{red} P L A G U E ! ! ! {gray1}Black Death has struck!{white}{f6}"
+	lp=1:&"{f6:3}{rvrs on}{red} P L A G U E ! ! ! {gray1}Black Death has struck!{white}"
 ' 128: no more die than there are (fn r() is at least 1: with none, -1)
 ' 128: floats, not a% (most 32,767: ?illegal quantity past it)
 	x=fn r(sf/4):if x>sf then x=sf
@@ -66,7 +66,7 @@
 ' 128: as the lava above: no more than there are; "1 shipyard is"
 	a%=fn r(f%(5)/2):if a%>f%(5) then a%=f%(5)
 	f%(5)=f%(5)-a%:pz=a%:a$="shipyard":gosub {$33}200:lp=1:&"{f6:3}{pound}s1{blue}TIDAL WAVE!{pound}s0 "
-	lp=1:&"{pound}%a "+a$+" "+vb$+" under water!{f6}":goto {:continue_turn}
+	lp=1:&"{pound}%a "+a$+" "+vb$+" under water!":goto {:continue_turn}
 {:_152}
 ' Eeek! Rats eat xxx,xxx,xxx bushels of grain.
 ' 128: no more than there is (fn r() is at least 1: with no grain, -1)

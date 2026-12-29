@@ -215,7 +215,7 @@
 {:_585}
 	&"killer wave"
 {:event}
-	lp=1:&" {yellow}ravishes your fleet!{f6}"
+	lp=1:&" {yellow}ravishes your fleet!"
 {:colony_328}
 	y7=fn r(yc):goto {:lose_ships}
 {:_331}
