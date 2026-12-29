@@ -40,10 +40,11 @@
 	for i7=0 to 8:c7(i7)=.:next:gosub {$33}220:q7=1:if yc=1 then {:ships}
 {:how_many_ships}
 	&"{f6:2}{lt. green}Take how many ships? (1-":x=yc:gosub {$33}010:&") ":gosub {:ask}
+	if left$(an$,1)="{f2}" then a$="isships":gosub {$33}390:goto {:how_many_ships}
 	if q7<1 or q7>yc then {:how_many_ships}
 {:ships}
 	c7(0)=q7:yc=yc-q7:d7=1:r7=q7*100
-	lp=1:&"{f6:2}{green}The mainland docks. Nobles sail with 20 soldiers each; navigators and spices cost $500 apiece.{f6}"
+	lp=1:&"{f6:2}{green}The mainland docks. Nobles sail with 20 soldiers each; navigators and spices cost $500 apiece."
 
 ' the manifest: the items, what's aboard, the most that can go
 {:manifest}
@@ -52,7 +53,10 @@
 	&"{f6:2}{lt. green}Load which? [0=sail{comma} {question}=help{comma} Y=stats] ":gosub {:ask}
 	on -(an$="Y")-2*(an$="{question}") gosub {$33}071,{:help1}:if an$="0" then on d7 goto {:sail_out},{:sail_home}
 	if q7<1 or q7>5 then {:manifest}
-	n7=q7:gosub {:item}:&"{f6}{yellow}How many? (max ":x=m7:gosub {$33}010:&") ":gosub {:ask}
+	n7=q7:gosub {:item}
+{:load_ask}
+	&"{f6}{yellow}How many? (max ":x=m7:gosub {$33}010:&") ":gosub {:ask}
+	if left$(an$,1)="{f2}" then a$="isload":gosub {$33}390:goto {:load_ask}
 	if q7<1 then {:manifest}
 	if q7>m7 then:&"{f6}{lt. red}Only ":x=m7:a$=n7$(i7):gosub {$33}210:&" can go.":goto {:manifest}
 	on n7+5*(d7-1) gosub {:take1},{:take2},{:take3},{:take4},{:take4},{:take6},{:take7},{:take8},{:take9},{:take10}
@@ -145,7 +149,9 @@
 	il(18)=il(18)-q7*5:il(21)=il(21)+q7:il(20)=il(20)+q7*3:goto {:island}
 {:how_many}
 ' q7, from 0 to m7
-	&"{f6}How many? (max ":x=m7:gosub {$33}010:&") ":gosub {:ask}:if q7<. then q7=.
+	&"{f6}How many? (max ":x=m7:gosub {$33}010:&") ":gosub {:ask}
+	if left$(an$,1)="{f2}" then a$="ismake":gosub {$33}390:goto {:how_many}
+	if q7<. then q7=.
 	if q7>m7 then q7=m7
 	return
 
@@ -165,8 +171,11 @@
 {:feed_ask}
 ' a$ need t7 bushels; q7 given (Return: all they need), the island's grain
 ' at most
-	&"{f6:2}{yellow}"+a$+" need ":x=t7:a$="bushel":gosub {$33}210:&".{f6}The island has ":x=il(5):gosub {$33}010
-	&".{f6}Give how many? (Return=":x=t7:gosub {$33}010:&") ":gosub {:ask}:if an$="" then q7=t7
+	&"{f6:2}{yellow}"+a$+" need ":x=t7:a$="bushel":gosub {$33}210:&".{f6}The island has ":x=il(5):gosub {$33}010:&"."
+{:feed_how}
+	&"{f6}Give how many? (Return=":x=t7:gosub {$33}010:&") ":gosub {:ask}
+	if left$(an$,1)="{f2}" then a$="isfeed":gosub {$33}390:goto {:feed_how}
+	if an$="" then q7=t7
 	if q7<. then q7=.
 	if q7>il(5) then q7=int(il(5))
 	il(5)=il(5)-q7:return
@@ -283,6 +292,7 @@
 	if b7=2 then:&"{f6:2}{lt. green}The first mate reports wreckage off the starboard bow!":a$="Examine the wreckage"
 	&"{f6}[E] "+a$+"{f6}[C] Continue your voyage{f6}Your command{comma} Cap'n? ":gosub {:ask}
 	if an$="Y" then gosub {$33}071:goto {:discover_ask}
+	if left$(an$,1)="{f2}" then a$="explore":gosub {$33}390:goto {:discover_ask}
 	if an$<>"E" then:&"{f6}{white}You keep to your course...":return
 	h7=fn r(6-(b7=2)):if fn r(20)=20 then h7=.
 	if db then:&"{f6}{yellow}Dbg{white}: what it is{comma} 0 nothing{comma} ":on b7 gosub {:dbg_isle},{:dbg_wreck}:if an$>"" then h7=val(an$)
@@ -321,5 +331,4 @@
 {:lose_all}
 	for i7=0 to 8:k7(i7)=k7(i7)+c7(i7):c7(i7)=.:next:return
 
-{number:4199}
 	rem i/emp.island - image 128

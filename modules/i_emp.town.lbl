@@ -20,10 +20,11 @@
 {:_2}
 ' FIXED: save stats if carrier dropped!
 	&"{f6:2}{cyan}Town Command{lt. blue} -->{lt. green} {pound}i1":if tr%<1 then {:_8}
-	on -(an$="R")-2*(an$="L")-3*(an$="S")-4*(an$="T")-5*(an$="X") gosub {:_26},{:_84},{:_106},{:_76},{:_420}
+	if left$(an$,1)="{f2}" then a$="town":gosub {$33}390:goto {:_2}
+	on -(an$="R")-2*(an$="D")-3*(an$="S")-4*(an$="T")-5*(an$="X") gosub {:_26},{:_84},{:_106},{:_76},{:_420}
 ' 128: Y 1, P 2, W 3, U 4 (1.2: -2*(P)*3-(W)*4-(U): P 6, W 4, U 1 as Y)
 	on -(an$="Y")-2*(an$="P")-3*(an$="W")-4*(an$="U") gosub {$33}071,{:_258},{:_270},{:_400}
-	on -(an$="{f2}")-2*(an$="C" and ln=1) gosub {:sub.town_menu},{:_500}
+	on -(an$="L")-2*(an$="C" and ln=1) gosub {:sub.town_menu},{:_500}
 	if an$<>"Q" then {:_2}
 {:_8}
 	&"{f6}{white}Heading back to the Empire....{f6:2}":wz=.:z8=1:return
@@ -37,7 +38,7 @@
 ' "You have no Shipyards. You have none to sell!"
 ' "You have 1 Shipyard."
 ' "You have 2 Shipyards."
-	a$="{pound}%a":if a%=. then a$="no"
+	a$=mid$(str$(a%),2):if a%=. then a$="no"
 	&"{f6}{lt. green}You have {pound}$a {pound}$b":if a%<>1 then:&"s"
 	&".":if a%=. then:&" ":gosub {:sub.none}
 	return
@@ -58,6 +59,7 @@
 	
 {:sub.sell}
 	an$="":&"{f6}{cyan}Sell how many {yellow}[{pound}$k={pound}%a}]{lt. green}: {pound}i1":if tr%<1 then {:_8}
+	if left$(an$,1)="{f2}" then a$="sellto":gosub {$33}390:goto {:sub.sell}
 ' if Return pressed, set default:
 	if an$="" then an$=mid$(str$(a%),2):&"{pound}{back arrow}10({pound}v7 chosen.){f6}"
 	gosub {$33}015:if an>a% then:&"{lt. red}{pound}{back arrow}10You don't have that many!{f6}":goto {:sub.sell}
@@ -71,15 +73,17 @@
 '	if f%(5)<1 then gosub {:sub.none}:goto {:_40}
 
 {:_32}
-' TODO: change all these one-time variables to a, make {:sub.sell} do more work:
-'	&"{f6}{white}The Barbarians will buy your {pound}$bs{f6}for "+str$(wb)+" dollars each.":gosub {:sub.sell}:if an<1 then {:_40}
-'	if an>f%(5)then:&"{f6}You only have "+str$(f%(5))+" shipyards.":goto {:_32}
-	if an>a% then gosub {:sub.show_number}:goto {:_32}
+' 12/28/2026 (user): asks how many, as for the foundries below, at b%, the
+' shipyards' price (it asked nothing: it sold however many an was left at,
+' for wb, the last price of something else)
+	wb=b%:&"{f6}{white}The Barbarians will buy your shipyards{f6}for ":x=wb:gosub {$33}010:&" dollars each.":gosub {:sub.sell}:if an<1 then {:_40}
 	f%(5)=f%(5)-an:pn=pn+(wb*an):gosub {:msg.sold} ' &"{f6}{lt. green}SOLD!!"
 {:_40}
 	&"{f6}{lt. green}You have ":x=f%(4):gosub {$33}010:&" foundries."
 	if f%(4)<1 then gosub {:sub.none}:goto {:_52}
-	wb=int((f%(4)/2)+2000)
+' 12/28/2026: a%, the most {:sub.sell} takes, set for each (it stayed the
+' shipyards')
+	a%=f%(4):wb=int((f%(4)/2)+2000)
 {:_44}
 	&"{f6}{white}The Barbarians will buy your foundries{f6}for ":x=wb:gosub {$33}010:&" dollars each.":gosub {:sub.sell}:s4=val(an$):if s4<1 then {:_52}
 	if s4>f%(4)then:&"{f6}You only have ":x=f%(4):gosub {$33}010:&" foundries.":goto {:_44}
@@ -87,7 +91,7 @@
 {:_52}
 	&"{f6}{lt. green}You have ":x=f%(3):gosub {$33}010:&" mills."
 	if f%(3)<1 then gosub {:sub.none}:goto {:town_64}
-	wb=int((f%(3)/2)+500)
+	a%=f%(3):wb=int((f%(3)/2)+500)
 {:_56}
 	&"{f6}{white}The Barbarians will buy your mills for{f6} ":x=wb:gosub {$33}010:&" dollars each.":gosub {:sub.sell}:s3=val(an$):if s3<1 then {:town_64}
 	if s3>f%(3)then:&"{f6}You only have ":x=f%(3):gosub {$33}010:&" mills.":goto {:_56}
@@ -95,7 +99,7 @@
 {:town_64}
 	&"{f6}{lt. green}You have ":x=f%(2):gosub {$33}010:&" markets."
 	if f%(2)<1 then gosub {:sub.none}:goto {:_190}
-	wb=int((f%(2)/2)+250)
+	a%=f%(2):wb=int((f%(2)/2)+250)
 {:_68}
 	&"{f6}{white}The Barbarians will buy your markets{f6}for ":x=wb:gosub {$33}010:&" dollars each.":gosub {:sub.sell}:s2=val(an$):if s2<1 then {:_190}
 	if s2>f%(2)then:&"{f6}You only have ":x=f%(2):gosub {$33}010:&" markets.":goto {:_68}
@@ -104,6 +108,7 @@
 {:_76}
 	&"{f6:2}Tax Rate: ":x=tr:gosub {$33}010:&"%{f6:2}{cyan}Enter new tax rate:{lt. blue}-->{lt. green}{pound}i1"
 	if tr%<1 then {:_8}
+	if left$(an$,1)="{f2}" then a$="tax":gosub {$33}390:goto {:_76}
 	x=int(val(an$)):if an$=""or x<1 then {:_2}
 	if x>50 then:&"{f6:2}{white}Maximum of 50%!{lt. blue}{f6}":goto {:_76}
 	tr=x:return
@@ -114,10 +119,14 @@
 	og=int(3*rnd(0)+2):&"{f6:2}{lt. blue}Odds: ":x=og:gosub {$33}010:&" to 1"
 	if sf<1000 then gosub {:_186}
 	&"{f6}{white}You have ":x=pn:gosub {$33}010:&" dollars.{f6}"
+{:bet_ask}
 	&"{f6}{cyan}Bet how many? (No Limit) {lt. blue}-->{lt. green}{pound}i1":if tr%<1 then {:_8}
+	if left$(an$,1)="{f2}" then a$="bet":gosub {$33}390:goto {:bet_ask}
 	x=val(an$):if x<1 or x>pn then return
 {:_96}
 	a%=og+1:&"{f6:2}{lt. blue}Pick a number from 1 to {pound}%a:{pound}i1":if tr%<1 then {:_8}
+' (a$ not left empty by the help: the line after)
+	if left$(an$,1)="{f2}" then a$="pick":gosub {$33}390:a$=an$:goto {:_96}
 	if a$="" then return
 	a=val(an$):if a<1 or a>og+1 then {:_96}
 	b=int(rnd(.)*(og+1)+1):on-(a=b)goto {:_104}:pn=pn+x:sf=sf-10
@@ -144,7 +153,7 @@
 {:sub.town_menu}
 	&"{clear}{f6:3}{lt. blue}{pound}{back arrow}15Town Menu{f6:2}"
 	if ln=1 then:&"{cyan}    [C] {lt. green}Cyclone's ND Teller{f6}"
-	&"{cyan}    [L] {lt. green}Lucifer's Den{f6}"
+	&"{cyan}    [D] {lt. green}Lucifer's Den{f6}"
 	&"{cyan}    [P] {lt. green}Warrior Promotion{f6}"
 	&"{cyan}    [R] {lt. green}Realtor's Advice{f6}"
 	&"{cyan}    [S] {lt. green}Slave Market{f6}"
@@ -153,12 +162,17 @@
 	&"{cyan}    [W] {lt. green}Buy Warriors{f6}"
 	&"{cyan}    [X] {lt. green}Train Warriors{f6}"
 	&"{cyan}    [Y] {lt. green}Your Status{f6:2}"
-	&"{cyan}    [Q] {lt. green}Return to the Empire{f6}":return
+	&"{cyan}    [Q] {lt. green}Return to the Empire{f6:2}"
+	&"{cyan}    [L] {lt. green}List this menu{f6}"
+	&"{cyan}    [?] {lt. green}Help{f6}":return
 {:_142}
 	&"{f6}{lt. green}You have ":x=sf:a$="serf":gosub {$33}210:&"."
 ' 128: la/sf as it is ((la/nb)/(sf/nb) divided by zero with no nobles), and
 ' 25 with no serfs
 	wb=25:if sf then wb=int(la/sf):if wb<25 then wb=25
+' a% for {:sub.sell}: 32,767 at a time at most, an integer's limit
+	x=sf:if x>32767 then x=32767
+	a%=x
 {:_146}
 lp=1:&"{f6}{white}The Barbarians will buy your serfs for ":x=wb:gosub {$33}010:lp=1:&" dollars each. "
 	gosub {:sub.sell}:ss=val(an$):if ss<1 then return
@@ -190,7 +204,7 @@ lp=1:&"{f6}{white}The Barbarians will buy your serfs for ":x=wb:gosub {$33}010:l
 	&"{f6}{lt. green}Your palace is ":x=(f%(1))*10:gosub {$33}010:&"% complete."
 '	if f%(1)<1 then gosub {:sub.none}:return
 	if f%(1)<1 then {:sub.none}
-	wb=int(((f%(1)/2.5)*(f%(1)*10000))/(f%(1)*3))
+	a%=f%(1):wb=int(((f%(1)/2.5)*(f%(1)*10000))/(f%(1)*3))
 {:_196}
 ' The barbarians will buy a palace for
 lp=1:&"{f6}{white}The Barbarians will buy a Palace for ":x=wb:gosub {$33}010:lp=1:&" dollars. "
@@ -293,6 +307,7 @@ lp=1:&"{green}I'll auction off my serfs to you for {white}":x=wb:gosub {$33}010:
 {:_406}
 	&"{f6:2}{yellow}Buy how many?{white} {pound}i1":if tr%<1 then {:_8}
 '	if val(an$)<1 then return
+	if left$(an$,1)="{f2}" then a$="auction":gosub {$33}390:goto {:_406}
 	x=int(val(an$)):if an$=""or x<1 then return
 	if pn<(wb*x)then:&"{f6:2}{red}You only have {white}":x=pn:gosub {$33}010:&" {red}dollars!":goto {:_406}
 	pn=pn-(wb*x):sf=sf+x:&"{f6:2}{yellow}Sold!{pound}w1":return
@@ -302,24 +317,28 @@ lp=1:&"{green}I'll auction off my serfs to you for {white}":x=wb:gosub {$33}010:
 	lp=1:&"{blue}{clear}{f6:2}  Train Warriors{f6:2}  This is where you buy the necessary "
 	lp=1:&"materials and trainers for your men{f6}to have a high training rating, "
 	&"boosting their abilities in combat.{f6:2}{white}You have ":x=z9:gosub {$33}010:&" training units."
-	x=z9*5000
+' 12/28/2026 (user): the price kept in wb, and charged ({:_430} took a, the
+' Yes/No answer: $1). $5,000 at least: training can be 0 or below
+	wb=z9*5000:if wb<5000 then wb=5000
+	x=wb
 	&"{f6}Do you want to train ($":gosub {$33}010:& ")? ":gosub 94:if a=. then:&"Maybe later.{f6}":return
 {:_430}
-	if a>pn then:&"You don't have enough money!{f6}":return
+	if wb>pn then:&"You don't have enough money!{f6}":return
 	if z9>99 then:&"You no longer need to train.{f6}":return
-	pn=pn-a:z9=z9+1:return
+	pn=pn-wb:z9=z9+1:return
 
 {:_500}
 	&"{clear}{f6:2}{white}{rvrs on}<<< Cyclone's Natural Disaster Bank >>>{rvrs off}{pound}q1{f6:2}":j=.
 	&"Credits -->  ":x=cr:gosub {$33}010:&"{f6}"
 	&"  Money --> $":x=pn:gosub {$33}010:&"{f6:2}"
 	&"Current exchange rate --> ":x=mp:gosub {$33}010:& " dollars per credit.{f6:2}"
+{:credits_ask}
 	&"Exchange how many credits? {pound}i1":if tr%<1 then {:_8}
+	if left$(an$,1)="{f2}" then a$="credits":gosub {$33}390:goto {:credits_ask}
 	an=val(an$):if val(an$)<=. then return
 '	if val(an$)<1 then return
 	if val(an$)>cr then:&"{f6:2}Get REAL!  You don't have that many credits!{f6:2}":return
 	cr=int(cr-val(an$)):pn=pn+(mp*val(an$))
 	&"{f6:2}{lt. green}You now have{white} ":x=pn:gosub {$33}010:&" {lt. green}dollars!{f6:2}":return
 
-{number:4199}
 	rem +.emp6.town

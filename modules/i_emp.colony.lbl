@@ -38,9 +38,10 @@
 	&".{f6}Don't let him down!{f6:2}{purple}Load your ship..."
 	in$(1)="Grain":in$(2)="Serf":in$(3)="Noble":in$(4)="Navigator":x8=0
 {:_25}
-	&"{f6:2}{lt. green}Manifest:{f6}[0=continue, ?=list, Y=Colony stats] -=>{white}{pound}i1":in=0:if tr%<1 then {$33}030
-' ? hit
-	if an$="{f2}" then x=1:gosub {:sub.ship_menu}:goto {:_25}
+	&"{f6:2}{lt. green}Manifest:{f6}[0=continue L=list Y=stats ?=help] -=>{white}{pound}i1":in=0:if tr%<1 then {$33}030
+' ? the help, L the list
+	if left$(an$,1)="{f2}" then a$="cargo":gosub {$33}390:goto {:_25}
+	if an$="L" then x=1:gosub {:sub.ship_menu}:goto {:_25}
 	a%=val(an$):if an$="0"then {:_107}
 	on -(an$="Y") gosub {:sub.colony_stats}:if a%<1 or a%>4 then {:_25}
 ' 128: in=a%, the cargo chosen, for in$(in) below; and an$ is kept after
@@ -56,6 +57,7 @@
 	if y7<. then y7=.
 {:_50}
 	&"{white}[MAX: ":x=y7:gosub {$33}010:&"] {pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="load":gosub {$33}390:goto {:_50}
 	if len(an$)>5 then {:_40}
 	bn=int(val(an$)) ':if bn<1 then {:_25}
 	on in goto {:_79},{:_85},{:_91},{:_95}
@@ -115,6 +117,7 @@
 	lp=1:&"{f6:2}{blue}Exports brought back to your empire can be converted to cash. "
 {:_128}
 	&"{f6:2}{green}You have{white} ":x=ye:a$="ton":gosub {$33}210:&" {green}of exports.{f6:2}{lt. blue}[A]cquire [S]ell [C]ontinue [Y] Colony stats -=> {pound}i1"
+	if left$(an$,1)="{f2}" then a$="exports":gosub {$33}390:goto {:_128}
 	on-(an$="A")-(an$="S")*2-(an$="C")*3 goto {:_137},{:_153},{:_174}
 	on-(an$="Y")gosub {:sub.colony_stats}:goto {:_128}
 {:_137}
@@ -134,17 +137,20 @@
 	if yc<2 then {:_216}
 	&"{f6:2}{lt. green}You have ":x=yc:a$="ship":gosub {$33}210:&" at the colony"
 	&"{f6:2}{lt. green}[B]each [M]ake [C]ontinue -=> {pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="ships":gosub {$33}390:goto {:_174}
 	on-(an$="B")-(an$="M")*2-(an$="C")*3 goto {:_186},{:_201},{:_216}
 	on-(an$="Y")gosub {:sub.colony_stats}:goto {:_174}
 {:_186}
 	&"{f6:2}{yellow}5 ships beached are converted to build 1 colony."
 	&"{f6:2}{purple}":gosub {:msg.colony}:&" to build => {white}{pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="beach":gosub {$33}390:goto {:_186}
 	bl=val(an$):if bl<1 then {:_174}
 	if yc<bl*5 then gosub {:msg.you_only_have}:x=yc:a$="ship":gosub {$33}210:&"!":goto {:_186}
 	yc=yc-bl*5:i8=i8+bl:&"{white}Ships dismantled!":goto {:_174}
 {:_201}
 	&"{f6:2}{cyan}":gosub {:msg.colony}:lp=1:&" abandoned will produce {white}2{cyan} ships. "
 	&"{f6:2}{purple}":gosub {:msg.colony}:&" To Abandon => {white}{pound}i1":if tr%<1 then {$33}030 ':return - necessary?
+	if left$(an$,1)="{f2}" then a$="abandon":gosub {$33}390:goto {:_201}
 	bl=val(an$):if bl<1 then {:_174}
 	if bl>i8 then gosub {:msg.you_only_have}:x=i8:a$="colony/colonies":gosub {$33}210:&"!":goto {:_201}
 	i8=i8-bl:yc=yc+(bl*2):&"{f6}{white}Abandoned!":goto {:_174}
@@ -153,6 +159,7 @@
 {:_219}
 	pq=ys*y7:&"{f6:2}{green}Colonists need{white} ":x=pq:a$="bushel":gosub {$33}210:&"{green}.":gp=pq
 	&"{f6}{gray2}Give How Many? {white}{pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="colfeed":gosub {$33}390:goto {:_219}
 	gp=int(val(an$))
 	if gp>yg then gosub {:msg.you_only_have}:x=yg:a$="bushel":gosub {$33}210:&"!":goto {:_219}
 	on -(gp<. or (gp=. and left$(an$,1)<>"0")) goto {:_219}:yg=yg-gp
@@ -161,6 +168,7 @@
 {:_240}
 	ar=yw*y7:pz=yw:a$="Noble":gosub {$33}200:&"{f6:2}{green}"+a$+" need"+vs$+"{white} ":x=ar:a$="bushel":gosub {$33}210:&"{green}...":ga=ar
 	&"{f6}{gray2}Give how many? {white}{pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="colnobl":gosub {$33}390:goto {:_240}
 	ga=int(val(an$))
 	if ga>yg then gosub {:msg.you_only_have}:x=yg:a$="bushel":gosub {$33}210:&"!":goto {:_240}
 	on -(ga<. or (ga=. and left$(an$,1)<>"0")) goto {:_240}:yg=int(yg-ga)
@@ -174,6 +182,7 @@
 {:_273}
 	&"{f6:2}{red}Indians {green}want{white} ":x=ar:a$="bushel":gosub {$33}210:&"{green}...":ga=ar
 	&"{f6}{gray2}Give how many? {white}{pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="natives":gosub {$33}390:goto {:_273}
 	ga=int(val(an$))
 ' return sets max:
 	if an$="" then ga=ar
@@ -206,7 +215,7 @@
 {:_585}
 	&"killer wave"
 {:event}
-	lp=1:&" {yellow}ravishes your fleet!{f6}"
+	lp=1:&" {yellow}ravishes your fleet!"
 {:colony_328}
 	y7=fn r(yc):goto {:lose_ships}
 {:_331}
@@ -253,10 +262,12 @@
 ' 128: the s from ye here, after the number ({:sub.comma_value} sets z$)
 	im=1:&"{f6}{green}You have {white}":x=ye:a$="ton":gosub {$33}210:&" {green}of imports."
 	&"{f6:2}{lt. green}[S]ell [B]arter [H]old [Y]our Status -=> {pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="market":gosub {$33}390:goto {:colony_414}
 	on-(an$="S")-(an$="B")*2-(an$="H")*3 goto {:_423},{:_435},{:_441}
 	on-(an$="Y") gosub {:sub.colony_stats}:goto {:colony_414}
 {:_423}
 	&"{f6}{green}at ${white}":x=ga:gosub {$33}010:&"/Ton{green}...{f6:2}{cyan}Sell => {pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="mktsell":gosub {$33}390:goto {:_423}
 	bl=val(an$):if bl<1 then {:_423}
 	if bl>ye then gosub {:msg.you_only_have}:x=ye:a$="ton":gosub {$33}210:&"!":goto {:colony_414}
 	ye=ye-bl:pn=pn+(ga*bl):&"{f6}{cyan}Sold!":goto {:_441}
@@ -308,7 +319,9 @@ lp=1:&"{f6}{cyan}Your{white} ":x=yc:a$="ship":gosub {$33}210:lp=1:&" {cyan}can c
 	&"{f6:2}{lt. green}Navigator:{yellow} ":x=x8:gosub {$33}010:&"{f6}{lt. green}Colonies :{yellow} ":x=i8:gosub {$33}010:&"{f6}":RETURN
 
 {:_522}
-	&"{f6:2}{purple}Convert (Tons) => {white}{pound}i1":RETURN
+	&"{f6:2}{purple}Convert (Tons) => {white}{pound}i1"
+	if left$(an$,1)="{f2}" then a$="convert":gosub {$33}390:goto {:_522}
+	return
 {:_525}
 ' 128: on -(tr%<1): true is -1, and on -1 goto is ?illegal quantity
 	&"{f6:2}{purple}":gosub {:msg.colony}:&"{pound}$z to build => {white}{pound}i1":on -(tr%<1) goto {$33}030:return
@@ -363,6 +376,5 @@ lp=1:&"{f6:2}{cyan}Indian peace offering! You receive{white} ":x=ar:gosub {$33}0
 	&"{f6}You now have ":x=ix:a$="island":gosub {$33}210:&".{f6}"
 	tt$="{lt. blue}"+na$+"{white} claims an uncharted island!":gosub {$33}090:return
 
-{number:4199}
 	rem i/emp.colony
 

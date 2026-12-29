@@ -69,13 +69,14 @@
 ' victim!" for a player who has one, and past a free record below)
 {:_6}
 	x=x+1:gosub 1:&,2,2:if a$=na$ then {:found_player}
-	if x<25 then {:_6}
+' x<24: 25 is ruler 1's island
+	if x<24 then {:_6}
 	&"{f6:2}{red}Aha! A new victim!{f6}":x=.
 {:_10}
 '	gosub 1001:&,2,2:g3=x:on-(a$="empty") goto {:_14}:x=x+1:on -(x<25) goto {:_10}:close 2
 	x=x+1:gosub 1:&,2,2:if a$="empty" then {:_14}
-	if x<25 then {:_10}
-	close 2:if e9=. then:lp=1:&"{f6}{green}Sorry, all Empires are being ruled. {cyan}Try again next call.{f6}":tw=4:return
+	if x<24 then {:_10}
+	close 2:if e9=. then:lp=1:&"{f6}{green}Sorry, all Empires are being ruled. {cyan}Try again next call.":tw=4:return
 	tw=3:return
 {:_14}
 ' set up new player:
@@ -84,7 +85,7 @@
 ' 128: g3=x, the empty record {:_10} found (1.2: x=g3, g3 not yet set, so
 ' record 0: the 128's record# refuses it, ?illegal quantity; the line
 ' commented out above {:_10}'s had g3=x)
-	w$=w$+r$+"0"+r$+"0"+r$+"1"+r$+"0"+r$+"0"+r$+"0"+r$+"0"+r$+"0"+r$+"0":g3=x:ix=.:gosub 1:print# 2,w$:&"{f6:2}{lt. blue}OK, all set..." ':gosub 1001:&,2,2
+	w$=w$+r$+"0"+r$+"0"+r$+"1"+r$+"0"+r$+"0"+r$+"0"+r$+"0"+r$+"0"+r$+"0":g3=x:ix=.:gosub 1:print# 2,w$:&"{f6:2}{lt. blue}OK, all set..."
 
 {:found_player}
 ' return to i.empire6

@@ -1,0 +1,251 @@
+# Empire 6's help, a section for each prompt. tools/emphelp.py makes each
+# into disk/s.emp6.h.<topic>.seq. "== topic" starts one (7 characters at
+# most: a filename has 16); a blank line starts a paragraph.
+
+== command
+Play Empire (P) starts the year: you trade land and grain, feed your people, invest, sail, fight and go on a quest. A tournament (H) comes before it. Town Activities (T) goes to the shops first, then the year.
+
+Your Stats (Y) shows your realm and your island, Other Rulers (O) everyone else's land, and Empire News (N) what has happened lately. Q saves your realm and quits.
+
+Climb from Lord to Prince, King and Emperor by building. A Prince needs 10 markets, 6 mills, 3 palaces, 2 foundries, 2 shipyards, a diplomat, 16 nobles, over 3,000 serfs, and more than 5 acres for each serf.
+
+L lists the menu. At any prompt, ? explains what you're being asked.
+
+== joust
+In a royal tournament (R) you put up a purse and your champion rides against two knights in turn. You choose how to aim and ride, and a champion gets better with practice.
+
+A wager joust (W) is one quick contest for a stake: land, gold, grain, a noble, timber or a shipyard, won or lost. Any other key picks it too.
+
+== deal
+B buys from the Barbarians, S sells to them, and C goes on without trading. Y shows your stats. You are asked about land first, then grain.
+
+Good weather makes land dearer and grain cheaper. The more land you own, the less they pay you for it. Your harvest grows with your acres, your serfs and the grain in store, so buy before you harvest.
+
+== buy
+Type how many you want at the price just shown. The cost comes out of your money at once. Return or 0 goes back without buying.
+
+== sell
+Type how many to sell at the price just shown. The money is yours at once. Return or 0 goes back without selling.
+
+Keep enough grain to feed your people (5 bushels a serf) and your army (10 bushels a soldier). The harvest is still to come.
+
+== feed
+Your serfs need 5 bushels each for the year. Return gives them all they need, or all you have if that's less.
+
+Go short and some starve. Below four fifths of what they need, they may riot: a riot halves your land, serfs and nobles, and takes your army, your money and your grain.
+
+== army
+Each soldier needs 10 bushels for the year. Return gives them all they need, or all you have if that's less.
+
+An army that gets any less won't march, so you can't attack anyone this year.
+
+== invest
+Type the number of what you want to buy, then how many. L lists them with their prices, Y shows your stats, and 0 or Return finishes.
+
+Markets, mills, foundries and shipyards earn money every year. Soldiers and ships cost money but fight. Palaces, nobles and diplomats raise your rank. For help with one of them, choose it and type ? when it asks how many.
+
+== inv1
+Soldiers fight your battles. Each comes from your serfs, eats 10 bushels a year, and is paid $2 a year, or $3 if you go to war.
+
+A noble leads 20 of them. You can arm 100, and 100 more for each foundry, and no more than a third as many as you have serfs.
+
+== inv2
+A market earns money every year. The more serfs you have to shop there, the more it earns.
+
+== inv3
+A grain mill earns money every year. The more grain you have in store, the more it earns.
+
+== inv4
+A palace brings 2 nobles with it, and you need palaces to rise in rank: 3 for a Prince, 7 for a King and 10 for an Emperor. The first is the cheapest.
+
+== inv5
+A foundry lets you arm 100 more soldiers. It earns more with a bigger army, and twice as much in a year you go to war.
+
+== inv6
+A shipyard lets you keep 50 more ships. It earns more with more land, and twice as much in a year you go to war.
+
+== inv7
+A noble leads 20 soldiers, and can guard your ships on a voyage. You need 100 serfs for each noble you keep.
+
+High taxes make the nobles' gifts cost you more at the end of the year.
+
+== inv8
+A diplomat can talk an enemy out of a battle: if their army is less than twice yours, they give you land instead of fighting. A stronger enemy beheads him.
+
+You can keep 3. You need 1 to be a Prince, and all 3 to be a King or Emperor.
+
+== inv9
+Ships carry serfs and goods to your colonies and islands, and fight before your army does. 5 can be beached to build a colony.
+
+You can keep 50 ships, and 50 more for each shipyard.
+
+== soldier
+This is your last chance this year to raise soldiers, at the price shown. Return or 0 buys none.
+
+A noble leads 20 soldiers, and you can arm 100, and 100 more for each foundry.
+
+== cargo
+Pick what to load by its number, as often as you like. L shows what's aboard, Y the colony's stats, and 0 sets sail.
+
+Take grain for the colonists to eat, and serfs to work there. Navigators cost $500 each. With one for every ship, a wind can't scatter your fleet. With a noble for every ship, pirates and mutineers can't take any.
+
+== load
+Type how many to take, up to the maximum shown. Return or 0 goes back to the manifest.
+
+The colony has room for 25,000 bushels, and for 100 serfs, and 100 more for each colony. A ship carries 50 serfs. A navigator costs $500.
+
+== exports
+A (Acquire) turns the colony's grain into exports: 2,000 bushels make a ton. S (Sell) turns exports back into grain, but a ton gives only 1,000 bushels. C goes on, and Y shows the colony's stats.
+
+Each ship can carry 2 tons home, where the market master pays cash. Leave grain for the colonists, who eat next.
+
+== convert
+Type how many tons to convert. Making a ton of exports takes 2,000 bushels. Turning a ton back into grain gives 1,000.
+
+Return or 0 goes back.
+
+== ships
+B (Beach) breaks up 5 ships to build a colony. M (Make) gives up a colony for 2 ships. C goes on, and Y shows the colony's stats.
+
+More colonies grow more grain and hold more serfs, but you need ships to get home and to carry your exports.
+
+== beach
+Type how many colonies to build. Each uses up 5 of your ships. Return or 0 goes back.
+
+Keep enough ships to carry your exports home, 2 tons in each.
+
+== abandon
+Type how many colonies to give up. Each gives you 2 ships. Return or 0 goes back.
+
+== colfeed
+Type how many of the colony's bushels to give the colonists. Return doesn't fill in the amount here.
+
+Give them less than half of what they need and they all starve.
+
+== colnobl
+Type how many of the colony's bushels to give the nobles who sailed with you. If they get less than they need, you lose them all.
+
+An empty granary is a disaster: the colony loses its serfs, its exports and half its colonies, and you're left with one ship.
+
+== natives
+Return gives the natives all they ask for, and keeps the peace.
+
+Give them less and they attack, and half of the colony's serfs are lost.
+
+== market
+S sells your cargo at the price offered. B (Barter) asks for a new price, better or worse. Try it more than twice and he closes shop. Y shows the colony's stats.
+
+H holds on to it, and what you don't sell becomes 2,000 bushels of grain a ton. With more than 10 tons, some spoils.
+
+== mktsell
+Type how many tons to sell at the price shown. Whatever you keep becomes 2,000 bushels of grain a ton.
+
+== isships
+Type how many ships to send to your island. Each has room for 100 units of cargo. The rest of your ships stay safe at home.
+
+== isload
+Type how many to put aboard, up to the maximum shown. Return or 0 goes back to the list.
+
+At the list of cargo, ? explains how much room everything takes.
+
+== ismake
+Type how many you want, up to the maximum shown. Anything higher gives you the maximum, and Return or 0 none.
+
+== isfeed
+This comes from the island's own grain. Return gives all they need, or all there is.
+
+Islanders who get less than half go hungry, and many are lost. Soldiers and horses starve if they get any less than they need.
+
+== explore
+E goes to see what's there. It may be treasure, horses, survivors or a lost colony, or it may cost you ships and cargo. C, or any other key, sails on. Y shows your stats.
+
+== raid
+A attacks the island. Your ships, nobles and soldiers fight its forts, cannons and garrison. Win, and you destroy a fort and carry off a share of its serfs, grain, horses, spices, exports and cannons. Lose, and your fleet is battered.
+
+C, or any other key, sails on in peace.
+
+== attack
+Type a ruler's number to attack them. L lists the rulers, Y shows your stats, and 0 or Return leaves everyone in peace.
+
+You can't attack the same ruler twice in one visit. R picks a fight with Lord Randall, whose army is always at least as big as yours.
+
+== battle
+Type a number. L lists the commands. 1 sends your ships, then your army, to win land. 2 destroys a palace and 3 steals a noble, if you get past the guards, who are stronger with forts. 4 stops fighting.
+
+5 sends a diplomat, who wins land without a battle if their army is less than twice yours, and loses his head if it isn't. 6 holds a joust, and 7 gives this ruler money.
+
+Cannons fire first and forts help the defender. Your horses help you attack. Press Space during a battle to retreat, which costs soldiers and perhaps cannons.
+
+== donate
+Type how much of your money to give this ruler. It's a gift, and it goes in the news. Return or 0 gives nothing.
+
+== quests
+Type a quest's number. L shows the list again, and 0 or Return stays at home. Quests 1 to 8 work out once in 4 tries, and cost nothing if they fail.
+
+They bring: 1, $30,000. 2, 30 horses. 3, 15 tons of timber. 4, 30,000 bushels. 5, 4,000 acres. 6, 20 tons of spices. 7, 4 nobles. 8, 6 cannons.
+
+Zircon (9) may give you a great deal, but don't make him angry.
+
+== champ
+Name the knight who will ride for you, up to 20 letters. He or she keeps the name, and gets better with every tournament. Return picks Sir Roland.
+
+== purse
+The purse is the prize, from 1,000 to 10,000 gold. Return makes it 2,000. If your champion wins the tournament, you keep it.
+
+A bigger purse brings better knights, who are harder to beat.
+
+== aim
+Press H for the helm: the hardest to hit, but worth 3 points, and the likeliest to knock the other knight off. S for the shield is the easiest, for 2 points. L for low is in between, for 1.
+
+A knight knocked off loses at once. Otherwise the most points after three passes wins.
+
+== ride
+Press C to charge: you hit more often and harder. Press S to ride steady: you're harder to hit, and to knock off.
+
+== town
+Type a letter. L shows the menu, and Q goes back to the Empire.
+
+Short of money? R sells your buildings and D is a gamble. S, U and W deal in serfs and soldiers. P may make nobles of your warriors, and X trains your army to fight better. T sets the taxes.
+
+== sellto
+Type how many to sell at the price shown. Return sells all of them, so type 0 if you want to keep them.
+
+== tax
+Type a tax rate from 1 to 50. Return or 0 leaves it alone.
+
+Higher taxes bring in more, but your foundries and shipyards earn less, the nobles' gifts cost more, and fewer people come to live in your realm. Above 25% thieves may rob you.
+
+== bet
+Type how much money to bet. Return or 0 leaves the table.
+
+You'll pick a number, and the odds shown are what you're paid if you're right. Lucifer takes 10 of your serfs when you lose, and 50 when you win.
+
+== pick
+Type a number from 1 to the one shown. If it's Lucifer's number, you win your bet times the odds.
+
+== auction
+Type how many of Utopia's serfs to buy at the price shown. Return or 0 buys none.
+
+The price changes with each visit, up to $250. Come back too often and the guards throw you out.
+
+== credits
+Type how many of your BBS credits to turn into money at the rate shown. You can't turn money back into credits. Return or 0 keeps them.
+
+== maint
+C sets the automatic reset and the credit exchange. E changes a ruler's stats, or adds or deletes a ruler. L lists the rulers. S empties the news. Q goes back to the game.
+
+R starts the game over, and every ruler is lost.
+
+== mname
+Type a ruler's name as it was entered, or their number, 1 to 24 (L on the menu lists them). Return goes back to the menu.
+
+== medit
+Type the number of the line to change, 0 for the name. Return finishes, and asks whether to save what you changed.
+
+To delete a ruler, choose 0 and type an up arrow as the name.
+
+== macres
+Type how many acres a ruler needs to become Emperor by land alone.
+
+== mrate
+Type how much Empire money a caller gets for each BBS credit, from 1 to 100. They exchange them in the Town.
