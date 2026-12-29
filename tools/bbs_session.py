@@ -21,17 +21,20 @@ this way, 11/20/2026).
     tools/bbs_session.py stop
 
 The disk is a configured system on one 1581 (all six Image drives on device
-8), e.g. a copy of one tools/visual_wf.py used. Monitor port 6590; the ML's
+8), e.g. a copy of one tools/visual_wf.py used. Monitor port 6590, or
+BBS_PORT: with a port and a disk each, several can run at once. BBS_COLS=40
+boots in 40 columns. tools/bbs_auto.py plays through prompts by rules. The ML's
 symbols (for the lightbar's redraw flag) from asm/ml.sym, or BBS_ML_SYM.
 """
 import os, sys, time, subprocess
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, 'tools'))
 from vmon import X128
-PORT = 6590
+PORT = int(os.environ.get('BBS_PORT', 6590))
+COLS = os.environ.get('BBS_COLS', '80')
 JIFFY = os.path.expanduser('~/Documents/c64/JiffyDOS')
 CHKTBL = 0x1300
-PIDFILE = os.path.join(REPO, 'build', 'bbs_session.pid')
+PIDFILE = os.path.join(REPO, 'build', 'bbs_session%s.pid' % ('' if PORT == 6590 else '.%d' % PORT))
 
 
 def attach():
@@ -72,7 +75,7 @@ def boot(disk):
     jiffy = []
     if os.path.exists(os.path.join(JIFFY, 'JDOS128.rom')):
         jiffy = ['-kernal', os.path.join(JIFFY, 'JDOS128.rom'), '-dos1581', os.path.join(JIFFY, 'Jiffy1581.rom')]
-    p = subprocess.Popen(['x128', '-80col', '+sound', '-remotemonitor', '-remotemonitoraddress',
+    p = subprocess.Popen(['x128', f'-{COLS}col', '+sound', '-remotemonitor', '-remotemonitoraddress',
                           f'127.0.0.1:{PORT}', '-ntsc', '-drive8type', '1581', *jiffy,
                           '-ds12c887rtc', '-ds12c887rtcbase', '0xd700', '-ds12c887rtcrunning',
                           '-warp', '-autostart', disk + ':boot 128'],

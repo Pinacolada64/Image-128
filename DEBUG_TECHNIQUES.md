@@ -185,6 +185,39 @@ types a demo's keys and writes an MP4 at the BBS's own speed, each key
 shown below the screen. `lightbar` and `columns` are built in; a demo of
 your own is a short Python file (`--help` has an example).
 
+## Trying a module in a running BBS
+
+After a change to a module, compile it, put it on a test disk, and play
+through it. Work on a copy of a configured 1581 disk.
+
+```
+tools/ccmod.sh i.empire i_emp.town
+cp mybbs.d81 build/t.d81
+tools/empseed.py build/t.d81 '1=.,9000,300,.,.,.,.,5000'
+tools/bbs_session.py boot build/t.d81
+tools/bbs_session.py update build/t.d81 build/i.empire.prg build/i_emp.town.prg
+tools/bbs_auto.py mine.py tools/bbs_auto_empire.py
+tools/bbs_session.py stop
+```
+
+- `tools/ccmod.sh` compiles only the modules you name, as `asm/build.sh`
+  does, in seconds. The disk images aren't changed.
+- `tools/bbs_session.py` boots the disk in x128 and logs on as the sysop
+  (`boot`), types and shows the screen a step at a time (`type`, `screen`),
+  and puts modules on the disk while it's running (`update`). `BBS_COLS=40`
+  boots in 40 columns. `BBS_PORT` is the monitor's port: with a port and a
+  disk each, several can run at once.
+- `tools/bbs_auto.py` answers prompts by rules, and logs what's on the
+  screen with the time. A rules file is a few lines of Python: a prompt, and
+  what to type at it each time it shows. `tools/bbs_auto_empire.py` has
+  rules for a year of Empire, to give after your own. It stops, and shows
+  the prompt, at one no rule answers.
+- `tools/empseed.py` lists and sets Empire's rulers in a disk image, for
+  testing with a poor ruler, a big army, or all 24 places taken. Not while
+  x128 has the disk: the BBS wouldn't see all of the change.
+
+Each one's `--help`, or its first lines, has the details.
+
 ## Using features in VICE
 
 The x128 (VICE 3.8) command-line switches that give Image the hardware
