@@ -95,8 +95,8 @@ the **H**elm, **S**hield or **L**ow, and **C**harge or ride **S**teady.
    (Lord, Prince, King, Emperor), and another year or not.
 
 **Help**: `?` at a prompt explains it: what is being asked, and what each
-answer does. Where `?` lists the choices instead (the menu, investments,
-the battle, the quests, the Town...), `??` is the help. The questions
+answer does. `L` lists the choices, where there's a list (the menu,
+investments, the battle, the quests, the Town...). The questions
 answered with one key, `Y` or `N`, have none.
 
 The Town (`T`) has Lucifer's Den, Warrior Promotion, the Realtor's
@@ -276,9 +276,8 @@ in 16. A module shows it after its input, then asks again:
 if left$(an$,1)="{f2}" then a$="feed":gosub {$33}390:goto {:_220}
 ```
 
-A typed `?` arrives as `{f2}` (`chr$(137)`). Where `?` alone lists the
-choices, test for `"{f2:2}"` (`??`) before it. The input has to allow 2
-characters. The investments' "Buy how many?" has a file for each,
+A typed `?` arrives as `{f2}` (`chr$(137)`). `?` is always the
+help; `L` lists the choices, where a prompt has a list. The investments' "Buy how many?" has a file for each,
 `inv1`-`inv9`. With no file, it says there's no help yet.
 
 `{:sub.help}` changes `a$`, `dr`, `e%` and `l9`, and closes file 2: the

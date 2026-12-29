@@ -20,11 +20,11 @@
 {:_2}
 ' FIXED: save stats if carrier dropped!
 	&"{f6:2}{cyan}Town Command{lt. blue} -->{lt. green} {pound}i1":if tr%<1 then {:_8}
-	if an$="{f2:2}" then a$="town":gosub {$33}390:goto {:_2}
-	on -(an$="R")-2*(an$="L")-3*(an$="S")-4*(an$="T")-5*(an$="X") gosub {:_26},{:_84},{:_106},{:_76},{:_420}
+	if left$(an$,1)="{f2}" then a$="town":gosub {$33}390:goto {:_2}
+	on -(an$="R")-2*(an$="D")-3*(an$="S")-4*(an$="T")-5*(an$="X") gosub {:_26},{:_84},{:_106},{:_76},{:_420}
 ' 128: Y 1, P 2, W 3, U 4 (1.2: -2*(P)*3-(W)*4-(U): P 6, W 4, U 1 as Y)
 	on -(an$="Y")-2*(an$="P")-3*(an$="W")-4*(an$="U") gosub {$33}071,{:_258},{:_270},{:_400}
-	on -(an$="{f2}")-2*(an$="C" and ln=1) gosub {:sub.town_menu},{:_500}
+	on -(an$="L")-2*(an$="C" and ln=1) gosub {:sub.town_menu},{:_500}
 	if an$<>"Q" then {:_2}
 {:_8}
 	&"{f6}{white}Heading back to the Empire....{f6:2}":wz=.:z8=1:return
@@ -153,7 +153,7 @@
 {:sub.town_menu}
 	&"{clear}{f6:3}{lt. blue}{pound}{back arrow}15Town Menu{f6:2}"
 	if ln=1 then:&"{cyan}    [C] {lt. green}Cyclone's ND Teller{f6}"
-	&"{cyan}    [L] {lt. green}Lucifer's Den{f6}"
+	&"{cyan}    [D] {lt. green}Lucifer's Den{f6}"
 	&"{cyan}    [P] {lt. green}Warrior Promotion{f6}"
 	&"{cyan}    [R] {lt. green}Realtor's Advice{f6}"
 	&"{cyan}    [S] {lt. green}Slave Market{f6}"
@@ -162,7 +162,9 @@
 	&"{cyan}    [W] {lt. green}Buy Warriors{f6}"
 	&"{cyan}    [X] {lt. green}Train Warriors{f6}"
 	&"{cyan}    [Y] {lt. green}Your Status{f6:2}"
-	&"{cyan}    [Q] {lt. green}Return to the Empire{f6}":return
+	&"{cyan}    [Q] {lt. green}Return to the Empire{f6:2}"
+	&"{cyan}    [L] {lt. green}List this menu{f6}"
+	&"{cyan}    [?] {lt. green}Help{f6}":return
 {:_142}
 	&"{f6}{lt. green}You have ":x=sf:a$="serf":gosub {$33}210:&"."
 ' 128: la/sf as it is ((la/nb)/(sf/nb) divided by zero with no nobles), and

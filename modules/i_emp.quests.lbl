@@ -30,9 +30,9 @@
 	n=9:x=1:s=.:im=1:gosub 432:j=.:gosub 83
 	&"{f6}{lt. red}(Zircon's help is a gamble!){f6}"
 {:prompt}
-	&"{f6}{lt. blue}{rvrs on}QUEST{rvrs off}{white} 1-9 (?=Menu, 0=None) >> {pound}i1":if tr%<1 then return
-	if an$="{f2:2}" then a$="quests":gosub {$33}390:goto {:prompt}
-	if an$="{f2}" then {:menu}
+	&"{f6}{lt. blue}{rvrs on}QUEST{rvrs off}{white} 1-9 (L=List, 0=None, ?=Help) >> {pound}i1":if tr%<1 then return
+	if left$(an$,1)="{f2}" then a$="quests":gosub {$33}390:goto {:prompt}
+	if an$="L" then {:menu}
 	qx=int(val(an$)):if qx>9 then {:menu}
 	if qx<1 then return
 	if qx=9 then {:zircon}

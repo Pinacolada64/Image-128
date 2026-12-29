@@ -9,7 +9,7 @@ Your Stats (Y) shows your realm and your island, Other Rulers (O) everyone else'
 
 Climb from Lord to Prince, King and Emperor by building. A Prince needs 10 markets, 6 mills, 3 palaces, 2 foundries, 2 shipyards, a diplomat, 16 nobles, over 3,000 serfs, and more than 5 acres for each serf.
 
-Type ? here for the menu. At other prompts ? or ?? explains what you're being asked.
+L lists the menu. At any prompt, ? explains what you're being asked.
 
 == joust
 In a royal tournament (R) you put up a purse and your champion rides against two knights in turn. You choose how to aim and ride, and a champion gets better with practice.
@@ -40,7 +40,7 @@ Each soldier needs 10 bushels for the year. Return gives them all they need, or 
 An army that gets any less won't march, so you can't attack anyone this year.
 
 == invest
-Type the number of what you want to buy, then how many. ? lists them with their prices, Y shows your stats, and 0 or Return finishes.
+Type the number of what you want to buy, then how many. L lists them with their prices, Y shows your stats, and 0 or Return finishes.
 
 Markets, mills, foundries and shipyards earn money every year. Soldiers and ships cost money but fight. Palaces, nobles and diplomats raise your rank. For help with one of them, choose it and type ? when it asks how many.
 
@@ -85,7 +85,7 @@ This is your last chance this year to raise soldiers, at the price shown. Return
 A noble leads 20 soldiers, and you can arm 100, and 100 more for each foundry.
 
 == cargo
-Pick what to load by its number, as often as you like. ? shows what's aboard, Y the colony's stats, and 0 sets sail.
+Pick what to load by its number, as often as you like. L shows what's aboard, Y the colony's stats, and 0 sets sail.
 
 Take grain for the colonists to eat, and serfs to work there. Navigators cost $500 each. With one for every ship, a wind can't scatter your fleet. With a noble for every ship, pirates and mutineers can't take any.
 
@@ -165,12 +165,12 @@ A attacks the island. Your ships, nobles and soldiers fight its forts, cannons a
 C, or any other key, sails on in peace.
 
 == attack
-Type a ruler's number to attack them. ? lists the rulers, Y shows your stats, and 0 or Return leaves everyone in peace.
+Type a ruler's number to attack them. L lists the rulers, Y shows your stats, and 0 or Return leaves everyone in peace.
 
-You can't attack the same ruler twice in one visit. L picks a fight with Lord Randall, whose army is always at least as big as yours.
+You can't attack the same ruler twice in one visit. R picks a fight with Lord Randall, whose army is always at least as big as yours.
 
 == battle
-Type a number. ? lists the commands. 1 sends your ships, then your army, to win land. 2 destroys a palace and 3 steals a noble, if you get past the guards, who are stronger with forts. 4 stops fighting.
+Type a number. L lists the commands. 1 sends your ships, then your army, to win land. 2 destroys a palace and 3 steals a noble, if you get past the guards, who are stronger with forts. 4 stops fighting.
 
 5 sends a diplomat, who wins land without a battle if their army is less than twice yours, and loses his head if it isn't. 6 holds a joust, and 7 gives this ruler money.
 
@@ -180,7 +180,7 @@ Cannons fire first and forts help the defender. Your horses help you attack. Pre
 Type how much of your money to give this ruler. It's a gift, and it goes in the news. Return or 0 gives nothing.
 
 == quests
-Type a quest's number. ? shows the list again, and 0 or Return stays at home. Quests 1 to 8 work out once in 4 tries, and cost nothing if they fail.
+Type a quest's number. L shows the list again, and 0 or Return stays at home. Quests 1 to 8 work out once in 4 tries, and cost nothing if they fail.
 
 They bring: 1, $30,000. 2, 30 horses. 3, 15 tons of timber. 4, 30,000 bushels. 5, 4,000 acres. 6, 20 tons of spices. 7, 4 nobles. 8, 6 cannons.
 
@@ -203,9 +203,9 @@ A knight knocked off loses at once. Otherwise the most points after three passes
 Press C to charge: you hit more often and harder. Press S to ride steady: you're harder to hit, and to knock off.
 
 == town
-Type a letter. ? shows the menu, and Q goes back to the Empire.
+Type a letter. L shows the menu, and Q goes back to the Empire.
 
-Short of money? R sells your buildings and L is a gamble. S, U and W deal in serfs and soldiers. P may make nobles of your warriors, and X trains your army to fight better. T sets the taxes.
+Short of money? R sells your buildings and D is a gamble. S, U and W deal in serfs and soldiers. P may make nobles of your warriors, and X trains your army to fight better. T sets the taxes.
 
 == sellto
 Type how many to sell at the price shown. Return sells all of them, so type 0 if you want to keep them.

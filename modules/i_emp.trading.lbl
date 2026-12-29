@@ -257,11 +257,11 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 	in$(1)="Soldier":in$(2)="Market":in$(3)="Mill":in$(4)="Palace":in$(5)="Foundry":in$(6)="Shipyard":in$(7)="Noble":in$(8)="Diplomat"
 	in$(9)="Ship":in(1)=10:in(2)=1000:in(3)=2000:gosub {:sub.price_adjust}:in(5)=7000:in(6)=8000:in(7)=25000:in(8)=50000:in(9)=5000
 {:_296}
-	poke 53252,2:lp=1:&"{f6:2}{cyan}Which investment? (0=None  ?=List  Y=Your Stats){f6}{lt. green}>>{lt. blue} ":&"{pound}i1":if tr%<1 then {$33}030
+	poke 53252,2:lp=1:&"{f6:2}{cyan}Which investment? (0=None  L=List  Y=Your Stats  ?=Help){f6}{lt. green}>>{lt. blue} ":&"{pound}i1":if tr%<1 then {$33}030
 ' 128: in=an, the investment chosen (1.2 never set in: 0, so in$(0) "",
 ' in(0) $0, and on in goto fell through to soldiers: anything bought free soldiers)
-	if an$="{f2:2}" then a$="invest":gosub {$33}390:goto {:_296}
-	gosub {$33}015:in=an:gosub {$33}070:if an$="{f2}" then gosub {:sub.invest_menu}
+	if left$(an$,1)="{f2}" then a$="invest":gosub {$33}390:goto {:_296}
+	gosub {$33}015:in=an:gosub {$33}070:if an$="L" then gosub {:sub.invest_menu}
 ' 128: two ifs: 1.2's on -(an$="0" or an$="")-2*(an<1 or an>9) was 3 for
 ' "0" (both true), and fell through to buying
 ' 128: return: i.empire's next line is 3108, where the goto went (it left

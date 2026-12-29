@@ -21,12 +21,12 @@
 
 {:combat_start}
 {nice:10}
-	lp=1:&"{f6:2}{white}(0=Nobody  ?=List  Y=Your Stats  L=Lord Randall){f6}{cyan}Attack whom? >> {lt. blue} ":&"{pound}i1"
+	lp=1:&"{f6:2}{white}(0=Nobody  L=List  R=Lord Randall  Y=Your Stats  ?=Help){f6}{cyan}Attack whom? >> {lt. blue} ":&"{pound}i1"
 	bn=0:if tr%<1 then {$33}030
 	if an$="0"or an$=""then:&"{f6}{red}No attack!{f6}":goto {:_182}
-	if an$="L"then {:_625}
-	if an$="{f2:2}" then a$="attack":gosub {$33}390:goto {:combat_start}
-	if an$="{f2}"then gosub {$33}050:goto {:combat_start}
+	if an$="R"then {:_625}
+	if left$(an$,1)="{f2}" then a$="attack":gosub {$33}390:goto {:combat_start}
+	if an$="L"then gosub {$33}050:goto {:combat_start}
 	gosub {$33}070
 	g1=int(val(an$)):if g1<1 or g1>25 then {:combat_start}
 ' get enemy name:
@@ -67,10 +67,10 @@
 	if af=1 or wa<1 then:&"{f6:2}{yellow}Your army is immobilized!":goto {:_182}
 	sd=0:nj=.
 {:_36}
-	&"{f6:2}{cyan}Battle command [1-7] {lt. green}>>{lt. blue}{pound}i1":
+	&"{f6:2}{cyan}Battle command (1-7 L=List ?=Help) {lt. green}>>{lt. blue}{pound}i1":
 	if tr%<1 then {$33}030
-	if an$="{f2:2}" then a$="battle":gosub {$33}390:goto {:_36}
-	cm=val(an$):if an$=""or an$="{f2}"then gosub {:_378}:goto {:_36}
+	if left$(an$,1)="{f2}" then a$="battle":gosub {$33}390:goto {:_36}
+	cm=val(an$):if an$=""or an$="L"then gosub {:_378}:goto {:_36}
 	on cm goto {:_60},{:combat_110},{:_144},{:combat_164},{:_42},{:_124},{:_600}:goto {:_36}
 {:_42}
 	if f%(6)<1 then:&"{f6:2}{yellow}You have no Diplomats!{f6:2}":goto {:_36}

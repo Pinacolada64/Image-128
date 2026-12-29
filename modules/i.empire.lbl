@@ -417,10 +417,10 @@
 ' on, 1 won, 2 lost. Uses ei$, ei(), j7, l7, v7, w7, z7, o7, i9, x, a$
 ' No ruler's island to raid (one ruler on the BBS, or no forts yet): 1 in
 ' 4, Lord Randall's (j7 0), as combat has him for a stand-in: the same
-' each time, not saved (Dbg: L)
+' each time, not saved (Dbg: R)
 	h7=.:if db=. then {:raid_try}
-	&"{f6}{yellow}Dbg{white}: a raid{comma} 0 none{comma} 1-24 a ruler's island{comma} L Lord Randall's {pound}i1":if an$="0" then return
-	if an$="L" then gosub {:randall_isle}:goto {:raid_found}
+	&"{f6}{yellow}Dbg{white}: a raid{comma} 0 none{comma} 1-24 a ruler's island{comma} R Lord Randall's {pound}i1":if an$="0" then return
+	if an$="R" then gosub {:randall_isle}:goto {:raid_found}
 	j7=val(an$):if j7 then gosub {:raid_read}:h7=-(ei$>""):goto {:raid_found}
 {:raid_try}
 	for l7=1 to 10:j7=fn r(24):gosub {:raid_read}:if ei$>"" then if ei(21)>=1 and ei(20)>=3 then h7=1:l7=10
@@ -602,8 +602,8 @@
 {:sub.help}
 ' 12/28/2026 (user): the help for a prompt: a$ its topic (7 characters at
 ' most), the text s.emp6.h.<topic> (from games/empire6/help.txt, by
-' tools/emphelp.py). A prompt calls it when ? is typed, or ?? where ? lists
-' the choices, then asks again. Changes a$, dr, e% and l9, closes file 2
+' tools/emphelp.py). A prompt calls it when ? is typed (L lists the
+' choices), then asks again. Changes a$, dr, e% and l9, closes file 2
 	a$="s.emp6.h."+a$:&"{f6:2}":gosub {:sub.show_text}:if e% then:&"{yellow}There's no help here yet.{f6}"
 	return
 
