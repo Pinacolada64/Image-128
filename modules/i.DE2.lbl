@@ -38,7 +38,7 @@
 3052 gosub1:&,2,2:nn$=a$:&,2,2:pd$=a$:on-(a$="{^}"ora$="RES")goto3062
 3054 b$=nn$:&"{f6}Is {f5}{pound}$b{f5} Correct?: ":gosub96:ifa=.then3042
 3056 close2:goto3066
-3058 im=10:gosub445:ifi=.then:lp=1:&"{f6}{f5}{pound}v7{f5} Not Found In User File.{f6}":goto3042
+3058 im=10:gosub445:ifi=.then:lp=1:&"{f6}{f5}{pound}v7{f5} Not Found In User File.":goto3042
 3060 x=i:gosub35:gosub1:&,2,2:nn$=a$:&,2,2:pd$=a$:goto3066
 3062 &"{f6}":&nn$:&" Doesn't Exist.{f6}":goto3042
 3064 fl=1:close2:return

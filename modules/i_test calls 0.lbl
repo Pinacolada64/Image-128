@@ -132,7 +132,7 @@
 
 {:4500} ' &,4: frommodem
 ' &,4: a byte from the modem into peek(6), 0 when none has come
-	&"{f6}&{comma}4 Get Byte from Modem{f6:2}":lp=1:&"&{comma}4 reads a byte from the modem into peek(6){comma} 0 when none has come. Each one for 5 seconds{colon}{f6}"
+	&"{f6}&{comma}4 Get Byte from Modem{f6:2}":lp=1:&"&{comma}4 reads a byte from the modem into peek(6){comma} 0 when none has come. Each one for 5 seconds{colon}"
 	for i=1 to 50:&,22,1:&,4:c=peek({sym:sareg}):if c then:&"{pound}!c "
 	next:&"{f6}(At the console{comma} only what the modem itself says{comma} if anything.){f6}":return
 
@@ -163,7 +163,7 @@
 ' translate tables, 12 net alarms (0-6: a BASIC module, over this one). The
 ' lightbar's labels loaded again, as im 3110 does
 	&"{f6}&{comma}7 Load File{f6:2}":lp=1:&"&{comma}7{comma}dev{comma}seg loads a$ into segment seg{colon} 2 a ++ overlay{comma} 7 print modes{comma} 8 the lightbar's labels{comma} "
-	lp=1:&"9 alarms{comma} 10/11 translate tables{comma} 12 net alarms (0-6{colon} a BASIC module). The lightbar's labels again{colon}{f6}"
+	lp=1:&"9 alarms{comma} 10/11 translate tables{comma} 12 net alarms (0-6{colon} a BASIC module). The lightbar's labels again{colon}"
 	dr=3:gosub 3:a$=dr$+"e.lightbar":&"&{comma}7{comma}"+mid$(str$(dv%),2)+"{comma}8 ({pound}$a)":&,7,dv%,8:gosub 5:&a$:return
 
 {:4900} ' &,8: dskdir
@@ -228,28 +228,28 @@
 ' 5 a%(), 6 c%(), 7 d%(), 8 e%(), 9 f%(), 10 ac%(), 11 so%(). Most are im's
 ' own: only tt$() here
 	&"{f6}&{comma}11 Clear Array{f6:2}":lp=1:&"&{comma}11{comma}n empties array n{colon} 0 tt$(){comma} 1 bb$(){comma} 2 dt$(){comma} 3 ed$(){comma} 4 nn$(){comma} 5 a%(){comma} "
-	lp=1:&"6 c%(){comma} 7 d%(){comma} 8 e%(){comma} 9 f%(){comma} 10 ac%(){comma} 11 so%(). Most are im's own{colon} tt$() here.{f6}"
+	lp=1:&"6 c%(){comma} 7 d%(){comma} 8 e%(){comma} 9 f%(){comma} 10 ac%(){comma} 11 so%(). Most are im's own{colon} tt$() here."
 	tt$(1)="one":tt$(2)="two":tt$(3)="three":&"Before{colon}       ":gosub {:sub.tt3}:&,11,0:&"After &{comma}11{comma}0{colon}":gosub {:sub.tt3}:return
 {:sub.tt3}
 	for i=1 to 3:&" tt$({pound}!i){equal}{quotation}"+tt$(i)+"{quotation}":next:&"{f6}":return
 
 {:5300} ' &,12: New User
 ' &,12,lfn: &,3 without the abort keys (it shows the new user files)
-	&"{f6}&{comma}12 New User (Read File{comma} No Abort){f6:2}":lp=1:&"&{comma}12{comma}lfn is &{comma}3 that can't be stopped{colon} for the new user files.{f6}"
+	&"{f6}&{comma}12 New User (Read File{comma} No Abort){f6:2}":lp=1:&"&{comma}12{comma}lfn is &{comma}3 that can't be stopped{colon} for the new user files."
 	gosub {:sub.tmp_make}:gosub {:sub.tmp_open}:if e% then {:sub.tmp_gone}
 	&,12,2:goto {:sub.tmp_gone}
 
 {:5400} ' &,13: arbit
 ' &,13,1,n: the Lt. Kernal's lock n (0-15) taken, waiting while another
 ' station has it; &,13,2,n: given back. Without one, both do nothing
-	&"{f6}&{comma}13 arbit{f6:2}":lp=1:&"&{comma}13{comma}1{comma}n takes the Lt. Kernal's lock n (0-15){comma} waiting while another station has it; &{comma}13{comma}2{comma}n gives it back.{f6}"
+	&"{f6}&{comma}13 arbit{f6:2}":lp=1:&"&{comma}13{comma}1{comma}n takes the Lt. Kernal's lock n (0-15){comma} waiting while another station has it; &{comma}13{comma}2{comma}n gives it back."
 	if lk%=. then:&"(No Lt. Kernal here{colon} both do nothing.){f6}"
 	&,13,1,1:&"&{comma}13{comma}1{comma}1{colon} lock 1 taken{f6}":&,13,2,1:&"&{comma}13{comma}2{comma}1{colon} given back{f6}":return
 
 {:5500} ' &,14: Dump Array
 ' &,14,lfn,n: tt$(1)-tt$(n) written to file lfn, a return after each:
 ' to the screen (device 3), then to e.tc.tmp, which &,3 shows
-	&"{f6}&{comma}14 Dump Array{f6:2}":lp=1:&"&{comma}14{comma}lfn{comma}n writes tt$(1)-tt$(n) to file lfn{colon} the screen (device 3) first{comma} the console only{colon}{f6}"
+	&"{f6}&{comma}14 Dump Array{f6:2}":lp=1:&"&{comma}14{comma}lfn{comma}n writes tt$(1)-tt$(n) to file lfn{colon} the screen (device 3) first{comma} the console only{colon}"
 	gosub {:sub.tmp_make}:open 3,3:&,14,3,4:close 3
 	gosub {:sub.tmp_open}:if e% then {:sub.tmp_gone}
 	&"{f6}...then a file (e.tc.tmp){comma} shown with &{comma}3{colon}{f6}":&,3,2:goto {:sub.tmp_gone}
@@ -342,14 +342,14 @@
 ' &,16 and &,17: the ++ overlay last loaded (&,7,dv%,2: at $1c00, $1c03),
 ' which reads its own arguments. ++ netsub's &,16,255: its version in a%
 	&"{f6}&{comma}16 The ++ Overlay{f6:2}":lp=1:&"&{comma}16 and &{comma}17 run the ++ overlay last loaded (at $1c00 and $1c03){comma} which reads its own arguments. "
-	lp=1:&"++ netsub's &{comma}16{comma}255 puts its version in a%{colon}{f6}"
+	lp=1:&"++ netsub's &{comma}16{comma}255 puts its version in a%{colon}"
 	a$="netsub":gosub 28:if e% then:&a$:return
 	a%=-1:&,16,255:&"&{comma}16{comma}255{colon} a%{equal}{pound}%a (expect 10){f6}":return
 
 {:5800} ' &,17: sys49155
 ' &,17: the ++ overlay's second entry ($1c03). None of the overlays has one
 ' (++ netsub's $1c03 is in the middle of its first), so it isn't called
-	&"{f6}&{comma}17{f6:2}":lp=1:&"&{comma}17 runs the ++ overlay's second entry ($1c03). None of the overlays has one{comma} so it isn't called here.{f6}":return
+	&"{f6}&{comma}17{f6:2}":lp=1:&"&{comma}17 runs the ++ overlay's second entry ($1c03). None of the overlays has one{comma} so it isn't called here.":return
 
 {:5900} ' &,18: Screen Mode
 ' &,18,x: the console's mask (the status lines at the bottom) turned off or

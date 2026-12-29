@@ -71,7 +71,7 @@
 4114 x=zz%:gosub{$33}446:gosub4142:gosub62:np$=np$+"2":np=np+1:rn=rn+1
 4116 dt$(rn)=d1$+"10001011200"
 4118 ed$(rn)=tt$:nn$(rn)=zz$:c%(rn)=.:d%(rn)=.:s=rn:gosub{$33}146:return
-4120 f1=.:lp=1:&"{f6}Your Title Must Be Unique To This {pound}$h.{f6}":goto4090
+4120 f1=.:lp=1:&"{f6}Your Title Must Be Unique To This {pound}$h.":goto4090
 4122 lm=1:goto{$33}402
 4124 on-(q=.)goto{$33}228:z$="SM":a$=z$:goto70
 4126 if(na$<>nn$(br)and"*"+na$<>nn$(br)ord%(br))andq=.then4036

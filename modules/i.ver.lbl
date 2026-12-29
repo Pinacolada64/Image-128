@@ -8,7 +8,7 @@
 {alpha:alt}
 
 3000 rem display version
-3002 &,5:a=lp:lp=1:&"{f6}Image BBS 128 v1.0: {pound}$a{f6}"
+3002 &,5:a=lp:lp=1:&"{f6}Image BBS 128 v1.0: {pound}$a"
 ' 12/01/2026: each "++" overlay's build date and time (asm/ovlver.asm):
 ' loaded through im 28, asked with &,16,254,254 (++ 2, run with sys, wants
 ' y 254 as well), and a$ copied at once (it points into the overlay). An

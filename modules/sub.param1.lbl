@@ -256,8 +256,8 @@
 62210 ifathenco%=a
 62212 an$=co$(co%):co$=an$:gosub380:&"{f6}{pound}v7{f6}":&,9:gosub62000:iftr%<1thenreturn
 ' the U/D protocol (61000: Return, or a number not on the list, keeps it)
-62220 lp=1:&"{f6}To send or receive files here{comma} your terminal program and the BBS must use the same protocol. Choose one yours has.{f6}"
-62222 lp=1:&"{f6}It's set to {pound}$b. Press "+ek$+" to keep it.{f6}":an$="":gosub61000:iftr%<1thenreturn
+62220 lp=1:&"{f6}To send or receive files here{comma} your terminal program and the BBS must use the same protocol. Choose one yours has."
+62222 lp=1:&"{f6}It's set to {pound}$b. Press "+ek$+" to keep it.":an$="":gosub61000:iftr%<1thenreturn
 ' ++ visual and cursor menus need a cursor the BBS can move: C/G and ANSI
 62230 gosub61602:a=.:ifcthen62240
 62232 lp=1:&"{f6:2}You can write messages in a line editor{comma} or in a full-screen editor{comma} where the cursor keys move anywhere in the text. Use the full-screen editor{question} "

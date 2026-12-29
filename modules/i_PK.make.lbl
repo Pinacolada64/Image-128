@@ -44,7 +44,7 @@
 	if a=7 then jl$=l$:gosub 3830:gosub 3880:t$=jx$+" ("+a$+")":if jg$="c" then t$=t$+" may be edited"
 	if a=9 then jd=val(t$):gosub 3880:k$=mid$(t$,3,1):t$=mid$(t$,5)+" ("+a$+")":if k$="k" then t$=t$+" kept"
 	if a=10 then gosub 3890:t$=jp$
-	lp=1:&"{lt. blue}"+j5$+" {cyan}"+t$+"{f6}":return
+	lp=1:&"{lt. blue}"+j5$+" {cyan}"+t$:return
 
 ' l$ is another line
 {:put}

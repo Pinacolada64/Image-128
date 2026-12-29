@@ -36,7 +36,7 @@
 {:4300} ' &,42: ecs commands
 ' &,42: an$ checked against the ECS definitions (a%, b$, a$, b% back);
 ' &,42,2: the definitions into tt$(), a% the count; 4 and 5 load and save
-	&"{f6}&{comma}42 ECS Commands{f6:2}":lp=1:&"&{comma}42 checks an$ against the ECS definitions; &{comma}42{comma}2 copies them into tt$() with a% the count{colon}{f6}"
+	&"{f6}&{comma}42 ECS Commands{f6:2}":lp=1:&"&{comma}42 checks an$ against the ECS definitions; &{comma}42{comma}2 copies them into tt$() with a% the count{colon}"
 	&,42,2:n=a%:&"{pound}%a definitions (each{colon} two bytes of flags{comma} then the command and its file){colon}{f6}":for i=1 to n:&mid$(tt$(i),3)+"{f6}":if rc then i=n
 	next:return
 
@@ -48,7 +48,7 @@
 
 {:4500} ' &,44: trace
 ' &,44: the console mask's P=, V= and L= redrawn, and ak$ rebuilt for ll%
-	&"{f6}&{comma}44 trace{f6:2}":&,44:lp=1:&"&{comma}44 redraws P{equal}{comma} V{equal} and L{equal} on the console's mask and rebuilds ak$ for ll% (the wedge does both between statements anyway).{f6}":return
+	&"{f6}&{comma}44 trace{f6:2}":&,44:lp=1:&"&{comma}44 redraws P{equal}{comma} V{equal} and L{equal} on the console's mask and rebuilds ak$ for ll% (the wedge does both between statements anyway).":return
 
 {:4600} ' &,45: prtvar
 ' &,45,v: string variable v printed (as &,9 numbers them: 0 an$, 1 a$, 2
@@ -64,7 +64,7 @@
 {:4800} ' &,47: carchk
 ' &,47: peek(6) 0 (at the console, or the carrier there), 1 (the carrier
 ' lost), 2 (the time used up)
-	&"{f6}&{comma}47 carchk{f6:2}":&,47:x=peek({sym:sareg}):lp=1:&"&{comma}47{colon} {pound}!x (0{colon} the console{comma} or the carrier there; 1 the carrier lost; 2 the time used up){f6}":return
+	&"{f6}&{comma}47 carchk{f6:2}":&,47:x=peek({sym:sareg}):lp=1:&"&{comma}47{colon} {pound}!x (0{colon} the console{comma} or the carrier there; 1 the carrier lost; 2 the time used up)":return
 
 {:4900} ' &,48: getkbd
 ' &,48: the console's next key in peek(6), 0 for none
@@ -94,7 +94,7 @@
 ' &,52,f,op: flag f (0-127; the lightbar's first page 0-31, position p's
 ' checks 2p and 2p+1): op 0 clear, 1 set, 2 toggle, 3 into a%, 4 the
 ' lightbar to f, 5 its bit in peek(6). Read here (op 3): * on
-	&"{f6}&{comma}52 Lightbar{f6:2}":lp=1:&"&{comma}52{comma}f{comma}op{colon} op 0 clears flag f{comma} 1 sets it{comma} 2 toggles it{comma} 3 reads it into a%. The first page's (* on){colon}{f6}"
+	&"{f6}&{comma}52 Lightbar{f6:2}":lp=1:&"&{comma}52{comma}f{comma}op{colon} op 0 clears flag f{comma} 1 sets it{comma} 2 toggles it{comma} 3 reads it into a%. The first page's (* on){colon}"
 	q$="SysAcsLocTsrChtNewPrtU/DAscAnsExpUnvTrcBelNetMac"
 	for i=0 to 15:&,52,i*2,3:x=a%:&,52,i*2+1,3:&mid$(" *",x+1,1)+mid$(q$,i*3+1,3)+mid$(" *",a%+1,1)+"  ":if (i and 3)=3 then:&"{f6}"
 	next:return
@@ -115,14 +115,14 @@
 	&,53,255:x=peek({sym:curdsp}):&"After &{comma}53{comma}255{colon} curdsp{equal}{pound}!x (expect 255){f6}"
 ' idle timer: does I= count on the sysop screen while curdsp is not 0?
 ' (only shown when the screen is in its normal mode)
-	&,53,1:lp=1:&"{f6}Idle timer on{colon} watch for I{equal} counting on the sysop screen{comma} then hit a key{colon} {pound}g1{f6}"
+	&,53,1:lp=1:&"{f6}Idle timer on{colon} watch for I{equal} counting on the sysop screen{comma} then hit a key{colon} {pound}g1"
 	&,53,q:x=peek({sym:curdsp}):&"Restored{colon}       curdsp{equal}{pound}!x{f6}":return
 
 {:5500} ' &,54: text editor interface
 ' &,54,e: the message editor on tt$() (e 0 new text, 1-3 back into it);
 ' peek(7): how it was left. It needs sub.editor's setup
 	&"{f6}&{comma}54 Text Editor{f6:2}":lp=1:&"&{comma}54{comma}e runs the message editor on tt$() (e 0 new text{comma} 1-3 back into it); peek(7) is how it was left (0 aborted{comma} 1 saved...). "
-	lp=1:&"It needs sub.editor's setup{comma} so modules use sub.editor{comma} not &{comma}54. Not called here.{f6}":return
+	lp=1:&"It needs sub.editor's setup{comma} so modules use sub.editor{comma} not &{comma}54. Not called here.":return
 
 {:5600} ' &,55: output
 ' poke 254,c:&,55: c through Image's output, then a key checked (peek(6)):
@@ -133,7 +133,7 @@
 {:5700} ' &,56: chatmode
 ' &,56: chat mode, the keyboard and modem relayed while the Cht checkmark
 ' (flag 8) is on; with it off, back at once. Off here, then put back
-	&"{f6}&{comma}56 chatmode{f6:2}":lp=1:&"&{comma}56 is chat mode{colon} the keyboard and the modem relayed until the Cht checkmark is off. With it off{colon}{f6}"
+	&"{f6}&{comma}56 chatmode{f6:2}":lp=1:&"&{comma}56 is chat mode{colon} the keyboard and the modem relayed until the Cht checkmark is off. With it off{colon}"
 	&,52,8,3:o=a%:&,52,8,0:&,56:&,52,8,o:&"{f6}(Back at once.){f6}":return
 
 {:5800} ' &,57: relread
@@ -152,7 +152,7 @@
 {:5900} ' &,58: setalarm
 ' &,58,h,m: CIA #1's time of day alarm (h as in d1$: 81-92 PM). Nothing on
 ' the 128 uses it: CIA #1's interrupts are off
-	&"{f6}&{comma}58 setalarm{f6:2}":lp=1:&"&{comma}58{comma}h{comma}m sets CIA #1's time of day alarm. Nothing on the 128 uses it (CIA #1's interrupts are off){colon} not called here.{f6}":return
+	&"{f6}&{comma}58 setalarm{f6:2}":lp=1:&"&{comma}58{comma}h{comma}m sets CIA #1's time of day alarm. Nothing on the 128 uses it (CIA #1's interrupts are off){colon} not called here.":return
 
 {:6000} ' &,59: farerr
 ' &,59,n: BASIC error n raised: Image's error trap (im 2000) logs it and

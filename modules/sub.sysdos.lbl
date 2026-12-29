@@ -76,7 +76,7 @@
 60062 if instr(an$,"*")=. then an$=an$+"*"
 60064 if m$<>"" then close 15:open 15,dv%,15:print# 15,m$:close 15
 60066 close 1:open 1,dv%,0,"$"+dr$+an$:get#1,a$,a$
-60068 &"{f6}{yellow} [Y]es [N]o"+left$(" [E]very",8*(x and 1))+" [S]tart [A]bort{pound}q0{f6}{pound}vj":&,8,1,1:lp=1:&a$+"{f6}"
+60068 &"{f6}{yellow} [Y]es [N]o"+left$(" [E]very",8*(x and 1))+" [S]tart [A]bort{pound}q0{f6}{pound}vj":&,8,1,1:&a$+"{f6}"
 60070 do until n>=k%:&,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{pound}$b{f6}":exit
 60072 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:if c$<>"" then if instr(c$,t$)=. then 60084
 60074 &,15,6,34:f$=a$:a=1:&" {pound}#4{pound}# {pound}%b: {f5}{pound}$f,{pound}$g{f5}":if rc or sh then y=.

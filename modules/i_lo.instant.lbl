@@ -34,7 +34,7 @@
 4043 im=2:gosub 445:&"{f6}{lt. red}Login Complete!{f6}":ll%=l9%:poke {sym:modclmn},ll%:if zz=.then k%=i%:i%=.
 4044 x%=1:mm=10:goto 3000
 4050 &"{f6}{lt. red}Login is not valid.{f6}":goto 4022
-4052 lp=1:&"{f6}{lt. red}That account has been deleted or is not active.{f6}":goto 4022
+4052 lp=1:&"{f6}{lt. red}That account has been deleted or is not active.":goto 4022
 ' the bar for b$ in c$: reversed from column 1 to ll%-2 ({pound}{back arrow}nn pads with
 ' spaces to column nn), the text centered; 40 columns if ll% isn't set
 4062 rem "i/lo.instant (c)nissa 201007 lh-ad"

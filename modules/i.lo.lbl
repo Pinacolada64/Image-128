@@ -109,7 +109,7 @@
 ' ++ chatmode's load. Not VISITOR (id 0)
 3250 a=.:iflk%=.orid=.ore%thenreturn
 3252 a$=na$:&,16,5:a=sgn(peek({sym:protostart}+6)):ifa=.thenreturn
-3254 a%=peek({sym:protostart}+7):lp=1:&"{f6:2}{lt. red}That account is already on, at station {pound}%a.{f6}"
+3254 a%=peek({sym:protostart}+7):lp=1:&"{f6:2}{lt. red}That account is already on, at station {pound}%a."
 3256 ifzzthen:&"{f6}{lt. blue}Log On Anyway?: ":gosub94:a=1-a:ifa=.thenreturn
 3258 x=.:gosub3236:a=1:return
 3400 poke53248,1:&"{clear}":cm$="Auto-Maint":gosub9
@@ -131,7 +131,7 @@
 3426 z%=(peek({sym:fretop}+1)-peek({sym:strend}+1))*256+peek({sym:fretop})-peek({sym:strend}):return
 3500 rem"was ∆irst…mage (c)1995 Œ…””¡"
 3502 onlmgoto3536,3530:return
-3504 lp=1:&"{f6}Sorry, the system is reserved for network maintenance.{f6}":goto3508
+3504 lp=1:&"{f6}Sorry, the system is reserved for network maintenance.":goto3508
 3506 &"{f6:2}SORRY, NO CALLS LESS{shft space}THAN 1200 BPS{f6}ARE CURRENTLY BEING{shft space}ACCEPTED.{f6:2}"
 3508 im=3:gosub446:tr%=.:mm=.:f1=3:goto3000
 3510 print#131,chr$(27)+"[6"+chr$(110):b=.:forx=.to8:&,4:a%=peek({sym:sareg})and127:&,22,1

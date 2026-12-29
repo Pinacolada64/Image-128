@@ -16,10 +16,10 @@
 3010 &,5:if lp<1.3 then gosub 3020:goto 3014
 3012 a$="copier":gosub 28:gosub 3052
 3014 goto 300
-3016 a%=ng:lp=1:&"{f6}Quitting now would leave {pound}%a message(s) {f5}lost{f5}.{f6:2}"
+3016 a%=ng:lp=1:&"{f6}Quitting now would leave {pound}%a message(s) {f5}lost{f5}."
 3018 return
 3020 lp=1:&"Sorry, this program will not run on versions of Image BBS less than "
-3022 lp=1:&"1.3{f6:2}":return
+3022 lp=1:&"1.3":return
 3024 &"{f6}Grabbed Messages:{f6:2}"
 3026 for i=1 to ng:an$=tt$(i):&,15,6,13
 3028 a%=i:&"{pound}#3{pound}# {pound}%a) {pound}$a{f6}":if rc=0 then next
@@ -81,15 +81,15 @@
 3140 lp=1:&"At this prompt you may select a sub to grab messages from, or to "
 3142 lp=1:&"drop messages into. You may enter {f5}L{f5} to list the subs that are "
 3144 lp=1:&"available. Press "+ek$+" to quit the program. Note that you cannot "
-3146 lp=1:&"quit while you still have messages that ara grabbed.{f6:2}":return
+3146 lp=1:&"quit while you still have messages that ara grabbed.":return
 3148 lp=1:&"At this prompt you may select a message to grab. Grabbed messages "
 3150 lp=1:&"are removed from the sub that you are in, and the header is kept "
 3152 lp=1:&"in memory until you drop it into another sub. You may enter {f5}D{f5} to "
 3154 lp=1:&"select messages to drop in this sub. You may also enter {f5}L{f5} to "
-3156 lp=1:&"list the messages that are in this sub.{f6:2}":return
+3156 lp=1:&"list the messages that are in this sub.":return
 3158 lp=1:&"At this prompt you may select a message to drop. Dropped messages "
 3160 lp=1:&"will be added onto the end of the list of messages for this sub, "
 3162 lp=1:&"and the header will be removed from memory. Just press "+ek$+" to "
 3164 lp=1:&"exit to Grab mode. You may also enter {f5}L{f5} to list the headers "
-3166 lp=1:&"that are currently in memory.{f6:2}":return
+3166 lp=1:&"that are currently in memory.":return
 3168 rem "i.MU (c)nissa 210305 lh"

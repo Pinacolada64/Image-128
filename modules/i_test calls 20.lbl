@@ -136,9 +136,9 @@
 ' &,29,v: variable v (as &,9 numbers them: 0 an$, 1 a$...) into the FAC
 	&"{f6}&{comma}29 usevar{f6:2}&{comma}29{comma}v puts variable v (numbered as for &{comma}9) in the FAC.{f6}":&,29,1:goto {:sub.ml_only}
 {:sub.ml_only}
-	lp=1:&"(For the ML{colon} & ends by copying a${comma} an${comma} b$ and w$ into BASIC's strings{comma} which uses the FAC{comma} so BASIC sees nothing of it.){f6}":return
+	lp=1:&"(For the ML{colon} & ends by copying a${comma} an${comma} b$ and w$ into BASIC's strings{comma} which uses the FAC{comma} so BASIC sees nothing of it.)":return
 {:sub.not_called}
-	lp=1:&"(Not called here{colon} from BASIC the FAC holds what parsing the & left{comma} and that would be stored.){f6}":return
+	lp=1:&"(Not called here{colon} from BASIC the FAC holds what parsing the & left{comma} and that would be stored.)":return
 
 {:5100} ' &,30: putvar
 ' &,30,v: the FAC into variable v
@@ -174,7 +174,7 @@
 ' &,38 puts BASIC's error vector (IERROR, $0300) back; &,37 Image's (its
 ' error trap, im 2000). Both here, and the vector each time
 	&"{f6}&{comma}37/&{comma}38 trapon/trapoff{f6:2}":e=peek(768)+256*peek(769):&,38:f=peek(768)+256*peek(769):&,37:k=peek(768)+256*peek(769)
-	lp=1:&"The error vector ($0300){colon} {pound}!e; after &{comma}38 {pound}!f (BASIC's{comma} 19775); after &{comma}37 {pound}!k (Image's again){f6}":return
+	lp=1:&"The error vector ($0300){colon} {pound}!e; after &{comma}38 {pound}!f (BASIC's{comma} 19775); after &{comma}37 {pound}!k (Image's again)":return
 
 {:5900} ' &,38: trapoff
 ' with &,37

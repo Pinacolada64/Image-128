@@ -52,7 +52,7 @@
 4156 if left$(dd$,len(cc$))=cc$and val(mid$(dd$,len(cc$)+1))>.then 4180
 4158 i=len(dd$):b$=left$(dd$,1):if i<4 or i>20 or b$<"A" or b$>"Z" then id=.:goto 4194
 4160 im=1:gosub 441
-4162 if ithen id=i:lp=1:&"{f6}{cyan} Your ID# Is {white}{pound}!i.  {cyan}Use It For A Faster Logon.{f6}":goto 4182
+4162 if ithen id=i:lp=1:&"{f6}{cyan} Your ID# Is {white}{pound}!i.  {cyan}Use It For A Faster Logon.":goto 4182
 4164 &"{f6:2} {f5}{pound}v7{f5} Not Found!{f6:2}":&,52,10,3:if a%then 4052
 4166 lp=1:&" Would You Like To Apply For An Account Using That Handle?: "
 4168 gosub 94:if athen f1=1:g$=dd$:dd$="NE"+"W":goto 4056

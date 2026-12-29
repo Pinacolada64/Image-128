@@ -35,7 +35,7 @@
 3052 gosub1:&,2,2:nn$=a$:&,2,2:pd$=a$:on-(a$="{^}"ora$="RES")goto3062
 3054 b$=nn$:&"{f6}Is {f5}{pound}$b{f5} Correct?: ":gosub96:ifa=.then3042
 3056 close2:goto3066
-3058 im=10:gosub445:ifi=.then:lp=1:&"{f6}{f5}{pound}v7{f5} Not Found In User File.{f6}":goto3042
+3058 im=10:gosub445:ifi=.then:lp=1:&"{f6}{f5}{pound}v7{f5} Not Found In User File.":goto3042
 3060 x=i:gosub35:gosub1:&,2,2:nn$=a$:&,2,2:pd$=a$:goto3066
 3062 &"{f6}":&nn$:&" Doesn't Exist.{f6}":goto3042
 3064 fl=1:close2:return
@@ -46,7 +46,7 @@
 3074 gosub290:ifan$=""thenan$="*"
 3076 t$=an$:f$=rd$+":":ontr%+1goto3280
 3078 &"{f6}{lt. red}Reading Directory...{f6:2}{white} [Y]es [N]o [A]bort{f6:2}":vd=val(vd$+chr$(.))
-3080 close1:open1,vd,.,"$"+f$+t$:get#1,a$,a$:t=.:&,8,1,1:lp=1:&a$+"{f6}"
+3080 close1:open1,vd,.,"$"+f$+t$:get#1,a$,a$:t=.:&,8,1,1:&a$+"{f6}"
 3082 &,8,1,1:s=st:ifmid$(a$,7,1)="b"thenb$=a$:&"{f6}{lt. green}{pound}$b{f6}":nf=1:goto3104
 3084 a=val(a$):an$=mid$(a$,8):b$=mid$(a$,26,1):&,15,6,34:c$=a$:a$=b$
 3088 tt$=c$+","+a$

@@ -131,7 +131,7 @@
 ' if one since kk$ was found
 	do:l=a:gosub {:read_msg}:&".":t=-(st<>.):a$=d$:gosub {:date_key}:x=1:if a$>=kk$ then exit
 	x=.:loop until t
-	if x=. then lp=1:&"{f6} No {pound}$k Since {pound}v1. {pound}w1{f6}":goto {:menu}
+	if x=. then lp=1:&"{f6} No {pound}$k Since {pound}v1. {pound}w1":goto {:menu}
 	goto {:show}
 
 ' --- A: the user's access group (a new user: then the welcome message)

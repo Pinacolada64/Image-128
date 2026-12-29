@@ -18,7 +18,7 @@
 3016 ifa<1ora>urthen:&"{f6}{white}Invalid User Account!{f6}":goto3010
 3018 gosub35:x=a:gosub1:&,2,2:onigoto3020:n$=a$:ifa$="{^}"ora$="RES"thena=.:goto3016
 3020 input#2,a$,f$,l$:close2:gosub3008:x=a:gosub1:&,2,2
-3022 ifn$<>a$thenan$=n$:&,15,1:lp=1:&"{f6}{cyan}There Is No Biography Available For {pound}v7.{f6}":goto3010
+3022 ifn$<>a$thenan$=n$:&,15,1:lp=1:&"{f6}{cyan}There Is No Biography Available For {pound}v7.":goto3010
 3024 input#2,b$,c$,d$:close2
 3026 a%=a:an$=n$:&,15,1:&"{f6} {pound}vn{pound}#0{pound}%a - {cyan}{pound}v7":ifqthenan$=f$+" "+l$:&,15,1:&"{f6}{cyan} Real Name: {white}{pound}v7"
 3028 an$=b$:&,15,1:&"{f6} {gray3}From:{lt. green} {pound}v7{f1} {pound}$c{f6} {purple}Biography:{cyan}{f6:2} {pound}$d{f6}":ifq=.ora<>idthen3010

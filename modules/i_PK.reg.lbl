@@ -24,11 +24,11 @@
 	if jm=1 and mid$(ja$,jw,1)="n" then t$="n "+jb$(jw):gosub 3840:gosub 3820:a=25
 	on int((a+5)/6)+1 gosub {:by_hand},{:ecs},{:login},{:login},{:maint},{:declined}:loop:gosub 3820:if jm=2 then return
 	t$="ok":gosub 3840:gosub 3820:&"{f6}{lt. green}"+jt$+" is installed.{f6}"
-	a$="e.pk."+jn$+",s,r":dr=3:gosub 4:do:&,2,2:s=st:t$=a$+"":if left$(t$,2)="m " then lp=1:&"{yellow}"+mid$(t$,3)+"{f6}"
+	a$="e.pk."+jn$+",s,r":dr=3:gosub 4:do:&,2,2:s=st:t$=a$+"":if left$(t$,2)="m " then lp=1:&"{yellow}"+mid$(t$,3)
 	loop until s or t$="^":close 2:return
 
 {:by_hand}
-	if jm=1 then t$=jb$(jw):gosub 3890:lp=1:&"{f6}{yellow}To do by hand{colon} add {white}"+jp$+"{f6}"
+	if jm=1 then t$=jb$(jw):gosub 3890:lp=1:&"{f6}{yellow}To do by hand{colon} add {white}"+jp$
 ' one the sysop didn't want (i/PK.plan asked)
 {:declined}
 	return

@@ -146,7 +146,7 @@
 	im=1:a$="su.write":gosub 74:im=2:a$="su.modem":gosub 74
 	gosub 3414:gosub {:su.copr}:lp=1:&"{f6:2}Be sure to enter {quotation}IM{quotation} once online to complete the configuration of "
 	lp=1:&"your BBS. Message bases{comma} U/D and U/X libraries can be configured by using "
-	lp=1:&"the {quotation}Base Editors{quotation} option.{f6:2}"+c$+"{f6:2}"
+	lp=1:&"the {quotation}Base Editors{quotation} option.{f6:2}"+c$
 ' esc-p: clear to start of line
 ' (then the lines under the frame cleared: if im shows its start-up menu
 ' again, the closing screen isn't left under it)

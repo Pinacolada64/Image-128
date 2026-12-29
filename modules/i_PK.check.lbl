@@ -44,7 +44,7 @@
 {:author}
 	&"{lt. blue}by "+t$+"{f6}":return
 {:info}
-	lp=1:&"{cyan}"+t$+"{f6}":return
+	lp=1:&"{cyan}"+t$:return
 {:file}
 	gosub 3830:n$=jx$:gosub 3920:if jd<1 or jd>6 then jp=1:jd=1
 	jf=jf+1:a=int((jz+253)/254):b=b+a:gosub 3880:&"{white}"+right$("   "+str$(a),4)+" {cyan}"+jx$+"{pound}{back arrow}23{lt. blue}"+a$+"{f6}":return
@@ -55,6 +55,6 @@
 {:makes}
 	n$=mid$(t$,5):gosub 3920:&"{lt. blue}Makes{colon} "+n$+"{f6}":return
 {:hook}
-	gosub 3890:lp=1:&"{yellow}Adds{colon} {white}"+jp$+"{f6}":return
+	gosub 3890:lp=1:&"{yellow}Adds{colon} {white}"+jp$:return
 
 	rem "i/PK.check 2026-12-26 rs"
