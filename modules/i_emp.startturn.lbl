@@ -26,7 +26,9 @@
 	&"{cyan}{rvrs on}[P]{rvrs off} {lt. green}Play Empire{f6}"
 	&"{cyan}{rvrs on}[T]{rvrs off} {lt. green}Town Activities{f6}"
 	&"{cyan}{rvrs on}[Y]{rvrs off} {lt. green}Your Stats{f6:2}"
-	&"{cyan}{rvrs on}[Q]{rvrs off} {lt. green}Quit Game{f6}"
+	&"{cyan}{rvrs on}[Q]{rvrs off} {lt. green}Quit Game{f6:2}"
+	&"{cyan}{rvrs on}[?]{rvrs off} {lt. green}This menu{f6}"
+	&"{cyan}{rvrs on}[??]{rvrs off} {lt. green}Help{comma} at any prompt{f6}"
 	return
 
 ' 11/24/2026: H: the royal tournament (R: i/emp.royal, the interactive
@@ -34,6 +36,7 @@
 ' tw=5)
 {:which_joust}
 	lp=1:&"{f6}{cyan}A {white}R{cyan}oyal tournament{comma} or a {white}W{cyan}ager joust{question} {white}{pound}g1":tw=5:if an$="R" then tw=6
+	if left$(an$,1)="{f2}" then a$="joust":gosub {$33}390:goto {:which_joust}
 	&"{f6}":return
 
 {:begin}	
@@ -60,6 +63,7 @@
 	gosub {$33}360
 	z8=.:ff=.:vg=.:gosub {$33}115:&"{f6:2}{lt. green}Your command, {gray1}{pound}v8{lt. blue}{pound}v2?{lt. green}>>{lt. blue}{pound}i1":if tr%<1 then {$33}030
 	gosub {$33}070
+	if an$="{f2:2}" then a$="command":gosub {$33}390:goto {:main_prompt}
 ' q)uit, c)ontinue / p)lay, t)own
 ' 128: Q returns with tw=2: i.empire quits (goto 3030 from here left the
 ' gosubs that ran this module on the stack)

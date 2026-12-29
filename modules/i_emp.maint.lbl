@@ -40,6 +40,7 @@
 	&"(Q)uit to Empire{f6:2}"
 {:prompt}
 	&"{lt. red}Choice? {pound}i1":if tr%<1 then 300
+	if left$(an$,1)="{f2}" then a$="maint":gosub {$33}390:goto {:prompt}
 	on-(an$="E")-2*(an$="R")-3*(an$="S")-4*(an$="C") goto {:edit_profile}, {:reset_empire}, {:scratch_news}, {:config}
 	if an$="Q" then return ' returns back to main module
 	if an$="L" then gosub {$33}050
@@ -57,6 +58,8 @@
 	&"Player's name/ID? {pound}i0":if tr%<1 then 300
 ' 128: ifs, not on -(a)-2*(b): with both true it's 3, and on...goto falls through
 	if an$="" then {:start}
+' the help closes the player file: {:edit_profile} opens it again
+	if left$(an$,1)="{f2}" then a$="mname":gosub {$33}390:goto {:edit_profile}
 	gosub {$33}015:if an then {:edit_by_number}
 ' TODO: search for empty slot: should g3=0, nn$="^"?
 {:_536}
@@ -106,6 +109,8 @@
 ' 12/08/2026 (user): each input's length set (53252): 2 here, 20 for the
 ' name, 11 for a value (an input takes the last one's, if not set)
 	poke 53252,2:&"{f6:2}Edit which #? {pound}i1":gosub {$33}015:if tr%<1 then 300
+' the player file open again after the help (the lines below use it)
+	if left$(an$,1)="{f2}" then a$="medit":gosub {$33}390:gosub {$33}025:goto {:_585}
 ' 128: no range check here: 0 is the name ({:change_name} below) and above 21
 ' has its own line ({:_585}); 1.2's on -(tr%<1)-2*(an<1 and an>16) only
 ' ever went on time-out
@@ -150,7 +155,9 @@
 ' new: change to yes/no
 	&"{f6:2}Reset on Emperor status? ":gosub 94:if tr%<1 then 300
 	mp$=str$(a):if a=. then ln$="0":goto {:config_2}
+{:ask_acres}
 	&"{f6}How many acres? {pound}i1":gosub {$33}015:if tr%<1 then 300
+	if left$(an$,1)="{f2}" then a$="macres":gosub {$33}390:goto {:ask_acres}
 ' TODO: range checking: if an=0...?
 	ln$=str$(an)
 
@@ -159,7 +166,9 @@
 	&"{f6:2}Allow BBS credit/money exchange? ":gosub 94:if tr%<1 then 300
 	en$=str$(a):if a=. then nn$="0":goto {:config_4}
 {:config_3}
-	&"{f6}How much money per BBS credit (1-100)? {pound}i1":gosub {$33}015:on -(an<1 or an>100) goto {:config_3}:nn$=an$
+	&"{f6}How much money per BBS credit (1-100)? {pound}i1":gosub {$33}015
+	if left$(an$,1)="{f2}" then a$="mrate":gosub {$33}390:goto {:config_3}
+	on -(an<1 or an>100) goto {:config_3}:nn$=an$
 {:config_4}
 ' ln$ - auto-reset acres requirement:
 '	0=disabled

@@ -108,6 +108,7 @@
 	lp=1:&"{white}You have ":&"$":x=pn:gosub {$33}010:&".{f6}"
 {:_270}
 	&"{f6:2}{cyan}Buy how many? {lt. blue}{pound}i1":if tr%<1 then {:_280}
+	if left$(an$,1)="{f2}" then a$="soldier":gosub {$33}390:goto {:_270}
 ' 128: ifs, not on -(a)-2*(b): with both true it's 3, and on...goto falls through
 ' (b<1 and b*x>pn with money below 0)
 	b=int(val(an$)):if b<1 then {:_280}

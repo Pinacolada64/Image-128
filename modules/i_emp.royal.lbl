@@ -52,9 +52,11 @@
 	gosub {:sub.champ_read}:d9=val(mid$(d1$,2,2))*372+val(mid$(d1$,4,2))*31+val(mid$(d1$,6,2))
 	if r9>d9 then:lp=1:&"{f6:2}{lt. blue}"+o9$+" is still healing from the last tournament.{f6}":return
 	if o9$<>"" then {:host}
+{:name_champ}
 ' an input takes peek(53252) characters (the last input's, if not set: x128
 ' cut "Sir Kay" to "Sir Ka")
 	poke 53252,20:lp=1:&"{f6:2}{yellow}You choose a champion from among your knights.{f6}{lt. green}Your champion's name{colon} {white}{pound}i1":if tr%<1 then return
+	if left$(an$,1)="{f2}" then a$="champ":gosub {$33}390:goto {:name_champ}
 	o9$=left$(an$,20):if o9$="" then o9$="Sir Roland"
 	s9=30:w9=.:r9=.
 
@@ -63,6 +65,7 @@
 	lp=1:&"{f6:2}{yellow}A royal tournament! {lt. green}Your champion{comma} {white}"+o9$+"{lt. green}{comma} skill{white}"+str$(s9)+"{lt. green}{comma} wins{white}"+str$(w9)+"{lt. green}.{f6}"
 {:purse}
 	poke 53252,5:lp=1:&"{f6}{lt. green}The purse (1000-10000 gold{comma} Return 2000){colon} {white}{pound}i1":if tr%<1 then return
+	if left$(an$,1)="{f2}" then a$="purse":gosub {$33}390:goto {:purse}
 	p9=int(val(an$)):if an$="" then p9=2000
 	if p9<1000 or p9>10000 then {:purse}
 	if p9>pn then:lp=1:&"{f6}{lt. red}You have only $":x=pn:gosub {$33}010:&".{f6}":goto {:purse}
@@ -120,9 +123,12 @@
 {:pass}
 	i9=i9+1:&"{f6}{cyan}Pass"+str$(i9)+"{colon} {lt. green}Aim at the {white}H{lt. green}elm{comma} {white}S{lt. green}hield or {white}L{lt. green}ow{question} {white}{pound}g1"
 	if tr%<1 then return
+	if an$="{f2}" then a$="aim":gosub {$33}390:i9=i9-1:goto {:pass}
 	a9=1:if an$="S" then a9=2
 	if an$="L" then a9=3
+{:ride}
 	&"{f6}{lt. green}Ride{colon} {white}C{lt. green}harge or {white}S{lt. green}teady{question} {white}{pound}g1":if tr%<1 then return
+	if left$(an$,1)="{f2}" then a$="ride":gosub {$33}390:goto {:ride}
 	y9=1:if an$="S" then y9=2
 	x9=fn r(3):j9=fn r(2)
 ' the champion's strike, then the rival's

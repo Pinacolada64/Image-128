@@ -94,6 +94,11 @@ the **H**elm, **S**hield or **L**ow, and **C**harge or ride **S**teady.
 6. **The end of the year** (`i/emp.endturn`): taxes, pay, the rank
    (Lord, Prince, King, Emperor), and another year or not.
 
+**Help**: `?` at a prompt explains it: what is being asked, and what each
+answer does. Where `?` lists the choices instead (the menu, investments,
+the battle, the quests, the Town...), `??` is the help. The questions
+answered with one key, `Y` or `N`, have none.
+
 The Town (`T`) has Lucifer's Den, Warrior Promotion, the Realtor's
 Advice, the Slave Market, the tax rate, Utopia's Auction, warriors to buy
 and train, and Your Status. A ruler has a few turns a call; the game
@@ -192,6 +197,7 @@ Sources: `modules/i.empire.lbl`, `modules/i_emp.<name>.lbl` (`_` for
 | `e.emp6.wall` | 3 | SEQ | the Empire wall |
 | `s.emp6.win1`-`win8`, `s.emp6.zircon`, `s.emp6.rage` | 1 | SEQ | the quests' stories (from Empire II, rewrapped for 39 columns: `disk/README.md`) |
 | `e.emp6.champs` | 3 | REL, 40 bytes | a ruler's champion (record = the ruler's): name, skill, wins, the day a hurt champion may ride again |
+| `s.emp6.h.<topic>` | 1 | SEQ | the help, a file for each prompt (Help, below) |
 | `s.emp6.tourney1`-`tourney12` | 1 | SEQ | the tournament's stories (Empire II's, as corrected in 2014, coloured and wrapped by `tools/centseq.py --text`) |
 
 `asm/build.sh` puts Empire's modules and the `s.emp6.*` files on
@@ -253,6 +259,31 @@ module to 4.06 for good: `tools/to406.py`.
 | 3220 | `sub.island_load` | the ruler's island (record `g3`+24) into `il$`, `il(1)`-`il(21)`; a new one if there's none |
 | 3223 | `sub.island_save` | the island's record written |
 | 3230 | `sub.island_raid` | another ruler's island (or Lord Randall's) sighted and raided, for `i/emp.island`; `h7` 0 none, 1 won, 2 lost |
+| 3380 | `sub.show_text` | the text `a$` from the System drive, word-wrapped to the caller's width |
+| 3390 | `sub.help` | the help on topic `a$` |
+
+### Help
+
+A prompt's help is a file of its own on the System drive (1),
+`s.emp6.h.<topic>`. The topic is 7 characters at most, so the name fits
+in 16. A module shows it after its input, then asks again:
+
+```
+if left$(an$,1)="{f2}" then a$="feed":gosub {$33}390:goto {:_220}
+```
+
+A typed `?` arrives as `{f2}` (`chr$(137)`). Where `?` alone lists the
+choices, test for `"{f2:2}"` (`??`) before it. The input has to allow 2
+characters. The investments' "Buy how many?" has a file for each,
+`inv1`-`inv9`. With no file, it says there's no help yet.
+
+`{:sub.help}` changes `a$`, `dr`, `e%` and `l9`, and closes file 2: the
+player editor (`i/emp.maint`) opens the player file again after it.
+
+The texts are written in `games/empire6/help.txt`, a section for each
+topic. After changing it, run `tools/emphelp.py`, which writes the files in
+`disk/`. `tools/emphelp.py --check` tells whether every topic the modules
+ask for has a text, and every text is asked for.
 
 ### Variables and memory
 
@@ -316,7 +347,7 @@ to see what a routine leaves changed for its caller.
 
 #### `i.empire`
 
-54 routines, 109 variables.
+55 routines, 109 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
@@ -374,6 +405,7 @@ to see what a routine leaves changed for its caller.
 | `sub.who_plays` | `ap` `j8` `lp` `n9$` `x` `x9` `z8$` | `a$` `g3` |
 | `court_mark` | `j8` `x` | `a$` |
 | `sub.show_text` | `a$` `dr` `l9` `lp` | `e%` `rc` `tr%` |
+| `sub.help` | `a$` | `e%` |
 
 #### `i/emp.colony`
 
@@ -383,8 +415,8 @@ to see what a routine leaves changed for its caller.
 |---|---|---|
 | `msg.colony` | `a$` `pz` `z$` | `i8` `vs$` |
 | `colony_start` | `in$()` `lp` `x8` | - |
-| `_25` | `a%` `in` `x` | `an$` `tr%` |
-| `_40` | `bn` `x` `y7` | `an$` `in` `in$()` `tr%` |
+| `_25` | `a$` `a%` `in` `x` | `an$` `tr%` |
+| `_40` | `a$` `bn` `x` `y7` | `an$` `in` `in$()` `tr%` |
 | `max_grain` | `y7` | `gr` `yg` |
 | `max_serfs` | `y7` | `i8` `sf` `yc` `ys` |
 | `max_nobles` | `y7` | `nb` |
@@ -419,9 +451,9 @@ to see what a routine leaves changed for its caller.
 | Routine | Sets | Reads, not setting |
 |---|---|---|
 | `sub.total_acres` | `lp` `x` | `la` |
-| `combat_start` | `a` `bn` `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `et` `ew` `ez` `g1` `i` `la` `lp` `og` `x` | `an$` `g3` `tr%` |
+| `combat_start` | `a` `a$` `bn` `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `et` `ew` `ez` `g1` `i` `la` `lp` `og` `x` | `an$` `g3` `tr%` |
 | `_34` | `nj` `sd` | `af` `wa` |
-| `_36` | `cm` `ez` `f%()` `ff` `la` `lp` `lt` `sd` `x` | `an$` `en$` `ew` `tr%` `wa` |
+| `_36` | `a$` `cm` `ez` `f%()` `ff` `la` `lp` `lt` `sd` `x` | `an$` `en$` `ew` `tr%` `wa` |
 | `_60` | `a` `a2` `b2` `f9` `ff` `h9` `kc` `pv` `sq` `sr` | `ae` `an$` `db` `eo` `ew` `wa` |
 | `_76` | `a` `ed` `h9` `kc` `wz` | `ew` `f9` `hs` `og` `rc` `sh` `wa` `z9` |
 | `step_lost` | `a2` `b2` `ew` `pv` `wa` | `kc` `sr` |
@@ -441,7 +473,7 @@ to see what a routine leaves changed for its caller.
 | `_170` | `dl()` `f%()` `gr` `j7` `lp` `nm$` `pn` `sf` `x` `x9` | `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `ew` `ez` `g1` `z8` |
 | `_182` | `tt$` `x` | `d2$` `en$` `ez` `ff` `na$` `pv` |
 | `_468` | `tt$` | `d2$` `en$` `na$` `nj` `sd` |
-| `_600` | `ep` `pn` `tt$` `x` | `an` `an$` `en$` `na$` `tr%` |
+| `_600` | `a$` `ep` `pn` `tt$` `x` | `an` `an$` `en$` `na$` `tr%` |
 | `_610` | `e7` `ew` `k9` `pv` `s9` `t9` `wa` `x` `yc` | `a` `cn` `ec` `f9` `rc` `sh` |
 | `_625` | `e1` `e2` `e3` `e4` `e5` `e7` `eb` `ec` `ef` `eh` `en` `en$` `eo` `es` `ew` `ez` `lp` `og` `z8` | `wa` `yc` |
 | `combat_700` | `x` | `ew` `wa` |
@@ -465,13 +497,14 @@ to see what a routine leaves changed for its caller.
 
 #### `i/emp.island`
 
-48 routines, 33 variables.
+49 routines, 33 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
 | `ask` | `q7` | `an$` `tr%` |
-| `island_start` | `c7()` `d7` `i7` `lp` `n7$()` `q7` `r7` `x` `yc` | - |
-| `manifest` | `a$` `c7()` `n7` `r7` `x` | `an$` `d7` `i7` `m7` `n7$()` `q7` `u7` |
+| `island_start` | `a$` `c7()` `d7` `i7` `lp` `n7$()` `q7` `r7` `x` `yc` | `an$` |
+| `manifest` | `a$` `n7` `x` | `an$` `c7()` `d7` `i7` `m7` `n7$()` `q7` |
+| `load_ask` | `a$` `c7()` `r7` `x` | `an$` `d7` `i7` `m7` `n7` `n7$()` `q7` `u7` |
 | `item` | `m7` | `a7` `d7` `n7` `r7` `u7` |
 | `item1` | `a7` `i7` `u7` | `gr` |
 | `item2` | `a7` `i7` `u7` | `sf` |
@@ -495,7 +528,7 @@ to see what a routine leaves changed for its caller.
 | `help1` | `a$` | - |
 | `help2` | `a$` | - |
 | `sail_out` | `a$` `c7()` `i7` `il()` `m7` `n7$()` `t7` `x` | `an$` `q7` |
-| `how_many` | `q7` `x` | `m7` |
+| `how_many` | `a$` `q7` `x` | `an$` `m7` |
 | `feed` | `a$` `il()` `t7` `x` | `q7` |
 | `feed_ask` | `a$` `il()` `q7` `x` | `an$` `t7` |
 | `load_home` | `d7` `r7` | `c7()` |
@@ -542,7 +575,7 @@ to see what a routine leaves changed for its caller.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
-| `(start)` | `a8` `b9` `d8` `d9` `h9` `k8` `l8` `lp` `n9$` `o8` `o9$` `p9` `pn` `q9` `r9` `s8` `s9` `tt$` `tt$()` `w8` `w9` `w9$` `x` `y8` | `a` `an$` `d1$` `g9` `hs` `na$` `nb` `sf` `tr%` |
+| `(start)` | `a$` `a8` `b9` `d8` `d9` `h9` `k8` `l8` `lp` `n9$` `o8` `o9$` `p9` `pn` `q9` `r9` `s8` `s9` `tt$` `tt$()` `w8` `w9` `w9$` `x` `y8` | `a` `an$` `d1$` `g9` `hs` `na$` `nb` `sf` `tr%` |
 | `joust` | `a$` `a9` `c9` `f9` `g8` `g9` `i9` `j9` `k9` `l9` `lp` `m8` `nb` `o9` `p8` `r8` `r9` `s9` `u9` `v9` `x9` `y9` | `an$` `b8` `b9` `d9` `h8` `h9` `o9$` `q9` `tr%` `u8` `w9$` `z$` |
 | `hit` | `a` `b8` `h8` `u8` `x` | `f9` `l9` `m8` `p8` `u9` `v9` |
 | `aim` | `z$` | `v9` |
@@ -564,7 +597,7 @@ to see what a routine leaves changed for its caller.
 | Routine | Sets | Reads, not setting |
 |---|---|---|
 | `sub.main_menu` | - | `e9` |
-| `which_joust` | `lp` `tw` | `an$` |
+| `which_joust` | `a$` `lp` `tw` | `an$` |
 | `begin` | `a$` `dr` `ff` `i1` `i2` `i3` `i4` `i5` `i6` `lp` `tw` `ty` `tz` `vg` `z8` | `a` `an$` `e9` `f%()` `g3` `la` `ln` `mp` `nb` `sf` `tr%` |
 
 #### `i/emp.startup`
@@ -590,16 +623,16 @@ to see what a routine leaves changed for its caller.
 | Routine | Sets | Reads, not setting |
 |---|---|---|
 | `(start)` | `kk` | `em` |
-| `_2` | - | `an$` `ln` `tr%` |
+| `_2` | `a$` | `an$` `ln` `tr%` |
 | `_8` | `wz` `z8` | - |
 | `sub.inventory` | `a$` | `a%` |
 | `sub.show_number` | - | `a%` |
 | `sub.buy` | - | `a%` |
-| `sub.sell` | `an$` | `a%` `an` `tr%` |
+| `sub.sell` | `a$` `an$` | `a%` `an` `tr%` |
 | `_26` | `a%` `b$` `b%` `f%()` `pn` `s2` `s3` `s4` `wb` `x` | `an` `an$` |
-| `_76` | `tr` `x` | `an$` `tr%` |
+| `_76` | `a$` `tr` `x` | `an$` `tr%` |
 | `_84` | - | `la` `pn` |
-| `_88` | `a` `a%` `b` `og` `pn` `sf` `x` | `a$` `an$` `tr%` |
+| `_88` | `a` `a$` `a%` `b` `og` `pn` `sf` `x` | `an$` `tr%` |
 | `_106` | `lp` `pl` `pn` `sf` | `a` `la` |
 | `sub.town_menu` | - | `ln` |
 | `_142` | `a$` `lp` `pn` `sf` `ss` `wb` `x` | `an$` `la` |
@@ -612,9 +645,9 @@ to see what a routine leaves changed for its caller.
 | `_190` | `f%()` `lp` `pn` `s1` `wb` `x` | `an$` |
 | `_258` | `kk` `la` `lp` `nb` `sf` `wa` `wb` `x` | `a` |
 | `_270` | `a$` `la` `sf` `wa` `wb` `x` | `a` `nb` |
-| `_400` | `lp` `pn` `sf` `wb` `wz` `x` | `an$` `tr%` |
+| `_400` | `a$` `lp` `pn` `sf` `wb` `wz` `x` | `an$` `tr%` |
 | `_420` | `lp` `pn` `x` `z9` | `a` |
-| `_500` | `an` `cr` `j` `pn` `x` | `an$` `mp` `tr%` |
+| `_500` | `a$` `an` `cr` `j` `pn` `x` | `an$` `mp` `tr%` |
 
 #### `i/emp.trading`
 
@@ -625,9 +658,9 @@ to see what a routine leaves changed for its caller.
 | `sub.so_many_bushels` | `a$` `x` | `gr` |
 | `sub.price_adjust` | `b$` `in()` | `f%()` |
 | `begin` | `a` `a$` `a%` `ad` `af` `an$` `ar` `bb` `bg` `dn` `dq` `f%()` `ff` `ga` `gd` `gp` `gr` `il()` `j` `la` `lp` `m9` `nb` `pd` `pi` `pl` `pn` `pq` `pz` `s9$` `sf` `sl` `sq` `tp` `tt$` `wa` `wb` `wc` `x` `z$` | `an` `d1$` `d2$` `ix` `n9` `na$` `tr` `tr%` `vb$` |
-| `_272` | - | `tr%` |
-| `_274` | - | `tr%` |
-| `_276` | `lp` | - |
+| `_272` | `a$` | `an$` `tr%` |
+| `_274` | `a$` | `an$` `tr%` |
+| `_276` | `a$` `lp` | `an$` |
 | `_278` | `a` | - |
 | `_280` | `a%` `in$()` `in()` `lp` `pn` | `tr` |
 | `_296` | `a$` `bn` `f%()` `in` `lp` `nb` `sf` `tc` `wa` `x` `yc` | `an` `an$` `in$()` `in()` `pn` `tr%` |
@@ -909,8 +942,6 @@ it needs (most need room in the player record: the islands entry).
 
 - **Your Status in a module of its own** (`sub.your status`), when a
   ruler takes two records
-- **Help for each prompt**: a help key at every prompt, from SEQ files
-  or a REL file indexed as `++ post` does
 
 ## Appendix: Centipede to Image
 

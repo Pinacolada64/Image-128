@@ -24,6 +24,7 @@
 	bn=0:if tr%<1 then {$33}030
 	if an$="0"or an$=""then:&"{f6}{red}No attack!{f6}":goto {:_182}
 	if an$="L"then {:_625}
+	if an$="{f2:2}" then a$="attack":gosub {$33}390:goto {:combat_start}
 	if an$="{f2}"then gosub {$33}050:goto {:combat_start}
 	gosub {$33}070
 	g1=int(val(an$)):if g1<1 or g1>25 then {:combat_start}
@@ -67,6 +68,7 @@
 {:_36}
 	&"{f6:2}{cyan}Battle command [1-7] {lt. green}>>{lt. blue}{pound}i1":
 	if tr%<1 then {$33}030
+	if an$="{f2:2}" then a$="battle":gosub {$33}390:goto {:_36}
 	cm=val(an$):if an$=""or an$="{f2}"then gosub {:_378}:goto {:_36}
 	on cm goto {:_60},{:combat_110},{:_144},{:combat_164},{:_42},{:_124},{:_600}:goto {:_36}
 {:_42}
@@ -241,6 +243,7 @@
 	&"{clear}{f6:2}{white}{rvrs on}<<< Cyclone's Natural Disaster Bank >>>{pound}q0{f6:2}"
 	&"Money --> ":x=pn:gosub {$33}010
 	&"{f6:2}Give him how much money --> {pound}i1":if tr%<1 then {:combat_164}
+	if left$(an$,1)="{f2}" then a$="donate":gosub {$33}390:goto {:_600}
 	gosub {$33}015:if an=. then {:_36}
 {:_607}
 	if an>pn or an<1 then:&"{f6:2}Get lost!":goto {:_36}

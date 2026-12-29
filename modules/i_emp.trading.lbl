@@ -162,6 +162,7 @@
 poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33}010:lp=1:&"){lt. blue}: ":&"{pound}i1":if tr%<1 then {$33}030
 ' theoretically, return sets this value:
 	if an$="" then an$=mid$(str$(dq),2):x=dq:&"{f6}(Giving ":a$="bushel":gosub {$33}210:&".){f6}"
+	if left$(an$,1)="{f2}" then a$="feed":gosub {$33}390:goto {:_220}
 	gp=int(val(an$)):if gp<. then {:_220}
 ' new: subroutined message
 	if gr<=. then gp=.:ga=.:goto {:no_grain}
@@ -182,6 +183,7 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 	if tr%<1 then {$33}030
 ' theoretically, return sets this value:
 	if an$="" then an$=mid$(str$(dq),2):x=dq:&"{f6}(Giving ":a$="bushel":gosub {$33}210:&".){f6}"
+	if left$(an$,1)="{f2}" then a$="army":gosub {$33}390:goto {:_228}
 	ga=int(val(an$)):if ga<. then {:_228}
 	if gr<=. then ga=.:goto {:no_grain}
 	if ga>gr then gosub {:sub.so_many_bushels}:goto {:_228}
@@ -226,15 +228,21 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 	goto {:_280}
 {:_272}
 '	&"{f6:2}{cyan}Buy how many? {lt. blue}":gosub 1006:on tr%+1 goto {:save_stats_quit}:return
-	poke 53252,10:&"{f6:2}{cyan}Buy how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030:return
+	poke 53252,10:&"{f6:2}{cyan}Buy how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030
+	if left$(an$,1)="{f2}" then a$="buy":gosub {$33}390:goto {:_272}
+	return
 {:_274}
-	poke 53252,10:&"{f6:2}{cyan}Sell how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030:return
+	poke 53252,10:&"{f6:2}{cyan}Sell how many? {lt. blue}{pound}i1":on tr%+1 goto {$33}030
+	if left$(an$,1)="{f2}" then a$="sell":gosub {$33}390:goto {:_274}
+	return
 {:_276}
 ' B)uy  Y)our Stats  S)ell  C)ontinue
 ' >> 
 ' 12/08/2026 (user): each input's length set (53252), as an input takes the
 ' last one's: 10 for a number of bushels, acres or items, 2 for a menu
-	poke 53252,2:lp=1:&"{f6}{cyan} B)uy   Y)our Stats  S)ell  C)ontinue {lt. green}>>{lt. blue} ":&"{pound}i1":return
+	poke 53252,2:lp=1:&"{f6}{cyan} B)uy   Y)our Stats  S)ell  C)ontinue {lt. green}>>{lt. blue} ":&"{pound}i1"
+	if left$(an$,1)="{f2}" then a$="deal":gosub {$33}390:goto {:_276}
+	return
 {:_278}
 	a=a-int(rnd(0)*a):return
 {:_280}
@@ -252,6 +260,7 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 	poke 53252,2:lp=1:&"{f6:2}{cyan}Which investment? (0=None  ?=List  Y=Your Stats){f6}{lt. green}>>{lt. blue} ":&"{pound}i1":if tr%<1 then {$33}030
 ' 128: in=an, the investment chosen (1.2 never set in: 0, so in$(0) "",
 ' in(0) $0, and on in goto fell through to soldiers: anything bought free soldiers)
+	if an$="{f2:2}" then a$="invest":gosub {$33}390:goto {:_296}
 	gosub {$33}015:in=an:gosub {$33}070:if an$="{f2}" then gosub {:sub.invest_menu}
 ' 128: two ifs: 1.2's on -(an$="0" or an$="")-2*(an<1 or an>9) was 3 for
 ' "0" (both true), and fell through to buying
@@ -262,6 +271,7 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 
 {:_306}
 	poke 53252,10:&"{f6:2}{lt. blue}Investment: {red}"+in$(in)+".{f6}{lt. blue}Buy how many? {lt. green}{pound}i1":if tr%<1 then {$33}030
+	if left$(an$,1)="{f2}" then a$="inv"+mid$(str$(in),2):gosub {$33}390:goto {:_306}
 	bn=int(val(an$)):if bn<1 then {:_296}
 	tc=bn*in(in):if tc>pn then:&"{f6}{red}":gosub {:sub.you_only_have}:&"$":x=pn:gosub {$33}010:&"!":goto {:_306}
 	on in goto {:_316},{:_324},{:_326},{:_328},{:_334},{:_336},{:_338},{:_342},{:_345}

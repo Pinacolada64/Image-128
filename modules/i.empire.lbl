@@ -425,8 +425,10 @@
 	next:if h7=. and fn r(4)=1 then gosub {:randall_isle}
 {:raid_found}
 	if h7=. then return
+{:raid_ask}
 	h7=.:&"{f6:2}{lt. green}The first mate reports "+ei$+"'s island on the horizon!{f6}[A] Attack the island{f6}[C] Continue your voyage{f6}Your command{comma} Cap'n? {pound}i1"
 	if tr%<1 then {:save_stats_quit}
+	if left$(an$,1)="{f2}" then a$="raid":gosub {:sub.help}:goto {:raid_ask}
 	if an$<>"A" then:&"{f6}{white}You change course...":return
 	v7=c7(0)*6+c7(3)*2+c7(6):w7=ei(21)*20+ei(20)*5+ei(2):z7=int((v7+w7)/60)+1
 	&"{f6}The first mate maneuvers your ships into position...{f6:2}{white}[+] their loss  [-] yours{f6}"
@@ -574,6 +576,15 @@
 {:show_next}
 	if l9=. and rc=. and tr%>. then {:show_line}
 	close 2:return
+
+{number:3390}
+{:sub.help}
+' 12/28/2026 (user): the help for a prompt: a$ its topic (7 characters at
+' most), the text s.emp6.h.<topic> (from games/empire6/help.txt, by
+' tools/emphelp.py). A prompt calls it when ? is typed, or ?? where ? lists
+' the choices, then asks again. Changes a$, dr, e% and l9, closes file 2
+	a$="s.emp6.h."+a$:&"{f6:2}":gosub {:sub.show_text}:if e% then:&"{yellow}There's no help here yet.{f6}"
+	return
 
 {number:3996}
 	rem empire iv converted to image by utopia bbs 702-735-6787 24 hours
