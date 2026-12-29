@@ -635,18 +635,18 @@ to see what a routine leaves changed for its caller.
 | `_88` | `a` `a$` `a%` `b` `og` `pn` `sf` `x` | `an$` `tr%` |
 | `_106` | `lp` `pl` `pn` `sf` | `a` `la` |
 | `sub.town_menu` | - | `ln` |
-| `_142` | `a$` `lp` `pn` `sf` `ss` `wb` `x` | `an$` `la` |
+| `_142` | `a$` `a%` `lp` `pn` `sf` `ss` `wb` `x` | `an$` `la` |
 | `_154` | - | `a` |
 | `_160` | `lp` | - |
 | `_164` | `lp` | - |
 | `_170` | - | `pn` |
 | `_174` | `lp` | `a` |
 | `_186` | `lp` | - |
-| `_190` | `f%()` `lp` `pn` `s1` `wb` `x` | `an$` |
+| `_190` | `a%` `f%()` `lp` `pn` `s1` `wb` `x` | `an$` |
 | `_258` | `kk` `la` `lp` `nb` `sf` `wa` `wb` `x` | `a` |
 | `_270` | `a$` `la` `sf` `wa` `wb` `x` | `a` `nb` |
 | `_400` | `a$` `lp` `pn` `sf` `wb` `wz` `x` | `an$` `tr%` |
-| `_420` | `lp` `pn` `x` `z9` | `a` |
+| `_420` | `lp` `pn` `wb` `x` `z9` | `a` |
 | `_500` | `a$` `an` `cr` `j` `pn` `x` | `an$` `mp` `tr%` |
 
 #### `i/emp.trading`
