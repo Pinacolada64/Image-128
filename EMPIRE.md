@@ -459,8 +459,8 @@ to see what a routine leaves changed for its caller.
 | `combat_start` | `a` `a$` `bn` `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `et` `ew` `ez` `g1` `i` `la` `lp` `og` `x` | `an$` `g3` `tr%` |
 | `_34` | `nj` `sd` | `af` `wa` |
 | `_36` | `a$` `cm` `ez` `f%()` `ff` `la` `lp` `lt` `sd` `x` | `an$` `en$` `ew` `tr%` `wa` |
-| `_60` | `a` `a2` `b2` `ff` `h9` `kc` `pv` `sq` `sr` | `ae` `an$` `db` `ew` `wa` |
-| `_76` | `a` `ed` `h9` `kc` `wz` | `ew` `f9` `hs` `og` `rc` `sh` `wa` `z9` |
+| `_60` | `a` `a2` `b2` `ff` `h9` `kc` `o8` `pv` `sq` `sr` | `ae` `an$` `db` `ew` `wa` |
+| `_76` | `a` `ed` `h9` `kc` `o8` `wz` | `ew` `f9` `hs` `og` `wa` `z9` |
 | `step_lost` | `a2` `b2` `ew` `pv` `wa` | `kc` `sr` |
 | `combat_90` | `a2` `b2` `bn` `ew` `lt` `x` `z9` | `ez` `kc` `wa` |
 | `_98` | `bn` `ew` `lp` `x` | `en` `lt` `wa` |
@@ -480,9 +480,9 @@ to see what a routine leaves changed for its caller.
 | `_182` | `tt$` `x` | `d2$` `en$` `ez` `ff` `na$` `pv` |
 | `_468` | `tt$` | `d2$` `en$` `na$` `nj` `sd` |
 | `_600` | `a$` `ep` `pn` `tt$` `x` | `an` `an$` `en$` `na$` `tr%` |
-| `_610` | `e7` `ew` `k9` `pv` `s9` `t9` `wa` `x` `yc` | `a` `cn` `ec` `f9` `rc` `sh` |
+| `_610` | `e7` `ew` `k9` `o8` `pv` `s9` `t9` `wa` `x` `yc` | `a` `cn` `ec` `f9` `rc` |
 | `_625` | `e1` `e2` `e3` `e4` `e5` `e7` `eb` `ec` `ef` `eh` `en` `en$` `eo` `es` `ew` `ez` `lp` `og` `z8` | `wa` `yc` |
-| `combat_700` | `x` | `ew` `wa` |
+| `combat_700` | `o8` `x` | `ew` `rc` `wa` |
 | `_705` | `e2` `e3` `e4` `e5` `ef` `f%()` `j` `la` `sf` `x` | - |
 | `volleys` | `a$` `ew` `lp` `wa` `x` `y9` | `cn` `ec` `f9` `vs$` |
 | `lose_cannons` | `a$` `cn` `ec` `lp` `x` | - |
