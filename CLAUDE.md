@@ -59,3 +59,10 @@ fell into line 28, the overlay loader, and broke every new user's login
 
 A `BEGIN` whose `BEND` is on a later line is fine. docs/prg-image128.adoc
 has the details.
+
+## Modules
+
+- **No arbitrary end line number in an `i/` module.** Don't pin its last line
+  with something like `{number:4199}`: the module stops building once its code
+  grows past it. Let the last line follow on from the code, or use 59999, the
+  highest it can be (the `sub.` modules start at 60000).
