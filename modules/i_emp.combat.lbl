@@ -65,7 +65,7 @@
 	if af=1 or wa<1 then:&"{f6:2}{yellow}Your army is immobilized!":goto {:_182}
 	sd=0:nj=.
 {:_36}
-	&"{f6:2}{cyan}Battle command [1-6] {lt. green}>>{lt. blue}{pound}i1":
+	&"{f6:2}{cyan}Battle command [1-7] {lt. green}>>{lt. blue}{pound}i1":
 	if tr%<1 then {$33}030
 	cm=val(an$):if an$=""or an$="{f2}"then gosub {:_378}:goto {:_36}
 	on cm goto {:_60},{:combat_110},{:_144},{:combat_164},{:_42},{:_124},{:_600}:goto {:_36}
@@ -90,20 +90,32 @@
 	f%(6)=f%(6)-1:lp=1:&"{f6}{orange}"+en$+" {rvrs on}{red}BEHEADS{rvrs off} {orange}your Diplomat, and tosses his corpse into the moat!":sd=0:goto {:_36}
 
 {:_60}
-	gosub {:_160}:on ae goto {:_34}:gosub {:_610}:a=(wa+la)/(ew+ez)
+	gosub {:_160}:on ae goto {:_34}
+' 12/29/2026: f9, the enemy's forts (10 count at most), for both battles;
+' ff and pv set before the naval battle: pv 2 is a retreat from it (it used
+' to jump to {:retreat} inside the gosub, whose return began the land battle)
+	ff=1:pv=.:f9=eo:if f9>10 then f9=10
+	gosub {:_610}:on -(pv=2) goto {:retreat}:gosub {:volleys}
 ' TODO: consider repeating this heading every 23 lines?
 	&"{f6:2}{white}Your Army     {yellow}Enemy Army{f6}"
-	ff=1:pv=.:sr=ew:sq=wa:a=0:a2=20:b2=20
+	sr=ew:sq=wa:a=0:a2=20:b2=20:kc=1:h9=.
+	if db then:&"{f6}{yellow}Dbg{white}: the battle{comma} 1 won{comma} 2 lost {pound}i1{f6}":h9=val(an$)
+	if h9=1 then b2=1:goto {:combat_90}
+	if h9=2 then a2=1:goto {:step_lost}
 {:_76}
-' TODO: ability to abort combat here:
 	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then {:retreat}
 	if a=5 then a=0:gosub {:combat_700}
 ' 12/08/2026 (user): kc soldiers a step, not 1: 1 more for each 100 in the
 ' smaller army (500 to 500: about 440 steps, not 970). The rout (a2 b2: 20
 ' steps lost in a row) still counts steps: in soldiers, kc 6 broke an army
 ' after 4, and nearly every battle ended in one (EMPIRE.md, Combat)
-	a=a+1:wz=(wa*.08): ed=(ew*.08):kc=wa:if ew<kc then kc=ew
-	kc=1+int(kc/100):if (rnd(1)*wz)+(rnd(1)*(300+z9*5)) > (rnd(1)*ed)+(rnd(1)*(300+og*5)) then {:combat_90}
+' 12/29/2026: h9, your horsemen, each counting as a soldier more (half the
+' army at most); the enemy's forts, 3 each on their roll (training is 5 a
+' point)
+	h9=hs:if h9>wa/2 then h9=wa/2
+	a=a+1:wz=((wa+h9)*.08): ed=(ew*.08):kc=wa:if ew<kc then kc=ew
+	kc=1+int(kc/100):if (rnd(1)*wz)+(rnd(1)*(300+z9*5)) > (rnd(1)*ed)+(rnd(1)*(300+og*5+f9*3)) then {:combat_90}
+{:step_lost}
 	wa=wa-kc:a2=a2-1:b2=20:if wa>.and a2>.then {:_76}
 	wa=0:pv=1:ew=int(ew+rnd(1)*(sr-ew)):goto {:_106}
 {:combat_90}
@@ -118,6 +130,7 @@
 	if bn=1 then gosub {:_705}:bn=.
 {:_100}
 	ez=int(ez-lt):la=int(la+lt):gosub {:sub.total_acres}
+	on pv gosub {:lose_cannons}:on -(pv=.) gosub {:win_cannons}
 {:_102}
 	if ez<1 then:&"{f6:2}{lt. green}You also killed "+en$+"!{f6}":w$="empty"+r$+"0":goto {:_170}
 	&"{f6:2}"+en$+" has ":x=ez:a$="acre":gosub {$33}210:&" left.":ew=int(ew):goto {:combat_164}
@@ -192,12 +205,14 @@
 	&"{f6:2}{white}Spreading the news...{lt. blue}{f6}"
 {:_185}
 ' log stuff:
+' 12/29/2026: logged once, at the end of {:_468} (it was here too: each
+' battle was in the news twice)
 	gosub {$33}060 ' in main module
 	x=1:tt$="{gray1}"+d2$+"{lt. blue}"+na$+"{white} defeats {lt. blue}"+en$
 	if pv=1 then tt$="{lt. blue}"+en$+"{white} resists {gray1}"+d2$+"{lt. blue}"+na$
 	if ez<1 then tt$="{gray1}"+d2$+"{lt. blue}"+na$+"{white} executes {lt. blue}"+en$
+	if pv=2 then tt$="{lt. red}"+na$+" FLED {white}"+en$+"'s{lt. red} army!"
 '	gosub {:_468}:a$="":gosub 1029
-	gosub {$33}090
 
 {:_468}
 	if nj=1 then tt$="{gray1}"+d2$+"{lt. blue}"+na$+"{white} wins joust - {lt. blue}"+en$+"{white} is shamed."
@@ -239,13 +254,22 @@
 	if yc>=1 and e7>=1 then:&"{clear}{f6}{white}  Naval Battle{f6:2}     Your Navy    Opponent Navy{f6:2}"
 {:_612}
 ' NEW: add "/" retreat option:
-	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then {:retreat}
+	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then pv=2:return
 
 	if yc<1 or e7<1 then {:_622}
-	a=fn r(100)+1:if a>55 then {:_618}
-	e7=e7-1:goto {:_620}
+' 12/29/2026: the fleets' sizes and cannons count (it was 54 in 100 for you,
+' 50 ships against 1 or 1 against 50). s9, t9: each side's strength, its
+' ships, plus 1 for each 3 cannons (at most double), theirs 5% more a fort
+' (f9). Your chance is 14 to 94 in 100, by your share of the two: 54 when
+' they're even. k9 ships lost a round: 1, and 1 more for each 25 in the
+' smaller fleet
+	x=cn/3:if x>yc then x=yc
+	s9=yc+x:x=ec/3:if x>e7 then x=e7
+	t9=(e7+x)*(1+f9*.05):k9=yc:if e7<k9 then k9=e7
+	k9=1+int(k9/25):if rnd(1)*100>=14+80*s9/(s9+t9) then {:_618}
+	e7=e7-k9:goto {:_620}
 {:_618}
-	yc=yc-1
+	yc=yc-k9
 {:_620}
 	&"{pound}{back arrow}09 ":x=yc:gosub {$33}010:&"{pound}{back arrow}24 ":x=e7:gosub {$33}010:&"{f6}":goto {:_612}
 {:_622}
@@ -262,6 +286,9 @@
 	lp=1:&"{clear}{purple}{f6:2}Lord Randall is furious at you! Watch out!{f6}"
 	z8=1:ez=fn r(50000)+100000:ew=fn r(wa/2)+wa:en=100
 	en$="RANDALL":ef=10000:e1=10:e2=1000:e3=1000:e4=1000:e5=1000:og=30
+' 12/29/2026: no horses, timber, spices, cannons or forts of his own here
+' (they were the last ruler's read, if any)
+	eh=.:eb=.:es=.:ec=.:eo=.
 	e7=fn r(yc/2)+yc:goto {:_60}
 {:combat_700}
 ' yours & enemy's army's soldiers:
@@ -282,10 +309,35 @@
 	&"{f6:2}{white}You don't have enough palaces for your land!{f6:2}"
 	la=f%(1)*100000+fn r(100000):return
 
+{:volleys}
+' 12/29/2026: before the armies close, the cannons fire: 1 to 3 soldiers a
+' cannon, a fifth of the army at most. Each fort (f9) adds a tenth to the
+' enemy's fire, and shelters them from yours
+	if cn<1 then {:their_volley}
+	x=int(cn*(1+rnd(1)*2)/(1+f9*.1)):y9=int(ew*.2):if x>y9 then x=y9
+	ew=ew-x:lp=1:&"{f6:2}{lt. green}Your cannons fire! ":a$="enemy soldier":gosub {$33}210:&" fall"+vs$+"."
+{:their_volley}
+	if ec<1 then return
+	x=int(ec*(1+rnd(1)*2)*(1+f9*.1)):y9=int(wa*.2):if x>y9 then x=y9
+	wa=wa-x:lp=1:&"{f6:2}{lt. red}The enemy's cannons fire! You lose ":a$="soldier":gosub {$33}210:&".":return
+
+{:lose_cannons}
+' beaten or fled: up to half your cannons are the enemy's
+	x=int(rnd(1)*cn/2+.5):if x<1 then return
+	cn=cn-x:ec=ec+x:lp=1:&"{f6}{lt. red}The enemy captures ":a$="cannon":gosub {$33}210:&"!{f6}":return
+{:win_cannons}
+' won: up to half of theirs are yours, or all with all their land
+	x=int(rnd(1)*ec/2+.5):if ez<1 then x=ec
+	if x<1 then return
+	ec=ec-x:cn=cn+x:lp=1:&"{f6}{lt. green}You capture ":a$="cannon":gosub {$33}210:&"!{f6}":return
+
 {:retreat}
-' TODO: finish this - log retreat, give enemy some bonus
-	tt$="{lt. red}"+na$+" FLED {white}"+en$+"'s{lt. red} attack!":gosub {$33}090
-	return
+' 12/29/2026: finished. The enemy gives chase: 10 to 25 in 100 of your
+' soldiers, 1 training, and some cannons. Then as any battle's end: both
+' rulers saved, and the news (pv 2, {:_185})
+	pv=2:x=int(wa*(.1+rnd(1)*.15)):wa=wa-x:z9=z9-1:if z9<-25 then z9=-25
+	lp=1:&"{f6:2}{lt. red}You sound the retreat! The enemy gives chase, and you lose ":a$="soldier":gosub {$33}210:&".{f6}"
+	gosub {:lose_cannons}:ew=int(ew):goto {:combat_164}
 ' {:164) saves enemy/your stats
 	
 '{number:4199}

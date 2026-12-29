@@ -414,7 +414,7 @@ to see what a routine leaves changed for its caller.
 
 #### `i/emp.combat`
 
-26 routines, 72 variables.
+32 routines, 82 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
@@ -422,9 +422,12 @@ to see what a routine leaves changed for its caller.
 | `combat_start` | `a` `bn` `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `et` `ew` `ez` `g1` `i` `la` `lp` `og` `x` | `an$` `g3` `tr%` |
 | `_34` | `nj` `sd` | `af` `wa` |
 | `_36` | `cm` `ez` `f%()` `ff` `la` `lp` `lt` `sd` `x` | `an$` `en$` `ew` `tr%` `wa` |
-| `_60` | `a` `a2` `b2` `bn` `ed` `ew` `ff` `kc` `lt` `pv` `sq` `sr` `wa` `wz` `x` `z9` | `ae` `ez` `la` `og` `rc` `sh` |
+| `_60` | `a` `a2` `b2` `f9` `ff` `h9` `kc` `pv` `sq` `sr` | `ae` `an$` `db` `eo` `ew` `wa` |
+| `_76` | `a` `ed` `h9` `kc` `wz` | `ew` `f9` `hs` `og` `rc` `sh` `wa` `z9` |
+| `step_lost` | `a2` `b2` `ew` `pv` `wa` | `kc` `sr` |
+| `combat_90` | `a2` `b2` `bn` `ew` `lt` `x` `z9` | `ez` `kc` `wa` |
 | `_98` | `bn` `ew` `lp` `x` | `en` `lt` `wa` |
-| `_100` | `ez` `la` | `lt` |
+| `_100` | `ez` `la` | `lt` `pv` |
 | `_102` | `a$` `ew` `w$` `x` | `en$` `ez` `r$` |
 | `_106` | `bn` `lp` `lt` `z9` | `en$` `ew` `sr` |
 | `combat_110` | `e1` `en` `ew` `sl` | `ae` `wa` |
@@ -439,11 +442,14 @@ to see what a routine leaves changed for its caller.
 | `_182` | `tt$` `x` | `d2$` `en$` `ez` `ff` `na$` `pv` |
 | `_468` | `tt$` | `d2$` `en$` `na$` `nj` `sd` |
 | `_600` | `ep` `pn` `tt$` `x` | `an` `an$` `en$` `na$` `tr%` |
-| `_610` | `a` `e7` `ew` `wa` `x` `yc` | `rc` `sh` |
-| `_625` | `e1` `e2` `e3` `e4` `e5` `e7` `ef` `en` `en$` `ew` `ez` `lp` `og` `z8` | `wa` `yc` |
+| `_610` | `e7` `ew` `k9` `pv` `s9` `t9` `wa` `x` `yc` | `a` `cn` `ec` `f9` `rc` `sh` |
+| `_625` | `e1` `e2` `e3` `e4` `e5` `e7` `eb` `ec` `ef` `eh` `en` `en$` `eo` `es` `ew` `ez` `lp` `og` `z8` | `wa` `yc` |
 | `combat_700` | `x` | `ew` `wa` |
 | `_705` | `e2` `e3` `e4` `e5` `ef` `f%()` `j` `la` `sf` `x` | - |
-| `retreat` | `tt$` | `en$` `na$` |
+| `volleys` | `a$` `ew` `lp` `wa` `x` `y9` | `cn` `ec` `f9` `vs$` |
+| `lose_cannons` | `a$` `cn` `ec` `lp` `x` | - |
+| `win_cannons` | `a$` `cn` `ec` `lp` `x` | `ez` |
+| `retreat` | `a$` `ew` `lp` `pv` `wa` `x` `z9` | - |
 
 #### `i/emp.endturn`
 
@@ -643,12 +649,20 @@ Army) is a run of steps, `{:_76}` to `{:combat_90}`. Each step one side
 wins and the other loses soldiers. Your side is `wa` (soldiers) and `z9`
 (training); the enemy's is `ew` and `og`.
 
+**The volleys.** Before the first step each side's cannons (`cn`, `ec`)
+fire (`{:volleys}`): 1 to 3 soldiers a cannon, a fifth of the army they
+fire at, at most. Each enemy fort (`eo`, in `f9`, 10 counted at most)
+adds a tenth to the enemy's fire and shelters their army from yours.
+
 **A step.** Each side rolls, and the higher roll wins:
 
 ```
-you:   rnd(1)*wa*.08 + rnd(1)*(300+z9*5)
-enemy: rnd(1)*ew*.08 + rnd(1)*(300+og*5)
+you:   rnd(1)*(wa+h9)*.08 + rnd(1)*(300+z9*5)
+enemy: rnd(1)*ew*.08 + rnd(1)*(300+og*5+f9*3)
 ```
+
+`h9` is your horsemen: each horse (`hs`) counts as a soldier more, up to
+half the army. Horses help the attacker only, forts the defender only.
 
 The army counts for .08 a soldier and training for 5 a point; the 300
 keeps small armies in the fight. The loser loses `kc` soldiers: 1, plus
@@ -693,9 +707,50 @@ lost steps, and nearly every battle ended in a rout. In a simulation
 Outcomes stay about the same; routs come somewhat less often in mid-size
 battles, since there are fewer steps to lose 20 of in a row.
 
+**What the stats are worth.** Your chance of winning 500 against 500 with
+no training, in a simulation (2,000 battles each):
+
+| You have | They have | You win |
+|---|---|---|
+| nothing | nothing | 50% |
+| 10 cannons | nothing | 65% |
+| 30 cannons | nothing | 88% |
+| 50 horses | nothing | 58% |
+| 250 horses | nothing | 72% |
+| nothing | 10 cannons | 37% |
+| nothing | 3 forts | 30% |
+| nothing | 3 forts, 12 cannons | 12% |
+| 100 horses, 20 cannons | 3 forts, 12 cannons | 45% |
+
+They decide less in a mismatch: 500 against 300 behind 3 forts and 12
+cannons still wins nearly always.
+
+**The naval battle** (`{:_610}`), first, when both sides have ships. Each
+round one side loses ships, and your chance of winning it is 14 to 94 in
+100, by your share of the two strengths (54 when they're even):
+
+```
+s9 = yc + (cn/3, at most yc)
+t9 = (e7 + (ec/3, at most e7)) * (1+f9*.05)
+chance = 14 + 80*s9/(s9+t9)
+```
+
+The loser loses `k9` ships: 1, plus 1 for each full 25 in the smaller
+fleet. In a simulation, 10 ships against 10 win 63% (each round's small
+edge adds up), 86% with 10 cannons, and 28% against 10 cannons and 3
+forts; 3 against 5 win 18%.
+
+**Dbg.** With the lightbar's `Dbg` on, the land battle asks who wins it:
+1 you, 2 them, Return to fight it out.
+
 **Retreat.** A key that stops output (`sh` or `rc`, as Space does in the rulers list) during the battle asks
-"Retreat from battle?"; yes logs "FLED" to the news and ends the attack
-(`{:retreat}`, not finished: TODO).
+"Retreat from battle?", on land or at sea. Yes (`{:retreat}`, `pv` 2)
+costs 10 to 25% of the soldiers left, 1 training, and some cannons. Both
+rulers' losses are saved, and "FLED" goes in the news.
+
+**Cannons change hands.** Beaten or fled, you leave up to half your
+cannons to the enemy (`{:lose_cannons}`). Victorious, you take up to half
+of theirs, or all of them with all their land (`{:win_cannons}`).
 
 **After the battle.** A win (`{:_98}`) refills the enemy's army from its
 nobles, 10 to 20 a noble, and may turn up buildings and serfs on the new
@@ -800,8 +855,9 @@ it needs (most need room in the player record: the islands entry).
 
 ### War and intrigue
 
-- **Use the new stats**: forts and cannons in defence, horses in attack,
-  timber for building, spices for trade and content serfs
+- **Use the new stats**: timber for building, spices for trade and
+  content serfs, raids on a store (cannons, forts and horses count in
+  battle: Combat)
 - **Sieges**: an attack on a fortified ruler takes several turns; relief
   or surrender
 - **Siege planning**: the castle's map in Commodore color graphics,
