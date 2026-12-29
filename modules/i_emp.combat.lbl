@@ -96,16 +96,16 @@
 	gosub {:_160}:on ae goto {:_34}
 ' 12/29/2026: ff and pv set before the naval battle: pv 2 is a retreat from
 ' it (it used to jump to {:retreat} inside the gosub, whose return began the land battle)
-	ff=1:pv=.
+	ff=1:pv=.:o8=.
 	gosub {:_610}:on -(pv=2) goto {:retreat}:gosub {:volleys}
 ' TODO: consider repeating this heading every 23 lines?
 	&"{f6:2}{white}Your Army     {yellow}Enemy Army{f6}"
-	sr=ew:sq=wa:a=0:a2=20:b2=20:kc=1:h9=.
+	sr=ew:sq=wa:a=0:a2=20:b2=20:kc=1:h9=.:o8=.
 	if db then:&"{f6}{yellow}Dbg{white}: the battle{comma} 1 won{comma} 2 lost {pound}i1{f6}":h9=val(an$)
 	if h9=1 then b2=1:goto {:combat_90}
 	if h9=2 then a2=1:goto {:step_lost}
 {:_76}
-	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then {:retreat}
+	if o8 then o8=.:&"Retreat from battle? ":gosub 94:if a then {:retreat}
 	if a=5 then a=0:gosub {:combat_700}
 ' 12/08/2026 (user): kc soldiers a step, not 1: 1 more for each 100 in the
 ' smaller army (500 to 500: about 440 steps, not 970). The rout (a2 b2: 20
@@ -267,7 +267,9 @@
 	if yc>=1 and e7>=1 then:&"{clear}{f6}{white}  Naval Battle{f6:2}     Your Navy    Opponent Navy{f6:2}"
 {:_612}
 ' NEW: add "/" retreat option:
-	if sh or rc then:&"Retreat from battle? ":gosub 94:if a then pv=2:return
+' o8: Space or / pressed while the last row was shown. rc is only the last
+' &'s, and a row is several (sh stays 47 after a No, so it asked each step)
+	if o8 then o8=.:&"Retreat from battle? ":gosub 94:if a then pv=2:return
 
 	if yc<1 or e7<1 then {:_622}
 ' 12/29/2026: the fleets' sizes and cannons count (it was 54 in 100 for you,
@@ -284,7 +286,8 @@
 {:_618}
 	yc=yc-k9
 {:_620}
-	&"{pound}{back arrow}09 ":x=yc:gosub {$33}010:&"{pound}{back arrow}24 ":x=e7:gosub {$33}010:&"{f6}":goto {:_612}
+	&"{pound}{back arrow}09 ":o8=rc:x=yc:gosub {$33}010:o8=o8+rc:&"{pound}{back arrow}24 ":o8=o8+rc
+	x=e7:gosub {$33}010:o8=o8+rc:&"{f6}":o8=o8+rc:goto {:_612}
 {:_622}
 '	on -(yc<1) goto {:_624} ew=ew-(yc*fn r(7)):return
 '{:_624}
@@ -304,8 +307,9 @@
 	eh=.:eb=.:es=.:ec=.:eo=.
 	e7=fn r(yc/2)+yc:goto {:_60}
 {:combat_700}
-' yours & enemy's army's soldiers:
-	&"{white}   ":x=wa:gosub {$33}010:&"{pound}{back arrow}17 ":x=ew:gosub {$33}010:&"{f6}":return
+' yours & enemy's army's soldiers (o8: a key to retreat, as {:_612}'s):
+	&"{white}   ":o8=rc:x=wa:gosub {$33}010:o8=o8+rc:&"{pound}{back arrow}17 ":o8=o8+rc
+	x=ew:gosub {$33}010:o8=o8+rc:&"{f6}":o8=o8+rc:return
 {:_705}
 ' 11/25/2026: no more than they have (fn r() is at least 1: from a ruler
 ' with none, 1, leaving them -1): x past what's there made that, and below
