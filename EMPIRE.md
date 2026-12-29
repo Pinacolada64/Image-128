@@ -452,7 +452,7 @@ to see what a routine leaves changed for its caller.
 
 #### `i/emp.combat`
 
-32 routines, 82 variables.
+33 routines, 82 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
@@ -460,7 +460,7 @@ to see what a routine leaves changed for its caller.
 | `combat_start` | `a` `a$` `bn` `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `et` `ew` `ez` `g1` `i` `la` `lp` `og` `x` | `an$` `g3` `tr%` |
 | `_34` | `nj` `sd` | `af` `wa` |
 | `_36` | `a$` `cm` `ez` `f%()` `ff` `la` `lp` `lt` `sd` `x` | `an$` `en$` `ew` `tr%` `wa` |
-| `_60` | `a` `a2` `b2` `f9` `ff` `h9` `kc` `pv` `sq` `sr` | `ae` `an$` `db` `eo` `ew` `wa` |
+| `_60` | `a` `a2` `b2` `ff` `h9` `kc` `pv` `sq` `sr` | `ae` `an$` `db` `ew` `wa` |
 | `_76` | `a` `ed` `h9` `kc` `wz` | `ew` `f9` `hs` `og` `rc` `sh` `wa` `z9` |
 | `step_lost` | `a2` `b2` `ew` `pv` `wa` | `kc` `sr` |
 | `combat_90` | `a2` `b2` `bn` `ew` `lt` `x` `z9` | `ez` `kc` `wa` |
@@ -468,13 +468,14 @@ to see what a routine leaves changed for its caller.
 | `_100` | `ez` `la` | `lt` `pv` |
 | `_102` | `a$` `ew` `w$` `x` | `en$` `ez` `r$` |
 | `_106` | `bn` `lp` `lt` `z9` | `en$` `ew` `sr` |
-| `combat_110` | `e1` `en` `ew` `sl` | `ae` `wa` |
+| `combat_110` | `e1` `en` `ew` `sl` `x` | `ae` `h9` `wa` |
 | `_120` | `a$` `x` | `sl` |
 | `_122` | `wa` | `sl` |
 | `_124` | `a$` | - |
-| `_144` | `en` `nb` `sl` | `ae` `ew` `la` `wa` |
-| `combat_156` | `sl` `x` | `wa` |
-| `_160` | `ae` `wa` | - |
+| `_144` | `en` `nb` `sl` `x` | `ae` `h9` `la` `wa` |
+| `combat_156` | `a$` `lp` `sl` `x` | `f9` `wa` |
+| `guards` | `h9` | `an$` `db` `ew` `f9` `wa` `x` |
+| `_160` | `ae` `f9` `wa` | `eo` |
 | `combat_164` | `w$` | `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `et` `ew` `ez` `og` `r$` |
 | `_170` | `dl()` `f%()` `gr` `j7` `lp` `nm$` `pn` `sf` `x` `x9` | `e0()` `e1` `e2` `e3` `e4` `e5` `e6` `e7` `e8` `eb` `ec` `ef` `eg` `eh` `en` `en$` `eo` `ep` `es` `ew` `ez` `g1` `z8` |
 | `_182` | `tt$` `x` | `d2$` `en$` `ez` `ff` `na$` `pv` |
@@ -780,7 +781,26 @@ edge adds up), 86% with 10 cannons, and 28% against 10 cannons and 3
 forts; 3 against 5 win 18%.
 
 **Dbg.** With the lightbar's `Dbg` on, the land battle asks who wins it:
-1 you, 2 them, Return to fight it out.
+1 you, 2 them, Return to fight it out. Attack Palace and Attack Nobles ask
+about the guards: 0 beaten, 1 they stop you, Return to leave it to chance.
+
+**Palaces and nobles** (commands 2 and 3, `{:guards}`). The guards stop you
+when their roll is higher:
+
+```
+you:   rnd(1)*wa
+them:  rnd(1)*ew*x*(1+f9*.1)
+```
+
+`x` is 3 at a palace and 1.7 for a noble. Each fort makes the guards a
+tenth stronger, up to 10 forts. Your chance, in a simulation:
+
+| Your army | Attack | No forts | 3 forts | 10 forts |
+|---|---|---|---|---|
+| the same size | palace | 17% | 13% | 8% |
+| the same size | noble | 30% | 23% | 15% |
+| twice theirs | palace | 33% | 26% | 17% |
+| twice theirs | noble | 58% | 45% | 30% |
 
 **Retreat.** A key that stops output (`sh` or `rc`, as Space does in the rulers list) during the battle asks
 "Retreat from battle?", on land or at sea. Yes (`{:retreat}`, `pv` 2)

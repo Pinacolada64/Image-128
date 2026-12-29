@@ -93,10 +93,9 @@
 
 {:_60}
 	gosub {:_160}:on ae goto {:_34}
-' 12/29/2026: f9, the enemy's forts (10 count at most), for both battles;
-' ff and pv set before the naval battle: pv 2 is a retreat from it (it used
-' to jump to {:retreat} inside the gosub, whose return began the land battle)
-	ff=1:pv=.:f9=eo:if f9>10 then f9=10
+' 12/29/2026: ff and pv set before the naval battle: pv 2 is a retreat from
+' it (it used to jump to {:retreat} inside the gosub, whose return began the land battle)
+	ff=1:pv=.
 	gosub {:_610}:on -(pv=2) goto {:retreat}:gosub {:volleys}
 ' TODO: consider repeating this heading every 23 lines?
 	&"{f6:2}{white}Your Army     {yellow}Enemy Army{f6}"
@@ -146,7 +145,7 @@
 {:combat_110}
 	if e1<1 then:&"{f6:2}They have no palaces!":goto {:_36}
 	&"{f6:2}{lt. blue}You attack an enemy palace...":gosub {:_160}:if ae then {:_34}
-	if rnd(1)*wa<rnd(1)*ew*3 then {:combat_156}
+	x=3:gosub {:guards}:if h9 then {:combat_156}
 ' TODO: if more than one, proper grammar:
 	&"{f6}You destroyed one of their palaces!{f6}":sl=fn r((wa*.5))+1
 	e1=e1+(e1>.):en=en+(en>.):if ew>en*20 then ew=en*20
@@ -163,16 +162,26 @@
 
 {:_144}
 	&"{f6:2}{lt. blue}You sneak up on a noble...":gosub {:_160}:if ae then {:_34}
-	if rnd(1)*wa<rnd(1)*ew*1.7 then {:combat_156}
+	x=1.7:gosub {:guards}:if h9 then {:combat_156}
 	if en<2 then:&"{f6:2}You can't find any nobles!":goto {:_36}
 	if nb>int(la/1000)then:&"{f6:2}{yellow}Your Nobles threaten to strike!{f6}":goto {:_36}
 ' fixed: clarified action (dragging over to your side):
 	&"{f6}{lt. green}You punch him out and drag his twitching carcass over to your side!{f6}"
 	nb=nb+1:en=en-1:sl=fn r(wa*.4)+1:goto {:_120}
 {:combat_156}
-	&"{f6}{lt. blue}Guards appear and halt your attempts!{f6}":sl=fn r(wa*.3)+2
+	a$="appear":if f9 then a$="pour out of the fort"
+	lp=1:&"{f6}{lt. blue}Guards "+a$+" and halt your attempts!{f6}":sl=fn r(wa*.3)+2
 	&"{f6:2}{white}-->{lt. blue}The guards kill ":x=sl:gosub {$33}010:&" of your men!{f6}":goto {:_122}
+{:guards}
+' 12/28/2026 (user): h9 1, the guards stop you, 0 not: x their strength, 3 at
+' a palace, 1.7 for a noble, a tenth more for each fort (f9)
+	h9=-(rnd(1)*wa<rnd(1)*ew*x*(1+f9*.1))
+	if db then:&"{f6}{yellow}Dbg{white}: the guards{comma} 0 beaten{comma} 1 stop you {pound}i1":if an$>"" then h9=val(an$)
+	return
 {:_160}
+' every attack starts here: f9, the enemy's forts (10 count at most); ae 1,
+' no soldiers to attack with
+	f9=eo:if f9>10 then f9=10
 	ae=.:if wa<1 then:&"{f6:2}{red}You have no soldiers!":ae=1:wa=.
 	return
 

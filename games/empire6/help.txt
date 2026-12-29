@@ -170,7 +170,7 @@ Type a ruler's number to attack them. ? lists the rulers, Y shows your stats, an
 You can't attack the same ruler twice in one visit. L picks a fight with Lord Randall, whose army is always at least as big as yours.
 
 == battle
-Type a number. ? lists the commands. 1 sends your ships, then your army, to win land. 2 destroys a palace and 3 steals a noble, if you get past the guards. 4 stops fighting.
+Type a number. ? lists the commands. 1 sends your ships, then your army, to win land. 2 destroys a palace and 3 steals a noble, if you get past the guards, who are stronger with forts. 4 stops fighting.
 
 5 sends a diplomat, who wins land without a battle if their army is less than twice yours, and loses his head if it isn't. 6 holds a joust, and 7 gives this ruler money.
 
