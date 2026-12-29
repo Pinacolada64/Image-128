@@ -223,5 +223,4 @@
 {:scratch_news}
 	dr=3:a$="e.empnews6":gosub 18:close 2:goto {:start}
 
-{number:4199}
 	rem empire 6 maintenance module - mercilessly hacked by pinacolada

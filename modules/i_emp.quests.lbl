@@ -116,5 +116,4 @@
 	nb=nb-4:if nb<5 then nb=1
 	sf=sf-600:if sf<601 then sf=100
 	&"{f6:2}{white}(Press any key) {pound}g1{f6}":tt$="{lt. blue}"+na$+"{white} enrages Zircon!":gosub {$33}090:return
-{number:4199}
 	rem +.emp6.quests

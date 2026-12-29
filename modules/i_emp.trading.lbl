@@ -360,5 +360,4 @@ poke 53252,10:lp=1:&"{f6}{cyan}Give them how many? ({pound}$k= ":x=dq:gosub {$33
 	if m9>s9 then n9=2
 	return
 
-{number:4199}
 	rem +.emp6.trading

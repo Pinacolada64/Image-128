@@ -86,6 +86,5 @@
 	if v9$="won" then:&"{f6}{yellow}The court is impressed!!{f6}":return
 	&"{f6}{lt. red}Tough luck!!{f6}":return
 
-{number:4198}
 	rem +.emp6.tourney - written by pinacolada
 	rem adapted from "empire deluxe" on centipede 128

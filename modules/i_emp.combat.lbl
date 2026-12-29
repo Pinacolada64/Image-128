@@ -6,6 +6,7 @@
 ' emp6-includes.lbl
 {alpha:alt}
 {uses:..\3_0-preface.lbl}
+{include:..\quoters.lbl}
 ' C64 addresses in peek/poke are the 128's, as {sym:...} names from
 ' asm/equates.asm: 899-901 (the cassette buffer) are emp6mem's
 {include:"..\asm\equates.asm"}
@@ -352,5 +353,4 @@
 	gosub {:lose_cannons}:ew=int(ew):goto {:combat_164}
 ' {:164) saves enemy/your stats
 	
-'{number:4199}
 	rem +.emp6.combat

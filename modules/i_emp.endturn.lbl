@@ -174,5 +174,4 @@
 ' fixed spacing on this message:
 	lp=1:&"{f6:2}{cyan}Your nobles are too few to support your army! Your excess soldiers are taken by King George.":return
 
-{number:4199}
 	rem "i/emp.endturn"

@@ -339,5 +339,4 @@ lp=1:&"{green}I'll auction off my serfs to you for {white}":x=wb:gosub {$33}010:
 	cr=int(cr-val(an$)):pn=pn+(mp*val(an$))
 	&"{f6:2}{lt. green}You now have{white} ":x=pn:gosub {$33}010:&" {lt. green}dollars!{f6:2}":return
 
-{number:4199}
 	rem +.emp6.town
