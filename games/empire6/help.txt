@@ -5,7 +5,7 @@
 == command
 Play Empire (P) starts the year: you trade land and grain, feed your people, invest, sail, fight and go on a quest. A tournament (H) comes before it. Town Activities (T) goes to the shops first, then the year.
 
-Your Stats (Y) shows your realm, Other Rulers (O) everyone else's land, and Empire News (N) what has happened lately. Q saves your realm and quits.
+Your Stats (Y) shows your realm and your island, Other Rulers (O) everyone else's land, and Empire News (N) what has happened lately. Q saves your realm and quits.
 
 Climb from Lord to Prince, King and Emperor by building. A Prince needs 10 markets, 6 mills, 3 palaces, 2 foundries, 2 shipyards, a diplomat, 16 nobles, over 3,000 serfs, and more than 5 acres for each serf.
 

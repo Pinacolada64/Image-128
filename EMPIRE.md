@@ -104,8 +104,12 @@ Advice, the Slave Market, the tax rate, Utopia's Auction, warriors to buy
 and train, and Your Status. A ruler has a few turns a call; the game
 remembers them across the call (`emp6mem`, below).
 
-**Your Status** (`Y`) shows the 21 stats, one column on a 40-column
-screen and two at 80 (`ll%`).
+**Your Status** (`Y`) shows the 22 stats, one column on a 40-column
+screen and two at 80 (`ll%`). A ruler with an island sees what it holds
+next: serfs, soldiers, horses, grain, timber, spices, exports, forts and
+cannons, and the exports in the mainland's dry dock. In one column, it
+waits for a key before the island. During the island trip it shows the
+island as it stands, without what's aboard the ships.
 
 ## Changes from Empire 5.1
 
@@ -250,7 +254,7 @@ module to 4.06 for good: `tools/to406.py`.
 | 3050 | `sub.other_rulers` | the list of rulers |
 | 3060 | `sub.rank` | the rank's name in `d2$` |
 | 3070 | `sub.request_your_status` | Your Status if `an$` is `Y` |
-| 3071 | `sub.your_status` | Your Status |
+| 3071 | `sub.your_status` | Your Status, and the island's (`status_island`, 3270). It reads the island's record into `il()`, except while `i/emp.island` runs (`n8$`), when `il()` is ahead of the record |
 | 3090 | `sub.log_event` | `tt$` to the news |
 | 3092 | `sub.read_config` | `e.emp6 config` into `ln`, `mp`, `en`, `nn` |
 | 3115 | `sub.title` | the rank's title in `d2$` (from `tz`), as `sub.rank` |
@@ -347,7 +351,7 @@ to see what a routine leaves changed for its caller.
 
 #### `i.empire`
 
-55 routines, 109 variables.
+57 routines, 109 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
@@ -368,7 +372,8 @@ to see what a routine leaves changed for its caller.
 | `_484` | `d2$` `tz` | - |
 | `_486` | `d2$` `tz` | `la` `ln` |
 | `sub.request_your_status` | - | `an$` |
-| `sub.your_status` | `a%` `c9` `c9$` `f9$` `h9$` `i9` `k9` `l9$` `r9` `u9$` `w9` `x` | `cn` `f%()` `fo` `g3` `gr` `hs` `i8` `ix` `la` `ll%` `nb` `pn` `sf` `sp` `tb` `tr` `tt$()` `wa` `yc` `z9` |
+| `sub.your_status` | `a%` `c9$` `f9$` `i9` `k9` `l9$` `u9$` `x` | `cn` `f%()` `fo` `g3` `gr` `hs` `i8` `ix` `la` `nb` `pn` `sf` `sp` `tb` `tr` `wa` `yc` `z9` |
+| `status_show` | `c9` `h9$` `i9` `r9` `w9` | `k9` `ll%` `tt$()` |
 | `sub.status_item` | `f9$` `k9` `tt$()` `u9$` | `c9$` `l9$` `v9$` `x` |
 | `sub.tourney` | `a$` `tw` | - |
 | `sub.royal` | `a$` `tw` | - |
@@ -395,6 +400,7 @@ to see what a routine leaves changed for its caller.
 | `raid_found` | `a$` `c7()` `cn` `dl()` `ei()` `h7` `i9` `j9` `l7` `nm$` `o7` `tt$` `v7` `w7` `x` `x9` `z7` | `an$` `db` `e0()` `ei$` `j7` `n7$()` `na$` `tr%` |
 | `randall_isle` | `ei$` `ei()` `h7` `i9` `j7` | - |
 | `raid_read` | `e0()` `ei$` `ei()` `i9` `x` | `a$` `g3` `j7` |
+| `status_island` | `a$` `c9$` `f9$` `i9` `k9` `l9$` `u9$` `x` | `c9` `d9` `il()` `ix` `n8$` |
 | `sub.ruler_change` | `dl()` `i9` `j8` `k9$` `w$` `x` `x8$` | `a$` `a9$` `ap` `e0()` `j7` `na$` `nm$` `r$` `x9` |
 | `court_read` | `a9$` `ap` `k9$` `n9$` `x` | `a$` `j8` |
 | `sub.at_play` | `a8` `ap` `j8` `k9$` `w$` `x` | `d1$` `g3` `n9$` `na$` `r$` |

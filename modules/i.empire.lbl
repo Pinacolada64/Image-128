@@ -170,11 +170,13 @@
 	c9$="{cyan}":for i9=1 to 6:x=f%(i9):gosub {:sub.status_item}:next
 	x=yc:gosub {:sub.status_item}:x=i8:gosub {:sub.status_item}:x=z9:gosub {:sub.status_item}
 	x=hs:gosub {:sub.status_item}:x=tb:gosub {:sub.status_item}:x=sp:gosub {:sub.status_item}
-	x=cn:gosub {:sub.status_item}:x=fo:gosub {:sub.status_item}:x=ix:gosub {:sub.status_item}
+	x=cn:gosub {:sub.status_item}:x=fo:gosub {:sub.status_item}:x=ix:gosub {:sub.status_item}:gosub {:status_show}:goto {:status_island}
+{:status_show}
+' tt$(1)-tt$(k9) in one column or two (c9); no line added here (3090)
 	&,15,8,0,k9:w9=peek(6):c9=1:if ll%>=2*w9+2 then c9=2
 	r9=int((k9+c9-1)/c9):h9$="{pound}{back arrow}"+mid$(str$(int(ll%/2)),2)
 	for i9=1 to r9:&tt$(i9):if c9=2 then if i9+r9<=k9 then:&h9$+tt$(i9+r9)
-	&"{f6}":next:goto {:sub.any_key}
+	&"{f6}":next:return
 {:sub.status_item}
 ' the next item, tt$(k9): x with f9$, then f9$ and u9$ back to the usual
 	k9=k9+1:&,15,9:print using f9$;x;:&,15,9,1,v9$
@@ -465,6 +467,25 @@
 	gosub {:sub.open_playerlog}:x=j7:gosub {$31}:&,2,2:if a$="empty" or a$="" then close 2:return
 	ei$=a$:x=j7+24:gosub {$31}:&,2,2:if a$<>ei$ then close 2:for i9=1 to 21:ei(i9)=.:next:ei(3)=500+fn r(300):ei(5)=5000:ei(17)=50:for i9=1 to 21:e0(i9)=ei(i9):next:return
 	for i9=1 to 21:&,2,2:ei(i9)=val(a$):next:close 2:for i9=1 to 21:e0(i9)=ei(i9):next:return
+
+{number:3270}
+{:status_island}
+' 12/28/2026 (user): Your Status goes on to the ruler's island, if they have
+' one (ix): its record's fields in il() (3 serfs, 2 soldiers, 17 horses, 5
+' grain, 18 timber, 19 spices, 15 exports, 21 forts, 20 cannons, 16 the
+' exports in the mainland's dry dock), laid out as the realm's. In one
+' column, a key first, so the realm's stats can be read. Read from the disk,
+' but not during i/emp.island's trip (n8$): il() is ahead of the record until
+' the ships are home. A dispatch the read applied (d9) is only in il(): saved
+	if ix<1 then {:sub.any_key}
+	if c9=1 then gosub {:sub.any_key}
+	if n8$<>"island" then gosub {:sub.island_load}:if d9 then gosub {:sub.island_save}
+	a$="":if ix>1 then a$=str$(ix)
+	&"{f6}{cyan}Your"+a$+" island"+mid$("s",1,-(ix>1))+"{colon}{f6:2}":k9=.:c9$="{yellow}":f9$="###,###,###":u9$=""
+	l9$="Serfs    Soldiers Horses   Grain    Timber   Spices   Exports  Forts    Cannons  Dry dock "
+	for i9=1 to 10:x=il(val(mid$("03021705181915212016",i9*2-1,2))):if i9=4 then u9$=" bushels"
+	if i9=5 or i9=6 or i9=7 or i9=10 then u9$=" tons"
+	gosub {:sub.status_item}:next:gosub {:status_show}:goto {:sub.any_key}
 
 {number:3300}
 ' ---------------------------------------------------------------------
