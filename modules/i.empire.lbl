@@ -68,8 +68,10 @@
 
 {nice:5}
 {:sub.save_your_stats}
-' call with gosub; 11/25/2026: any dispatch applied first (online play)
-	x9=.:gosub {:sub.dispatch}:w$=na$+r$+str$(la)+r$+str$(wa)+r$+str$(sf)+r$+str$(nb)
+' call with gosub; 11/25/2026: any dispatch applied first (online play).
+' g3 0, no ruler (i/emp.endturn: they died, and their records are free):
+' nothing to save, and {:sub.dispatch} returns at once
+	on -(g3<1) goto {:sub.dispatch}:x9=.:gosub {:sub.dispatch}:w$=na$+r$+str$(la)+r$+str$(wa)+r$+str$(sf)+r$+str$(nb)
 	w$=w$+r$+str$(gr)+r$+str$(tr)+r$+str$(pn)+r$+str$(f%(1))+r$+str$(f%(2))
 	w$=w$+r$+str$(f%(3))+r$+str$(f%(4))+r$+str$(f%(5))+r$+str$(f%(6))
 ' 128: + Empire II's horses, timber, spices, cannons, forts (fields 17-21);
@@ -252,8 +254,10 @@
 ' wall-writer and new player creation moved to +.emp6.startup
 {:_startup}
 ' 128: tw from i/emp.startup: 3 maintenance (the sysop, no player yet),
-' 4 quit (all Empires ruled), 5 quit, no goodbye (not set up)
-	a$="startup":gosub {:sub.load_lmp}:on -(tr%<1)-2*(tw=3)-3*(tw=4)-4*(tw=5) goto {:save_stats_quit},{:_422},{:quit_game},{:quit_game_2}
+' 4 quit (all Empires ruled), 5 quit, no goodbye (not set up). Cleared first:
+' it's still 3 when maintenance comes back here, and startup sets it only to
+' leave
+	tw=.:a$="startup":gosub {:sub.load_lmp}:on -(tr%<1)-2*(tw=3)-3*(tw=4)-4*(tw=5) goto {:save_stats_quit},{:_422},{:quit_game},{:quit_game_2}
 	
 {:start_turn}
 ' 128: tw=3 from i/emp.startturn's menu (M): maintenance from here, and tw=4
@@ -513,12 +517,14 @@
 ' rate, 6, and training, 16), written. Uses i9, x, a$, w$, ap, k9$, j8
 	if j7<1 or j7>24 then return
 	&,13,1,1:j8=j7:gosub {:court_read}:gosub {:sub.open_playerlog}:if ap then {:change_dispatch}
-	x8$="":x=j7+24*x9:gosub {$31}:&,2,2:w$=a$:if a$<>nm$ then for i9=1 to 21:dl(i9)=dl(i9)+e0(i9):next:goto {:change_write}
+	x8$="":x=j7+24*x9:gosub {$31}:&,2,2:w$=a$:if a$<>nm$ then on -(x9=.) goto {:change_none}:for i9=1 to 21:dl(i9)=dl(i9)+e0(i9):next:goto {:change_write}
 	for i9=1 to 21:&,2,2:dl(i9)=dl(i9)+val(a$):if dl(i9)<. and i9<>6 and i9<>16 then dl(i9)=.
 ' 12/08/2026: a ruler's field 22 (the islands) kept as it is, x8$ (an attack
 ' doesn't change it; written without it, the ruler's islands were lost), if
 ' the record has it (as {:sub.load_your_stats} tells)
 	next:&,2,2:if left$(a$,1)=" " then x8$=a$
+' a ruler with no land left: their records emptied, for a new one
+	if x9=. and dl(1)<1 then {:free_records}
 {:change_write}
 	w$=nm$:for i9=1 to 21:w$=w$+r$+str$(dl(i9)):next:if x8$>"" then w$=w$+r$+x8$
 	gosub {$31}:print# 2,w$:close 2:&,13,2,1:return
@@ -532,6 +538,17 @@
 ' senders. Uses a$, x
 	ap=.:a9$="":k9$="":gosub {:sub.open_playerlog}:x=48+j8:gosub {$31}:&,2,2:n9$=a$:if n9$="" or n9$="empty" then close 2:return
 	&,2,2:ap=val(a$):&,2,2:a9$=a$:&,2,2:k9$=a$:close 2:return
+{:change_none}
+' the ruler's gone (wiped out at another station since they were read)
+	close 2:&,13,2,1:return
+{number:3317}
+{:sub.free_ruler}
+' ruler j7's records emptied, so a new ruler can have the place: theirs,
+' the island's, the court's and the two dispatches' (+24 to +96), as
+' i/emp.maint's delete does. Uses i9, x, w$, a$
+	&,13,1,1:gosub {:sub.open_playerlog}
+{:free_records}
+	w$="empty"+r$+"0":for i9=. to 4:x=j7+24*i9:gosub {$31}:print# 2,w$:next:close 2:&,13,2,1:return
 {number:3320}
 {:sub.at_play}
 ' this ruler's court: at play (ap 1) or not (ap 0), d1$

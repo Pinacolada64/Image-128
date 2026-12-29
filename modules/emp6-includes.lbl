@@ -13,6 +13,7 @@
 {assign:sub.island_save=3223}
 {assign:sub.island_raid=3230}
 {assign:sub.ruler_change=3300}
+{assign:sub.free_ruler=3317}
 {assign:sub.at_play=3320}
 {assign:sub.who_plays=3360}
 {assign:sub.show_text=3380}

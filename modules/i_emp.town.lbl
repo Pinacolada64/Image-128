@@ -38,7 +38,7 @@
 ' "You have no Shipyards. You have none to sell!"
 ' "You have 1 Shipyard."
 ' "You have 2 Shipyards."
-	a$="{pound}%a":if a%=. then a$="no"
+	a$=mid$(str$(a%),2):if a%=. then a$="no"
 	&"{f6}{lt. green}You have {pound}$a {pound}$b":if a%<>1 then:&"s"
 	&".":if a%=. then:&" ":gosub {:sub.none}
 	return

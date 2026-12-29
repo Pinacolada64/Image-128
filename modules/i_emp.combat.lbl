@@ -134,7 +134,7 @@
 	ez=int(ez-lt):la=int(la+lt):gosub {:sub.total_acres}
 	on pv gosub {:lose_cannons}:on -(pv=.) gosub {:win_cannons}
 {:_102}
-	if ez<1 then:&"{f6:2}{lt. green}You also killed "+en$+"!{f6}":w$="empty"+r$+"0":goto {:_170}
+	if ez<1 then:&"{f6:2}{lt. green}You also killed "+en$+"!{f6}":goto {:_170}
 	&"{f6:2}"+en$+" has ":x=ez:a$="acre":gosub {$33}210:&" left.":ew=int(ew):goto {:combat_164}
 {:_106}
 ' Your forces were defeated, but you
@@ -198,7 +198,8 @@
 ' z8: flag to not write enemy stats?
 ' used to get reset start of each turn in wallwriter
 ' 11/25/2026 (online play): the changes, not the values, through i.empire's
-' {:sub.ruler_change} (3300): to the enemy's record, read fresh, or to
+' {:sub.ruler_change} (3300; no land left, it empties their records): to
+' the enemy's record, read fresh, or to
 ' their dispatch if they're at play at another station
 	on -(z8=1) goto {:_180}:dl(1)=ez-e0(1):dl(2)=ew-e0(2):dl(3)=ef-e0(3):dl(4)=en-e0(4):dl(5)=eg-e0(5):dl(6)=.:dl(7)=ep-e0(7)
 	dl(8)=e1-e0(8):dl(9)=e2-e0(9):dl(10)=e3-e0(10):dl(11)=e4-e0(11):dl(12)=e5-e0(12):dl(13)=e6-e0(13):dl(14)=e7-e0(14)

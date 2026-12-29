@@ -26,7 +26,9 @@
 ' George...
 	lp=1:&"{f6:2}{lt. green}You haven't enough serfs to maintain the Empire! It's turned over to King George and you are {red}beheaded{lt. green}."
 {:_234}
-	w$="empty"+r$+"0":gosub {$33}035:goto {:_284}
+' their records emptied ({:sub.free_ruler}), and out of the game (tw=2, as
+' {:_294}; g3=. so i.empire doesn't save them again)
+	j7=g3:gosub {$33}317:g3=.:tw=2:return
 {:_236}
 	p2=int(((rnd(1)*75)+sf/100)*f%(2)):p3=int(((rnd(1)*100)+gr/1000)*f%(3))
 	p4=((rnd(1)*175)+wa)*f%(4)/(2-ff):p5=((rnd(1)*200)+la/30)*f%(5)/(2-ff)

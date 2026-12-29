@@ -350,7 +350,7 @@ to see what a routine leaves changed for its caller.
 
 #### `i.empire`
 
-57 routines, 109 variables.
+58 routines, 109 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
@@ -379,7 +379,7 @@ to see what a routine leaves changed for its caller.
 | `sub.log_event` | `a$` `b$` | `d1$` `e%` `tt$` |
 | `sub.read_config` | `a$` `dr` `en` `ln` `mp` `nn` | - |
 | `init` | `a` `bn` `cm$` `db` `e9` `g3` `ix` `k$` `l$` `ty` `z9` | `a%` `co%` `dl()` `e0()` `ei()` `il()` `ll%` `x` `xd$()` `zz` |
-| `_startup` | `a$` | `tr%` `tw` |
+| `_startup` | `a$` `tw` | `tr%` |
 | `start_turn` | `a$` `j` `tw` | `tr%` |
 | `_351` | - | `a` `yc` |
 | `_352` | `a$` | `tr%` |
@@ -402,6 +402,7 @@ to see what a routine leaves changed for its caller.
 | `status_island` | `a$` `c9$` `f9$` `i9` `k9` `l9$` `u9$` `x` | `c9` `d9` `il()` `ix` `n8$` |
 | `sub.ruler_change` | `dl()` `i9` `j8` `k9$` `w$` `x` `x8$` | `a$` `a9$` `ap` `e0()` `j7` `na$` `nm$` `r$` `x9` |
 | `court_read` | `a9$` `ap` `k9$` `n9$` `x` | `a$` `j8` |
+| `free_records` | `i9` `w$` `x` | `j7` `r$` |
 | `sub.at_play` | `a8` `ap` `j8` `k9$` `w$` `x` | `d1$` `g3` `n9$` `na$` `r$` |
 | `sub.dispatch` | `cn` `d9` `dl()` `f%()` `fo` `gr` `hs` `i8` `i9` `il()` `j8` `la` `nb` `pn` `sf` `sp` `tb` `w$` `wa` `x` `yc` | `a$` `a9$` `ap` `g3` `na$` `r$` `x9` |
 | `dispatch_show` | `i9` `x` | `dl()` `k9$` `x9` |
@@ -465,7 +466,7 @@ to see what a routine leaves changed for its caller.
 | `combat_90` | `a2` `b2` `bn` `ew` `lp` `lt` `x` `z9` | `ez` `kc` `wa` |
 | `_98` | `bn` `ew` `lp` `x` | `en` `lt` `wa` |
 | `_100` | `ez` `la` | `lt` `pv` |
-| `_102` | `a$` `ew` `w$` `x` | `en$` `ez` `r$` |
+| `_102` | `a$` `ew` `x` | `en$` `ez` |
 | `_106` | `bn` `lp` `lt` `z9` | `en$` `ew` `sr` |
 | `combat_110` | `e1` `en` `ew` `sl` `x` | `ae` `h9` `wa` |
 | `_120` | `a$` `x` | `sl` |
@@ -491,14 +492,13 @@ to see what a routine leaves changed for its caller.
 
 #### `i/emp.endturn`
 
-5 routines, 52 variables.
+4 routines, 52 variables.
 
 | Routine | Sets | Reads, not setting |
 |---|---|---|
-| `(start)` | `lp` `p2` `p3` `p4` `p5` `pn` `py` `tg` `w$` `xx` | `f%()` `ff` `gr` `la` `nb` `r$` `sf` `tr` `wa` |
+| `(start)` | `g3` `j7` `lp` `p2` `p3` `p4` `p5` `pn` `py` `tg` `tw` `xx` | `f%()` `ff` `gr` `la` `nb` `sf` `tr` `wa` |
 | `_500` | `lp` `pn` `pt` `x` | `f%()` `ff` `p2` `p3` `p4` `p5` `py` `tg` `tr` `wa` `xx` |
-| `_298` | `a` `a$` `b` `i1` `i2` `i3` `i4` `i5` `i6` `j` `lp` `p` `pn` `pz` `tt$` `ty` `tz` `wa` `x` | `an$` `d2$` `f%()` `la` `ln` `mp` `na$` `nb` `sf` `tr%` |
-| `_284` | `i1$` `lp` `tw` `x` `z8` | `a` `a$` `e9` `tr%` |
+| `_298` | `a` `a$` `b` `i1` `i1$` `i2` `i3` `i4` `i5` `i6` `j` `lp` `p` `pn` `pz` `tt$` `tw` `ty` `tz` `wa` `x` `z8` | `an$` `d2$` `e9` `f%()` `la` `ln` `mp` `na$` `nb` `sf` `tr%` |
 | `_320` | `a` `a$` `a%` `f%()` `la` `lp` `nb` `pn` `pz` `wa` `wb` `x` | `e6` `hv$` `py` `vb$` `vs$` |
 
 #### `i/emp.island`
