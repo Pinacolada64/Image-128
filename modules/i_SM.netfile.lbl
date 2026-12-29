@@ -108,7 +108,7 @@
 4188 next:return
 4190 poke 53252,16:&"{lt. blue}{f6}Pattern: ":gosub 289:py$=an$
 4192 gosub 4258:&"{f6}"
-4194 close 1:open 1,dv%,0,"$"+dr$+py$:get#1,a$,a$:&,8,1,1:lp=1:&a$+"{f6}":kk=.
+4194 close 1:open 1,dv%,0,"$"+dr$+py$:get#1,a$,a$:&,8,1,1:&a$+"{f6}":kk=.
 4196 &,8,1,1:s=st:if mid$(a$,7,1)="b" then b$=a$:&"{f6}{pound}$b{f6}":goto 4210
 4198 b%=val(a$):an$=mid$(a$,8):t$=mid$(a$,26,1):g$=t$:if g$<>"p" and g$<>"s" then 4196
 4200 &,15,6,34:f$=a$

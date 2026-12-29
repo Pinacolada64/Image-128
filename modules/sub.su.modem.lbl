@@ -99,7 +99,7 @@
 	if g=. then:&"{yellow}No answer.{f6}"
 {:noanswer}
 	lp=1:&"{f6}{lt. blue}Is it on{comma} and connected{question} Once it's set up{comma} the BBS waits for it each time it starts. "
-	lp=1:&"Change the connection or speed{comma} test again{comma} or choose {quotation}No modem{quotation}.{f6}"
+	lp=1:&"Change the connection or speed{comma} test again{comma} or choose {quotation}No modem{quotation}."
 {:wait}
 	&"{f6}{white}Press a key{colon} {pound}g1":return
 

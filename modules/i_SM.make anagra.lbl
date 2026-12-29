@@ -63,9 +63,9 @@
 4102 &"{f6}{lt. green}{pound}%b{pound}{back arrow}04{green}":&tt$:&"{pound}{back arrow}19{lt. red}{pound}%a     {cyan}{pound}%c   {gray3}{pound}%d":return
 4104 fl=.:&"{clear}      {rvrs on}{yellow}          Help Menu          {rvrs off}"
 4106 &"{f6}{lt. blue}{pound}{back arrow}16{$b7:4} {$b7:4}{f6:2}"
-4107 lp=1:&"{lt. green}Use each option in the order listed.{f6:2}"
+4107 lp=1:&"{lt. green}Use each option in the order listed."
 4108 lp=1:&"You must create the file first and then add the words you would "
-4110 lp=1:&"like to have your users attempt to decipher.{f6:2}":lp=1:&"One feature that isn't "
+4110 lp=1:&"like to have your users attempt to decipher.":lp=1:&"One feature that isn't "
 4112 lp=1:&"documented in {f5}i/lo-anagram{f5} module is "
 4114 lp=1:&"the ability to get the correct answer by typing a {f5}{question}{f5} at the {f5}Solve{question}{f5} prompt "
 4116 lp=1:&"in the anagram file - only on the first attempt, and the player is still charged 30 credits.":fl=1:goto 4012

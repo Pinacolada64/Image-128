@@ -62,7 +62,7 @@
 ' 12/27/2026: SH outside Instant Mode logs off and on again without hanging
 ' up (60106); in it, as before, the call goes on as the other account
 60092 ifi%=.then60106
-60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to ("+ek$+" to Abort){f6}"
+60094 lp=1:&"{f6}Enter the Handle or ID you wish to switch to ("+ek$+" to Abort)"
 60096 p$="Handle":poke53252,20:gosub6:ifan$=""thenreturn
 60098 i=val(an$):ifi<1ori>urthengosub60088:ifi=.then:&"{f6}Not found!{f6:2}":goto60094
 60100 gosub35:x=i:gosub1:&,2,2:ifa$="{^}"then:&"{f6}Deleted ID!{f6:2}":goto60094

@@ -85,13 +85,13 @@
 {:4600} ' &,65: convdate
 ' &,65: the date in Image's datebuf (11 digits) as text in date1, for the
 ' ML (&,15 puts an$ there and uses it). From BASIC: &,15
-	&"{f6}&{comma}65 convdate{f6:2}":lp=1:&"&{comma}65 turns the date in Image's datebuf into text (date1); &{comma}15 does it for an${colon}{f6}"
+	&"{f6}&{comma}65 convdate{f6:2}":lp=1:&"&{comma}65 turns the date in Image's datebuf into text (date1); &{comma}15 does it for an${colon}"
 	an$=d1$+"":&"&{comma}15 on d1$ ({quotation}{pound}v7{quotation}){colon} ":&,15:&"{quotation}{pound}v7{quotation}{f6}":return
 
 {:4700} ' &,66: calculated goto
 ' a%=line:&,66 goes there (goto); &,66,1 calls it (gosub), back to the
 ' statement after the &
-	&"{f6}&{comma}66 Calculated goto/gosub{f6:2}":lp=1:&"a%{equal}line{colon}&{comma}66 goes to line a%; &{comma}66{comma}1 calls it (gosub). Three gosubs{comma} then a goto{colon}{f6}"
+	&"{f6}&{comma}66 Calculated goto/gosub{f6:2}":lp=1:&"a%{equal}line{colon}&{comma}66 goes to line a%; &{comma}66{comma}1 calls it (gosub). Three gosubs{comma} then a goto{colon}"
 	for i=1 to 3:a%=4780+i:&,66,1:next
 	a%=4790:&,66
 	&"(not here){f6}":return
@@ -112,7 +112,7 @@
 ' getdate, 6 doscan, 7 sort, 8 scannums, 9 scansum, 10 cpystruc, 11
 ' scanstr, 12 gamescan, 13 textread; f outside 4-13 jumps to garbage
 	&"{f6}&{comma}68 struct{f6:2}":if zs=. then dim zs%(7):zs=1
-	&,68,4,0,zs%(4),d1$:&,68,5,0,zs%(4),q$:lp=1:&"&{comma}68{comma}4 packs d1$ ({quotation}"+d1$+"{quotation}) into zs%(4); &{comma}68{comma}5 gives back {quotation}{pound}$q{quotation} (expect the same){f6}":return
+	&,68,4,0,zs%(4),d1$:&,68,5,0,zs%(4),q$:lp=1:&"&{comma}68{comma}4 packs d1$ ({quotation}"+d1$+"{quotation}) into zs%(4); &{comma}68{comma}5 gives back {quotation}{pound}$q{quotation} (expect the same)":return
 
 {:5000} ' &,69: display string on console
 ' &,69,col,row,s$,color: s$ straight onto the console's screen (rows 1-24;
@@ -136,7 +136,7 @@
 ' count nothing, MCI commands what they print. Two pounds in & output
 ' print one, so the text shows the commands as typed
 	&"{f6}&{comma}15{comma}7 Center a String{f6:2}"
-	b$="world":n%=128:lp=1:&"Type a string{comma} colors and MCI allowed ({pound}{pound}$b prints b$ {f5}{pound}$b{f5}{comma} {pound}{pound}%n n% {pound}%n). Return{colon} an example.{f6}"
+	b$="world":n%=128:lp=1:&"Type a string{comma} colors and MCI allowed ({pound}{pound}$b prints b$ {f5}{pound}$b{f5}{comma} {pound}{pound}%n n% {pound}%n). Return{colon} an example."
 	w$="":poke 53252,38:p$="String":&,1,9,0:if tr%<1 then return
 	c$=an$:if c$="" then c$="{lt. blue}Hello{white}{comma} {pound}$b! {cyan}({pound}%n){white}"
 	poke 53252,2:p$="Width (Return{colon} ll%)":&,1,0,0:w=val(an$):if w<1 or w>80 then w=.
@@ -148,14 +148,14 @@
 ' from &,15,8 on tt$(1) alone (peek(sareg)); tt$(1) is put back after
 	l=len(c$):t$=tt$(1):tt$(1)=c$:&,15,8,0,1:v=peek({sym:sareg}):tt$(1)=t$
 	a$=c$:&,15,7,w,c$:&"{f6}&{comma}15{comma}7{comma}{pound}!w{comma}c${colon} the tab put in front is {pound}{pound}{back arrow}"+mid$(c$,3,2)+"{f6}"
-	lp=1:&"Centered for {pound}!z columns (each line below ends at column {pound}!z){colon}{f6}":gosub {:sub.128_ruler}
+	lp=1:&"Centered for {pound}!z columns (each line below ends at column {pound}!z){colon}":gosub {:sub.128_ruler}
 	&c$+"{f6}":gosub {:sub.lengths}
 ' again for another width: the tab is replaced, not added to
 ' then:& -- the wedge only sees & at the start of a statement
 	if z<>40 then:&,15,7,40,c$:&"{f6}...and for 40 (the old tab replaced){colon}{f6}":z=40:gosub {:sub.128_ruler}:&c$+"{f6}":gosub {:sub.lengths}
 	return
 {:sub.lengths} ' the lengths, under the centered line (the ruler shows where it falls)
-	lp=1:&"{lt. blue}len() {white}{pound}!l{lt. blue}{comma} visible {white}{pound}!v{f6}":return
+	lp=1:&"{lt. blue}len() {white}{pound}!l{lt. blue}{comma} visible {white}{pound}!v":return
 
 {:5300} ' 72: &,15,8: the widest of tt$()
 ' &,15,8,s,n: the widest visible width among tt$(1)-tt$(n), each from its
@@ -163,8 +163,8 @@
 	&"{f6}&{comma}15{comma}8 Widest of tt$(){f6:2}":b$="world"
 	tt$(1)="plain":tt$(2)="{lt. red}red{white} and white":tt$(3)="hi {pound}$b!":tt$(4)="keykeykeyk the shown part"
 	for i=1 to 4:a$=tt$(i):l=len(a$):&"{pound}!i) "+a$+"{f6}   len {pound}!l{f6}":next
-	&,15,8,0,4:w=peek({sym:sareg}):lp=1:&"{f6}&{comma}15{comma}8{comma}0{comma}4{colon} widest {pound}!w (expect 25{colon} item 4; item 2 is 13{comma} not its len 15; item 3 is 9{comma} b$ counted){f6}"
-	&,15,8,12,4:w=peek({sym:sareg}):lp=1:&"&{comma}15{comma}8{comma}12{comma}4{colon} widest {pound}!w (expect 14{colon} from character 12{comma} item 4's {quotation}the shown part{quotation}){f6}"
+	&,15,8,0,4:w=peek({sym:sareg}):lp=1:&"{f6}&{comma}15{comma}8{comma}0{comma}4{colon} widest {pound}!w (expect 25{colon} item 4; item 2 is 13{comma} not its len 15; item 3 is 9{comma} b$ counted)"
+	&,15,8,12,4:w=peek({sym:sareg}):lp=1:&"&{comma}15{comma}8{comma}12{comma}4{colon} widest {pound}!w (expect 14{colon} from character 12{comma} item 4's {quotation}the shown part{quotation})"
 	&,15,8,0,0:w=peek({sym:sareg}):&"&{comma}15{comma}8{comma}0{comma}0{colon} {pound}!w (expect 0){f6}":return
 
 {:5400} ' 73: the MCI tab
@@ -175,7 +175,7 @@
 ' 40-column console gets tabs past 39
 	l=peek(53248):k=peek({sym:modclmn}):b%=ll%:&"{f6}MCI Tab ({pound}{pound}{back arrow}nn){f6:2}local {pound}!l{comma} ll% {pound}%b{comma} modclmn {pound}!k{f6}"
 	z=ll%:if l then z=peek({sym:rmargin})+1
-	lp=1:&"Columns counted to {pound}!z{colon} an x at 10{comma} 30{comma} 50 and 70 (past the last column{comma} nothing){colon}{f6}":gosub {:sub.128_ruler}
+	lp=1:&"Columns counted to {pound}!z{colon} an x at 10{comma} 30{comma} 50 and 70 (past the last column{comma} nothing){colon}":gosub {:sub.128_ruler}
 	for i=10 to 70 step 20:a$=right$("0"+mid$(str$(i),2),2):&"{pound}{back arrow}"+a$+"x"+mid$(str$(i),2)+"{f6}":next:return
 
 {:5500} ' 74: sub.columns
@@ -250,7 +250,7 @@
 {:sub.bench_fast}
 ' 2 MHz. In 40 columns (sw, im 3062) the 128 turns the VIC's screen off
 ' while it's fast: say so first, and wait for a key
-	if sw<80 then lp=1:&"{f6}{yellow}Next{comma} the same at 2 MHz (FAST). In 40 columns the screen goes blank while it runs{comma} for about 10 seconds{comma} and comes back by itself. Press a key to go on.{white}{pound}g1{f6}"
+	if sw<80 then lp=1:&"{f6}{yellow}Next{comma} the same at 2 MHz (FAST). In 40 columns the screen goes blank while it runs{comma} for about 10 seconds{comma} and comes back by itself. Press a key to go on.{white}{pound}g1"
 	fast:return
 
 {:sub.128_ruler}

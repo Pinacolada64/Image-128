@@ -272,7 +272,7 @@
 3724 tt$(4)="{lt. blue}Baud Rate":tt$(5)="{lt. blue}Pulse/Tone Dial":tt$(6)="{lt. blue}Line Feeds"
 3726 tt$(7)="{lt. blue}Function Keys":goto3740
 3730 b$="Set Baud Rate":p$="Baud":c$="":gosub3754
-3734 gosub3746:lp=1:&"{white}This lasts only while you use Image Term. Set the virtual modem to the same rate, and back to its usual one when you leave.{f6}":goto3742
+3734 gosub3746:lp=1:&"{white}This lasts only while you use Image Term. Set the virtual modem to the same rate, and back to its usual one when you leave.":goto3742
 3740 gosub3746
 3742 s=1:gosub3800:ifc$<>""then:&"{white}0) {lt. blue}{pound}$c{f6}"
 3744 &"{f6} {cyan}{pound}$p Option: {pound}g1{pound}v7{f6}":return

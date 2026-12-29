@@ -42,7 +42,7 @@
 	restore {:names}:for i=1 to m:read b$:next
 	su$(11)=ck$:su$(13)=b$:su%(9)=1:return
 {:cmd}
-	lp=1:&"{lt. blue}Which device has the CMD RTC option installed{question}{f6:2}"
+	lp=1:&"{lt. blue}Which device has the CMD RTC option installed{question}"
 {:cmddev}
 ' 11/06/2026: su.ask (the default on the prompt's line, as the other parts)
 	ln=2:pl=1:w$="8":p$="{yellow}CMD Device{white}":gosub 4900:b=val(an$)
@@ -60,7 +60,7 @@
 ' SwiftLink's, so only for a BBS without one
 {:ds12c887}
 	&"{lt. blue}DS12C887 Base Address{colon}{f6:2}{blue}({lt. blue}1{blue}) {cyan}$D700 (Default){f6}{blue}({lt. blue}2{blue}) {cyan}$DE00{f6}"
-	lp=1:&"{lt. red}(only select $DE00 if not using the SwiftLink or Turbo232 RS232 interfaces){f6}"
+	lp=1:&"{lt. red}(only select $DE00 if not using the SwiftLink or Turbo232 RS232 interfaces)"
 	&"{blue}({lt. blue}3{blue}) {cyan}$DF00{f6:2}]> {white}{pound}g1{pound}v7{f6:2}":a=val(an$):if a<1 or a>3 then a=1
 	ck$="4,d,"+mid$("550405683257088",a*5-4,5):return
 {:names}
