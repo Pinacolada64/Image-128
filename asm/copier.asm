@@ -68,7 +68,7 @@ pbuf1	= protobuf	; copy buffer (one block, up to 254 bytes)
 ; did (user's request: fun to watch): written to screen memory from row 2
 ; (pscr; rows 2-8: the 128's rows 0-1 are the boot's header lines), and in
 ; 80 columns put on the VDC's same rows after each block (showblk: &,72
-; with row+32, each whole row)
+; with row+32, each whole row). 01/02/2027: in cyan (cyanrows)
 pscr	= $0400+80
 
 	orig protostart	; c64: $c000
@@ -173,6 +173,7 @@ copyall:
 	sta flen+2
 ; copy #3 to #2 a block at a time, until the count runs out or #3 ends
 copy:
+	jsr cyanrows
 	lda #0
 	sta done
 ; read up to 254 bytes into pbuf1, counting flen down
@@ -296,6 +297,7 @@ nxtcount:
 ; the same number of #2, checking each against pbuf1 as it's read; flen
 ; counts the bytes compared (as "Bytes:" does)
 compare:
+	jsr cyanrows
 	lda #0
 	sta flen
 	sta flen+1
@@ -401,6 +403,7 @@ crcsome:
 	lda #$ff
 crcgo:
 	sta crcerr
+	jsr cyanrows
 	jsr mkcrctab
 	lda #0
 	sta crc
@@ -625,6 +628,10 @@ showbyt1:
 	tax
 	pla
 	rts
+
+; the blocks' rows, 2-8, in cyan
+cyn_rows = 7
+{include:"cyanrows.asm"}
 
 ; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
 ovl_entry = proto

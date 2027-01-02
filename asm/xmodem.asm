@@ -32,7 +32,10 @@
 ;   from the VDC first and each changed cell goes back (&,72, as ++
 ;   copier); the block's bytes from row 2 (pscr; rows 0-1 are the boot's
 ;   header), each block to the VDC's same rows. The clock is drawn when
-;   its seconds change, not on every byte read; no colour RAM writes
+;   its seconds change, not on every byte read. The blocks' rows are
+;   made cyan as each transfer starts (cyanrows, 01/02/2027). A 1K
+;   block's 128-byte pieces go by turns to pscr, cyan, and pscr+128,
+;   yellow (rows 2-8 in all), as Punter's two buffers do
 ; - rc made here (normalized by shifting), not with the C64 BASIC ROM's
 ;   $bc4f
 ; Fixed on the way (the C64's has them too):
@@ -169,6 +172,9 @@ setup:
 	jsr vdcrow
 	ldx #clkrow+64
 	jsr vdcrow
+	jsr cyanrows
+	lda #0
+	sta yellow
 	lda defflag
 	sta flagbyte
 	and #2
@@ -188,8 +194,17 @@ set128:
 	lda #>128
 	sta blocksiz+1
 	rts
-; 1K blocks
+; 1K blocks (the receiver comes here for each one: the second piece's
+; cells yellow only the first time in a transfer)
 set1k:
+	lda yellow
+	bne set1k1
+	inc yellow
+	ldx #7		; rows 2-8
+	lda #7		; yellow
+	ldy #$8d	; and as the VDC has it (vdccolor)
+	jsr cyanrows2
+set1k1:
 	lda #1
 	sta kflag
 	lda #<1024
@@ -288,7 +303,7 @@ vdccell:
 	lda #72
 	jmp usetbl1
 
-; 128: the block's bytes (rows 2-4) to the VDC
+; 128: the block's bytes (rows 2-4; 2-8 of a 1K block) to the VDC
 showblk:
 	ldx #2
 showblk1:
@@ -302,7 +317,14 @@ showblk1:
 	inx
 	cpx #5
 	bcc showblk1
+	lda kflag
+	beq showblk2
+	cpx #9
+	bcc showblk1
+showblk2:
 	rts
+yellow:
+	byte 0		; the 1K colors are set
 
 ; add .a to the checksum and the CRC (CCITT, $1021; crc is its high byte,
 ; crc+1 its low). Keeps .a .x .y
@@ -583,6 +605,8 @@ sendbl5:
 	rts
 
 sendbuf:
+	lda #<pscr
+	sta sendbufp+1
 	ldy #0
 	lda #0
 	sta checksum
@@ -600,7 +624,8 @@ sendbuf1:
 	lda (bufptr),y
 	jsr sendbyte
 	jsr calcsum
-	sta pscr,y
+sendbufp:
+	sta pscr,y	; (pscr+128 for every other piece)
 	iny
 	cpy #128
 	bcc sendbuf1
@@ -612,6 +637,9 @@ sendbuf1:
 sendbuf2:
 	lda kflag
 	beq sendbuf3
+	lda sendbufp+1
+	eor #$80
+	sta sendbufp+1
 	clc
 	ldy #0
 	lda bufptr
@@ -922,6 +950,8 @@ buffer_index:
 ; a block's data (128 bytes, or 1024 with kflag) into xbuf, with its
 ; checksum and CRC; carry set if a byte didn't come in time
 recvbuf:
+	lda #<pscr
+	sta recvbufp+1
 	ldy #0
 	sty checksum
 	sty crc
@@ -970,7 +1000,8 @@ recvbf1g:
 	jsr calcsum
 	ldy buffer_index
 	sta (bufptr),y
-	sta pscr,y
+recvbufp:
+	sta pscr,y	; (pscr+128 for every other piece)
 	iny
 	sty buffer_index
 	cpy #128
@@ -983,6 +1014,9 @@ recvbf1g:
 	lda bufptr+1
 	adc #0
 	sta bufptr+1
+	lda recvbufp+1
+	eor #$80
+	sta recvbufp+1
 	inc bufnum
 	lda bufnum
 	cmp #9
@@ -1221,6 +1255,10 @@ displcl4:
 	sta pbuf3+tcount,x
 	inx
 	rts
+
+; the blocks' rows, 2-4, in cyan
+cyn_rows = 3	; (2-8 for 1K blocks: set1k)
+{include:"cyanrows.asm"}
 
 ; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
 ovl_entry = entry
