@@ -8,8 +8,8 @@ fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 ## January 2, 2027
 
 - **File transfers show their blocks in cyan,** not in whatever colors were on
-  that part of the screen before. Punter and Xmodem-1K show every other block in
-  yellow: Punter in 40 columns, Xmodem-1K (each 128 bytes of its 1K blocks) in
+  that part of the screen before. Punter, NetMail and Xmodem-1K show every other
+  block in yellow: Punter and NetMail in 40 columns, Xmodem-1K (each 128 bytes of its 1K blocks) in
   both. Copy the new `++ copier`, `++ xmodem`,
   `++ punter` and `++ net`.
 

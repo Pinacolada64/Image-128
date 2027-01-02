@@ -3960,7 +3960,7 @@ attributes for columns 0-39 of `cyn_rows` rows. An Xmodem-1K block's 128-byte pi
 turns to row 2 on, cyan, and the 128 cells after those, yellow (7, and `$8d` on the VDC:
 `cyanrows2`), so it uses rows 2-8. `pass:c[++ punter]` and `pass:c[++ net]`
 keep their block buffers in the 40-column screen (`$0400-$05ff`), and their `screen`
-routine fills `$d800-$d9ff` with 3 (`pass:c[++ punter]`: 7, yellow, from `$d900`, its second buffer); in 80 columns their blocks aren't shown.
+routine fills `$d800-$d9ff` with 3, then 7 (yellow) from `$d900`, the second buffer; in 80 columns their blocks aren't shown.
 
 '''
 

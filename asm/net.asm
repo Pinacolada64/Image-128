@@ -1007,10 +1007,11 @@ screen:
 	sta badcount
 	jsr reset
 	jsr nobytes
-	ldy #0		; 01/02/2027: the buffers' colour RAM (pbuf1, pbuf2), cyan
+	ldy #0		; 01/02/2027: the buffers' colour RAM: pbuf1's cyan,
+screen1:		; pbuf2's yellow
 	lda #3
-screen1:
 	sta colorram,y
+	lda #7
 	sta colorram+256,y
 	iny
 	bne screen1

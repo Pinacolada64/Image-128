@@ -128,7 +128,7 @@ the original: its size, and that it runs or reads properly.
 | T5 | A batch from an exchange: `UX`, then `DM`, with Punter | every file you chose arrives |
 | T6 | A batch with Image Terminal's Multi-Upload | the same, at the other end |
 | T7 | Leave a file for a caller with `DE`, once with Graphic Menus on and once with them off (two different modules, `i.DE` and `i.DE2`), and fetch it with `DX` | the caller's e-mail has the password, and the file arrives |
-| T8 | Watch the console during a Copier copy, an Xmodem and an Xmodem-1K transfer, in 40 and in 80 columns, and during a Punter transfer and a NetMail call in 40 | the blocks go by near the top of the screen in cyan, with a second block below in yellow for Punter and Xmodem-1K, and the counters keep their own colors |
+| T8 | Watch the console during a Copier copy, an Xmodem and an Xmodem-1K transfer, in 40 and in 80 columns, and during a Punter transfer and a NetMail call in 40 | the blocks go by near the top of the screen in cyan, with a second block below in yellow for Punter, NetMail and Xmodem-1K, and the counters keep their own colors |
 
 ## At the console
 
