@@ -31,7 +31,7 @@
 ; - irqcount works as on the C64: newirq (ml.asm) does Image's IRQ work
 ;   once in irqcount frames, 11 during a transfer
 ; - 1<<code written as the bits' values (C64List has no shift operator)
-; - the screen: the buffers' colour RAM is all cyan (c64: cyan and yellow);
+; - the screen: the buffers' colour RAM is cyan and yellow, as the c64's;
 ;   in 80 columns rows 14 and 15 (the clock and the counters) come from
 ;   the VDC first and each changed cell goes back (&,72); the clock is
 ;   drawn when its seconds change (c64: on every byte read)
@@ -1281,10 +1281,11 @@ screen:
 	inx
 	inx
 	stx stack
-	ldy #0		; the buffers' colour RAM, cyan (c64: cyan and yellow)
-	lda #3
+	ldy #0		; the buffers' colour RAM, cyan and yellow
 screen1:
+	lda #3
 	sta colorram,y
+	lda #7
 	sta colorram+256,y
 	iny
 	bne screen1
