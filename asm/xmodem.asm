@@ -32,7 +32,8 @@
 ;   from the VDC first and each changed cell goes back (&,72, as ++
 ;   copier); the block's bytes from row 2 (pscr; rows 0-1 are the boot's
 ;   header), each block to the VDC's same rows. The clock is drawn when
-;   its seconds change, not on every byte read; no colour RAM writes
+;   its seconds change, not on every byte read. The blocks' rows are
+;   made cyan as each transfer starts (cyanrows, 01/02/2027)
 ; - rc made here (normalized by shifting), not with the C64 BASIC ROM's
 ;   $bc4f
 ; Fixed on the way (the C64's has them too):
@@ -169,6 +170,7 @@ setup:
 	jsr vdcrow
 	ldx #clkrow+64
 	jsr vdcrow
+	jsr cyanrows
 	lda defflag
 	sta flagbyte
 	and #2
@@ -1221,6 +1223,10 @@ displcl4:
 	sta pbuf3+tcount,x
 	inx
 	rts
+
+; the blocks' rows, 2-4, in cyan
+cyn_rows = 3
+{include:"cyanrows.asm"}
 
 ; &,16,254: the build date and time in a$ (12/01/2026, i.VER)
 ovl_entry = entry

@@ -5,6 +5,12 @@ Image BBS 128 as it is now. A number such as #180 is the pull request a
 change came from (PULL_REQUESTS.md). Most of what's new, and the bugs
 fixed, are in New in Image 128 and Fixes in Image 128, without dates.
 
+## January 2, 2027
+
+- **File transfers show their blocks in cyan,** not in whatever colors were on
+  that part of the screen before. Copy the new `++ copier`, `++ xmodem`,
+  `++ punter` and `++ net`.
+
 ## December 27, 2026
 
 - **`SH` works outside Instant Mode:** it logs you off without hanging up, then

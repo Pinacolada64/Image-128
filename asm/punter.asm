@@ -31,10 +31,10 @@
 ; - irqcount works as on the C64: newirq (ml.asm) does Image's IRQ work
 ;   once in irqcount frames, 11 during a transfer
 ; - 1<<code written as the bits' values (C64List has no shift operator)
-; - the screen: no colour RAM writes; in 80 columns rows 14 and 15 (the
-;   clock and the counters) come from the VDC first and each changed cell
-;   goes back (&,72); the clock is drawn when its seconds change (c64: on
-;   every byte read)
+; - the screen: the buffers' colour RAM is all cyan (c64: cyan and yellow);
+;   in 80 columns rows 14 and 15 (the clock and the counters) come from
+;   the VDC first and each changed cell goes back (&,72); the clock is
+;   drawn when its seconds change (c64: on every byte read)
 ; - rc packed here, not with the C64 BASIC ROM's $bc4f
 
 {alpha:alt}	; c64: KickAss's petscii_mixed: capitals $c1-$da, lowercase $41-$5a
@@ -1281,7 +1281,13 @@ screen:
 	inx
 	inx
 	stx stack
-			; c64: the buffers' colour RAM, cyan and yellow
+	ldy #0		; the buffers' colour RAM, cyan (c64: cyan and yellow)
+	lda #3
+screen1:
+	sta colorram,y
+	sta colorram+256,y
+	iny
+	bne screen1
 	ldx #pbufrow+64	; 128: rows 15 and 14 from the VDC (80 columns)
 	jsr vdcrow
 	ldx #clkrow+64

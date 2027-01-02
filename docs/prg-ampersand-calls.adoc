@@ -3953,6 +3953,13 @@ can call it too. Each call is a farcall, so a counter that changes every
 byte goes across now and then (``pass:c[++ copier]``'s `Bytes:`: every 64 bytes,
 and when the call ends).
 
+`r+32` sends characters only. `pass:c[++ copier]` and `pass:c[++ xmodem]` color the rows
+they show blocks on once, as a transfer starts: `cyanrows` (`asm/cyanrows.asm`, which both
+include) puts 3, cyan, in VIC color RAM from row 2, and in 80 columns `$87` in the VDC's
+attributes for columns 0-39 of `cyn_rows` rows. `pass:c[++ punter]` and `pass:c[++ net]`
+keep their block buffers in the 40-column screen (`$0400-$05ff`), and their `screen`
+routine fills `$d800-$d9ff` with 3; in 80 columns their blocks aren't shown.
+
 '''
 
 [[amp-73]]
